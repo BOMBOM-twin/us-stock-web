@@ -2911,11 +2911,15 @@ function renderOversoldRadar(){
   });
   html += '</div>';
 
-  // 3. 하단 - 내 보유 종목 & 우량주·기술주·나스닥 레이더 분리
+  // 3. 하단 - 내 보유 종목 & 미국주식 시총 TOP 100 레이더 분리
   var mineSet = {};
   (S.order || []).forEach(function(s){ mineSet[s] = true; });
   var simSet = {};
   getSimOps().forEach(function(x){ simSet[x.sym] = true; });
+  var capRankMap = {};
+  (d.sp500 || []).forEach(function(t, idx){
+    if(t && t.sym) capRankMap[t.sym] = idx + 1;
+  });
 
   function buildPickCard(t, isMine){
     var rsiCls = t.rsi <= 32 ? 'sale' : (t.rsi <= 40 ? 'watch' : (t.rsi >= 70 ? 'hot' : 'mid'));
@@ -2925,9 +2929,11 @@ function renderOversoldRadar(){
       : ('연속 '+t.streakDays+'일 상승 / 평균 '+(t.avgUpDays||'—')+'일');
     var ddTxt = t.dd52Pct != null ? ('52주 고점 대비 '+t.dd52Pct+'%') : '';
     var isLogged = !!simSet[t.sym];
+    var rank = capRankMap[t.sym];
     return '<div class="pick-card">'
       + '<div class="pick-top">'
         + '<div class="pick-l">'
+          + (rank ? '<span class="sim-dday" style="color:var(--acc)">#'+rank+'</span>' : '')
           + '<span class="pick-sym">'+esc(t.sym)+'</span>'
           + (t.label && t.label !== t.sym ? '<span class="pick-name">'+esc(t.label)+'</span>' : '')
           + (isMine ? '<span class="pick-mine">보유중</span>' : '')
