@@ -3122,12 +3122,12 @@ function renderSimOps(){
           + '<span class="sim-dday">D+'+dDays+'일</span>'
         + '</div>'
         + '<div class="pick-r">'
-          + '<b style="font-family:var(--mono);font-size:15px;color:'+diffCol+'">'+diffTxt+'</b>'
+          + '<b class="'+tickCls(item.sym).trim()+'" style="font-family:var(--mono);font-size:15px;color:'+diffCol+'">'+diffTxt+'</b>'
           + '<button type="button" class="sim-del" data-simdel="'+esc(item.id)+'">삭제</button>'
         + '</div>'
       + '</div>'
       + '<div class="pick-meta">'
-        + '<span>진입가 $'+(item.entryPrice!=null?nf2.format(item.entryPrice):'—')+' → 현재가 '+(curPx!=null?'$'+nf2.format(curPx):'조회 중')+dayPctHtml+'</span>'
+        + '<span>진입가 $'+(item.entryPrice!=null?nf2.format(item.entryPrice):'—')+' → 현재가 <b class="'+tickCls(item.sym).trim()+'" style="font-family:var(--mono)">'+(curPx!=null?'$'+nf2.format(curPx):'조회 중')+'</b>'+((lq.extOn||lq.extEst)?' <small style="color:var(--ink3);font-weight:700">'+esc(sessionMarketLabel())+'</small>':'')+dayPctHtml+'</span>'
         + '<span>'+esc(item.atStr||'')+'</span>'
       + '</div>'
       + '<div class="sim-snap">'
@@ -3294,7 +3294,7 @@ function renderOversoldRadar(){
           + (isMine ? '<span class="pick-mine">보유중</span>' : '')
         + '</div>'
         + '<div class="pick-r">'
-          + '<span class="pick-px'+tickCls(t.sym)+'">'+(showPx!=null?'$'+nf2.format(showPx):'—')+pctHtml+'</span>'
+          + '<span class="pick-px'+tickCls(t.sym)+'">'+(showPx!=null?'$'+nf2.format(showPx):'—')+((lq.extOn||lq.extEst)?' <small style="font-size:10px;color:var(--ink3);font-weight:700">'+esc(sessionMarketLabel())+'</small>':'')+pctHtml+'</span>'
           + '<span class="pick-rsi '+rsiCls+'">RSI '+t.rsi+' · '+rsiTag+'</span>'
         + '</div>'
       + '</div>'
@@ -3412,6 +3412,17 @@ function positions(){
     /* 프리·애프터·데이장에서 시간외 체결가가 있으면 직전 정규장 종가(q.price)를 기준 종가로 사용 */
     var prev = ((isExtSess && (extOn || extEst)) && price!=null) ? price : (q.prev!=null ? q.prev : null);
     var dispPx = live!=null ? (Math.abs(live)>=1 ? Math.round(live*100)/100 : Math.round(live*10000)/10000) : null;
+    if(dispPx != null){
+      S._lastDispPx = S._lastDispPx || {};
+      var prevDisp = S._lastDispPx[sym];
+      if(prevDisp != null && Math.abs(dispPx - prevDisp) > 1e-9){
+        S._tickDir = S._tickDir || {};
+        S._tickAt = S._tickAt || {};
+        S._tickDir[sym] = dispPx > prevDisp ? 'up' : 'down';
+        S._tickAt[sym] = Date.now();
+      }
+      S._lastDispPx[sym] = dispPx;
+    }
     var liveChg = (dispPx!=null && prev!=null) ? dispPx - prev : null;
     var livePct = (liveChg!=null && prev) ? liveChg/prev*100 : null;
     var dispFx = fx ? Math.round(fx*100)/100 : 0;
@@ -3443,15 +3454,31 @@ function totals(){
 function renderPositions(soft){
   var t = totals();
   var el = document.getElementById('totKrw');
-  if(t.fx && (t.usd>0 || t.krw>0)) el.innerHTML = nf0.format(Math.round(t.krw)) + '<small>원</small>';
-  else el.innerHTML = (t.fx? '0' : '—') + '<small>원</small>';
+  var totRound = Math.round(t.krw);
+  var totTick = '';
+  if(t.fx && (t.usd>0 || t.krw>0)){
+    if(S._lastTotKrw != null && totRound !== S._lastTotKrw){
+      S._tickDir = S._tickDir || {};
+      S._tickAt = S._tickAt || {};
+      S._tickDir['__TOT__'] = totRound > S._lastTotKrw ? 'up' : 'down';
+      S._tickAt['__TOT__'] = Date.now();
+    }
+    S._lastTotKrw = totRound;
+    totTick = tickCls('__TOT__').trim();
+    el.innerHTML = nf0.format(totRound) + '<small>원</small>';
+    el.classList.remove('tick-up','tick-down');
+    if(totTick){ void el.offsetWidth; el.classList.add(totTick); }
+  } else {
+    el.innerHTML = (t.fx? '0' : '—') + '<small>원</small>';
+    el.classList.remove('tick-up','tick-down');
+  }
   document.getElementById('totUsd').textContent = '$' + nf2.format(t.usd) + (t.fx? ' · 환율 ₩'+px(t.fx) : ' · 환율 —');
 
   var pl = '';
   if(t.dayKrw || t.plKrw){
-    pl += '<div><span>'+esc(T('plToday'))+'</span><b class="'+cls(t.dayKrw)+'">'+(t.dayKrw>0?'+':'')+wonKrw(t.dayKrw)
+    pl += '<div><span>'+esc(T('plToday'))+'</span><b class="'+cls(t.dayKrw)+(totTick?' '+totTick:'')+'">'+(t.dayKrw>0?'+':'')+wonKrw(t.dayKrw)
         + (t.dayPct!=null ? ' <span class="pl-pc">('+pct(t.dayPct)+')</span>' : '')+'</b></div>';
-    pl += '<div><span>'+esc(T('plTotal'))+'</span><b class="'+cls(t.plKrw)+'">'+(t.plKrw>0?'+':'')+wonKrw(t.plKrw)
+    pl += '<div><span>'+esc(T('plTotal'))+'</span><b class="'+cls(t.plKrw)+(totTick?' '+totTick:'')+'">'+(t.plKrw>0?'+':'')+wonKrw(t.plKrw)
         + ' <span class="pl-pc">('+pct(t.plPct)+')</span></b></div>';
   } else {
     pl = '<div><span>'+esc(T('plToday'))+'</span><b style="color:var(--ledger-sub)">'+esc(T('needQty'))+'</b></div>';
