@@ -1540,30 +1540,14 @@ body.chart-open{overflow:hidden}
       <div style="height:10px"></div>
     </section>
 
-    <!-- 3. 구독 — 팬딩 · 유튜브 · X -->
+    <!-- 3. 구독 — 유튜브 · X -->
     <section id="panel-fan" hidden>
       <div class="fanseg" id="fanTopTabs" role="tablist" aria-label="구독 종류">
-        <button type="button" role="tab" id="fanTab-fanding" data-ftab="fanding" class="on">팬딩</button>
-        <button type="button" role="tab" id="fanTab-yt" data-ftab="yt">유튜브</button>
+        <button type="button" role="tab" id="fanTab-yt" data-ftab="yt" class="on">유튜브</button>
         <button type="button" role="tab" id="fanTab-x" data-ftab="x">X</button>
       </div>
 
-      <div id="fanPane-fanding">
-      <div class="sechead"><h2 data-c="fanTitle">가을바람 · 올랜도킴 구독</h2><div class="rule"></div><span class="hint" id="fanAsOf"></span></div>
-      <div class="subtabs" id="fanTabs"></div>
-      <div class="fan-direct">
-        <a class="open-link" id="openShawn" href="https://fanding.kr/@shawnkwon/" data-c="fanOpenShawn">가을바람 보러가기 ↗</a>
-        <a class="open-link" id="openOrlando" href="https://fanding.kr/@orlandokim/" data-c="fanOpenOrlando" hidden>올랜도킴 보러가기 ↗</a>
-      </div>
-      <div id="fanList"><div class="empty">불러오는 중…</div></div>
-      <div class="fan-note">
-        <p id="fanNote">팬딩에 공개된 글 제목과 날짜만 보여드려요. 본문은 구독자만 볼 수 있어요. 구독 계정을 연결하면 이 화면에서 요약까지 함께 볼 수 있어요.</p>
-        <a class="plink" href="prompt:팬딩 계정 로그인 연결해서 가을바람·올랜도킴 구독 글도 연동해 줘" data-c="plink">구독 계정 다시 연동하기</a>
-      </div>
-      <div style="height:10px"></div>
-      </div>
-
-      <div id="fanPane-yt" hidden>
+      <div id="fanPane-yt">
         <div class="sechead"><h2 data-c="ytTitle">유튜브 구독</h2><div class="rule"></div><span class="hint" id="ytCount"></span><a class="open-link" id="ytOpen" href="https://www.youtube.com" target="_blank" rel="noopener" data-c="ytOpen">유튜브 앱 열기 ↗</a><button type="button" class="add-tog" id="ytToggleBtn" data-ytoggle="1">+ 채널 추가</button></div>
         <div class="search" id="ytAddBox" hidden>
           <div class="sbox">
@@ -1687,7 +1671,7 @@ var S = { quotes:{}, session:null, fx:null, asOf:null, auto:true, tab:'idx', ski
           fetchedAt:0, nextOpenIn:null, pendingDelete:null,
           news:null, newsAt:0, fanCh:'', pinOpen:false, fg:null,
           cal:null, calAt:0, calOpen:false, earn:{}, earnKey:'', earnAt:0, avg:{},
-          fanKind:'fanding',
+          fanKind:'yt',
           yt:{ list:[], items:[], channels:[], errors:[], at:0, loading:false, err:'', open:'',
                filter:'all', limit:24, addOpen:false, busy:false, msg:'', msgErr:false,
                sug:[], sugOpen:false, sugQ:'', sugLoading:false, sugIdx:-1, sugT:0, sugErr:'' },
@@ -1858,7 +1842,7 @@ function loadState(){
   S.skin = 'fintech';
   S.fanCh = LS.ssg('fanch') || (CHN[0] && CHN[0].handle) || 'shawnkwon';
   var fk = LS.ssg('fankind');
-  S.fanKind = (fk==='yt'||fk==='x') ? fk : 'fanding';
+  S.fanKind = (fk==='x') ? 'x' : 'yt';
   // 구독 탭에 등록해 둔 유튜브 채널 · X 계정 (usv1.yt / usv1.x)
   try {
     var yl = JSON.parse(LS.get('yt')||'[]');
@@ -5206,9 +5190,9 @@ function fetchFanding(force){
     .catch(function(){ document.getElementById('fanList').innerHTML = '<div class="empty">'+esc(T('fanFail'))+'</div>'; });
 }
 
-/* ---------------------------------------------------------------- 구독 상단탭 (팬딩 · 유튜브 · X) */
+/* ---------------------------------------------------------------- 구독 상단탭 (유튜브 · X) */
 function paintFanKind(){
-  ['fanding','yt','x'].forEach(function(k){
+  ['yt','x'].forEach(function(k){
     var p = document.getElementById('fanPane-'+k);
     if(p) p.hidden = (k !== S.fanKind);
     var b = document.getElementById('fanTab-'+k);
@@ -5219,12 +5203,11 @@ function paintFanKind(){
   });
 }
 function setFanKind(kind, quiet){
-  S.fanKind = (kind === 'yt' || kind === 'x') ? kind : 'fanding';
+  S.fanKind = (kind === 'x') ? 'x' : 'yt';
   try{ sessionStorage.setItem('usv1.fankind', S.fanKind); }catch(e){}
   paintFanKind();
   if(quiet) return;
-  if(S.fanKind === 'fanding'){ fetchFanding(false); }
-  else if(S.fanKind === 'yt'){ renderYt(); fetchYt(false); }
+  if(S.fanKind === 'yt'){ renderYt(); fetchYt(false); }
   else { renderX(); fetchX(false); }
 }
 
@@ -5359,6 +5342,7 @@ function ytCard(it){
     + (open ? ytSumHTML(it) : '')
     + (desc ? '<div class="yt-d">'+esc(desc)+'</div>' : '')
     + (open ? '<div class="yt-foot"><span class="vid">'+esc(url)+'</span>'
+        + '<a href="'+esc(url)+'" target="_blank" rel="noopener" class="cp" style="text-decoration:none;display:inline-block">유튜브 앱 열기 ↗</a>'
         + '<button type="button" class="cp" data-ytcopy="'+esc(it.videoId)+'">링크 복사</button></div>' : '')
     + '</div></div>';
 }
@@ -6326,9 +6310,8 @@ document.getElementById('refreshBtn').addEventListener('click', function(){
   refreshOpenCharts();
   fetchEarnings(true);
   if(S.tab==='fan'){
-    if(S.fanKind==='fanding') fetchFanding(true);
-    else if(S.fanKind==='yt') fetchYt(true);
-    else fetchX(true);
+    if(S.fanKind==='x') fetchX(true);
+    else fetchYt(true);
   }
   if(S.tab==='news') fetchNews(true);
 });
@@ -6406,9 +6389,8 @@ document.addEventListener('visibilitychange', function(){
     fetchFearGreed(false);
     fetchCalendar(false);
     if(S.tab==='fan'){
-      if(S.fanKind==='fanding') fetchFanding(false);
-      else if(S.fanKind==='yt') fetchYt(false);
-      else fetchX(false);
+      if(S.fanKind==='x') fetchX(false);
+      else fetchYt(false);
     }
     if(S.tab==='news') fetchNews(false);
   }
