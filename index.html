@@ -1085,7 +1085,11 @@ body.chart-open{overflow:hidden}
 .sim-feedback{font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.45;background:var(--card2);border-radius:10px;padding:9px 11px;border-left:3px solid var(--acc)}
 .sim-card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 13px;margin-bottom:8px;display:flex;flex-direction:column;gap:7px}
 .sim-dday{font-family:var(--mono);font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:var(--card2);color:var(--ink2)}
-.sim-snap{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--ink3);background:var(--card2);border-radius:9px;padding:7px 10px}
+.sim-snap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card2);border-radius:9px;padding:8px 10px}
+.sim-snap-cell{display:flex;flex-direction:column;gap:1px;min-width:0}
+.sim-snap-k{font-size:10.5px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sim-snap-sub{font-size:9.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sim-snap-v{font-family:var(--mono);font-size:12.5px;font-weight:800;color:var(--ink);margin-top:2px}
 .sim-snap b{color:var(--ink);font-family:var(--mono)}
 .sim-del{font-size:11px;font-weight:700;color:var(--ink3);padding:3px 8px;border-radius:8px;background:var(--card2)}
 
@@ -2431,12 +2435,12 @@ function renderFearGauge(){
 
   html += '<div class="fear-grid">'
     + '<div class="fear-card">'
-      + '<div class="fear-card-h"><span>공포·탐욕 지수 (개미 체감 온도)</span><span style="color:var(--ink3)">CNN</span></div>'
+      + '<div class="fear-card-h"><span>공포·탐욕 지수<br><span style="font-size:9.5px;font-weight:500">(개미 체감 온도)</span></span><span style="color:var(--ink3)">CNN</span></div>'
       + '<div class="fear-card-val" style="color:'+(d.fg&&d.fg.score<=25?'#059669':'inherit')+'">'+fgScore+'</div>'
       + '<div class="fear-card-sub">'+esc(fgRating)+'</div>'
     + '</div>'
     + '<div class="fear-card">'
-      + '<div class="fear-card-h"><span>VIX 지수 (시장 심박수)</span><span style="color:var(--ink3)">CBOE</span></div>'
+      + '<div class="fear-card-h"><span>VIX 지수<br><span style="font-size:9.5px;font-weight:500">(시장 심박수)</span></span><span style="color:var(--ink3)">CBOE</span></div>'
       + '<div class="fear-card-val" style="color:'+(d.vix&&d.vix.price>=28?'#059669':'inherit')+'">'+vixPrice+'</div>'
       + '<div class="fear-card-sub">'+esc(vixPct)+'</div>'
     + '</div>'
@@ -2796,9 +2800,9 @@ function renderSimOps(){
         + '<span>'+esc(item.atStr||'')+'</span>'
       + '</div>'
       + '<div class="sim-snap">'
-        + '<span>RSI (과열·세일 온도) <b>'+rsiTxt+'</b></span>'
-        + '<span>공포·탐욕 지수 (개미 체감 온도) <b>'+fgTxt+'</b></span>'
-        + '<span>VIX 지수 (시장 심박수) <b>'+vixTxt+'</b></span>'
+        + '<div class="sim-snap-cell"><div class="sim-snap-k">RSI</div><div class="sim-snap-sub">(과열·세일 온도)</div><div class="sim-snap-v">'+rsiTxt+'</div></div>'
+        + '<div class="sim-snap-cell"><div class="sim-snap-k">공포·탐욕 지수</div><div class="sim-snap-sub">(개미 체감 온도)</div><div class="sim-snap-v">'+fgTxt+'</div></div>'
+        + '<div class="sim-snap-cell"><div class="sim-snap-k">VIX 지수</div><div class="sim-snap-sub">(시장 심박수)</div><div class="sim-snap-v">'+vixTxt+'</div></div>'
       + '</div>'
     + '</div>';
   });
