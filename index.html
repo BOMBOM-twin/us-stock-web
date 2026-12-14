@@ -4,14 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="미국 주식 지수·환율·내 종목 수익률·목표 역산 계산·유튜브/X 구독·미장 뉴스를 한 화면에서 보는 무료 정보 도구">
-<meta name="theme-color" content="#FAFBFD">
-<meta property="og:title" content="미국주식 데스크">
-<meta property="og:description" content="미국 주식 지수·환율·내 종목 수익률·목표 역산 계산·유튜브/X 구독·미장 뉴스를 한 화면에서. 무료 정보 도구.">
-<meta property="og:type" content="website">
 <title>ANTMAN · 앤트맨</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&display=swap">
 <style>
 /* ==========================================================================
    디자인 토큰 — 1안 핀테크 / 2안 터미널 / 3안 PB 리포트 (라이트·다크)
@@ -19,38 +12,29 @@
    ========================================================================== */
 :root{
   --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
-  --sans:'Pretendard Variable','Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo',sans-serif;
+  --sans:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo',sans-serif;
   --font-body:var(--sans);
   --font-head:var(--sans);
   --r:18px; --r2:14px; --rpill:999px; --rbtn:12px;
-  --shadow:0 1px 2px rgba(16,24,40,.03),0 4px 14px rgba(16,24,40,.04);
-  --shadow2:0 10px 26px rgba(16,24,40,.07);
+  --shadow:0 2px 10px rgba(15,23,42,.04);
+  --shadow2:0 8px 22px rgba(15,23,42,.07);
   --h2-size:15px; --h2-weight:800; --h2-ls:-0.02em; --h2-tt:none;
   --kicker-ls:.14em;
   --num-ls:-0.04em;
   color-scheme:light;
 
-  /* 1안 · 모던 핀테크 (라이트) — 부드러운 화이트 톤 */
+  /* 1안 · 모던 핀테크 (라이트) */
   --bg:#F1F3F6; --card:#FFFFFF; --card2:#ECEFF3; --ink:#111827; --ink2:#475569; --ink3:#64748B;
   --line:#CBD5E1; --line2:#DCE2EA;
   --up:#F04452; --down:#3182F6; --flat:#64748B;
-  --upsoft:rgba(240,68,82,.10); --upb:rgba(240,68,82,.28);
-  --downsoft:rgba(49,130,246,.10); --downb:rgba(49,130,246,.28);
-  --acc:#1E293B; --acc2:#334155; --accsoft:#F1F5F9; --accfg:#FFFFFF; --accbd:#E2E8F0;
-  /* 선택된 칩(차트 주기·필터) — 다크에서는 밝은 칩으로 뒤집힌다 */
-  --solid-bg:#EEF2F6; --solid-bd:#E2E8F0; --solid-ink:#1E293B;
-  /* 차트 위 데이터 라벨 */
-  --lab-bg:#FFFFFF; --lab-ink:#111827; --lab-bd:var(--line);
-  /* AI 요약 액션 — 강조색과 같은 차콜 뉴트럴(라이트는 아주 옅은 회색, 다크는 유리 질감) */
-  --ai-img:linear-gradient(135deg,#F8FAFC 0%,#EEF2F6 100%); --ai-ink:#1E293B; --ai-bd:#E2E8F0;
-  --ai-shadow:none;
-  /* 명언 바 */
-  --qbar-img:linear-gradient(180deg,#FFFFFF 0%,#FBFCFE 100%);
-  --ledger:#FFFFFF;
-  --ledger-img:linear-gradient(145deg,#FFFFFF 0%,#F7F8FA 100%);
-  --ledger-ink:#0F172A; --ledger-sub:#4A5568; --ledger-line:rgba(15,23,42,.16);
+  --upsoft:rgba(240,68,82,.11); --upb:rgba(240,68,82,.30);
+  --downsoft:rgba(49,130,246,.11); --downb:rgba(49,130,246,.30);
+  --acc:#1E293B; --acc2:#CBD5E1; --accsoft:#F1F5F9; --accfg:#FFFFFF;
+  --ledger:#F8FAFC;
+  --ledger-img:linear-gradient(135deg,#FFFFFF 0%,#F8FAFC 62%,#F1F5F9 100%);
+  --ledger-ink:#0F172A; --ledger-sub:#475569; --ledger-line:rgba(15,23,42,.16);
   --ledger-glow:radial-gradient(120% 85% at 100% 0%,rgba(15,23,42,.05),transparent 62%);
-  --ledger-chip:rgba(15,23,42,.04);
+  --ledger-chip:rgba(15,23,42,.06);
   --toast-bg:#111827; --toast-ink:#FFFFFF;
   --clock-acc:#111827;
   --live-glow:rgba(15,23,42,.35);
@@ -58,7 +42,7 @@
   --gbar-img:linear-gradient(90deg,#F04452 0%,#FF6B72 100%);
   --gbar-glow:0 0 10px rgba(240,68,82,.38), inset 0 1px 0 rgba(255,255,255,.30);
   --gbar-halo:rgba(240,68,82,.10);
-  /* 3번 구독 탭 안 서브탭(유튜브·X) 세그먼트 — 트랙 위에 선택 탭을 짙은 차콜로 */
+  /* 3번 구독 탭 안 서브탭(팬딩·유튜브·X) 세그먼트 — 트랙 위에 선택 탭을 짙은 차콜로 */
   --segtrack:#ECEEF2; --segline:rgba(15,23,42,.06);
   --segink:#64748B; --segon:#1E293B; --segonink:#FFFFFF;
   --segonshadow:0 2px 6px rgba(15,23,42,.18);
@@ -71,13 +55,7 @@
     --up:#FF5C63; --down:#4593FC; --flat:#8B95A1;
     --upsoft:rgba(255,92,99,.16); --upb:rgba(255,92,99,.36);
     --downsoft:rgba(69,147,252,.16); --downb:rgba(69,147,252,.36);
-    --acc:#E2E8F0; --acc2:#CBD5E1; --accsoft:rgba(255,255,255,.10); --accfg:#0F172A; --accbd:rgba(255,255,255,.16);
-    --solid-bg:rgba(255,255,255,.14); --solid-bd:rgba(255,255,255,.22); --solid-ink:#F8FAFC;
-    --lab-bg:var(--ink); --lab-ink:var(--bg); --lab-bd:var(--ink);
-    --ai-img:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.07)); --ai-ink:#F8FAFC; --ai-bd:transparent;
-    --ai-shadow:0 1px 2px rgba(0,0,0,.30);
-    --qbar-img:var(--card2);
-    --shadow:0 2px 10px rgba(15,23,42,.04); --shadow2:0 8px 22px rgba(15,23,42,.07);
+    --acc:#E2E8F0; --acc2:#CBD5E1; --accsoft:rgba(255,255,255,.10); --accfg:#0F172A;
     --ledger:#1B2027; --ledger-img:linear-gradient(135deg,#1B2027 0%,#232A34 100%);
     --ledger-ink:#F2F4F6; --ledger-sub:#8C98A8; --ledger-line:rgba(255,255,255,.16);
     --ledger-glow:radial-gradient(120% 85% at 100% 0%,rgba(255,255,255,.06),transparent 62%);
@@ -99,13 +77,7 @@
   --up:#FF5C63; --down:#4593FC; --flat:#8B95A1;
   --upsoft:rgba(255,92,99,.16); --upb:rgba(255,92,99,.36);
   --downsoft:rgba(69,147,252,.16); --downb:rgba(69,147,252,.36);
-  --acc:#E2E8F0; --acc2:#CBD5E1; --accsoft:rgba(255,255,255,.10); --accfg:#0F172A; --accbd:rgba(255,255,255,.16);
-  --solid-bg:rgba(255,255,255,.14); --solid-bd:rgba(255,255,255,.22); --solid-ink:#F8FAFC;
-  --lab-bg:var(--ink); --lab-ink:var(--bg); --lab-bd:var(--ink);
-  --ai-img:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.07)); --ai-ink:#F8FAFC; --ai-bd:transparent;
-  --ai-shadow:0 1px 2px rgba(0,0,0,.30);
-  --qbar-img:var(--card2);
-  --shadow:0 2px 10px rgba(15,23,42,.04); --shadow2:0 8px 22px rgba(15,23,42,.07);
+  --acc:#E2E8F0; --acc2:#CBD5E1; --accsoft:rgba(255,255,255,.10); --accfg:#0F172A;
   --ledger:#1B2027; --ledger-img:linear-gradient(135deg,#1B2027 0%,#232A34 100%);
   --ledger-ink:#F2F4F6; --ledger-sub:#8C98A8; --ledger-line:rgba(255,255,255,.16);
   --ledger-glow:radial-gradient(120% 85% at 100% 0%,rgba(255,255,255,.06),transparent 62%);
@@ -145,6 +117,9 @@ a{color:inherit;text-decoration:none}
 .shell{max-width:760px;margin:0 auto;padding:0 14px calc(180px + env(safe-area-inset-bottom))}
 
 /* ==========================================================================
+   헤더 — 시안 바 · 브랜드 · 시계 · 장 상태
+   ========================================================================== */
+/* ==========================================================================
    헤더 — 2줄 컴팩트 (도미노식)
    1줄: 브랜드 + 자동·새로고침·밝기 아이콘   2줄: 한국·뉴욕 시계 · 장상태 · 갱신시각
    ========================================================================== */
@@ -173,7 +148,7 @@ a{color:inherit;text-decoration:none}
 .hstrip .hs{display:inline-flex;align-items:baseline;gap:3px;flex:0 0 auto}
 .hstrip .hs em{font-style:normal;font-size:9px;font-weight:700;color:var(--ink3);letter-spacing:.02em}
 .hstrip .hs b{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--ink);letter-spacing:-0.03em}
-.hstrip .csep{color:#C3CBD6;flex:0 0 auto;font-size:8px}
+.hstrip .csep{color:#9AA6B5;flex:0 0 auto;font-size:8px;opacity:.6}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ink3);position:relative;flex:0 0 auto}
 .dot.live{background:var(--acc);animation:pulse 2.4s infinite}
 .dot.pre{background:var(--ink3)} .dot.post{background:var(--flat)} .dot.day{background:var(--ink3)}
@@ -203,7 +178,7 @@ a{color:inherit;text-decoration:none}
 .spin{animation:rot .8s linear infinite}
 @keyframes rot{to{transform:rotate(360deg)}}
 .err{display:none;margin:10px 0 0;padding:10px 12px;border-radius:var(--rbtn);background:var(--accsoft);color:var(--acc);
-  font-size:12px;border:1px solid var(--accbd)}
+  font-size:12px;border:1px solid var(--acc2)}
 .err.show{display:block}
 
 /* ==========================================================================
@@ -394,7 +369,7 @@ a{color:inherit;text-decoration:none}
 .hsym b{font-size:14px;font-weight:800;letter-spacing:-0.02em}
 .tag{font-size:9px;font-weight:700;letter-spacing:.02em;padding:1px 5px;border-radius:4px;
   border:1px solid var(--line);color:var(--ink3);white-space:nowrap}
-.tag.lev{color:var(--acc);border-color:var(--accbd);background:var(--accsoft)}
+.tag.lev{color:var(--acc);border-color:var(--acc2);background:var(--accsoft)}
 .hname{font-size:10.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
 .hpos{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;font-family:var(--mono);
   font-size:11px;color:var(--ink2);margin-top:5px;letter-spacing:-0.03em}
@@ -421,7 +396,7 @@ a{color:inherit;text-decoration:none}
 .hbe b{font-family:var(--mono);font-weight:700}
 .hbe .l2{color:var(--acc)}
 /* 실적발표일 D-day 배지 */
-.tag.earn{color:var(--acc);border-color:var(--accbd);background:var(--accsoft);font-weight:800;font-size:9px}
+.tag.earn{color:var(--acc);border-color:var(--acc2);background:var(--accsoft);font-weight:800;font-size:9px}
 /* 물·불타기 시뮬레이터 */
 .avgbox{margin-top:8px;border:1px solid var(--line);border-radius:var(--r2);background:var(--card);padding:8px 10px 9px;box-shadow:var(--shadow)}
 .avg-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -466,7 +441,7 @@ a{color:inherit;text-decoration:none}
 
 /* 검색 */
 .add-tog{font-size:11px;font-weight:800;padding:4px 10px;border-radius:var(--rpill);
-  background:var(--accsoft);color:var(--acc);border:1px solid var(--accbd);white-space:nowrap;flex:0 0 auto}
+  background:var(--accsoft);color:var(--acc);border:1px solid var(--acc2);white-space:nowrap;flex:0 0 auto}
 .add-tog.on{background:var(--card2);color:var(--ink2);border-color:var(--line)}
 .search{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:11px;margin:0 0 10px;
   box-shadow:var(--shadow)}
@@ -483,7 +458,7 @@ a{color:inherit;text-decoration:none}
 .sr .s1{flex:1;min-width:0}
 .sr .sym{font-family:var(--mono);font-weight:700;font-size:12.5px}
 .sr .nm{font-size:10.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sr .add{font-size:11px;font-weight:700;color:var(--acc);border:1px solid var(--accbd);
+.sr .add{font-size:11px;font-weight:700;color:var(--acc);border:1px solid var(--acc2);
   border-radius:6px;padding:3px 8px;background:var(--accsoft);flex:0 0 auto}
 .snote{font-size:11px;color:var(--ink3);padding:9px 2px 2px}
 .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
@@ -518,7 +493,7 @@ a{color:inherit;text-decoration:none}
 .lg .val{font-family:var(--mono);font-size:9.5px;color:var(--ink3);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* ==========================================================================
-   2번 탭 — 목표·수익 계산기
+   2번 탭 — 1억 시나리오 계산기
    ========================================================================== */
 .calc{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 8px;
   box-shadow:var(--shadow)}
@@ -543,11 +518,11 @@ a{color:inherit;text-decoration:none}
 .crow .sub{font-size:10px;color:var(--ink3);text-align:right}
 .crow .pct{font-family:var(--mono);font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:6px;
   background:var(--card2);border:1px solid var(--line2);min-width:62px;text-align:center;flex:0 0 auto}
-.crow .pct.hot{background:var(--accsoft);border-color:var(--accbd);color:var(--acc)}
+.crow .pct.hot{background:var(--accsoft);border-color:var(--acc2);color:var(--acc)}
 .calc-foot{font-size:10px;color:var(--ink3);padding:9px 0 6px;border-top:1px solid var(--line2);margin-top:4px;line-height:1.5}
 
 /* 2배 연동 블록 */
-.levbox{margin-top:11px;padding:12px;border:1px solid var(--accbd);border-radius:var(--rbtn);background:var(--accsoft)}
+.levbox{margin-top:11px;padding:12px;border:1px solid var(--acc2);border-radius:var(--rbtn);background:var(--accsoft)}
 .levbox.off{border-color:var(--line);background:var(--card2)}
 .levbox .lh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:800;flex-wrap:wrap}
 .levbox .lh .tag{margin-left:4px}
@@ -603,7 +578,7 @@ a{color:inherit;text-decoration:none}
 .ch-tfs::-webkit-scrollbar{display:none}
 .ch-tfs button{font-size:10.5px;font-weight:700;letter-spacing:-.01em;padding:4px 9px;border-radius:var(--rpill);
   border:1px solid var(--line);background:var(--card2);color:var(--ink3);white-space:nowrap;flex:0 0 auto}
-.ch-tfs button.on{background:var(--solid-bg);border-color:var(--solid-bd);color:var(--solid-ink)}
+.ch-tfs button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .ch-tfs button:active{transform:scale(.97)}
 .ch-live{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:700;color:#16A34A;white-space:nowrap;flex:0 0 auto}
 .ch-live i{width:6px;height:6px;border-radius:50%;background:#16A34A;animation:chPulse 1.6s ease-in-out infinite}
@@ -615,13 +590,13 @@ a{color:inherit;text-decoration:none}
 .ch-subtfs button.on{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
 .chmodal .ch-subtfs button{font-size:11px;padding:4px 11px}
 .ch-exp{flex:0 0 auto;font-size:10.5px;font-weight:800;letter-spacing:-.01em;padding:4px 9px;border-radius:var(--rpill);
-  border:1px solid var(--accbd);background:var(--accsoft);color:var(--acc);white-space:nowrap}
+  border:1px solid var(--acc2);background:var(--accsoft);color:var(--acc);white-space:nowrap}
 .ch-exp:active{transform:scale(.97)}
 .ch-src{display:flex;align-items:baseline;gap:5px;margin-top:7px;min-width:0;flex-wrap:wrap}
 .ch-src b{font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:-.02em}
 .ch-src .chnm{font-size:9.5px;color:var(--ink3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;max-width:100%}
 .ch-src .chq{font-family:var(--mono);font-size:10px;font-weight:700;margin-left:auto;white-space:nowrap}
-.ch-src button{font-size:9px;font-weight:800;letter-spacing:-.01em;color:var(--acc);border:1px solid var(--accbd);
+.ch-src button{font-size:9px;font-weight:800;letter-spacing:-.01em;color:var(--acc);border:1px solid var(--acc2);
   background:var(--accsoft);border-radius:5px;padding:1px 5px;white-space:nowrap}
 .ch-head{display:flex;flex-direction:column;gap:2px;margin-top:5px;
   font-family:var(--mono);font-size:9px;color:var(--ink3);line-height:1.35;min-height:30px;letter-spacing:-.02em}
@@ -659,7 +634,7 @@ a{color:inherit;text-decoration:none}
 .ch-x .v{position:absolute;top:0;bottom:0;width:1px;background:var(--ink3);opacity:.65}
 .ch-x .h{position:absolute;left:0;right:0;height:1px;background:var(--ink3);opacity:.5}
 .ch-x .pt{position:absolute;right:0;transform:translateY(-50%);font-family:var(--mono);font-size:8px;
-  font-weight:700;background:var(--lab-bg);color:var(--lab-ink);border:1px solid var(--lab-bd);border-radius:3px;padding:0 3px;letter-spacing:-.03em}
+  font-weight:700;background:var(--ink);color:var(--bg);border-radius:3px;padding:0 3px;letter-spacing:-.03em}
 .ch-ctl{display:flex;align-items:center;gap:4px;margin-top:5px}
 .ch-ctl button{width:26px;height:22px;border:1px solid var(--line);border-radius:7px;background:var(--card2);
   font-size:12px;font-weight:800;color:var(--ink2);display:flex;align-items:center;justify-content:center}
@@ -694,14 +669,16 @@ body.chart-open{overflow:hidden}
 .chmodal .ch-rng{font-size:10px}
 .chmodal .ch-canvas{margin-top:8px}
 
-
+/* ==========================================================================
+   3번 탭 — 팬딩
+   ========================================================================== */
 .chn{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:11px;
   box-shadow:var(--shadow)}
 .chn-h{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .chn-h h3{margin:0;font-family:var(--font-head);font-size:16px;font-weight:800;letter-spacing:-0.02em}
 .chn-tag{font-size:10px;color:var(--ink3);margin-top:3px}
 .chn-cnt{font-family:var(--mono);font-size:10px;color:var(--ink3);margin-top:2px}
-.open-link{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--acc);border:1px solid var(--accbd);
+.open-link{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--acc);border:1px solid var(--acc2);
   border-radius:8px;padding:6px 9px;display:flex;align-items:center;gap:3px;background:var(--accsoft)}
 .sec-lbl{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;color:var(--ink3);
   letter-spacing:.08em;text-transform:uppercase;margin:14px 0 3px}
@@ -713,26 +690,26 @@ body.chart-open{overflow:hidden}
 .p-meta{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:10px;color:var(--ink3);flex-wrap:wrap}
 .p-meta .sep{opacity:.4}
 .lock{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:700;color:var(--acc);
-  background:var(--accsoft);border:1px solid var(--accbd);border-radius:4px;padding:1px 5px}
+  background:var(--accsoft);border:1px solid var(--acc2);border-radius:4px;padding:1px 5px}
 .mem{display:inline-flex;align-items:center;gap:3px;font-size:9.5px;font-weight:800;color:var(--acc);
-  background:var(--accsoft);border:1px solid var(--accbd);border-radius:4px;padding:1px 5px}
+  background:var(--accsoft);border:1px solid var(--acc2);border-radius:4px;padding:1px 5px}
 .psum{font-size:11.5px;color:var(--ink2);margin-top:6px;line-height:1.55;padding:9px 10px;
   background:var(--card2);border-left:2px solid var(--acc2);border-radius:0 8px 8px 0}
 .psum .pp{font-size:9.5px;font-weight:800;color:var(--acc);letter-spacing:.04em;margin-bottom:4px}
 .psum ul{margin:5px 0 0;padding-left:14px}
 .psum li{font-size:11px;line-height:1.5;margin:2px 0}
 .memline{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:10.5px;font-weight:700;color:var(--acc);
-  background:var(--accsoft);border:1px solid var(--accbd);border-radius:var(--r2);
+  background:var(--accsoft);border:1px solid var(--acc2);border-radius:var(--r2);
   padding:8px 10px;margin-bottom:10px;line-height:1.4}
 .memline span.s{font-weight:600;color:var(--ink2)}
 .kind{font-size:9.5px;font-weight:600;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--ink2)}
-.kind.free{color:var(--acc);border-color:var(--accbd)}
+.kind.free{color:var(--acc);border-color:var(--acc2)}
 .excerpt{font-size:11px;color:var(--ink2);margin-top:4px;line-height:1.45;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .fan-note{margin-top:6px;background:var(--card2);border:1px solid var(--line);border-radius:var(--r2);padding:13px}
 .fan-note p{margin:0 0 10px;font-size:11.5px;color:var(--ink2);line-height:1.55}
 .plink{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:700;
-  color:var(--acc);background:var(--accsoft);border:1px solid var(--accbd);border-radius:var(--rbtn);padding:11px}
+  color:var(--acc);background:var(--accsoft);border:1px solid var(--acc2);border-radius:var(--rbtn);padding:11px}
 .fan-direct{display:flex;justify-content:flex-end;gap:6px;margin:-2px 0 9px}
 /* 구독 탭 상단 — 제목 줄 안에 바로가기와 추가 버튼을 한 줄로 */
 .sechead .open-link{padding:4px 8px;font-size:10px;font-weight:700;border-radius:var(--rpill);
@@ -740,10 +717,38 @@ body.chart-open{overflow:hidden}
 .sechead .open-link:active{opacity:.7}
 .sechead .add-tog{margin-left:5px}
 .sechead .hint{flex:0 0 auto}
+/* 팬딩 안 채널 서브탭(가을바람 · 올랜도킴) · 공지
+   위쪽 팬딩·유튜브·X 세그먼트보다 한 단계 작은 칩으로 두어 층이 보이게 한다. */
+.subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.subtabs button{flex:0 1 auto;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:var(--rpill);
+  padding:7px 12px;min-height:34px;font-size:11.5px;font-weight:700;color:var(--ink3);display:flex;align-items:center;
+  justify-content:center;gap:5px;white-space:nowrap;overflow:hidden}
+.subtabs button span:first-child{overflow:hidden;text-overflow:ellipsis}
+.subtabs button.on{background:var(--segon);color:var(--segonink);border-color:var(--segon);font-weight:800;
+  box-shadow:0 1px 4px rgba(15,23,42,.14)}
+.subtabs button .n{font-family:var(--mono);font-size:9.5px;font-weight:600;opacity:.6}
+.subtabs button.on .n{opacity:.85}
+.subtabs button:active{transform:scale(.985)}
+.pinbar{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:9px 11px;
+  margin:12px 0 0;background:var(--card2);border:1px solid var(--line);border-radius:9px;
+  font-size:11px;font-weight:700;color:var(--ink2)}
+.pinbar.open{border-radius:9px 9px 0 0}
+.pinbar .cv{font-size:9.5px;color:var(--ink3);font-weight:600;flex:0 0 auto}
+.pinbar.open .cv{color:var(--acc)}
+.pinlist{border:1px solid var(--line);border-top:0;border-radius:0 0 9px 9px;padding:1px 11px 5px;background:var(--card)}
+.pinrow{display:flex;align-items:center;gap:6px;padding:7px 0;border-top:1px solid var(--line2);width:100%;
+  text-align:left;font-size:11.5px}
+.pinrow:first-child{border-top:0}
+.pinrow .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pinrow .d{font-family:var(--mono);font-size:9.5px;color:var(--ink3);flex:0 0 auto}
+.pinrow:active{opacity:.6}
 
-
-/* 3번 탭 상단 — 유튜브 · X (세그먼트 컨트롤)
-   회색 트랙 위에 선택된 탭만 짙은 차콜(다크에선 밝은 슬레이트)로 채워 한눈에 보이게 한다. */
+/* ==========================================================================
+   3번 탭 상단 — 팬딩 · 유튜브 · X (세그먼트 컨트롤)
+   회색 트랙 위에 선택된 탭만 짙은 차콜(다크에선 밝은 슬레이트)로 채워
+   한눈에 어느 탭이 켜져 있는지 보이게 한다. 팬딩 안 가을바람/올랜도킴 칩은
+   한 단계 작은 칩으로 두어 층이 겹치지 않게 한다.
+   ========================================================================== */
 .fanseg{display:flex;gap:4px;padding:4px;margin:4px 0 12px;background:var(--segtrack);
   border:1px solid var(--segline);border-radius:12px}
 .fanseg button{flex:1;min-width:0;position:relative;padding:9px 6px;font-size:13px;font-weight:700;
@@ -764,9 +769,9 @@ body.chart-open{overflow:hidden}
   justify-content:center;font-size:11px;line-height:1;color:var(--ink3);background:var(--card);
   border:1px solid var(--line)}
 .fchip .x:active{color:var(--up)}
-.fchip.on{background:var(--solid-bg);color:var(--solid-ink);border-color:var(--solid-bd)}
+.fchip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .fchip.on b{opacity:.7}
-.fchip.quick{background:var(--accsoft);border-color:var(--accbd);color:var(--acc);padding:4px 10px}
+.fchip.quick{background:var(--accsoft);border-color:var(--acc2);color:var(--acc);padding:4px 10px}
 .fchip[data-xp],.fchip[data-ytfilter]{cursor:pointer}
 .fchips .qk{font-size:9.5px;font-weight:800;color:var(--ink3);letter-spacing:.06em;align-self:center;margin-right:2px}
 .yt-msg{font-size:11px;color:var(--ink3);padding:8px 2px 0;line-height:1.45}
@@ -781,13 +786,13 @@ body.chart-open{overflow:hidden}
 .sac .srow:active,.sac .srow.on{background:var(--accsoft)}
 .sac .sic{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;
   justify-content:center;font-size:10px;font-weight:800;color:var(--acc);background:var(--accsoft);
-  border:1px solid var(--accbd)}
+  border:1px solid var(--acc2)}
 .sac .stx{flex:1;min-width:0}
 .sac .st,.sac .sh{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sac .st{font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.35;letter-spacing:-0.01em}
 .sac .sh{font-size:10.5px;color:var(--ink3);margin-top:2px;font-family:var(--mono)}
 .sac .sadd{flex:0 0 auto;font-size:10.5px;font-weight:800;color:var(--acc);background:var(--accsoft);
-  border:1px solid var(--accbd);border-radius:var(--rpill);padding:3px 9px}
+  border:1px solid var(--acc2);border-radius:var(--rpill);padding:3px 9px}
 .sac .srow.done .sadd{color:var(--ink3);border-color:var(--line);background:var(--card2)}
 .sac .sfoot{font-size:10px;color:var(--ink3);padding:7px 11px;border-top:1px solid var(--line2);
   background:var(--card2);line-height:1.4}
@@ -797,10 +802,7 @@ body.chart-open{overflow:hidden}
 .ytv{display:block;width:100%;min-width:0;text-align:left;background:var(--card);border:1px solid var(--line);
   border-radius:10px;overflow:hidden;margin-bottom:0;box-shadow:var(--shadow)}
 .ytv:active{opacity:.92}
-/* 썸네일 자체가 유튜브 링크(<a>) — 누르면 한 번에 영상으로 넘어간다 */
-.yt-th{display:block;position:relative;width:100%;aspect-ratio:16/9;background:var(--card2);overflow:hidden;
-  color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent;cursor:pointer}
-.yt-th:active{opacity:.9}
+.yt-th{position:relative;width:100%;aspect-ratio:16/9;background:var(--card2);overflow:hidden}
 .yt-th img{display:block;width:100%;height:100%;object-fit:cover}
 .yt-th .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   color:var(--ink3);font-size:18px}
@@ -810,13 +812,12 @@ body.chart-open{overflow:hidden}
 .yt-b{padding:6px 7px 8px}
 .yt-meta{display:flex;align-items:center;gap:3px;min-width:0;font-size:8.5px;color:var(--ink3);overflow:hidden}
 .yt-meta .bd{font-size:8px;font-weight:800;color:var(--acc);background:var(--accsoft);
-  border:1px solid var(--accbd);border-radius:4px;padding:0 3px;max-width:62px;overflow:hidden;
+  border:1px solid var(--acc2);border-radius:4px;padding:0 3px;max-width:62px;overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;min-width:0}
 .yt-meta .sep2,.yt-meta .vw,.yt-meta .exp{display:none}
 .yt-meta .ago{flex:0 0 auto;white-space:nowrap}
-.yt-t{display:block;margin-top:4px}
-.yt-tt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-  font-size:10.5px;font-weight:700;line-height:1.42;letter-spacing:-0.02em;word-break:keep-all}
+.yt-t{font-size:10.5px;font-weight:700;line-height:1.42;letter-spacing:-0.02em;margin-top:4px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
 .yt-d{display:none;font-size:11px;color:var(--ink2);line-height:1.48;margin-top:4px}
 .ytv.open{grid-column:1 / -1;border-radius:var(--r2)}
 .ytv.open .yt-play{right:7px;bottom:7px;width:26px;height:26px;font-size:9px;padding-left:2px}
@@ -825,42 +826,23 @@ body.chart-open{overflow:hidden}
 .ytv.open .yt-meta .bd{font-size:9.5px;padding:1px 5px;max-width:150px}
 .ytv.open .yt-meta .sep2,.ytv.open .yt-meta .vw,.ytv.open .yt-meta .exp{display:inline}
 .ytv.open .yt-meta .exp{margin-left:auto;font-size:9.5px;font-weight:700;color:var(--acc);flex:0 0 auto}
-.ytv.open .yt-t{max-height:none;overflow:visible;margin-top:6px}
-.ytv.open .yt-tt{display:block;-webkit-line-clamp:unset;overflow:visible;font-size:13.5px;line-height:1.44}
+.ytv.open .yt-t{font-size:13.5px;line-height:1.44;margin-top:6px;display:block;-webkit-line-clamp:unset;overflow:visible}
 .ytv.open .yt-d{display:block;white-space:pre-line}
-.yt-sum{margin:7px 0 6px;padding:8px 10px;border-radius:9px;background:var(--accsoft);border:1px solid var(--accbd)}
+.yt-sum{margin:7px 0 6px;padding:8px 10px;border-radius:9px;background:var(--accsoft);border:1px solid var(--acc2)}
 .yt-sum-h{font-size:10px;font-weight:800;color:var(--acc);margin-bottom:4px}
 .yt-sum p{margin:0;font-size:11.5px;line-height:1.48;color:var(--ink);font-weight:600}
 .yt-sum ul{margin:5px 0 0;padding-left:15px;font-size:11px;line-height:1.45;color:var(--ink2)}
 .yt-sum li+li{margin-top:2px}
 .yt-sbadge{font-size:9px;font-weight:800;color:var(--acc);background:var(--accsoft);border-radius:4px;padding:1px 5px;flex:0 0 auto}
-/* 제목 아래 작은 액션 줄 — ✨ AI 요약 / 설명 ▾ */
-.yt-acts{display:flex;flex-wrap:wrap;gap:4px;margin-top:0;padding-top:4px;background:var(--card)}
-.yt-act{font-size:8.5px;font-weight:800;letter-spacing:-.02em;line-height:1.2;flex:0 0 auto;white-space:nowrap;
-  color:var(--acc);background:var(--accsoft);border:1px solid var(--accbd);border-radius:5px;padding:3px 5px}
-.yt-act:active{filter:brightness(.94)}
-.yt-act.ai{color:var(--ai-ink);border-color:var(--ai-bd);background:var(--ai-img);
-  box-shadow:var(--ai-shadow)}
-.yt-act.ai.busy{opacity:.6;box-shadow:none}
-.ytv.open .yt-acts{gap:6px;margin-top:0;padding-top:7px}
-.ytv.open .yt-act{font-size:10.5px;padding:5px 9px;border-radius:7px}
+/* 3열 카드에서는 썸네일의 ✨요약 배지로 충분 — 채널 이름 자리를 비켜준다 */
+.yt-meta .yt-sbadge{display:none}
+.yt-meta .bd{max-width:80px}
 .yt-th .yt-sbadge-th{position:absolute;left:4px;top:4px;font-size:8.5px;font-weight:800;color:#fff;background:rgba(17,24,39,.88);border-radius:4px;padding:1px 5px;backdrop-filter:blur(4px);line-height:1.3}
 .yt-foot{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;
   border-top:1px solid var(--line2);font-size:9.5px;color:var(--ink3)}
 .yt-foot .vid{font-family:var(--mono);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:text;-webkit-user-select:text}
-.yt-foot .cp{flex:0 0 auto;font-size:10px;font-weight:700;color:var(--acc);border:1px solid var(--accbd);
+.yt-foot .cp{flex:0 0 auto;font-size:10px;font-weight:700;color:var(--acc);border:1px solid var(--acc2);
   border-radius:6px;padding:3px 7px;background:var(--accsoft)}
-/* ✨ AI 요약 — 누를 때만 Gemini가 이 영상 하나를 읽고 요약한다 */
-.yt-aibar{display:flex;align-items:center;gap:8px;margin-top:7px}
-.yt-aibar .aibtn{flex:0 0 auto;font-size:11px;font-weight:800;color:var(--ai-ink);letter-spacing:-.02em;
-  border:0;border-radius:7px;padding:6px 11px;background:var(--ai-img);
-  box-shadow:inset 0 0 0 1px var(--ai-bd),var(--ai-shadow)}
-.yt-aibar .aibtn.busy{opacity:.62;box-shadow:none}
-.yt-aibar .aibtn:active{filter:brightness(.93)}
-.yt-aibar .ainote{font-size:9.5px;color:var(--ink3);line-height:1.3}
-.yt-sum.note{background:var(--card2);border-color:var(--line)}
-.yt-sum.loading p{color:var(--ink2);font-weight:600}
-.yt-sum .yt-meta2{font-size:9px;color:var(--ink3);margin-top:5px}
 .yt-more{display:block;width:100%;margin:2px 0 6px;padding:9px;border:1px dashed var(--line);
   border-radius:var(--rbtn);font-size:11.5px;font-weight:700;color:var(--ink2);background:var(--card)}
 .ytgrid{display:block}
@@ -876,7 +858,7 @@ body.chart-open{overflow:hidden}
 .fempty{text-align:center;border:1px dashed var(--line);border-radius:var(--r2);padding:22px 16px;background:var(--card)}
 .fempty .ic{width:40px;height:40px;border-radius:13px;margin:0 auto 10px;display:flex;align-items:center;
   justify-content:center;font-size:17px;font-weight:800;color:var(--acc);background:var(--accsoft);
-  border:1px solid var(--accbd)}
+  border:1px solid var(--acc2)}
 .fempty b{display:block;font-size:13px;font-weight:800;letter-spacing:-0.02em}
 .fempty p{margin:5px 0 0;font-size:11px;color:var(--ink3);line-height:1.5}
 .fempty .go{margin-top:12px;display:inline-flex;font-size:12px;font-weight:800;color:var(--accfg);
@@ -892,10 +874,10 @@ body.chart-open{overflow:hidden}
 .xp-h .hd{font-family:var(--mono);font-size:10px;flex:0 0 auto}
 .xp-h .when{font-family:var(--mono);font-size:9.5px;margin-left:auto;flex:0 0 auto}
 .xp-h .tk{font-family:var(--mono);font-size:9.5px;font-weight:800;letter-spacing:-0.02em;color:var(--acc);
-  background:var(--accsoft);border:1px solid var(--accbd);border-radius:5px;padding:1px 5px;flex:0 0 auto}
+  background:var(--accsoft);border:1px solid var(--acc2);border-radius:5px;padding:1px 5px;flex:0 0 auto}
 .xp-f .src{font-family:var(--mono);font-size:8.5px;font-weight:800;letter-spacing:.02em;color:var(--ink2);
   border:1px solid var(--line);border-radius:4px;padding:1px 4px}
-.xp-f .src.st{color:var(--acc);border-color:var(--accbd);background:var(--accsoft)}
+.xp-f .src.st{color:var(--acc);border-color:var(--acc2);background:var(--accsoft)}
 .xp-f .sent{font-size:9px;font-weight:800;border-radius:4px;padding:1px 4px;border:1px solid transparent}
 .xp-f .sent.bull{color:var(--up);background:var(--upsoft);border-color:var(--upb)}
 .xp-f .sent.bear{color:var(--down);background:var(--downsoft);border-color:var(--downb)}
@@ -907,7 +889,7 @@ body.chart-open{overflow:hidden}
 .xp-f{display:flex;align-items:center;gap:10px;margin-top:8px;font-family:var(--mono);
   font-size:9.5px;color:var(--ink3);flex-wrap:wrap}
 .xp-f .more,.xp-f .cp{margin-left:auto;font-family:var(--sans);font-size:10.5px;font-weight:700;color:var(--acc)}
-.xp-f .cp{border:1px solid var(--accbd);border-radius:6px;padding:2px 7px;background:var(--accsoft)}
+.xp-f .cp{border:1px solid var(--acc2);border-radius:6px;padding:2px 7px;background:var(--accsoft)}
 .xp-f .more + .cp{margin-left:0}
 .xp-f:active{opacity:.8}
 
@@ -921,7 +903,7 @@ body.chart-open{overflow:hidden}
   scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .njump::-webkit-scrollbar{display:none}
 .njump a{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--acc);background:var(--accsoft);
-  border:1px solid var(--accbd);border-radius:var(--rpill);padding:6px 11px;white-space:nowrap}
+  border:1px solid var(--acc2);border-radius:var(--rpill);padding:6px 11px;white-space:nowrap}
 .njump a:active{opacity:.6}
 .nchips{display:flex;align-items:center;gap:6px;margin:8px 0 2px}
 .nchips .nscroll{display:flex;gap:5px;overflow-x:auto;flex:1;min-width:0;padding-bottom:3px;
@@ -930,8 +912,8 @@ body.chart-open{overflow:hidden}
 .nchips button{flex:0 0 auto;font-size:11px;font-weight:700;color:var(--ink2);background:var(--card);
   border:1px solid var(--line);border-radius:var(--rpill);padding:5px 11px;white-space:nowrap}
 .nchips button b{font-family:var(--mono);font-size:9px;font-weight:700;color:var(--ink3);margin-left:4px}
-.nchips button.on{color:var(--solid-ink);background:var(--solid-bg);border-color:var(--solid-bd)}
-.nchips button.on b{color:var(--solid-ink);opacity:.7}
+.nchips button.on{color:var(--accfg);background:var(--acc);border-color:var(--acc)}
+.nchips button.on b{color:var(--accfg);opacity:.72}
 .nchips button.nrefresh{color:var(--ink3);border-style:dashed;padding:5px 9px}
 .nchips button:active{opacity:.65}
 .nstale{font-size:10.5px;color:var(--ink3);margin:6px 0 0;line-height:1.5}
@@ -941,7 +923,7 @@ body.chart-open{overflow:hidden}
 .nitem .nm{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:9.5px;color:var(--ink3)}
 .nitem .bd{font-size:9.5px;font-weight:800;color:var(--ink2);white-space:nowrap;letter-spacing:-0.01em}
 .nitem .ncat{font-size:9px;font-weight:800;border-radius:4px;padding:1px 5px;white-space:nowrap;
-  color:var(--acc);border:1px solid var(--accbd);background:var(--accsoft)}
+  color:var(--acc);border:1px solid var(--acc2);background:var(--accsoft)}
 .nitem .nago{margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--ink3);white-space:nowrap}
 .nitem .tt{font-family:'Hahmlet',var(--sans);font-size:14.5px;font-weight:600;line-height:1.44;
   margin-top:6px;letter-spacing:-0.02em;word-break:keep-all;
@@ -1140,8 +1122,6 @@ body.chart-open{overflow:hidden}
 
 @media (max-width:370px){
   .ledger .big{font-size:28px}
-  .tabs button{font-size:9.5px}
-  .tabs svg{width:18px;height:18px}
 }
 /* ==========================================================================
    1번 탭 한 화면 압축 — 헤더·지수판만 좀게 (2~4번 탭은 그대로)
@@ -1276,28 +1256,6 @@ body.chart-open{overflow:hidden}
 #panel-idx .macro .mv{display:flex;align-items:baseline;gap:4px;white-space:nowrap;min-width:0}
 #panel-idx .macro .mv b{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:var(--num-ls);line-height:1.15}
 #panel-idx .macro .mv span{font-family:var(--mono);font-size:8.5px;flex:0 0 auto}
-.fanseg.two button{font-size:13.5px}
-.fannote-top{margin:0 0 12px;font-size:10.5px;color:var(--ink3);line-height:1.55;word-break:keep-all}
-/* 푸터 — 면책·저작권· 저장 위치 안내 */
-.sitefoot{margin:16px 0 4px;padding:14px 2px 2px;border-top:1px solid var(--line);color:var(--ink3)}
-.sitefoot p{margin:0 0 5px;font-size:10px;line-height:1.62;word-break:keep-all}
-.sitefoot .sf-main{font-size:10.8px;color:var(--ink2);font-weight:500}
-.sitefoot b{font-weight:800;color:var(--ink2)}
-.sitefoot .sf-sub{color:var(--ink3)}
-/* 원문 열기 — 카드·기사에서 바깥 페이지로 */
-.nitem{color:inherit;text-decoration:none}
-.nitem:active{opacity:.72}
-.nitem .tt{margin-top:2px}
-.nitem .nx{font-size:10px;font-weight:700;color:var(--acc);margin-left:5px;white-space:nowrap}
-.ext-a{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:800;color:var(--acc);
-  text-decoration:none;border:1px solid var(--accsoft);background:var(--accsoft);border-radius:var(--rpill);
-  padding:4px 9px;line-height:1.2;white-space:nowrap}
-.ext-a:active{opacity:.7}
-.yt-foot .ext-a{padding:3px 8px;font-size:10px}
-.ext-mini{font-size:8.5px;font-weight:800;color:#fff;background:rgba(20,26,36,.62);border-radius:4px;
-  padding:2px 6px;line-height:1.3;text-decoration:none;white-space:nowrap;backdrop-filter:blur(4px)}
-.ext-mini:active{opacity:.65}
-.yt-th .ext-mini.th{position:absolute;right:4px;top:4px;z-index:2}
 
 /* ==========================================================================
    첫 진입 화면 (C안 다크 스플래시 + 실제 장투 개미 모션)
@@ -1506,14 +1464,14 @@ body.chart-open{overflow:hidden}
             <div class="track"><div class="fill" id="fill" style="width:0%"></div>
               <div class="ticks"><i></i><i></i><i></i><i></i><i></i></div></div>
             <div class="gauge-foot"><span id="progTxt">0.0%</span></div>
-            <div class="gauge-goal"><span>0</span><span id="goalTxt">목표 미설정</span></div>
+            <div class="gauge-goal"><span>0</span><span id="goalTxt">₩100,000,000</span></div>
           </div>
         </div>
 
         <div class="calc" id="calcBox" hidden style="margin-top:8px">
           <div class="calc-h">
             <h3 data-c="calcTitle">목표 달성까지 얼마나 오를까?</h3>
-            <div class="target"><span data-c="calcTarget">목표</span><input id="targetInput" inputmode="numeric" placeholder="예: 100,000,000"><span data-c="won">원</span></div>
+            <div class="target"><span data-c="calcTarget">목표</span><input id="targetInput" inputmode="numeric" value="100,000,000"><span data-c="won">원</span></div>
           </div>
           <div id="calcRows"></div>
           <div class="calc-foot" id="calcFoot" data-c="calcFoot">정규장 종가 기준 · 다른 종목 가치는 그대로 두고 계산합니다.</div>
@@ -1530,6 +1488,33 @@ body.chart-open{overflow:hidden}
           <div class="sresults" id="sres"></div>
         </div>
         <div id="holdList"></div>
+        <details class="lt-tools" id="ltToolsBox" style="margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px">
+          <summary style="cursor:pointer;font-size:12.5px;font-weight:800;display:flex;justify-content:space-between;align-items:center;list-style:none">
+            <span>🧭 장기투자 도구함 · 복리 시뮬레이터 · 데이터 백업</span>
+            <span style="font-size:11px;color:var(--ink3);font-weight:600">열기/접기 ▾</span>
+          </summary>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <b style="font-size:12px">📈 복리 수익률 시뮬레이터</b>
+              <button type="button" id="openPrincipleBtn" style="border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:8px;padding:4px 9px;font-size:11px;font-weight:700;cursor:pointer">🧭 투자 원칙 체크</button>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px">
+              <label style="font-size:10.5px;color:var(--ink3)">월 적립(만원)<input id="simMonthly" type="number" inputmode="numeric" value="100" style="width:100%;margin-top:3px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:12px"></label>
+              <label style="font-size:10.5px;color:var(--ink3)">연 수익률(%)<input id="simRate" type="number" inputmode="decimal" value="12" style="width:100%;margin-top:3px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:12px"></label>
+              <label style="font-size:10.5px;color:var(--ink3)">투자 기간(년)<input id="simYears" type="number" inputmode="numeric" value="10" style="width:100%;margin-top:3px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-family:var(--mono);font-size:12px"></label>
+            </div>
+            <div id="simCompResult" style="background:var(--card2);border-radius:9px;padding:9px 11px;font-size:12px;line-height:1.5"></div>
+            <div style="font-size:10px;color:var(--ink3);margin-top:4px">※ 과거 데이터 기반 시뮬레이션이며 실제 수익을 보장하지 않습니다.</div>
+            <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <span style="font-size:11.5px;font-weight:700">💾 내 종목 · 메모 · 모의작전 백업</span>
+              <div style="display:flex;gap:6px">
+                <button type="button" id="backupExportBtn" style="border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer">내보내기(JSON)</button>
+                <button type="button" id="backupImportBtn" style="border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:8px;padding:5px 10px;font-size:11px;font-weight:700;cursor:pointer">불러오기</button>
+                <input type="file" id="backupFileIn" accept=".json,application/json" hidden>
+              </div>
+            </div>
+          </div>
+        </details>
         <div class="card-meta-bar" id="realMetaBar">
           <span>출처 <b class="src">실전 계좌 · 23시간 실시간</b></span>
           <span><b class="st" id="realMetaState">23h 거래중</b> <span id="realMetaAt">--:--:--</span></span>
@@ -1555,19 +1540,34 @@ body.chart-open{overflow:hidden}
       <div style="height:10px"></div>
     </section>
 
-    <!-- 3. 구독 — 유튜브 · X -->
+    <!-- 3. 구독 — 팬딩 · 유튜브 · X -->
     <section id="panel-fan" hidden>
-      <div class="fanseg two" id="fanTopTabs" role="tablist" aria-label="구독 종류">
-        <button type="button" role="tab" id="fanTab-yt" data-ftab="yt" class="on" aria-selected="true">유튜브</button>
-        <button type="button" role="tab" id="fanTab-x" data-ftab="x" aria-selected="false">X</button>
+      <div class="fanseg" id="fanTopTabs" role="tablist" aria-label="구독 종류">
+        <button type="button" role="tab" id="fanTab-fanding" data-ftab="fanding" class="on">팬딩</button>
+        <button type="button" role="tab" id="fanTab-yt" data-ftab="yt">유튜브</button>
+        <button type="button" role="tab" id="fanTab-x" data-ftab="x">X</button>
       </div>
-      <p class="fannote-top" hidden>유튜브·X 공개 피드를 모아 보여드려요. 등록한 채널·계정은 이 브라우저에만 저장되고, 영상과 글은 원문으로 바로 열 수 있어요.</p>
+
+      <div id="fanPane-fanding">
+      <div class="sechead"><h2 data-c="fanTitle">가을바람 · 올랜도킴 구독</h2><div class="rule"></div><span class="hint" id="fanAsOf"></span></div>
+      <div class="subtabs" id="fanTabs"></div>
+      <div class="fan-direct">
+        <a class="open-link" id="openShawn" href="https://fanding.kr/@shawnkwon/" data-c="fanOpenShawn">가을바람 보러가기 ↗</a>
+        <a class="open-link" id="openOrlando" href="https://fanding.kr/@orlandokim/" data-c="fanOpenOrlando" hidden>올랜도킴 보러가기 ↗</a>
+      </div>
+      <div id="fanList"><div class="empty">불러오는 중…</div></div>
+      <div class="fan-note">
+        <p id="fanNote">팬딩에 공개된 글 제목과 날짜만 보여드려요. 본문은 구독자만 볼 수 있어요. 구독 계정을 연결하면 이 화면에서 요약까지 함께 볼 수 있어요.</p>
+        <a class="plink" href="prompt:팬딩 계정 로그인 연결해서 가을바람·올랜도킴 구독 글도 연동해 줘" data-c="plink">구독 계정 다시 연동하기</a>
+      </div>
+      <div style="height:10px"></div>
+      </div>
 
       <div id="fanPane-yt" hidden>
         <div class="sechead"><h2 data-c="ytTitle">유튜브 구독</h2><div class="rule"></div><span class="hint" id="ytCount"></span><a class="open-link" id="ytOpen" href="https://www.youtube.com" target="_blank" rel="noopener" data-c="ytOpen">유튜브 앱 열기 ↗</a><button type="button" class="add-tog" id="ytToggleBtn" data-ytoggle="1">+ 채널 추가</button></div>
         <div class="search" id="ytAddBox" hidden>
           <div class="sbox">
-            <input id="ytQ" placeholder="채널 이름·@핸들 (예: 삼프로TV)" data-cp="ytPh" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <input id="ytQ" placeholder="채널 이름·@핸들 (예: 가을바람)" data-cp="ytPh" autocomplete="off" autocapitalize="off" spellcheck="false">
             <button type="button" id="ytAddBtn" data-c="addBtn">추가</button>
           </div>
           <div class="sac" id="ytSug" role="listbox" aria-label="유튜브 채널 후보" hidden></div>
@@ -1621,12 +1621,6 @@ body.chart-open{overflow:hidden}
       <div style="height:14px"></div>
     </section>
   </main>
-
-  <footer class="sitefoot">
-    <p class="sf-main">본 서비스는 정보 조회 및 투자 계산 <b>보조 도구</b>이며, 투자 자문·매매 권유가 아닙니다. 모든 투자 판단과 책임은 이용자 본인에게 있으며, 시세·뉴스 데이터의 저작권은 각 제공처에 있습니다.</p>
-    <p class="sf-sub">시세·지수 Yahoo Finance · 시장 심리 CNN Business · 뉴스 구글 뉴스·네이버 및 각 언론사 · 영상 YouTube · 글 X</p>
-    <p class="sf-sub">보유 종목·평단·목표 금액은 서버로 보내지 않고 이 브라우저(localStorage)에만 저장됩니다. 서버는 시세·뉴스 조회만 대신합니다.</p>
-  </footer>
 </div>
 
 <div class="chmodal" id="chartModal" role="dialog" aria-modal="true" aria-label="종목 차트 크게 보기" hidden>
@@ -1670,7 +1664,11 @@ var IDX = D.indices || [
   {sym:'^RUT',name:'러셀 2000',sub:'소형주'},{sym:'^SOX',name:'필반도체',sub:'반도체 30'},
   {sym:'^VIX',name:'VIX',sub:'공포지수'}
 ];
-var POP = D.popular || ['NVDA','TSLA','AAPL','MSFT','META','AMZN','GOOGL','PLTR','AMD','AVGO','IONQ','QQQ','SPY'];
+var CHN = D.channels || [
+  {handle:'shawnkwon',name:'가을바람의 경제적 자유 연구소',short:'가을바람',tag:'양자·IonQ · 장기투자',url:'https://fanding.kr/@shawnkwon/'},
+  {handle:'orlandokim',name:'올랜도킴',short:'올랜도킴',tag:'미국주식 캠퍼스',url:'https://fanding.kr/@orlandokim/'}
+];
+var POP = D.popular || ['IONQ','IONX','NVDA','TSLA','AAPL','MSFT','META','PLTR'];
 var OIL = D.oil || [
   {sym:'CL=F',name:'WTI 유가',short:'WTI',sub:'서부 텍사스 중질유'},
   {sym:'BZ=F',name:'브렌트유',short:'브렌트',sub:'북해산'}
@@ -1680,17 +1678,18 @@ var MAC = D.macro || [
   {sym:'^TNX',name:'미 10년 금리',short:'US10Y',unit:'pct'},
   {sym:'BTC-USD',name:'비트코인',short:'BTC',unit:'usd'}
 ];
-var DEF_TARGET = 0;   // 첫 방문자는 목표 금액을 직접 정한다 (0 = 아직 안 정함)
-var X_TK_DEFAULT = [];   // 구독 → X 탭의 기본 $티커 (공개 웹앱은 비워 둔다 — 사용자가 넣을 때만)
+var SEED = (D.defaults && D.defaults.seed) || ['IONQ','IONX'];
+var DEF_TARGET = (D.defaults && D.defaults.target) || 100000000;
+var X_TK_DEFAULT = ['IONQ'];   // 구독 → X 탭 기본 $티커 — 앱을 처음 열면 IONQ 피드가 바로 보인다
 
 var S = { quotes:{}, session:null, fx:null, asOf:null, auto:true, tab:'idx', skin:'fintech',
-          pos:{}, order:[], target:0, loading:false, err:null,
+          pos:{}, order:[], target:100000000, fanding:null, loading:false, err:null,
           fetchedAt:0, nextOpenIn:null, pendingDelete:null,
-          news:null, newsAt:0, fg:null, fearGauge:null, fearGaugeAt:0, fearGaugeLoading:false,
+          news:null, newsAt:0, fanCh:'', pinOpen:false, fg:null,
           cal:null, calAt:0, calOpen:false, earn:{}, earnKey:'', earnAt:0, avg:{},
-          fanKind:'yt',
+          fanKind:'fanding',
           yt:{ list:[], items:[], channels:[], errors:[], at:0, loading:false, err:'', open:'',
-               ai:{}, filter:'all', limit:24, addOpen:false, busy:false, msg:'', msgErr:false,
+               filter:'all', limit:24, addOpen:false, busy:false, msg:'', msgErr:false,
                sug:[], sugOpen:false, sugQ:'', sugLoading:false, sugIdx:-1, sugT:0, sugErr:'' },
           x:{ list:[], tickers:[], items:[], accounts:[], at:0, loading:false, err:'', open:'',
               filter:'all', addOpen:false, busy:false, msg:'', msgErr:false,
@@ -1755,12 +1754,14 @@ var COPY = {
     calcTitle:'목표 달성까지 얼마나 오를까?', calcTarget:'목표', won:'원',
     calcFoot:'23시간 실시간 시세 기준이에요. 다른 종목 가치는 그대로 두고 계산했어요.',
     rowTotal:'내 자산 전체', rowTotalSub:'목표까지 남은 금액', rowDone:'목표를 넘었어요',
-    rowAll:'보유 종목이 다 같이 오를 때',
+    rowIonq:'IONQ만 혼자 오를 때', rowIonx:'IONX만 혼자 오를 때', rowAll:'보유 종목이 다 같이 오를 때',
     rowTagSolo:'단독', rowTagAll:'동반', needNone:'수량 없음', priceNone:'시세 없음', lev2x:'2배', levMult:'{n}배',
-    levHead:'목표 역산',
+    levTitle:'IONQ + IONX 함께 오를 때', levTag:'2배 연동', levHead:'목표 역산',
+    levNoQty:'IONQ·IONX 수량을 입력하면 2배 연동 목표가가 여기에 나와요.',
     levDone:'이미 목표를 넘었어요. 추가 상승 없이 달성 상태예요.',
     levErr:'환율·시세가 없어 계산하지 못했어요.',
     levWarn:'기타 종목은 현재가로 고정했어요. 레버리지·인버스는 일일 리밸런싱·복리(변동성 끌림) 때문에 장기·횡보 구간에서는 단순 배수와 차이가 날 수 있어요.',
+    levMissIonx:'IONX 수량이 없어 IONQ 단독 계산과 같아요.', levMissIonq:'IONQ 수량이 없어 기초자산 상승률만 IONX에 적용했어요.',
     /* 레버리지·인버스 자동 연동 */
     levOne:'1배', levInv:'인버스 -{n}배',
     grpTitle:'{b} 그룹 목표 역산', grpRise:'{b}가 +{r}% 상승하면 목표 달성',
@@ -1781,16 +1782,26 @@ var COPY = {
     beLev:'{sym}가 +{n}% 오르면 평단이에요', beLevComp:'일간복리 +{c}%',
     fieldAvg:'평단가 ($)', fieldQty:'보유 수량 (주)', btnSave:'저장', btnDel:'삭제', btnClose:'닫기',
     posMeta:'{q}주 · 평단가 ${a}', qtyNone:'수량 미입력', valNoQty:'수량 0', valNoPrice:'시세 없음', extLabel:'시간외',
+    fanTitle:'가을바람 · 올랜도킴 구독', fanOpenShawn:'가을바람 보러가기 ↗', fanOpenOrlando:'올랜도킴 보러가기 ↗',
     ytTitle:'유튜브 구독', ytOpen:'유튜브 앱 열기 ↗', ytPh:'채널 이름·@핸들 (예: 오선의 미증시 라이브)',
     xTitle:'X 구독', xOpen:'X 열기 ↗', xPh:'계정 이름·@핸들·$티커 (예: $IONQ, 로켓슬라)', addBtn:'추가',
+    fanNotePublic:'팬딩에 공개된 글 제목과 날짜만 보여드려요. 본문은 구독자만 볼 수 있어요. 구독 계정을 연결하면 이 화면에서 요약까지 함께 볼 수 있어요.',
+    fanNoteMember:'팬딩 구독 계정으로 모은 전용 글 요약을 보여드려요. 전문과 오디오는 글을 눌러 팬딩에서 확인하세요.',
+    psumOk:'구독 요약이 도착했어요', psumPending:'아직 요약 전이에요 · 팬딩에서 바로 들을 수 있어요', psumHead:'구독 요약',
+    memOk:'✅ 멤버십 구독 확인', memLinked:'✅ 멤버십 연동됨', memOpen:'🔓 멤버십 열람 가능', memLock:'🔒 구독자 전용', freeBadge:'공개',
+    fanFail:'팬딩 정보를 가져오지 못했어요. 잠시 뒤 다시 시도해 주세요.',
+    plink:'구독 계정 다시 연동하기',
     newsTitle:'미장 뉴스', newsSub:'국내 주요 언론 · 실시간 한국어',
-    newsJumpNaver:'네이버 해외증시 뉴스 ↗', newsJumpMk:'매일경제 마켓 ↗', newsJumpEinfomax:'연합인포맥스 ↗', newsOrig:'원문 ↗',
+    newsJumpNaver:'네이버 해외증시 뉴스 ↗', newsJumpMk:'매일경제 마켓 ↗', newsJumpEinfomax:'연합인포맥스 ↗',
     newsRefresh:'새로고침', newsStale:'지금 언론사 응답이 좋지 않아 마지막으로 받은 기사를 보여드려요.',
     srcOk:'정상 수집', srcBlocked:'잠김', srcErr:'오류', srcOpen:'열기 ↗',
     newsEmpty:'지금 보여드릴 뉴스가 없어요.',
-    newsNote:'국내 언론이 한국어로 전하는 미국 증시 기사입니다. 카드를 누르면 기사 원문이 새 탭에서 열리고, 기사 전문·저작권은 각 언론사에 있습니다.',
+    newsNote:'국내 언론이 한국어로 전하는 미국 증시 기사입니다. 카드는 제목·요약만 보여주고, 기사 전문은 위 바로가기(네이버 해외증시·매일경제 마켓)에서 볼 수 있어요.',
     errMarket:'시세를 못 가져왔어요. 잠시 뒤 새로고침 해 주세요.', errNews:'뉴스를 가져오지 못했어요. 잠시 뒤 새로고침 해 주세요.',
     rowAllSub:'모든 종목이 같은 비율로 오를 때', holdNow:'현재 ${p} · {q}주', avgShort:'평단', otherLabel:'기타',
+    psumPendingBody:'본문 요약은 아직 수집 전이에요. 글을 누르면 팬딩에서 전체 내용(오디오·VOD 포함)을 볼 수 있어요.',
+    memCount:'본문 {n}건 연동 · {at} 수집', chnCount:'전체 {n}개 글 · 최신 {m}개 표시', latestPosts:'최신 글',
+    fanNoPosts:'최신 글을 못 가져왔어요. 채널에서 직접 확인해 주세요.', noticeDefault:'공지', pinOpen:'펼치기', pinClose:'접기',
     srcCount:'{n}건{t}', srcTotal:'전체',
     tab1:'지수', tab2:'내 종목', tab3:'구독', tab4:'미장 뉴스'
   }
@@ -1818,7 +1829,14 @@ function loadState(){
   var aut = LS.get('auto'); S.auto = aut===null ? true : aut==='1';
   S.order = [];
   try { var o = JSON.parse(LS.get('order')||'[]'); if(Array.isArray(o)) S.order = o.filter(function(x){ return typeof x==='string'; }); } catch(e){}
-  S.pos = {};   // 첫 방문자는 빈 포트폴리오에서 시작한다(종목은 각자 추가)
+  S.pos = {};
+  (function seed(){
+    if(LS.get('seeded')==='1') return;
+    SEED.forEach(function(sym){
+      if(!LS.get('pos.'+sym)) LS.set('pos.'+sym, JSON.stringify({q:0,a:0}));
+    });
+    LS.set('seeded','1');
+  })();
   // 저장된 종목 키를 모두 훑는다
   var found = [];
   try {
@@ -1838,8 +1856,9 @@ function loadState(){
   S.tab = LS.ssg('tab') || 'idx';
   S.newsCat = LS.ssg('newscat') || '전체';
   S.skin = 'fintech';
+  S.fanCh = LS.ssg('fanch') || (CHN[0] && CHN[0].handle) || 'shawnkwon';
   var fk = LS.ssg('fankind');
-  S.fanKind = (fk === 'x') ? 'x' : 'yt';
+  S.fanKind = (fk==='yt'||fk==='x') ? fk : 'fanding';
   // 구독 탭에 등록해 둔 유튜브 채널 · X 계정 (usv1.yt / usv1.x)
   try {
     var yl = JSON.parse(LS.get('yt')||'[]');
@@ -1851,7 +1870,7 @@ function loadState(){
     if(Array.isArray(xl)) S.x.list = xl.filter(function(c){ return c && typeof c.handle==='string' && c.handle; })
       .map(function(c){ return { handle:c.handle, name:String(c.name||'') }; });
   } catch(e){ S.x.list = []; }
-  // 구독 → X 탭의 $티커 (usv1.xtickers) — 없던 사용자는 기본값(웹앱은 빈 배열)으로 시작
+  // 구독 → X 탭의 $티커 (usv1.xtickers) — 없던 사용자는 기본값(미니앱은 IONQ)으로 시작
   try {
     var xt = JSON.parse(LS.get('xtickers')||'null');
     S.x.tickers = Array.isArray(xt)
@@ -1928,7 +1947,7 @@ function setErr(msg){
 
 /* ---------------------------------------------------------------- 시세 */
 function allSyms(){
-  var list = IDX.map(function(x){ return x.sym; }).concat(['KRW=X','NQ=F'])
+  var list = IDX.map(function(x){ return x.sym; }).concat(['KRW=X'])
     .concat(OIL.map(function(x){ return x.sym; }))
     .concat(MAC.map(function(x){ return x.sym; }));
   var uniq = [];
@@ -1959,7 +1978,9 @@ function fetchMarket(manual){
   var btn = document.getElementById('refreshBtn');
   if(manual) btn.classList.add('spin'); 
   setErr('');
-  var needSyms = (S.tab==='pos') ? posSyms() : allSyms();
+  var needSyms = (S.tab==='pos')
+    ? posSyms()
+    : (IDX.map(function(i){return i.sym;}).concat(OIL.map(function(o){return o.sym;})).concat(['NQ=F','KRW=X','^TNX','BTC-USD']).join(','));
   fetch('api/market?idx=0&syms=' + encodeURIComponent(needSyms))
     .then(function(r){ return r.json(); })
     .then(function(d2){
@@ -2936,6 +2957,55 @@ function openStockDetail(sym, label, rsi){
       var h = '';
       if(badgesHtml) h += '<div class="fund-row" style="margin-bottom:6px">'+badgesHtml+'</div>';
       if(summaryMsg) h += '<div style="font-size:12px;color:var(--ink2);background:var(--card2);border-left:3px solid var(--acc);padding:7px 10px;border-radius:6px;margin-bottom:10px">'+esc(summaryMsg)+'</div>';
+
+      var fgAll = S.fearGauge || {};
+      var techRow = (fgAll.holdings || []).concat(fgAll.sp500 || []).concat(fgAll.techs || []).find(function(x){ return x && x.sym === sym; }) || {};
+      var antIdx = fgAll.antmanIndex || {};
+      var paiRes = res && res.pai;
+      var lvInfo = levInfo(sym, S.quotes[sym] || {});
+      var isLev2 = lvInfo && Math.abs(lvInfo.mult || 1) >= 2;
+
+      h += '<div class="fund-tbox" style="margin-bottom:10px">'
+        + '<div style="font-size:12px;font-weight:800;margin-bottom:6px">🧭 기술적 위치 & 시장 심리 요약</div>'
+        + '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:11.5px">'
+          + '<div style="background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px"><div style="font-size:10px;color:var(--ink3)">RSI(14)</div><b>'+(techRow.rsi != null ? techRow.rsi : (rsi || '—'))+'</b></div>'
+          + '<div style="background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px"><div style="font-size:10px;color:var(--ink3)">200일선 괴리율</div><b style="color:'+(techRow.ma200Pct < 0 ? '#2563EB' : (techRow.ma200Pct > 0 ? '#DC2626' : 'var(--ink)'))+'">'+(techRow.ma200Pct != null ? ((techRow.ma200Pct>=0?'+':'')+nf1.format(techRow.ma200Pct)+'%') : '—')+'</b></div>'
+          + '<div style="background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px"><div style="font-size:10px;color:var(--ink3)">거래량 · 시장심리</div><b>'+(paiRes && paiRes.volRatio != null ? nf2.format(paiRes.volRatio)+'x' : '—')+' / '+(antIdx.score != null ? Math.round(antIdx.score)+'점' : '—')+'</b></div>'
+        + '</div>'
+      + '</div>';
+
+      if(hasAnnualEpsLoss || isLev2){
+        h += '<div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);border-radius:9px;padding:8px 10px;margin-bottom:10px;font-size:11.5px;color:#DC2626;line-height:1.45">'
+          + '<b>⚠️ 리스크 점검</b><br>'
+          + (hasAnnualEpsLoss ? '• 적자 기업: 비경상 회계이익으로 분기 EPS가 왜곡될 수 있어요.<br>' : '')
+          + (isLev2 ? '• ' + Math.abs(lvInfo.mult) + '배 레버리지: 일간 복리 효과(음의 복리)로 횡보·장기 보유 시 원금 손실 위험이 큽니다.' : '')
+        + '</div>';
+      }
+
+      var myPos = S.pos && S.pos[sym];
+      var th = getThesis(sym);
+      var holdDays = calcHoldDays(th.buyDate);
+      var myRetHtml = '';
+      if(myPos && myPos.q > 0 && myPos.a > 0 && curPx != null){
+        var rPct = ((curPx - myPos.a) / myPos.a) * 100;
+        myRetHtml = ' · 내 평단 <b>$'+nf2.format(myPos.a)+'</b> (<b style="color:'+(rPct>=0?'#DC2626':'#2563EB')+'">'+(rPct>=0?'+':'')+nf1.format(rPct)+'%</b>)';
+      }
+      h += '<div class="fund-tbox" style="margin-bottom:10px">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">'
+          + '<b style="font-size:12px">📝 내 보유 & 장기투자 원칙 메모</b>'
+          + '<span style="font-size:10.5px;color:var(--acc);font-weight:700">'+(holdDays != null ? '보유 D+'+holdDays+'일' : '매수일 미입력')+'</span>'
+        + '</div>'
+        + (myRetHtml ? '<div style="font-size:11.5px;margin-bottom:6px">보유 '+myPos.q+'주'+myRetHtml+'</div>' : '')
+        + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px">'
+          + '<input id="thBuyDate" type="date" value="'+esc(th.buyDate||'')+'" title="매수일" style="padding:5px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font-size:11px">'
+          + '<input id="thTargetPx" type="number" inputmode="decimal" value="'+esc(th.targetPx||'')+'" placeholder="목표가($)" style="padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font-size:11px">'
+          + '<input id="thPeriod" type="text" value="'+esc(th.targetPeriod||'')+'" placeholder="목표기간(예: 3년)" style="padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font-size:11px">'
+        + '</div>'
+        + '<div style="display:flex;gap:6px">'
+          + '<input id="thReason" type="text" value="'+esc(th.reason||'')+'" placeholder="매수 당시 핵심 이유 (예: 양자컴퓨팅 1위 장기 투자)" style="flex:1;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font-size:11.5px">'
+          + '<button type="button" id="thSaveBtn" style="border:none;background:var(--acc);color:#fff;border-radius:7px;padding:6px 11px;font-size:11.5px;font-weight:700;cursor:pointer">저장</button>'
+        + '</div>'
+      + '</div>';
       h += '<div class="fund-grid">'
         + '<div class="fund-box"><div class="k">매출 성장률 (YoY)</div><div class="v" style="color:'+(f.revGrowth>0?'#059669':(f.revGrowth<0?'#DC2626':'var(--ink)'))+'">'+revTxt+'</div></div>'
         + '<div class="fund-box"><div class="k">전분기 매출상승률 (QoQ)'+(ex.qoqPeriod?' · '+esc(ex.qoqPeriod):'')+'</div><div class="v" style="color:'+(ex.qoqRevGrowth>0?'#059669':(ex.qoqRevGrowth<0?'#DC2626':'var(--ink)'))+'">'+qoqTxt+'</div></div>'
@@ -3021,6 +3091,20 @@ function openStockDetail(sym, label, rsi){
           logSimEntry(sym, dispName || sym, curPx, rsi ? Number(rsi) : null);
           sBtn.className = 'pick-btn logged';
           sBtn.textContent = '✅ 모의 작전에 기록 완료!';
+        });
+      }
+      var thBtn = document.getElementById('thSaveBtn');
+      if(thBtn){
+        thBtn.addEventListener('click', function(){
+          saveThesis(sym, {
+            buyDate: (document.getElementById('thBuyDate')||{}).value || '',
+            targetPx: (document.getElementById('thTargetPx')||{}).value || '',
+            targetPeriod: (document.getElementById('thPeriod')||{}).value || '',
+            reason: (document.getElementById('thReason')||{}).value || ''
+          });
+          renderPositions();
+          thBtn.textContent = '저장됨 ✓';
+          setTimeout(function(){ if(thBtn) thBtn.textContent = '저장'; }, 1500);
         });
       }
     })
@@ -3159,7 +3243,62 @@ function liveQuote23(sym, fallbackPx){
   return { live: live, prev: prev, pct: pct, extOn: extOn, extEst: extEst };
 }
 
-function logSimEntry(sym, label, price, rsi, dd52){
+function getThesisMap(){
+  try {
+    var raw = localStorage.getItem('usv1.thesis');
+    var obj = raw ? JSON.parse(raw) : {};
+    return (obj && typeof obj === 'object') ? obj : {};
+  } catch(e){ return {}; }
+}
+function getThesis(sym){
+  var m = getThesisMap();
+  return m[sym] || {};
+}
+function saveThesis(sym, data){
+  var m = getThesisMap();
+  m[sym] = data || {};
+  try { localStorage.setItem('usv1.thesis', JSON.stringify(m)); } catch(e){}
+  showSimToast(sym + ' 장기투자 원칙 메모가 저장되었습니다.');
+}
+function calcHoldDays(buyDate){
+  if(!buyDate) return null;
+  var t = Date.parse(buyDate + 'T00:00:00');
+  if(!isFinite(t)) return null;
+  var diff = Math.floor((Date.now() - t) / 86400000);
+  return diff >= 0 ? diff : 0;
+}
+function openPrincipleCheck(onConfirm, titleTxt){
+  var old = document.getElementById('principleModalBg');
+  if(old) old.remove();
+  var bg = document.createElement('div');
+  bg.id = 'principleModalBg';
+  bg.className = 'fund-modal-bg';
+  bg.innerHTML = '<div class="fund-modal" style="max-width:400px">'
+    + '<div class="fund-mhead"><b style="font-size:15px">🧭 나의 투자 원칙 체크리스트</b><button type="button" class="fund-mclose" id="prClose">닫기</button></div>'
+    + '<div style="font-size:12px;color:var(--ink2);margin-bottom:10px">'+(titleTxt ? esc(titleTxt) : '매수·기록 전 아래 3가지 원칙을 잠깐 점검해 보세요!')+'</div>'
+    + '<label style="display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--card2);border-radius:8px;margin-bottom:6px;font-size:12.5px;cursor:pointer"><input type="checkbox" class="pr-chk" checked> ① 분할매수 원칙(한 번에 몰빵 금지)을 지켰나요?</label>'
+    + '<label style="display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--card2);border-radius:8px;margin-bottom:6px;font-size:12.5px;cursor:pointer"><input type="checkbox" class="pr-chk" checked> ② 200일선 위치 및 과매도 지표를 확인했나요?</label>'
+    + '<label style="display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--card2);border-radius:8px;margin-bottom:12px;font-size:12.5px;cursor:pointer"><input type="checkbox" class="pr-chk" checked> ③ 공포·흥분에 휩쓸린 뇌동매매가 아닌가요?</label>'
+    + '<div style="display:flex;gap:8px">'
+      + '<button type="button" id="prCancel" class="btn ghost" style="flex:1;padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-weight:700;cursor:pointer">취소</button>'
+      + '<button type="button" id="prOk" class="btn primary" style="flex:2;padding:10px;border-radius:9px;border:none;background:var(--acc);color:#fff;font-weight:700;cursor:pointer">원칙 확인 완료 · 진행</button>'
+    + '</div>'
+  + '</div>';
+  document.body.appendChild(bg);
+  bg.addEventListener('click', function(e){
+    if(e.target === bg || (e.target && (e.target.id === 'prClose' || e.target.id === 'prCancel'))) bg.remove();
+  });
+  document.getElementById('prOk').addEventListener('click', function(){
+    bg.remove();
+    if(typeof onConfirm === 'function') onConfirm();
+  });
+}
+
+function logSimEntry(sym, label, price, rsi, dd52, skipCheck){
+  if(!skipCheck){
+    openPrincipleCheck(function(){ logSimEntry(sym, label, price, rsi, dd52, true); }, sym + ' 모의진입 기록 전 원칙 점검');
+    return;
+  }
   var list = getSimOps();
   var now = new Date();
   var dtStr = (now.getMonth()+1)+'/' + now.getDate() + ' ' + ('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2);
@@ -3505,19 +3644,27 @@ function renderOversoldRadar(){
     var fd = S.fundamentals && S.fundamentals[t.sym];
     return !!(fd && fd.health === 'strong');
   }
-  var myPicks = (d.holdings || []).filter(function(t){ return t && !t.error && t.rsi != null && mineSet[t.sym] && passStrong(t); })
+  var myPicks = (d.holdings || []).filter(function(t){ return t && !t.error && t.rsi != null && mineSet[t.sym]; })
     .sort(function(a,b){ return a.rsi - b.rsi; });
+  var needHoldFetch = (S.order || []).some(function(s){
+    return !(d.holdings || []).some(function(t){ return t && t.sym === s; });
+  });
+  if(needHoldFetch && !S.fearGaugeLoading){
+    setTimeout(function(){ fetchFearGauge(false); }, 50);
+  }
 
   html += '<div class="sechead"><h2>💼 내 보유 종목</h2><div class="rule"></div><span class="hint">'+myPicks.length+'개 · RSI 낮은 순</span></div>';
   if(!myPicks.length){
-    html += '<div class="empty" style="padding:14px 12px;margin-bottom:10px">「실전 계좌」에 보유 종목을 추가하면 여기에서 과매도 여부를 따로 점검해 드려요.</div>';
+    html += '<div class="empty" style="padding:14px 12px;margin-bottom:10px">'
+      + ((S.order && S.order.length) ? '보유 종목(' + esc(S.order.join(', ')) + ') 과매도 지표를 불러오는 중입니다…' : '「실전 계좌」에 보유 종목을 추가하면 여기에서 과매도 여부를 따로 점검해 드려요.')
+      + '</div>';
   } else {
     html += '<div class="pick-list">';
     myPicks.forEach(function(t){ html += buildPickCard(t, true); });
     html += '</div>';
   }
 
-  // 미국주식 전체 종목 검색 & 관심 추가 섹션 (입력창은 포커스 유지를 위해 #radarSres만 부분 갱신)
+  // 미국주식 전체 종목 검색 & 관심 추가 섹션 (입력창은 포커스 유지를 위해 별도 DOM에 두거나 #radarSres만 부분 갱신)
   var watchSyms = getRadarWatch().filter(function(s){ return !mineSet[s]; });
   var watchMap = {};
   (d.holdings || []).concat(d.sp500 || []).forEach(function(t){
@@ -3687,13 +3834,11 @@ function renderPositions(soft){
   var pClamp = Math.max(0,Math.min(100,prog));
   document.getElementById('fill').style.width = pClamp.toFixed(1)+'%';
   var progEl = document.getElementById('progTxt');
-  progEl.textContent = S.target>0 ? nf1.format(prog)+'%' : '—';
+  progEl.textContent = nf1.format(prog)+'%';
   progEl.style.left = pClamp.toFixed(1)+'%';
   progEl.style.transform = 'translateX(-'+pClamp.toFixed(1)+'%)';
-  document.getElementById('goalTxt').textContent = S.target>0 ? wonKrw(S.target) : '목표 미설정';
-  document.getElementById('gapTxt').textContent = S.target>0
-    ? (gap>0 ? fmt(T('gapLeft'), {v:wonKrw(gap)}) : T('goalDone'))
-    : '목표액을 설정해 보세요';
+  document.getElementById('goalTxt').textContent = wonKrw(S.target);
+  document.getElementById('gapTxt').textContent = gap>0 ? fmt(T('gapLeft'), {v:wonKrw(gap)}) : T('goalDone');
   document.getElementById('posCount').textContent = S.order.length + T('posCount');
 
   renderCalc(t);
@@ -3708,11 +3853,6 @@ function calcRow(lbl, tag, need, sub, pc, hot){
 }
 function renderCalc(t){
   var rows = [];
-  if(!(S.target>0)){
-    document.getElementById('calcRows').innerHTML = calcRow('목표액을 정하면 계산이 시작돼요', '',
-      '목표 금액을 입력해 주세요', '예: 100,000,000', '—', false);
-    return;
-  }
   var gap = S.target - t.krw;
   var fx = t.fx || 0;
   var prog = S.target>0 ? (t.krw/S.target*100) : 0;
@@ -4151,6 +4291,11 @@ function renderHoldings(t, soft){
     var sub = hrightHTML(p);
     var badge = '<span class="tag lev'+(p.mult<0?' inv':(p.mult===1?' plain':''))+(p.levSrc==='user'?' user':'')+'">'
       + esc(levLabel(p.mult))+'</span>';
+    var th = getThesis(p.sym);
+    var hDays = calcHoldDays(th.buyDate);
+    var thBadge = '';
+    if(hDays != null) thBadge += '<span class="tag" style="background:rgba(37,99,235,.12);color:#2563EB">D+'+hDays+'</span>';
+    if(th.targetPx) thBadge += '<span class="tag" style="background:rgba(16,185,129,.12);color:#059669">목표 $'+esc(th.targetPx)+'</span>';
     return '<div class="hold" data-sym="'+esc(p.sym)+'" data-levdraft="'+p.mult+'">'
       + '<div class="hact-l" aria-hidden="true"><button type="button" class="hdel" data-hdel="'+esc(p.sym)+'" tabindex="-1">삭제</button></div>'
       + '<div class="hact-r" aria-hidden="true"><button type="button" class="hchart" data-hchart="'+esc(p.sym)+'" tabindex="-1">'
@@ -4164,6 +4309,7 @@ function renderHoldings(t, soft){
       + '<button class="hrow" data-edit="'+esc(p.sym)+'">'
         + '<div class="hleft">'+avHTML(p.sym, avDup[String(p.sym||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,2)], p.lev && p.lev.base)+'<div class="hcol"><div class="hsym"><b>'+esc(p.sym)+'</b>'
           + badge
+          + thBadge
           + earnBadge(p.sym)
           + '</div><div class="hname">'+esc(p.name)+'</div>'
           + '<div class="hpos">'+(p.q
@@ -4928,6 +5074,7 @@ function addSymbol(sym){
   if(!sym) return;
   if(!S.pos[sym]){ setPos(sym,0,0); S.order.push(sym); saveOrder(); }
   syncTickerToX(sym);
+  fetchFearGauge(false);
   document.getElementById('sres').classList.remove('show');
   document.getElementById('q').value = '';
   toggleAddBox(false);
@@ -4941,9 +5088,127 @@ function addSymbol(sym){
   renderPositions();
 }
 
-/* ---------------------------------------------------------------- 구독 상단탭 (유튜브 · X) */
+/* ---------------------------------------------------------------- 팬딩 */
+function fanBadge(p){
+  var out = [];
+  var hasSummary = !!(p.summary || (p.body && p.body.length) || ((p.keyPoints||p.keypoints||[]).length));
+  if(p.unlocked && hasSummary) out.push('<span class="mem">'+esc(T('memLinked'))+'</span>');
+  else if(p.unlocked) out.push('<span class="mem">'+esc(T('memOpen'))+'</span>');
+  else if(p.lock) out.push('<span class="lock">'+esc(T('memLock'))+'</span>');
+  if(p.lock===false && !p.unlocked) out.push('<span class="kind free">'+esc(T('freeBadge'))+'</span>');
+  if(p.kind && !(p.kind==='글' && !p.kindVal)) out.push('<span class="kind">'+esc(p.kind)+(p.kindVal?' '+esc(p.kindVal):'')+'</span>');
+  return out.join('');
+}
+function psum(p){
+  var sum = p.summary || '';
+  var pts = p.keyPoints || p.keypoints || [];
+  var body = p.body || '';
+  if(!sum && !(pts && pts.length) && !body){
+    return p.unlocked ? '<div class="psum"><div class="pp">'+esc(T('psumPending'))+'</div><div>'+esc(T('psumPendingBody'))+'</div></div>' : '';
+  }
+  var h = '<div class="psum"><div class="pp">'+esc(T('psumHead'))+'</div>';
+  if(sum) h += '<div>'+esc(sum)+'</div>';
+  if(pts && pts.length) h += '<ul>'+pts.slice(0,6).map(function(t){ return '<li>'+esc(t)+'</li>'; }).join('')+'</ul>';
+  if(body) h += '<div style="margin-top:5px">'+esc(body)+'</div>';
+  return h + '</div>';
+}
+function postRow(p){
+  return '<a class="post" href="'+esc(p.url)+'">'
+    + '<div class="p-title">'+esc(p.title)+'</div>'
+    + '<div class="p-meta">'+fanBadge(p)
+      + '<span>'+esc(p.date||'')+'</span><span class="sep">·</span><span>조회 '+nf0.format(p.views||0)+'</span>'
+      + '<span class="sep">·</span><span>좋아요 '+nf0.format(p.likes||0)+'</span>'
+      + (p.replies? '<span class="sep">·</span><span>댓글 '+p.replies+'</span>':'')
+    + '</div>'
+    + (p.unlocked ? psum(p) : (p.excerpt && !p.lock ? '<div class="excerpt">'+esc(p.excerpt)+'</div>' : ''))
+    + '</a>';
+}
+function renderFanTabs(){
+  var host = document.getElementById('fanTabs');
+  var d = S.fanding;
+  var chs = (d && (d.channels||[]).length) ? d.channels : CHN;
+  host.innerHTML = chs.map(function(c){
+    var on = (c.handle===S.fanCh) ? ' on' : '';
+    var n = (c.posts||[]).length;
+    return '<button data-fch="'+esc(c.handle)+'" class="'+(on? 'on':'')+'">'
+      + '<span>'+esc(c.short||c.name)+'</span>'+(n? '<span class="n">'+n+'</span>' : '')+'</button>';
+  }).join('');
+}
+function fanChannel(){
+  var d = S.fanding;
+  if(!d) return null;
+  var chs = d.channels||[];
+  var found = null;
+  chs.forEach(function(c){ if(c.handle===S.fanCh) found = c; });
+  if(!found) found = chs[0] || null;
+  return found;
+}
+function renderFanding(){
+  var host = document.getElementById('fanList');
+  var d = S.fanding;
+  renderFanTabs();
+  if(!d){ host.innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
+  document.getElementById('fanAsOf').textContent = d.asOf ? d.asOf+' 기준' : '';
+  var noteEl = document.getElementById('fanNote');
+  if(noteEl){
+    var md = d.member || {};
+    noteEl.textContent = md.connected ? T('fanNoteMember') : T('fanNotePublic');
+  }
+  var c = fanChannel();
+  if(!c){ host.innerHTML = '<div class="empty">'+esc(T('fanFail'))+'</div>'; return; }
+  var pinned = c.pinned||[], posts = c.posts||[];
+  var pin = '';
+  if(pinned.length){
+    pin = '<button class="pinbar'+(S.pinOpen?' open':'')+'" data-pin="1">'
+      + '<span>📌 '+(c.noticeTitle ? esc(c.noticeTitle) : esc(T('noticeDefault')))+' '+pinned.length+'개</span>'
+      + '<span class="cv">'+(S.pinOpen? esc(T('pinClose')) : esc(T('pinOpen'))) +' '+(S.pinOpen?'▲':'▼')+'</span></button>';
+    if(S.pinOpen){
+      pin += '<div class="pinlist">' + pinned.map(function(p){
+        return '<a class="pinrow" href="'+esc(p.url)+'">'+(p.unlocked? '<span class="mem">✅</span>' : (p.lock? '<span class="lock">🔒</span>' : ''))
+          + '<span class="t">'+esc(p.title)+'</span><span class="d">'+esc(p.date||'')+'</span></a>';
+      }).join('') + '</div>';
+    }
+  }
+  var mem = c.member || null;
+  var memLine = '';
+  if(mem && mem.subscribed){
+    memLine = '<div class="memline">'+esc(T('memOk'))
+      + (mem.tier? '<span class="s">'+esc(mem.tier)+'</span>' : '')
+      + (mem.until? '<span class="s">~'+esc(mem.until)+'</span>' : '')
+      + '<span class="s">'+esc(fmt(T('memCount'), {n:(mem.count||0), at:(mem.collectedAt||'')}))+'</span></div>';
+  }
+  var openShawn = document.getElementById('openShawn');
+  var openOrlando = document.getElementById('openOrlando');
+  if(openShawn) openShawn.hidden = (c.handle !== 'shawnkwon');
+  if(openOrlando) openOrlando.hidden = (c.handle !== 'orlandokim');
+  host.innerHTML = '<div class="chn">'
+    + '<div class="chn-h"><div><h3>'+esc(c.short||c.name)+'</h3>'
+      + '<div class="chn-tag">'+esc(c.tag||'')+'</div>'
+      + (c.total? '<div class="chn-cnt">'+esc(fmt(T('chnCount'), {n:nf0.format(c.total), m:posts.length}))+'</div>' : '')
+      + '</div></div>'
+    + memLine
+    + pin
+    + (posts.length ? '<div class="sec-lbl">'+esc(T('latestPosts'))+'</div>'+posts.map(postRow).join('')
+        : '<div class="snote">'+esc(T('fanNoPosts'))+'</div>')
+    + '</div>';
+}
+function setFanCh(handle){
+  S.fanCh = handle || (CHN[0] && CHN[0].handle) || 'shawnkwon';
+  S.pinOpen = false;
+  LS.ss('fanch', S.fanCh);
+  renderFanding();
+}
+function fetchFanding(force){
+  if(S.fanding && !force) return;
+  fetch('api/fanding' + (force?'?force=1':''))
+    .then(function(r){ return r.json(); })
+    .then(function(d){ S.fanding = d; renderFanding(); })
+    .catch(function(){ document.getElementById('fanList').innerHTML = '<div class="empty">'+esc(T('fanFail'))+'</div>'; });
+}
+
+/* ---------------------------------------------------------------- 구독 상단탭 (팬딩 · 유튜브 · X) */
 function paintFanKind(){
-  ['yt','x'].forEach(function(k){
+  ['fanding','yt','x'].forEach(function(k){
     var p = document.getElementById('fanPane-'+k);
     if(p) p.hidden = (k !== S.fanKind);
     var b = document.getElementById('fanTab-'+k);
@@ -4954,11 +5219,12 @@ function paintFanKind(){
   });
 }
 function setFanKind(kind, quiet){
-  S.fanKind = (kind === 'x') ? 'x' : 'yt';
+  S.fanKind = (kind === 'yt' || kind === 'x') ? kind : 'fanding';
   try{ sessionStorage.setItem('usv1.fankind', S.fanKind); }catch(e){}
   paintFanKind();
   if(quiet) return;
-  if(S.fanKind === 'yt'){ renderYt(); fetchYt(false); }
+  if(S.fanKind === 'fanding'){ fetchFanding(false); }
+  else if(S.fanKind === 'yt'){ renderYt(); fetchYt(false); }
   else { renderX(); fetchX(false); }
 }
 
@@ -5065,65 +5331,34 @@ function ytShown(){
   arr.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
   return arr;
 }
-function ytAiState(vid){ return S.yt.ai[vid] || null; }
-function ytAiHTML(it){
-  var st = ytAiState(it.videoId);
-  if(!st) return '';
-  if(st.state === 'ok'){
-    var s = st.data || {};
-    var h = '<div class="yt-sum"><div class="yt-sum-h">✨ AI 요약'+(s.cached ? ' · 저장된 요약' : '')+'</div>';
-    if(s.summary) h += '<p>'+esc(s.summary)+'</p>';
-    if(s.bullets && s.bullets.length){
-      h += '<ul>'+s.bullets.slice(0,3).map(function(b){ return '<li>'+esc(b)+'</li>'; }).join('')+'</ul>';
-    }
-    if(s.at) h += '<div class="yt-meta2">'+esc(s.at)+'</div>';
-    return h + '</div>';
+function ytSumHTML(it){
+  var s = it && it.summary;
+  if(!s) return '';
+  var h = '<div class="yt-sum"><div class="yt-sum-h">✨ 핵심 요약</div>';
+  if(s.summary) h += '<p>'+esc(s.summary)+'</p>';
+  if(s.bullets && s.bullets.length){
+    h += '<ul>'+s.bullets.map(function(b){ return '<li>'+esc(b)+'</li>'; }).join('')+'</ul>';
   }
-  if(st.state === 'loading'){
-    return '<div class="yt-sum loading"><div class="yt-sum-h">✨ AI 요약</div><p>영상을 읽고 요약하는 중… 긴 영상은 1분 가까이 걸릴 수 있어요</p></div>';
-  }
-  return '<div class="yt-sum note"><div class="yt-sum-h">✨ AI 요약</div><p>'+esc(st.msg || '요약을 가져오지 못했어요.')+'</p></div>';
-}
-function ytAiBar(it){
-  var st = ytAiState(it.videoId);
-  var busy = !!(st && st.state === 'loading');
-  var label = busy ? '요약하는 중…' : ((st && st.state === 'ok') ? '↻ 다시 요약' : '✨ AI 요약');
-  return '<div class="yt-aibar"><button type="button" class="aibtn'+(busy?' busy':'')+'" data-ytsum="'+esc(it.videoId)+'"'
-    + (busy ? ' disabled' : '') + '>'+label+'</button>'
-    + '<span class="ainote">누를 때만 Gemini가 이 영상 하나를 읽어 요약해요 (보통 5~20초)</span></div>';
-}
-function ytActions(it, open){
-  var st = ytAiState(it.videoId);
-  var busy = !!(st && st.state === 'loading');
-  var done = !!(st && st.state === 'ok');
-  var label = busy ? '요약 중…' : (done ? '↻ 다시 요약' : '✨ AI 요약');
-  return '<div class="yt-acts">'
-    + '<button type="button" class="yt-act ai'+(busy?' busy':'')+'" data-ytsum="'+esc(it.videoId)+'"'
-    + (busy ? ' disabled' : '') + '>'+label+'</button>'
-    + '<button type="button" class="yt-act" data-ytopen="'+esc(it.videoId)+'">'+(open ? '접기 ▴' : '설명 ▾')+'</button>'
-    + '</div>';
+  return h + '</div>';
 }
 function ytCard(it){
   var open = (S.yt.open === it.videoId);
   var desc = open ? (it.descFull || it.desc || '') : (it.desc || '');
   var url = it.url || ('https://www.youtube.com/watch?v=' + it.videoId);
-  var aiDone = !!(ytAiState(it.videoId) && ytAiState(it.videoId).state === 'ok');
-  return '<div class="ytv'+(open?' open':'')+'" data-ytv="'+esc(it.videoId)+'">'
-    + '<a class="yt-th" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer"'
-    + ' aria-label="'+esc(it.title||'영상')+' — 유튜브에서 열기">'
-    + '<img src="api/yt/thumb?id='+esc(it.videoId)+'" alt="" loading="lazy" decoding="async">'
-    + ((it.hasAi || aiDone) ? '<span class="yt-sbadge-th">✨ 요약</span>' : '')
-    + '<span class="ph" hidden>▶</span><span class="yt-play">▶</span></a>'
+  return '<div class="ytv'+(open?' open':'')+'" data-ytv="'+esc(it.videoId)+'" role="button" tabindex="0">'
+    + '<div class="yt-th"><img src="api/yt/thumb?id='+esc(it.videoId)+'" alt="" loading="lazy" decoding="async">'
+    + (it.summary ? '<span class="yt-sbadge-th">✨ 요약</span>' : '')
+    + '<span class="ph" hidden>▶</span><span class="yt-play">▶</span></div>'
     + '<div class="yt-b"><div class="yt-meta"><span class="bd">'+esc(it.channel||'')+'</span>'
+    + (it.summary ? '<span class="yt-sbadge">✨ 요약</span>' : '')
     + '<span class="ago">'+esc(ytAgo(it))+'</span>'
     + (it.views ? '<span class="sep2">·</span><span class="vw">조회 '+nf0.format(it.views)+'</span>' : '')
+    + '<span class="exp">'+(open?'접기 ▴':'자세히 ▾')+'</span>'
     + '</div>'
-    + '<div class="yt-t"><span class="yt-tt">'+esc(it.title||'')+'</span></div>'
-    + ytActions(it, open)
-    + (open ? ytAiHTML(it) : '')
+    + '<div class="yt-t">'+esc(it.title||'')+'</div>'
+    + (open ? ytSumHTML(it) : '')
     + (desc ? '<div class="yt-d">'+esc(desc)+'</div>' : '')
     + (open ? '<div class="yt-foot"><span class="vid">'+esc(url)+'</span>'
-        + '<a class="ext-a" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">유튜브에서 보기 ↗</a>'
         + '<button type="button" class="cp" data-ytcopy="'+esc(it.videoId)+'">링크 복사</button></div>' : '')
     + '</div></div>';
 }
@@ -5160,30 +5395,6 @@ function renderYt(){
   h += cards ? '<div class="ytgrid">' + cards + '</div>' : '<div class="empty">이 채널은 아직 새 영상이 없어요.</div>';
   if(shown.length > page.length) h += '<button type="button" class="yt-more" data-ytmore="1">더 보기 ('+(shown.length - page.length)+')</button>';
   host.innerHTML = h;
-}
-/* ✨ AI 요약 — 누를 때만 서버(/api/yt/summarize)를 부른다. 서버가 캐시를 먼저 보고,
-   캐시가 없을 때만 Gemini를 호출한다(같은 영상을 다시 눌러도 비용은 한 번뿐). */
-function ytSummarize(vid){
-  if(!vid) return;
-  var st = S.yt.ai[vid];
-  if(st && st.state === 'loading') return;
-  S.yt.ai[vid] = { state:'loading' };
-  renderYt();
-  fetch('api/yt/summarize?id='+encodeURIComponent(vid))
-    .then(function(r){ return r.json(); })
-    .then(function(d){
-      if(d && d.ok && d.summary){
-        S.yt.ai[vid] = { state:'ok', data:{ summary:d.summary, bullets:d.bullets||[], cached:!!d.cached, at:d.updatedAt||'' } };
-        (S.yt.items||[]).forEach(function(x){ if(x.videoId === vid) x.hasAi = true; });
-      }else{
-        S.yt.ai[vid] = { state:'note', msg:(d && (d.message || d.error)) || '요약을 가져오지 못했어요.' };
-      }
-      renderYt();
-    })
-    .catch(function(){
-      S.yt.ai[vid] = { state:'note', msg:'요약을 가져오지 못했어요. 잠시 뒤 다시 시도해 주세요.' };
-      renderYt();
-    });
 }
 function fetchYt(force){
   var ids = S.yt.list.map(function(c){ return c.id; });
@@ -5260,7 +5471,7 @@ var X_QUICK = [
 ];
 var X_MAX = 10;
 var X_TK_MAX = 10;
-var X_TK_QUICK = [];   // 티커 빠른 추가 후보 (공개 웹앱은 비워 둔다)
+var X_TK_QUICK = ['IONQ','IONX'];   // 티커 빠른 추가 후보
 
 function xSaveAll(){
   LS.set('x', JSON.stringify(S.x.list.map(function(c){
@@ -5365,8 +5576,7 @@ function xCard(p){
       + '<span>↻ '+((p.retweets==null)?'—':nf0.format(p.retweets))+'</span>';
   }
   if(long) h += '<button type="button" class="more" data-xp="'+esc(p.id)+'">'+(open?'접기':'더 보기')+'</button>';
-  h += '<a class="ext-a" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+(isSt?'원문':'X에서 보기')+' ↗</a>'
-    + '<button type="button" class="cp" data-xcopy="'+esc(url)+'">링크 복사</button></div>';
+  h += '<button type="button" class="cp" data-xcopy="'+esc(url)+'">링크 복사</button></div>';
   if(open) h += '<div class="yt-foot"><span class="vid">'+esc(url)+'</span></div>';
   return h + '</div>';
 }
@@ -5739,23 +5949,19 @@ function fetchNews(force){
     })
     .catch(function(){ host.innerHTML = '<div class="empty">'+esc(T('errNews'))+'</div>'; });
 }
-/* 기사 카드는 원문 기사로 바로 가는 <a target="_blank"> 다.
-   독립 웹앱이라 바깥 링크를 새 탭으로 열 수 있다(미니앱 런타임과 다른 점). */
+/* 기사 카드는 <a> 를 쓰지 않는다. 미니앱은 스크립트가 만든 <a href> 클릭을 막아서,
+   원문은 화면 위에 고정으로 박아 둔 바로가기(<a>)가 맡는다. */
 function newsItem(it){
   var cat = it.cat || '';
   var ticks = (it.tickers||[]).map(function(t){ return '<i>$'+esc(t)+'</i>'; }).join('');
-  var url = it.url || '';
-  var open = url ? '<a class="nitem" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">' : '<div class="nitem">';
-  var close = url ? '</a>' : '</div>';
-  return open
+  return '<div class="nitem" data-cat="'+esc(cat)+'">'
     + '<div class="nm"><span class="bd">'+esc(it.badge||'뉴스')+'</span>'
       + (cat? '<span class="ncat">'+esc(cat)+'</span>' : '')
-      + (url? '<span class="nx">원문 ↗</span>' : '')
       + '<span class="nago">'+esc(timeAgo(it.at))+'</span></div>'
     + '<div class="tt">'+esc(it.title)+'</div>'
     + (it.summary? '<div class="sm">'+esc(it.summary)+'</div>' : '')
     + (ticks? '<div class="ft">'+ticks+'</div>' : '')
-    + close;
+    + '</div>';
 }
 function renderNewsChips(){
   var d = S.news || {}, cats = d.cats || [], cur = newsCat(), host = document.getElementById('newsChips');
@@ -5866,17 +6072,11 @@ document.addEventListener('click', function(e){
     );
     return;
   }
-  /* 썸네일처럼 <a href>로 감싼 영역은 카드 펼치기 같은 제스처를 건드리지 않고 그냥 통과시킨다 */
-  if(t && t.closest && t.closest('a[href]')) return;
   if(t && t.closest && !t.closest('#holdList')) swipeCloseAll();
   var hd = t.closest('[data-hdel]');
   if(hd){ removeHolding(hd.getAttribute('data-hdel')); return; }
   var hc = t.closest('[data-hchart]');          // 오른쪽으로 밀어 드러난 [차트] — 누르면 차트 모달
   if(hc){ swipeCloseAll(); openChartModalFor(hc.getAttribute('data-hchart')); return; }
-  var ysum = t.closest('[data-ytsum]');          // 영상 카드의 ✨ AI 요약 — 카드 펼치기와 분리(접힌 카드면 펼쳐서 보여준다)
-  if(ysum){ var ysvid = ysum.getAttribute('data-ytsum'); if(S.yt.open !== ysvid) S.yt.open = ysvid; ytSummarize(ysvid); return; }
-  var yopenBtn = t.closest('[data-ytopen]');      // 설명 ▾ / 접기 ▴
-  if(yopenBtn){ var yovid = yopenBtn.getAttribute('data-ytopen'); S.yt.open = (S.yt.open === yovid) ? '' : yovid; renderYt(); return; }
   if(S.calOpen && t && t.closest && !t.closest('.calwrap')){ S.calOpen = false; renderCal(); }
   var tabBtn = t.closest('.tabs button'); if(tabBtn){ showTab(tabBtn.getAttribute('data-tab')); return; }
   var nc = t.closest('[data-ncat]'); if(nc){ setNewsCat(nc.getAttribute('data-ncat')); return; }
@@ -6079,7 +6279,8 @@ document.addEventListener('click', function(e){
   }
   var chip = t.closest('[data-pop]'); if(chip){ addSymbol(chip.getAttribute('data-pop')); return; }
   var fch = t.closest('[data-fch]'); if(fch){ setFanCh(fch.getAttribute('data-fch')); return; }
-  /* 구독 — 유튜브 · X */
+  var pin = t.closest('[data-pin]'); if(pin){ S.pinOpen = !S.pinOpen; renderFanding(); return; }
+  /* 구독 — 팬딩 · 유튜브 · X */
   var ft = t.closest('[data-ftab]'); if(ft){ setFanKind(ft.getAttribute('data-ftab')); return; }
   var ycp = t.closest('[data-ytcopy]');
   if(ycp){ copyText('https://www.youtube.com/watch?v='+ycp.getAttribute('data-ytcopy'), '영상 링크를 복사했어요'); return; }
@@ -6125,7 +6326,8 @@ document.getElementById('refreshBtn').addEventListener('click', function(){
   refreshOpenCharts();
   fetchEarnings(true);
   if(S.tab==='fan'){
-    if(S.fanKind==='yt') fetchYt(true);
+    if(S.fanKind==='fanding') fetchFanding(true);
+    else if(S.fanKind==='yt') fetchYt(true);
     else fetchX(true);
   }
   if(S.tab==='news') fetchNews(true);
@@ -6164,6 +6366,13 @@ document.getElementById('ytQ').addEventListener('keydown', function(e){
   if(st.sugOpen && st.sugIdx >= 0 && st.sug[st.sugIdx]){ ytAddFromSug(st.sug[st.sugIdx].id); return; }
   ytAddQuery(this.value);
 });
+sugBind('yt');
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if(!t || !t.closest) return;
+  if(S.yt.sugOpen && !t.closest('#ytAddBox')) sugHide('yt');
+  if(S.x.sugOpen && !t.closest('#xAddBox')) sugHide('x');
+});
 document.getElementById('xAddBtn').addEventListener('click', function(){
   var i = document.getElementById('xQ'); xAddQuery(i ? i.value : '');
 });
@@ -6174,13 +6383,7 @@ document.getElementById('xQ').addEventListener('keydown', function(e){
   if(st.sugOpen && st.sugIdx >= 0 && st.sug[st.sugIdx]){ xAddFromSug(sugKeyOf('x', st.sug[st.sugIdx])); return; }
   xAddQuery(this.value);
 });
-sugBind('yt'); sugBind('x');
-document.addEventListener('click', function(e){
-  var t = e.target;
-  if(!t || !t.closest) return;
-  if(S.yt.sugOpen && !t.closest('#ytAddBox')) sugHide('yt');
-  if(S.x.sugOpen && !t.closest('#xAddBox')) sugHide('x');
-});
+sugBind('x');
 document.getElementById('qBtn').addEventListener('click', function(){ doSearch(false); });
 document.getElementById('q').addEventListener('input', function(){
   clearTimeout(_searchTimer);
@@ -6192,10 +6395,10 @@ document.getElementById('q').addEventListener('keydown', function(e){ if(e.key==
 var tIn = document.getElementById('targetInput');
 tIn.addEventListener('input', function(){ this.value = this.value.replace(/[^\d]/g,'').replace(/\B(?=(\d{3})+(?!\d))/g,','); });
 tIn.addEventListener('change', function(){
-  var v = parseInt(this.value.replace(/[^\d]/g,''),10) || 0;
+  var v = parseInt(this.value.replace(/[^\d]/g,''),10);
+  if(!v || v<10000) v = DEF_TARGET;
   S.target = v; LS.set('target', String(v));
-  this.value = v>0 ? nf0.format(v) : '';
-  renderPositions();
+  this.value = nf0.format(v); renderPositions();
 });
 document.addEventListener('visibilitychange', function(){
   if(document.visibilityState==='visible'){
@@ -6203,7 +6406,8 @@ document.addEventListener('visibilitychange', function(){
     fetchFearGreed(false);
     fetchCalendar(false);
     if(S.tab==='fan'){
-      if(S.fanKind==='yt') fetchYt(false);
+      if(S.fanKind==='fanding') fetchFanding(false);
+      else if(S.fanKind==='yt') fetchYt(false);
       else fetchX(false);
     }
     if(S.tab==='news') fetchNews(false);
@@ -6504,7 +6708,7 @@ function applySkin(){
   document.documentElement.setAttribute('data-skin', 'fintech');
   applyCopy();
   renderSession(); renderFearGreed(); renderIndices(); renderOil();
-  renderPositions(); renderNews(); renderYt(); renderX();
+  renderPositions(); renderFanding(); renderNews(); renderYt(); renderX();
 }
 /* ---------------------------------------------------------------- 시작 */
 function effectiveTheme(){
@@ -6543,8 +6747,7 @@ loadState();
 document.getElementById('autoBtn').classList.toggle('on', S.auto);
 document.getElementById('autoTxt').textContent = S.auto ? T('autoOn') : T('autoOff');
 applySkin();
-tIn.value = S.target>0 ? nf0.format(S.target) : '';
-if(!(S.target>0)) toggleGoalBox(true);   // 첫 방문자는 목표액 칸을 펼쳐 두고 안내한다
+tIn.value = nf0.format(S.target);
 startQuotes();
 document.getElementById('popChips').innerHTML = POP.map(function(s){
   return '<button data-pop="'+esc(s)+'">'+esc(s)+'</button>';
@@ -6575,6 +6778,7 @@ document.getElementById('popChips').innerHTML = POP.map(function(s){
 })();
 renderPositions();
 renderFearGreed();
+renderFanTabs();
 // 첫 진입 화면 (C안 다크 스플래시 + 실제 장투 개미 모션)
 (function initSplash(){
   var sp = document.getElementById('splashScreen');
@@ -6627,7 +6831,7 @@ renderFearGreed();
     if(parts.length) mkt.textContent = parts.join(' · ');
   }
   updateMktLine();
-  var mktTimer = setInterval(function(){ if(closed){ clearInterval(mktTimer); return; } updateMktLine(); }, 450);
+  var mktTimer = setInterval(function(){ if(closed){ clearInterval(mktTimer); return; } updateMktLine(); }, 400);
   function ease(x){ return x < 0.5 ? 2*x*x : 1 - Math.pow(-2*x+2,2)/2; }
   function step(ts){
     if(closed) return;
@@ -6679,8 +6883,112 @@ setInterval(function(){
     fetchLiveRadarQuotes(S.fearGauge);
   }
 }, 3000);
+
+/* 장기투자 도구함: 복리 계산 & 백업 이벤트 연결 */
+function renderCompoundSim(){
+  var mEl = document.getElementById('simMonthly');
+  var rEl = document.getElementById('simRate');
+  var yEl = document.getElementById('simYears');
+  var out = document.getElementById('simCompResult');
+  if(!out || !mEl || !rEl || !yEl) return;
+  var m = Math.max(0, parseFloat(mEl.value) || 0) * 10000;
+  var annualR = Math.max(0, parseFloat(rEl.value) || 0) / 100;
+  var years = Math.max(1, parseInt(yEl.value, 10) || 1);
+  var months = years * 12;
+  var r = annualR / 12;
+  var fv = 0;
+  for(var i = 0; i < months; i++){
+    fv = (fv + m) * (1 + r);
+  }
+  var principal = m * months;
+  var profit = Math.max(0, fv - principal);
+  function fmtK(v){
+    var eok = Math.floor(v / 100000000);
+    var man = Math.round((v % 100000000) / 10000);
+    if(eok > 0) return eok + '억 ' + (man ? man.toLocaleString('ko-KR') + '만원' : '');
+    return man.toLocaleString('ko-KR') + '만원';
+  }
+  out.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">'
+    + '<span style="color:var(--ink3)">원금 합계</span><b>'+fmtK(principal)+'</b>'
+    + '</div>'
+    + '<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px">'
+    + '<span style="color:var(--ink3)">복리 수익</span><b style="color:#059669">+'+fmtK(profit)+'</b>'
+    + '</div>'
+    + '<div style="display:flex;justify-content:space-between;align-items:baseline;font-size:14px;border-top:1px dashed var(--line);padding-top:4px">'
+    + '<b>최종 자산</b><b style="color:var(--acc);font-size:15px">'+fmtK(fv)+'</b>'
+    + '</div>';
+}
+
+document.addEventListener('input', function(e){
+  if(e.target && (e.target.id === 'simMonthly' || e.target.id === 'simRate' || e.target.id === 'simYears')){
+    renderCompoundSim();
+  }
+});
+document.addEventListener('click', function(e){
+  if(e.target && e.target.id === 'openPrincipleBtn'){
+    openPrincipleCheck(null, '장기투자 3대 기본 원칙 체크');
+  }
+  if(e.target && e.target.id === 'backupExportBtn'){
+    var exportData = {
+      version: 'ANTMAN_v11',
+      exportedAt: new Date().toISOString(),
+      order: S.order || [],
+      pos: S.pos || {},
+      simOps: getSimOps(),
+      thesis: getThesisMap()
+    };
+    var blob = new Blob([JSON.stringify(exportData, null, 2)], {type: 'application/json'});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'antman_backup_' + new Date().toISOString().slice(0,10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showSimToast('데이터 백업 파일이 다운로드되었습니다.');
+  }
+  if(e.target && e.target.id === 'backupImportBtn'){
+    var fi = document.getElementById('backupFileIn');
+    if(fi) fi.click();
+  }
+});
+document.addEventListener('change', function(e){
+  if(e.target && e.target.id === 'backupFileIn' && e.target.files && e.target.files[0]){
+    var file = e.target.files[0];
+    var reader = new FileReader();
+    reader.onload = function(evt){
+      try {
+        var data = JSON.parse(evt.target.result);
+        if(!data || typeof data !== 'object') throw new Error('invalid format');
+        if(Array.isArray(data.order)) { S.order = data.order; saveOrder(); }
+        if(data.pos && typeof data.pos === 'object') {
+          Object.keys(data.pos).forEach(function(sym){
+            var p = data.pos[sym];
+            if(p) setPos(sym, p.q, p.a);
+          });
+        }
+        if(Array.isArray(data.simOps)) saveSimOps(data.simOps);
+        if(data.thesis && typeof data.thesis === 'object') {
+          try { localStorage.setItem('usv1.thesis', JSON.stringify(data.thesis)); } catch(err){}
+        }
+        renderPositions();
+        renderSimOps();
+        fetchFearGauge(true);
+        showSimToast('백업 데이터를 성공적으로 복원했습니다!');
+      } catch(err){
+        alert('백업 파일을 읽는 중 오류가 발생했습니다: ' + (err.message || '잘못된 형식'));
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  }
+});
+setTimeout(renderCompoundSim, 300);
+
 })();
 </script>
 </body>
-<!-- yt-sync: 2026-12-12 01:09 KST -->
+<!-- yt-sync: 2026-12-14 18:40 KST -->
 </html>
+<!-- sync: 2026-12-14 08:35 KST -->
