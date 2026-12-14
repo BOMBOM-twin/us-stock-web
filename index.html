@@ -1686,7 +1686,8 @@ var S = { quotes:{}, session:null, fx:null, asOf:null, auto:true, tab:'idx', ski
           reddit:{ filter:'all-stocks', items:[], asOf:'', loading:false, err:'', at:0 },
           yt:{ list:[], items:[], channels:[], errors:[], at:0, loading:false, err:'', open:'',
                filter:'all', limit:24, addOpen:false, busy:false, msg:'', msgErr:false,
-               sug:[], sugOpen:false, sugQ:'', sugLoading:false, sugIdx:-1, sugT:0, sugErr:'' },
+               sug:[], sugOpen:false, sugQ:'', sugLoading:false, sugIdx:-1, sugT:0, sugErr:'',
+               aiCache:{}, aiLoading:{}, aiErr:{} },
           x:{ list:[], tickers:[], items:[], accounts:[], at:0, loading:false, err:'', open:'',
               filter:'all', addOpen:false, busy:false, msg:'', msgErr:false,
               sug:[], sugOpen:false, sugQ:'', sugLoading:false, sugIdx:-1, sugT:0, sugErr:'' } };
@@ -5394,25 +5395,58 @@ function ytShown(){
   return arr;
 }
 function ytSumHTML(it){
-  var s = it && it.summary;
-  if(!s) return '';
-  var h = '<div class="yt-sum"><div class="yt-sum-h">✨ 핵심 요약</div>';
-  if(s.summary) h += '<p>'+esc(s.summary)+'</p>';
-  if(s.bullets && s.bullets.length){
-    h += '<ul>'+s.bullets.map(function(b){ return '<li>'+esc(b)+'</li>'; }).join('')+'</ul>';
+  var vid = it && it.videoId;
+  var s = (it && it.summary) || (vid && S.yt.aiCache && S.yt.aiCache[vid]);
+  if(s){
+    var h = '<div class="yt-sum"><div class="yt-sum-h">✨ AI 핵심 요약</div>';
+    if(s.summary) h += '<p>'+esc(s.summary)+'</p>';
+    if(s.bullets && s.bullets.length){
+      h += '<ul>'+s.bullets.map(function(b){ return '<li>'+esc(b)+'</li>'; }).join('')+'</ul>';
+    }
+    return h + '</div>';
   }
-  return h + '</div>';
+  if(vid && S.yt.aiLoading && S.yt.aiLoading[vid]){
+    return '<div class="yt-sum"><div class="yt-sum-h">✨ AI 핵심 요약</div><p>요약을 불러오는 중…</p></div>';
+  }
+  if(vid && S.yt.aiErr && S.yt.aiErr[vid]){
+    return '<div class="yt-sum"><div class="yt-sum-h">✨ AI 핵심 요약</div><p style="color:var(--ink3)">'+esc(S.yt.aiErr[vid])+'</p><button type="button" class="cp" style="margin-top:6px" data-ytsum="'+esc(vid)+'">다시 요약하기</button></div>';
+  }
+  return '<div style="margin:6px 0"><button type="button" class="cp" data-ytsum="'+esc(vid)+'">✨ AI 요약 보기</button></div>';
+}
+function fetchYtSummary(vid){
+  if(!vid) return;
+  if(S.yt.aiCache[vid] || S.yt.aiLoading[vid]) return;
+  S.yt.aiLoading[vid] = true;
+  delete S.yt.aiErr[vid];
+  renderYt();
+  fetch('api/yt/summarize?id='+encodeURIComponent(vid))
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      delete S.yt.aiLoading[vid];
+      if(d && d.ok && d.summary){
+        S.yt.aiCache[vid] = { summary: d.summary, bullets: d.bullets || [] };
+      } else {
+        S.yt.aiErr[vid] = (d && (d.message || d.error)) || '이 영상은 아직 AI 요약이 준비되지 않았어요.';
+      }
+      renderYt();
+    })
+    .catch(function(){
+      delete S.yt.aiLoading[vid];
+      S.yt.aiErr[vid] = '요약을 불러오지 못했어요.';
+      renderYt();
+    });
 }
 function ytCard(it){
   var open = (S.yt.open === it.videoId);
   var desc = open ? (it.descFull || it.desc || '') : (it.desc || '');
   var url = it.url || ('https://www.youtube.com/watch?v=' + it.videoId);
+  var hasSum = !!(it.summary || it.hasAi || (S.yt.aiCache && S.yt.aiCache[it.videoId]));
   return '<div class="ytv'+(open?' open':'')+'" data-ytv="'+esc(it.videoId)+'" role="button" tabindex="0">'
     + '<a href="'+esc(url)+'" target="_blank" rel="noopener" class="yt-th" style="display:block;text-decoration:none" onclick="event.stopPropagation()"><img src="api/yt/thumb?id='+esc(it.videoId)+'" alt="" loading="lazy" decoding="async">'
-    + (it.summary ? '<span class="yt-sbadge-th">✨ 요약</span>' : '')
+    + (hasSum ? '<span class="yt-sbadge-th">✨ 요약</span>' : '')
     + '<span class="ph" hidden>▶</span><span class="yt-play">▶</span></a>'
     + '<div class="yt-b"><div class="yt-meta"><span class="bd">'+esc(it.channel||'')+'</span>'
-    + (it.summary ? '<span class="yt-sbadge">✨ 요약</span>' : '')
+    + (hasSum ? '<span class="yt-sbadge">✨ 요약</span>' : '')
     + '<span class="ago">'+esc(ytAgo(it))+'</span>'
     + (it.views ? '<span class="sep2">·</span><span class="vw">조회 '+nf0.format(it.views)+'</span>' : '')
     + '<span class="exp">'+(open?'접기 ▴':'자세히 ▾')+'</span>'
@@ -5422,6 +5456,7 @@ function ytCard(it){
     + (desc ? '<div class="yt-d">'+esc(desc)+'</div>' : '')
     + (open ? '<div class="yt-foot"><span class="vid">'+esc(url)+'</span>'
         + '<a href="'+esc(url)+'" target="_blank" rel="noopener" class="cp" style="text-decoration:none;display:inline-block">유튜브 앱 열기 ↗</a>'
+        + '<button type="button" class="cp" data-ytsum="'+esc(it.videoId)+'">✨ AI 요약</button>'
         + '<button type="button" class="cp" data-ytcopy="'+esc(it.videoId)+'">링크 복사</button></div>' : '')
     + '</div></div>';
 }
@@ -6372,8 +6407,16 @@ document.addEventListener('click', function(e){
   var yvf = t.closest('[data-ytfilter]');
   if(yvf){ S.yt.filter = yvf.getAttribute('data-ytfilter'); S.yt.limit = 24; renderYt(); return; }
   var ymo = t.closest('[data-ytmore]'); if(ymo){ S.yt.limit += 24; renderYt(); return; }
+  var ysum = t.closest('[data-ytsum]');
+  if(ysum){ fetchYtSummary(ysum.getAttribute('data-ytsum')); return; }
   var yvt = t.closest('[data-ytv]');
-  if(yvt){ var vid = yvt.getAttribute('data-ytv'); S.yt.open = (S.yt.open === vid) ? '' : vid; renderYt(); return; }
+  if(yvt){
+    var vid = yvt.getAttribute('data-ytv');
+    S.yt.open = (S.yt.open === vid) ? '' : vid;
+    if(S.yt.open) fetchYtSummary(vid);
+    renderYt();
+    return;
+  }
   var xcp = t.closest('[data-xcopy]');
   if(xcp){ copyText(xcp.getAttribute('data-xcopy'), '글 링크를 복사했어요'); return; }
   var xtg = t.closest('[data-xtoggle]');
