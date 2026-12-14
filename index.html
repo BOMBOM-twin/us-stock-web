@@ -1976,7 +1976,7 @@ function ixCard(def){
       + '<div class="ix-foot"><span>—</span><span>—</span></div></button>';
   }
   var dir = cls(q.pct);
-  var ext = (q.ext!=null) ? '<div class="extline"><span>시간외</span><span>'+px(q.ext)+'</span><span class="'+cls(q.extPct)+'">'+pct(q.extPct)+'</span></div>' : '';
+  var ext = (q.ext!=null) ? '<div class="extline"><span>'+esc(sessionMarketLabel())+'</span><span>'+px(q.ext)+'</span><span class="'+cls(q.extPct)+'">'+pct(q.extPct)+'</span></div>' : '';
   var hi = q.dayHigh!=null&&q.dayLow!=null ? px(q.dayLow)+'~'+px(q.dayHigh) : '—';
   return '<button class="ix" data-ix="'+esc(def.sym)+'">'
     + '<div class="ix-top"><span class="ix-name">'+esc(name)+'</span></div>'
@@ -3827,8 +3827,15 @@ function avHTML(sym, dup, base){
     + '<span class="hav-us">🇺🇸</span>'
     + '</span>';
 }
+function sessionMarketLabel(){
+  var st = S.session && S.session.state;
+  if(st === 'pre') return '프리마켓';
+  if(st === 'post') return '애프터마켓';
+  if(st === 'day' || st === 'weekend') return '데이마켓';
+  return '애프터·프리';
+}
 function hrightHTML(p){
-  var extTag = p.extOn ? esc(T('extLabel')) : (p.extEst ? esc(Math.abs(p.mult)+'배 추정') : '');
+  var extTag = p.extOn ? esc(sessionMarketLabel()) : (p.extEst ? esc(Math.abs(p.mult)+'배 추정') : '');
   var pxHTML = p.live!=null
     ? '<div class="hpx">$'+px(p.live)+(extTag? '<small>'+extTag+'</small>' : '')+'</div>'
     : '<div class="hpx" style="color:var(--ink3)">—</div>';
