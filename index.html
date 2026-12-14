@@ -1738,7 +1738,7 @@ var COPY = {
     beLev:'{sym}가 +{n}% 오르면 평단이에요', beLevComp:'일간복리 +{c}%',
     fieldAvg:'평단가 ($)', fieldQty:'보유 수량 (주)', btnSave:'저장', btnDel:'삭제', btnClose:'닫기',
     posMeta:'{q}주 · 평단가 ${a}', qtyNone:'수량 미입력', valNoQty:'수량 0', valNoPrice:'시세 없음', extLabel:'시간외',
-    ytTitle:'유튜브 구독', ytOpen:'유튜브 앱 열기 ↗', ytPh:'채널 이름·@핸들 (예: 삼프로TV)',
+    ytTitle:'유튜브 구독', ytOpen:'유튜브 앱 열기 ↗', ytPh:'채널 이름·@핸들 (예: 오선의 미증시 라이브)',
     xTitle:'X 구독', xOpen:'X 열기 ↗', xPh:'계정 이름·@핸들·$티커 (예: $IONQ, 로켓슬라)', addBtn:'추가',
     newsTitle:'미장 뉴스', newsSub:'국내 주요 언론 · 실시간 한국어',
     newsJumpNaver:'네이버 해외증시 뉴스 ↗', newsJumpMk:'매일경제 마켓 ↗', newsJumpEinfomax:'연합인포맥스 ↗', newsOrig:'원문 ↗',
@@ -1944,7 +1944,11 @@ function applyMarket(d){
   renderSession();
   if(isUserScrolling()) return;
   if(S.tab==='idx'){ renderIndices(); renderOil(); renderMacro(); }
-  else if(S.tab==='pos'){ renderPositions(true); }
+  else if(S.tab==='pos'){
+    renderPositions(true);
+    if(S.posSub==='radar') renderOversoldRadar();
+    else if(S.posSub==='sim') renderSimOps();
+  }
   fetchEarnings(false);
 }
 
@@ -2505,7 +2509,7 @@ function renderFearGauge(){
   }
   html += '</div>';
 
-  // 5. S&P 500 대표 우량주 30종목
+  // 5. 미국주식 시총 TOP 100
   var sp500 = d.sp500 || [];
   var fMode = S.sp500Filter || 'all';
   var filtered = sp500.filter(function(t){
@@ -2515,7 +2519,7 @@ function renderFearGauge(){
     return true;
   });
   html += '<div class="fear-tech-box">'
-    + '<div class="fear-tech-head"><b>S&P 500 대표 우량주 30</b><span>1년 일봉 · 10분 캐시</span></div>'
+    + '<div class="fear-tech-head"><b>미국주식 시총 TOP '+sp500.length+'</b><span>1년 일봉 · 10분 캐시</span></div>'
     + '<div class="fear-chips">'
       + '<button type="button" class="fear-chip '+(fMode==='all'?'on':'')+'" data-spfilt="all">전체 '+sp500.length+'</button>'
       + '<button type="button" class="fear-chip '+(fMode==='oversold'?'on':'')+'" data-spfilt="oversold">과매도 RSI≤35</button>'
@@ -2833,6 +2837,7 @@ function openStockDetail(sym, label, rsi){
 function fetchLiveRadarQuotes(d){
   if(!d) return;
   var syms = [];
+  (S.order || []).forEach(function(s){ if(s && syms.indexOf(s) < 0) syms.push(s); });
   getSimOps().forEach(function(x){ if(x.sym && syms.indexOf(x.sym) < 0) syms.push(x.sym); });
   (d.holdings || []).forEach(function(t){ if(t.sym && syms.indexOf(t.sym) < 0) syms.push(t.sym); });
   (d.sp500 || []).forEach(function(t){ if(t.sym && syms.indexOf(t.sym) < 0) syms.push(t.sym); });
@@ -2850,6 +2855,7 @@ function fetchLiveRadarQuotes(d){
             S.quotes[k] = res.quotes[k];
           });
           if(res.session) S.session = res.session;
+          renderPositions(true);
           renderOversoldRadar();
           renderSimOps();
         }
@@ -2998,6 +3004,7 @@ function fetchSimQuotes(){
       if(d && d.quotes){
         Object.keys(d.quotes).forEach(function(k){ S.quotes[k] = d.quotes[k]; });
         if(d.session) S.session = d.session;
+        renderPositions(true);
         renderSimOps();
       }
     })
@@ -3379,26 +3386,32 @@ function positions(){
     }
     var liveChg = (live!=null && prev!=null) ? live - prev : null;
     var livePct = (liveChg!=null && prev) ? liveChg/prev*100 : null;
-    var refPx = isDay ? live : price;
+    var dispPx = live!=null ? (Math.abs(live)>=1 ? Math.round(live*100)/100 : Math.round(live*10000)/10000) : null;
+    var dispFx = fx ? Math.round(fx*100)/100 : 0;
+    var val = (dispPx!=null && p.q) ? dispPx*p.q : 0;
+    var valKrw = Math.round(val * dispFx);
+    var costUsd = p.a * p.q;
+    var costKrw = Math.round(costUsd * dispFx);
+    var dayPL = (prev!=null && dispPx!=null) ? (dispPx-prev)*p.q : 0;
     out.push({ sym:sym, name:(q.short||q.name||sym), q:p.q, a:p.a, price:price, prev:prev,
-               ext:q.ext, extPct:q.extPct, extOn:extOn, extEst:extEst, live:live, liveChg:liveChg, livePct:livePct,
-               val:val, valKrw:val*fx,
-               cost:p.a*p.q, costKrw:p.a*p.q*fx,
-               dayPL:(prev!=null && refPx!=null ? (refPx-prev)*p.q : 0),
+               ext:q.ext, extPct:q.extPct, extOn:extOn, extEst:extEst, live:dispPx, liveChg:liveChg, livePct:livePct,
+               val:val, valKrw:valKrw,
+               cost:costUsd, costKrw:costKrw,
+               dayPL:dayPL,
                mult:lv.mult, base:lv.base, levSrc:lv.src, lev:lv.mult!==1 });
   });
   return out;
 }
 function totals(){
-  var fx = S.fx || 0, list = positions();
-  var usd = 0, cost = 0, day = 0, prevUsd = 0;
+  var fx = S.fx || 0, dispFx = fx ? Math.round(fx*100)/100 : 0, list = positions();
+  var usd = 0, krw = 0, cost = 0, costKrw = 0, day = 0, prevUsd = 0;
   list.forEach(function(p){
-    usd += p.val; cost += p.cost; day += p.dayPL;
+    usd += p.val; krw += (p.valKrw||0); cost += p.cost; costKrw += (p.costKrw||0); day += p.dayPL;
     if(p.prev!=null && p.price!=null && p.q) prevUsd += p.prev * p.q;
   });
-  return { list:list, fx:fx, usd:usd, krw:usd*fx, costKrw:cost*fx, dayKrw:day*fx,
+  return { list:list, fx:dispFx, usd:usd, krw:krw, costKrw:costKrw, dayKrw:Math.round(day*dispFx),
            dayPct: prevUsd>0 ? day/prevUsd*100 : null,
-           plKrw:(usd-cost)*fx, plPct: cost>0 ? (usd-cost)/cost*100 : null };
+           plKrw:krw - costKrw, plPct: cost>0 ? (usd-cost)/cost*100 : null };
 }
 function renderPositions(soft){
   var t = totals();
@@ -4724,8 +4737,10 @@ function copyText(url, okMsg){
 
 /* ---------------------------------------------------------------- 유튜브 */
 var YT_QUICK = [
-  {handle:'@3protv', label:'삼프로TV'},
-  {handle:'@sosumonkey', label:'소수몽키'}
+  {handle:'@futuresnow', label:'오선의 미국 증시 라이브'},
+  {handle:'@sosumonkey', label:'소수몽키'},
+  {handle:'@shawnkwon', label:'가을바람'},
+  {handle:'@orlandokim', label:'올랜도 킴 미국주식'}
 ];
 var YT_MAX = 10;
 
