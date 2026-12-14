@@ -3363,7 +3363,7 @@ def _build_fear_gauge(force=False, holdings_syms=None):
     cached = read_json(p)
     now = time.time()
     base_data = None
-    if not force and cached and now - cached.get("at", 0) < 600:
+    if not force and cached and now - cached.get("at", 0) < 600 and len((cached.get("data") or {}).get("sp500", [])) == len(SP500_BLUECHIPS):
         base_data = cached.get("data")
 
     if not base_data:
