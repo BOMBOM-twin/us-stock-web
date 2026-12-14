@@ -2702,14 +2702,38 @@ function openStockDetail(sym, label, rsi){
       if(f.health === 'strong') badgesHtml += '<span class="fund-b gem">💎 우량 체력</span>';
       else if(f.health === 'check') badgesHtml += '<span class="fund-b warn">⚠️ 체력 점검</span>';
 
+      var ex = (res && res.extra) || {};
+      var epsTxt = ex.trailingEps != null ? ('$'+nf2.format(ex.trailingEps) + (ex.forwardEps != null ? ' → $'+nf2.format(ex.forwardEps) : '')) : (ex.forwardEps != null ? ('선행 $'+nf2.format(ex.forwardEps)) : '—');
+      var qoqTxt = ex.qoqRevGrowth != null ? ((ex.qoqRevGrowth >= 0 ? '+' : '') + ex.qoqRevGrowth + '%') : '—';
+
       var h = '';
       if(badgesHtml) h += '<div class="fund-row" style="margin-bottom:10px">'+badgesHtml+'</div>';
       h += '<div class="fund-grid">'
         + '<div class="fund-box"><div class="k">매출 성장률 (YoY)</div><div class="v" style="color:'+(f.revGrowth>0?'#059669':(f.revGrowth<0?'#DC2626':'var(--ink)'))+'">'+revTxt+'</div></div>'
+        + '<div class="fund-box"><div class="k">전분기 매출상승률 (QoQ)</div><div class="v" style="color:'+(ex.qoqRevGrowth>0?'#059669':(ex.qoqRevGrowth<0?'#DC2626':'var(--ink)'))+'">'+qoqTxt+'</div></div>'
         + '<div class="fund-box"><div class="k">이익 성장률 (YoY)</div><div class="v" style="color:'+(f.earnGrowth>0?'#059669':(f.earnGrowth<0?'#DC2626':'var(--ink)'))+'">'+earnTxt+'</div></div>'
         + '<div class="fund-box"><div class="k">영업이익률</div><div class="v" style="color:'+(f.opMargin>0?'#059669':(f.opMargin<0?'#DC2626':'var(--ink)'))+'">'+opTxt+'</div></div>'
         + '<div class="fund-box"><div class="k">선행 PER (Forward)</div><div class="v">'+peTxt+'</div></div>'
+        + '<div class="fund-box"><div class="k">EPS (실적 → 선행)</div><div class="v" style="font-size:13.5px">'+epsTxt+'</div></div>'
       + '</div>';
+
+      var cons = ex.annualConsensus || [];
+      if(cons.length){
+        h += '<div class="fund-tbox" style="margin-bottom:10px">'
+          + '<div style="font-size:12px;font-weight:800;margin-bottom:6px">📅 월가 연간 컨센서스 (매출 · EPS)</div>'
+          + '<div style="display:grid;grid-template-columns:repeat('+cons.length+',minmax(0,1fr));gap:8px">';
+        cons.forEach(function(c){
+          var tag = c.period === '0y' ? '올해 ('+esc(c.year)+')' : '내년 ('+esc(c.year)+')';
+          var rg = c.revGrowth != null ? (' <span style="color:'+(c.revGrowth>=0?'#059669':'#DC2626')+'">('+(c.revGrowth>=0?'+':'')+c.revGrowth+'%)</span>') : '';
+          var eg = c.epsGrowth != null ? (' <span style="color:'+(c.epsGrowth>=0?'#059669':'#DC2626')+'">('+(c.epsGrowth>=0?'+':'')+c.epsGrowth+'%)</span>') : '';
+          h += '<div style="background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:11.5px">'
+            + '<div style="font-weight:800;color:var(--acc);margin-bottom:3px">'+tag+'</div>'
+            + '<div>매출 <b>'+(c.revAvgFmt?('$'+esc(c.revAvgFmt)):'—')+'</b>'+rg+'</div>'
+            + '<div>EPS <b>'+(c.epsAvg!=null?('$'+nf2.format(c.epsAvg)):'—')+'</b>'+eg+'</div>'
+          + '</div>';
+        });
+        h += '</div></div>';
+      }
 
       h += '<div class="fund-tbox">'
         + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">'

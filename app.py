@@ -3724,20 +3724,118 @@ def stock_detail_route():
     sym = (request.args.get("sym") or "").strip().upper()
     if not sym:
         return jsonify({"ok": False, "error": "missing sym"}), 400
-    with ThreadPoolExecutor(max_workers=2) as ex:
+    with ThreadPoolExecutor(max_workers=3) as ex:
         f_fund = ex.submit(yahoo_fundamentals, sym, False)
+        f_extra = ex.submit(yahoo_stock_extra, sym, False)
         f_news = ex.submit(yahoo_stock_news, sym, 3)
         fund = None
+        extra = None
         news = []
         try:
             fund = f_fund.result(timeout=8)
         except Exception:
             pass
         try:
+            extra = f_extra.result(timeout=8)
+        except Exception:
+            pass
+        try:
             news = f_news.result(timeout=8)
         except Exception:
             pass
-    return jsonify({"ok": True, "sym": sym, "fund": fund, "news": news})
+    return jsonify({"ok": True, "sym": sym, "fund": fund, "extra": extra, "news": news})
+
+
+def yahoo_stock_extra(sym, force=False):
+    safe_sym = re.sub(r"[^A-Za-z0-9._-]", "_", sym)
+    cp = cache_path("fext", safe_sym)
+    now = time.time()
+    if not force:
+        cached = read_json(cp)
+        if cached and now - cached.get("at", 0) < FUND_TTL:
+            return cached.get("data")
+
+    def once(c):
+        h = dict(YAHOO_HEADERS)
+        if c.get("cookie"):
+            h["Cookie"] = c["cookie"]
+        url = "https://query1.finance.yahoo.com/v10/finance/quoteSummary/" + requests.utils.quote(sym)
+        return requests.get(
+            url,
+            params={"modules": "defaultKeyStatistics,incomeStatementHistoryQuarterly,earningsTrend", "crumb": c.get("crumb") or ""},
+            headers=h,
+            timeout=6,
+        )
+
+    c = yahoo_crumb()
+    r = once(c)
+    if r.status_code in (401, 403):
+        c = yahoo_crumb(force=True)
+        r = once(c)
+    if r.status_code != 200:
+        return None
+    try:
+        j = r.json()
+    except ValueError:
+        return None
+    res = ((j.get("quoteSummary") or {}).get("result") or [])
+    if not res:
+        return None
+    item = res[0] or {}
+    ks = item.get("defaultKeyStatistics") or {}
+
+    def rawv(obj, k):
+        v = (obj or {}).get(k)
+        if isinstance(v, dict):
+            return num(v.get("raw"))
+        return num(v)
+
+    t_eps = rawv(ks, "trailingEps")
+    f_eps = rawv(ks, "forwardEps")
+
+    q_hist = ((item.get("incomeStatementHistoryQuarterly") or {}).get("incomeStatementHistory") or [])
+    qoq_pct = None
+    qoq_period = ""
+    if len(q_hist) >= 2:
+        r0 = rawv(q_hist[0], "totalRevenue")
+        r1 = rawv(q_hist[1], "totalRevenue")
+        if r0 is not None and r1 is not None and r1 != 0:
+            qoq_pct = rnd((r0 - r1) / abs(r1) * 100.0, 1)
+            d0 = ((q_hist[0].get("endDate") or {}).get("fmt") or "")[:7]
+            d1 = ((q_hist[1].get("endDate") or {}).get("fmt") or "")[:7]
+            if d0 and d1:
+                qoq_period = f"{d1}→{d0}"
+
+    annual = []
+    for tr in ((item.get("earningsTrend") or {}).get("trend") or []):
+        per = tr.get("period") or ""
+        if per not in ("0y", "+1y"):
+            continue
+        ee = tr.get("earningsEstimate") or {}
+        re_est = tr.get("revenueEstimate") or {}
+        eps_avg = rawv(ee, "avg")
+        eps_g = rawv(ee, "growth")
+        rev_avg = rawv(re_est, "avg")
+        rev_g = rawv(re_est, "growth")
+        end_dt = (tr.get("endDate") or "")[:4]
+        annual.append({
+            "period": per,
+            "year": end_dt or ("올해" if per == "0y" else "내년"),
+            "epsAvg": rnd(eps_avg, 2) if eps_avg is not None else None,
+            "epsGrowth": rnd(eps_g * 100.0, 1) if eps_g is not None else None,
+            "revAvgFmt": (re_est.get("avg") or {}).get("fmt") if isinstance(re_est.get("avg"), dict) else None,
+            "revGrowth": rnd(rev_g * 100.0, 1) if rev_g is not None else None,
+        })
+
+    out = {
+        "trailingEps": rnd(t_eps, 2) if t_eps is not None else None,
+        "forwardEps": rnd(f_eps, 2) if f_eps is not None else None,
+        "qoqRevGrowth": qoq_pct,
+        "qoqPeriod": qoq_period,
+        "annualConsensus": annual,
+    }
+    write_json(cp, {"at": now, "data": out})
+    return out
 
 if __name__ == "__main__":
     # 로컬 실행: python app.py  (Vercel 등 서버리스에서는 이 블록을 쓰지 않는다)
