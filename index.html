@@ -2795,7 +2795,7 @@ function renderSimOps(){
       + '</div>'
       + '<div class="sim-snap">'
         + '<span>당시 RSI <b>'+rsiTxt+'</b></span>'
-        + '<span>개미 체감온도 <b>'+fgTxt+'</b></span>'
+        + '<span>개미 체감온도(공탐지수) <b>'+fgTxt+'</b></span>'
         + '<span>심박수 VIX <b>'+vixTxt+'</b></span>'
       + '</div>'
     + '</div>';
@@ -2806,7 +2806,7 @@ function renderSimOps(){
   var avgCol = avgRet == null ? 'var(--ink)' : (avgRet > 0 ? 'var(--up)' : (avgRet < 0 ? 'var(--down)' : 'var(--ink)'));
   var avgTxt = avgRet != null ? ((avgRet >= 0 ? '+' : '') + nf2.format(avgRet) + '%') : '—';
   var fbMsg = (fearCnt > 0 && fearWins / fearCnt >= 0.5)
-    ? '공포 구간(체감온도 25 이하)에서 기록한 작전의 승률이 높아요. 다음엔 소액이라도 실전 진입을 고려해 보세요!'
+    ? '공포 구간(공탐·체감온도 25 이하)에서 기록한 작전의 승률이 높아요. 다음엔 소액이라도 실전 진입을 고려해 보세요!'
     : (avgRet != null && avgRet > 0
       ? '지금까지 모의 작전 평균 수익률이 플러스예요! 나만의 매수 감각이 맞아가고 있어요.'
       : '단기 등락은 자연스러운 과정이에요. D+7일, D+30일 뒤 전황이 어떻게 바뀌는지 계속 복기해 보세요!');
