@@ -525,15 +525,15 @@ NAVER_NEWS_HEADERS = {
     "Referer": "https://m.stock.naver.com/",
 }
 NEWS_LIMIT = 24
-NEWS_TTL = 300          # 초 — 5분 캐시
+NEWS_TTL = 180          # 초 — 3분 캐시
 NEWS_MAX_PER_OUTLET = 4  # 한 언론사 기사가 화면을 다 덮지 않게
 NEWS_CAT_MIN = 4        # 필터 칩이 쓸 수 있게 카테고리마다 먼저 담는 최소 건수
 
-# (구글 뉴스 검색어, 어느 카테고리로도 안 걸릴 때의 기본값)
+# (구글 뉴스 검색어, 어느 카테고리로도 안 걸릴 때의 기본값) — 24시간 이내 실시간 기사 집중
 NEWS_QUERIES = [
-    ("미국증시 OR 나스닥 OR 뉴욕증시 when:2d", "시황"),
-    ("엔비디아 OR 테슬라 OR 마이크론 OR 브로드컴 OR 팔란티어 when:2d", "종목"),
-    ("연준 OR FOMC OR 미국 국채금리 when:2d", "연준·금리"),
+    ("미국증시 OR 나스닥 OR 뉴욕증시 when:1d", "시황"),
+    ("엔비디아 OR 테슬라 OR 마이크론 OR 브로드컴 OR 팔란티어 when:1d", "종목"),
+    ("연준 OR FOMC OR 미국 국채금리 when:1d", "연준·금리"),
 ]
 
 # 네이버 해외종목 뉴스 — 종목 티커와 한글 이름(관련 기사만 남기는 데 쓴다)
@@ -3642,65 +3642,102 @@ def yahoo_fundamentals(sym, force=False):
     return out
 
 
+STOCK_NEWS_KO_NAMES = {
+    "IONQ": "아이온큐",
+    "IONX": "아이온큐 2배",
+    "NVDA": "엔비디아",
+    "NVDL": "엔비디아 2배",
+    "TSLA": "테슬라",
+    "TSLL": "테슬라 2배",
+    "AAPL": "애플",
+    "MSFT": "마이크로소프트",
+    "GOOGL": "구글",
+    "AMZN": "아마존",
+    "META": "메타",
+    "PLTR": "팔란티어",
+    "CRM": "세일즈포스",
+    "NOW": "서비스나우",
+    "AVGO": "브로드컴",
+    "QBTS": "디웨이브",
+    "RGTI": "리게티",
+    "ORCL": "오라클",
+    "AMD": "AMD",
+    "MU": "마이크론",
+}
+
+
 def yahoo_stock_news(sym, count=3):
     out = []
+    # 1) 구글 뉴스 한국어 RSS — 해당 종목의 한글 명칭으로 가장 최신의 실제 뉴스 검색
     try:
-        r = requests.get(
-            "https://query1.finance.yahoo.com/v1/finance/search",
-            params={"q": sym, "newsCount": max(count + 2, 5)},
-            headers={"User-Agent": UA},
-            timeout=4,
-        )
-        if r.status_code == 200:
-            for it in (r.json().get("news") or [])[:count]:
-                title = it.get("title") or ""
-                if not title:
-                    continue
-                ko = _ko_tx(title)
-                ts = num(it.get("providerPublishTime"))
-                dt_str = datetime.fromtimestamp(ts, KST_TZ).strftime("%m/%d %H:%M") if ts else ""
-                out.append({
-                    "title": ko or title,
-                    "titleEn": title,
-                    "publisher": it.get("publisher") or "",
-                    "link": it.get("link") or "",
-                    "time": dt_str,
-                })
-    except Exception:
-        pass
-    if len(out) >= count:
-        return out[:count]
-    try:
-        import xml.etree.ElementTree as ET
         from email.utils import parsedate_to_datetime
+        ko_name = STOCK_NEWS_KO_NAMES.get(sym.upper()) or sym
         r2 = requests.get(
-            "https://news.google.com/rss/search",
-            params={"q": f"{sym} stock", "hl": "ko", "gl": "KR", "ceid": "KR:ko"},
-            headers={"User-Agent": UA},
+            GOOGLE_NEWS,
+            params={"q": ko_name, "hl": "ko", "gl": "KR", "ceid": "KR:ko"},
+            headers=GNEWS_HEADERS,
             timeout=5,
         )
         if r2.status_code == 200:
-            root = ET.fromstring(r2.text)
-            for it in root.findall(".//item"):
-                if len(out) >= count:
-                    break
-                title = (it.findtext("title") or "").strip()
-                pub = (it.findtext("source") or "").strip()
-                if pub and title.endswith(" - " + pub):
-                    title = title[: -len(" - " + pub)].strip()
-                link = (it.findtext("link") or "").strip()
-                pub_dt = (it.findtext("pubDate") or "").strip()
+            for raw in _rss_blocks(r2.text):
+                title, pub = _split_outlet(raw["title"])
+                pub_dt = raw.get("pub") or ""
                 dt_str = ""
+                ts_val = 0
                 if pub_dt:
                     try:
-                        dt_str = parsedate_to_datetime(pub_dt).astimezone(KST_TZ).strftime("%m/%d %H:%M")
+                        dt_obj = parsedate_to_datetime(pub_dt).astimezone(KST)
+                        dt_str = dt_obj.strftime("%m/%d %H:%M")
+                        ts_val = dt_obj.timestamp()
                     except Exception:
                         pass
-                if title:
-                    out.append({"title": title, "publisher": pub, "link": link, "time": dt_str})
+                if title and not any(title[:16] == x.get("title", "")[:16] for x in out):
+                    out.append({"title": title, "publisher": pub or "뉴스", "link": raw.get("link") or "", "time": dt_str, "ts": ts_val})
+                if len(out) >= count:
+                    break
     except Exception:
         pass
-    return out[:count]
+
+    # 2) 부족하면 야후 파이낸스 검색 API (영문 티커 기준) 보충
+    if len(out) < count:
+        try:
+            r = requests.get(
+                "https://query1.finance.yahoo.com/v1/finance/search",
+                params={"q": sym, "newsCount": max(count + 2, 6)},
+                headers={"User-Agent": UA},
+                timeout=4,
+            )
+            if r.status_code == 200:
+                for it in (r.json().get("news") or []):
+                    title = it.get("title") or ""
+                    if not title:
+                        continue
+                    ko = _ko_tx(title)
+                    ts = num(it.get("providerPublishTime"))
+                    dt_str = datetime.fromtimestamp(ts, KST).strftime("%m/%d %H:%M") if ts else ""
+                    if not any(title[:16] == x.get("title", "")[:16] for x in out):
+                        out.append({
+                            "title": ko or title,
+                            "publisher": it.get("publisher") or "",
+                            "link": it.get("link") or "",
+                            "time": dt_str,
+                            "ts": ts or 0,
+                        })
+                    if len(out) >= count:
+                        break
+        except Exception:
+            pass
+
+    out.sort(key=lambda x: -(x.get("ts") or 0))
+    res = []
+    for it in out[:count]:
+        res.append({
+            "title": it["title"],
+            "publisher": it.get("publisher") or "",
+            "link": it.get("link") or "",
+            "time": it.get("time") or "",
+        })
+    return res
 
 
 @app.get("/api/fundamentals")
