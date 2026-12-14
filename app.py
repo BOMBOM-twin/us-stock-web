@@ -3639,34 +3639,64 @@ def yahoo_fundamentals(sym, force=False):
 
 
 def yahoo_stock_news(sym, count=3):
+    out = []
     try:
         r = requests.get(
             "https://query1.finance.yahoo.com/v1/finance/search",
-            params={"q": sym, "newsCount": max(count + 2, 5), "quotesCount": 0},
+            params={"q": sym, "newsCount": max(count + 2, 5)},
+            headers={"User-Agent": UA},
+            timeout=4,
+        )
+        if r.status_code == 200:
+            for it in (r.json().get("news") or [])[:count]:
+                title = it.get("title") or ""
+                if not title:
+                    continue
+                ko = _ko_tx(title)
+                ts = num(it.get("providerPublishTime"))
+                dt_str = datetime.fromtimestamp(ts, KST_TZ).strftime("%m/%d %H:%M") if ts else ""
+                out.append({
+                    "title": ko or title,
+                    "titleEn": title,
+                    "publisher": it.get("publisher") or "",
+                    "link": it.get("link") or "",
+                    "time": dt_str,
+                })
+    except Exception:
+        pass
+    if len(out) >= count:
+        return out[:count]
+    try:
+        import xml.etree.ElementTree as ET
+        from email.utils import parsedate_to_datetime
+        r2 = requests.get(
+            "https://news.google.com/rss/search",
+            params={"q": f"{sym} stock", "hl": "ko", "gl": "KR", "ceid": "KR:ko"},
             headers={"User-Agent": UA},
             timeout=5,
         )
-        if r.status_code != 200:
-            return []
-        items = (r.json().get("news") or [])[:count]
-        out = []
-        for it in items:
-            title = it.get("title") or ""
-            ko = _ko_tx(title) if title else ""
-            ts = num(it.get("providerPublishTime"))
-            dt_str = ""
-            if ts:
-                dt_str = datetime.fromtimestamp(ts, KST_TZ).strftime("%m/%d %H:%M")
-            out.append({
-                "title": ko or title,
-                "titleEn": title,
-                "publisher": it.get("publisher") or "",
-                "link": it.get("link") or "",
-                "time": dt_str,
-            })
-        return out
+        if r2.status_code == 200:
+            root = ET.fromstring(r2.text)
+            for it in root.findall(".//item"):
+                if len(out) >= count:
+                    break
+                title = (it.findtext("title") or "").strip()
+                pub = (it.findtext("source") or "").strip()
+                if pub and title.endswith(" - " + pub):
+                    title = title[: -len(" - " + pub)].strip()
+                link = (it.findtext("link") or "").strip()
+                pub_dt = (it.findtext("pubDate") or "").strip()
+                dt_str = ""
+                if pub_dt:
+                    try:
+                        dt_str = parsedate_to_datetime(pub_dt).astimezone(KST_TZ).strftime("%m/%d %H:%M")
+                    except Exception:
+                        pass
+                if title:
+                    out.append({"title": title, "publisher": pub, "link": link, "time": dt_str})
     except Exception:
-        return []
+        pass
+    return out[:count]
 
 
 @app.get("/api/fundamentals")
