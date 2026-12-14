@@ -2605,6 +2605,33 @@ function searchRadarStock(quiet){
       if(seq === _rSearchSeq) box.innerHTML = '<div class="snote">검색에 실패했어요.</div>';
     });
 }
+function fetchLiveRadarQuotes(d){
+  if(!d) return;
+  var syms = [];
+  getSimOps().forEach(function(x){ if(x.sym && syms.indexOf(x.sym) < 0) syms.push(x.sym); });
+  (d.holdings || []).forEach(function(t){ if(t.sym && syms.indexOf(t.sym) < 0) syms.push(t.sym); });
+  (d.sp500 || []).forEach(function(t){ if(t.sym && syms.indexOf(t.sym) < 0) syms.push(t.sym); });
+  if(!syms.length) return;
+  var chunks = [];
+  for(var i = 0; i < syms.length; i += 35){
+    chunks.push(syms.slice(i, i + 35));
+  }
+  chunks.forEach(function(ch){
+    fetch('api/market?syms=' + encodeURIComponent(ch.join(',')))
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if(res && res.quotes){
+          Object.keys(res.quotes).forEach(function(k){
+            S.quotes[k] = res.quotes[k];
+          });
+          if(res.session) S.session = res.session;
+          renderOversoldRadar();
+          renderSimOps();
+        }
+      }).catch(function(){});
+  });
+}
+
 function fetchFearGauge(force){
   if(S.fearGaugeLoading) return;
   var allSyms = [];
@@ -2612,7 +2639,10 @@ function fetchFearGauge(force){
     if(s && allSyms.indexOf(s) < 0) allSyms.push(s);
   });
   var symsKey = allSyms.join(',');
-  if(S.fearGauge && !force && S.fearGaugeSyms === symsKey && (Date.now() - (S.fearGaugeAt||0)) < 600000) return;
+  if(S.fearGauge && !force && S.fearGaugeSyms === symsKey && (Date.now() - (S.fearGaugeAt||0)) < 600000){
+    fetchLiveRadarQuotes(S.fearGauge);
+    return;
+  }
   S.fearGaugeLoading = true;
   var qs = [];
   if(force) qs.push('force=1');
@@ -2628,6 +2658,7 @@ function fetchFearGauge(force){
         renderFearGauge();
         renderOversoldRadar();
         renderSimOps();
+        fetchLiveRadarQuotes(d);
       }
     })
     .catch(function(){
@@ -2670,6 +2701,29 @@ function showSimToast(txt){
     if(u) u.hidden = false;
   }, 2800);
 }
+function liveQuote23(sym, fallbackPx){
+  var q = S.quotes[sym] || {};
+  var isDay = !!(S.session && S.session.state === 'day');
+  var price = q.price != null ? q.price : (fallbackPx != null ? fallbackPx : null);
+  var prev = (isDay && q.price != null) ? q.price : (q.prev != null ? q.prev : q.price);
+  var lv = levInfo(sym, q);
+  var extOn = (q.ext != null && q.price != null && Math.abs(q.ext - q.price) > 1e-9);
+  var live = extOn ? q.ext : price;
+  var extEst = false;
+  if(!extOn && lv.mult !== 1 && lv.base && price != null){
+    var bq = S.quotes[lv.base] || {};
+    var bPrice = bq.price != null ? bq.price : null;
+    var bPrev = (isDay && bPrice != null) ? bPrice : (bq.prev != null ? bq.prev : bPrice);
+    var bExtOn = (bq.ext != null && bPrice != null && Math.abs(bq.ext - bPrice) > 1e-9);
+    if(bExtOn && bPrev){
+      live = price * (1 + ((bq.ext - bPrev) / bPrev) * lv.mult);
+      extEst = true;
+    }
+  }
+  var pct = (live != null && prev) ? ((live - prev) / prev * 100) : null;
+  return { live: live, prev: prev, pct: pct, extOn: extOn, extEst: extEst };
+}
+
 function logSimEntry(sym, label, price, rsi, dd52){
   var list = getSimOps();
   var now = new Date();
@@ -2677,13 +2731,15 @@ function logSimEntry(sym, label, price, rsi, dd52){
   var d = S.fearGauge || {};
   var fgScore = (d.fg && d.fg.score != null) ? Math.round(d.fg.score * 10) / 10 : null;
   var vixPrice = (d.vix && d.vix.price != null) ? Math.round(d.vix.price * 100) / 100 : null;
+  var lq = liveQuote23(sym, price);
+  var livePx = lq.live != null ? Math.round(lq.live * 100) / 100 : price;
   list.unshift({
     id: sym + '_' + Date.now(),
     sym: sym,
     label: label || sym,
     entryAt: Date.now(),
     atStr: dtStr,
-    entryPrice: price,
+    entryPrice: livePx,
     rsi: rsi,
     fgScore: fgScore,
     vixPrice: vixPrice,
@@ -2765,8 +2821,10 @@ function renderSimOps(){
   var fearWins = 0, fearCnt = 0;
   var cardsHtml = '';
   list.forEach(function(item){
-    var curPx = (S.quotes[item.sym] && S.quotes[item.sym].price != null) ? S.quotes[item.sym].price : pxMap[item.sym];
+    var lq = liveQuote23(item.sym, pxMap[item.sym]);
+    var curPx = lq.live;
     var diffPct = (curPx != null && item.entryPrice) ? ((curPx - item.entryPrice) / item.entryPrice * 100) : null;
+    var dayPctHtml = lq.pct != null ? (' <span style="font-family:var(--mono);font-weight:700;color:'+(lq.pct>0?'var(--up)':(lq.pct<0?'var(--down)':'var(--flat)'))+'">('+(lq.pct>=0?'+':'')+nf2.format(lq.pct)+'%)</span>') : '';
     if(diffPct != null){
       validCnt++;
       sumRet += diffPct;
@@ -2806,7 +2864,7 @@ function renderSimOps(){
         + '</div>'
       + '</div>'
       + '<div class="pick-meta">'
-        + '<span>진입가 $'+(item.entryPrice!=null?nf2.format(item.entryPrice):'—')+' → 현재가 '+(curPx!=null?'$'+nf2.format(curPx):'조회 중')+'</span>'
+        + '<span>진입가 $'+(item.entryPrice!=null?nf2.format(item.entryPrice):'—')+' → 현재가 '+(curPx!=null?'$'+nf2.format(curPx):'조회 중')+dayPctHtml+'</span>'
         + '<span>'+esc(item.atStr||'')+'</span>'
       + '</div>'
       + '<div class="sim-snap">'
@@ -2946,6 +3004,9 @@ function renderOversoldRadar(){
     var ddTxt = t.dd52Pct != null ? ('52주 고점 대비 '+t.dd52Pct+'%') : '';
     var isLogged = !!simSet[t.sym];
     var rank = capRankMap[t.sym];
+    var lq = liveQuote23(t.sym, t.price);
+    var showPx = lq.live != null ? lq.live : t.price;
+    var pctHtml = lq.pct != null ? (' <span style="font-family:var(--mono);font-size:11px;font-weight:700;color:'+(lq.pct>0?'var(--up)':(lq.pct<0?'var(--down)':'var(--flat)'))+'">'+(lq.pct>=0?'+':'')+nf2.format(lq.pct)+'%</span>') : '';
     return '<div class="pick-card">'
       + '<div class="pick-top">'
         + '<div class="pick-l">'
@@ -2955,7 +3016,7 @@ function renderOversoldRadar(){
           + (isMine ? '<span class="pick-mine">보유중</span>' : '')
         + '</div>'
         + '<div class="pick-r">'
-          + '<span class="pick-px">$'+(t.price!=null?nf2.format(t.price):'—')+'</span>'
+          + '<span class="pick-px">'+(showPx!=null?'$'+nf2.format(showPx):'—')+pctHtml+'</span>'
           + '<span class="pick-rsi '+rsiCls+'">RSI '+t.rsi+' · '+rsiTag+'</span>'
         + '</div>'
       + '</div>'
