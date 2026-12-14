@@ -3324,6 +3324,8 @@ def _fear_tech(sym, label, force=False):
         "avgDownDays": cyc["avgDownDays"],
         "streakDir": cyc["streakDir"],
         "streakDays": cyc["streakDays"],
+        "upDays60": cyc["upDays60"],
+        "downDays60": cyc["downDays60"],
     }
     write_json(cp, {"at": now, "data": out})
     return out
