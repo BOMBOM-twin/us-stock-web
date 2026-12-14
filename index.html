@@ -1565,13 +1565,13 @@ body.chart-open{overflow:hidden}
       </div>
 
       <div id="fanPane-x" hidden>
-        <div class="sechead"><h2 data-c="xTitle">Stocktwits 구독</h2><div class="rule"></div><span class="hint" id="xCount"></span><a class="open-link" id="xOpen" href="https://stocktwits.com" target="_blank" rel="noopener" data-c="xOpen">Stocktwits 열기 ↗</a><button type="button" class="add-tog" id="xToggleBtn" data-xtoggle="1">+ 계정 추가</button></div>
+        <div class="sechead"><h2 data-c="xTitle">Stocktwits 구독</h2><div class="rule"></div><span class="hint" id="xCount"></span><a class="open-link" id="xOpen" href="https://stocktwits.com" target="_blank" rel="noopener" data-c="xOpen">Stocktwits 열기 ↗</a><button type="button" class="add-tog" id="xToggleBtn" data-xtoggle="1">+ 티커 추가</button></div>
         <div class="search" id="xAddBox" hidden>
           <div class="sbox">
-            <input id="xQ" placeholder="계정 이름·@핸들·$티커 (예: $IONQ, 로켓슬라)" data-cp="xPh" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <input id="xQ" placeholder="미국주식 티커 입력 (예: IONQ, NVDA, TSLA)" data-cp="xPh" autocomplete="off" autocapitalize="off" spellcheck="false">
             <button type="button" id="xAddBtn" data-c="addBtn">추가</button>
           </div>
-          <div class="sac" id="xSug" role="listbox" aria-label="X 계정 후보" hidden></div>
+          <div class="sac" id="xSug" role="listbox" aria-label="Stocktwits 티커 후보" hidden></div>
           <div class="yt-msg" id="xMsg" hidden></div>
           <div class="fchips" id="xQuick"></div>
           <div class="fchips" id="xChips"></div>
@@ -1781,7 +1781,7 @@ var COPY = {
     posMeta:'{q}주 · 평단가 ${a}', qtyNone:'수량 미입력', valNoQty:'수량 0', valNoPrice:'시세 없음', extLabel:'시간외',
     fanTitle:'가을바람 · 올랜도킴 구독', fanOpenShawn:'가을바람 보러가기 ↗', fanOpenOrlando:'올랜도킴 보러가기 ↗',
     ytTitle:'유튜브 구독', ytOpen:'유튜브 앱 열기 ↗', ytPh:'채널 이름·@핸들 (예: 오선의 미증시 라이브)',
-    xTitle:'Stocktwits 구독', xOpen:'Stocktwits 열기 ↗', xPh:'계정 이름·@핸들·$티커 (예: $IONQ, 로켓슬라)', addBtn:'추가',
+    xTitle:'Stocktwits 구독', xOpen:'Stocktwits 열기 ↗', xPh:'미국주식 티커 입력 (예: IONQ, NVDA, TSLA)', addBtn:'추가',
     fanNotePublic:'팬딩에 공개된 글 제목과 날짜만 보여드려요. 본문은 구독자만 볼 수 있어요. 구독 계정을 연결하면 이 화면에서 요약까지 함께 볼 수 있어요.',
     fanNoteMember:'팬딩 구독 계정으로 모은 전용 글 요약을 보여드려요. 전문과 오디오는 글을 눌러 팬딩에서 확인하세요.',
     psumOk:'구독 요약이 도착했어요', psumPending:'아직 요약 전이에요 · 팬딩에서 바로 들을 수 있어요', psumHead:'구독 요약',
@@ -5565,15 +5565,11 @@ function ytDel(id){
   if(S.yt.list.length){ S.yt.at = 0; fetchYt(false); }
 }
 
-/* ---------------------------------------------------------------- X (x.com) */
-var X_QUICK = [
-  {handle:'unusual_whales', label:'unusual_whales'},
-  {handle:'FirstSquawk', label:'FirstSquawk'},
-  {handle:'DeItaone', label:'Walter Bloomberg'}
-];
-var X_MAX = 10;
+/* ---------------------------------------------------------------- Stocktwits ($티커 전용) */
+var X_QUICK = [];
+var X_MAX = 0;
 var X_TK_MAX = 10;
-var X_TK_QUICK = ['IONQ','IONX'];   // 티커 빠른 추가 후보
+var X_TK_QUICK = ['IONQ','IONX','NVDA','TSLA'];   // 티커 빠른 추가 후보
 
 function xSaveAll(){
   LS.set('x', JSON.stringify(S.x.list.map(function(c){
@@ -5609,28 +5605,21 @@ function xMerge(items){
 function renderXQuick(){
   var host = document.getElementById('xQuick');
   if(!host) return;
-  var accts = X_QUICK.filter(function(q){ return !xHas(q.handle); });
   var tks = (X_TK_QUICK||[]).filter(function(t){ return !xHasTk(t); });
   var out = '<span class="qk">빠른 추가</span>'
-    + accts.map(function(q){
-        return '<button type="button" class="fchip quick" data-xadd="'+esc(q.handle)+'">'+esc(q.label)+' +</button>';
-      }).join('')
     + tks.map(function(t){
         return '<button type="button" class="fchip quick" data-xadd="$'+esc(t)+'">$'+esc(t)+' +</button>';
       }).join('');
-  host.innerHTML = (accts.length || tks.length) ? out : '';
+  host.innerHTML = tks.length ? out : '';
 }
 function renderXChips(){
   var host = document.getElementById('xChips');
   if(!host) return;
-  var chips = S.x.list.map(function(c){
-    return '<span class="fchip"><span class="nm">@'+esc(c.handle)+'</span>'
-      + '<button type="button" class="x" data-xdel="'+esc(c.handle)+'" aria-label="@'+esc(c.handle)+' 삭제">×</button></span>';
-  }).concat((S.x.tickers||[]).map(function(t){
+  var chips = (S.x.tickers||[]).map(function(t){
     return '<span class="fchip"><span class="nm">$'+esc(t)+'</span>'
       + '<button type="button" class="x" data-xtkdel="'+esc(t)+'" aria-label="$'+esc(t)+' 티커 삭제">×</button></span>';
-  }));
-  host.innerHTML = chips.length ? chips.join('') : '<span class="yt-msg">아직 등록한 계정·티커가 없어요.</span>';
+  });
+  host.innerHTML = chips.length ? chips.join('') : '<span class="yt-msg">아직 등록한 Stocktwits 티커가 없어요.</span>';
 }
 function xFilterBar(){
   var total = S.x.list.length + (S.x.tickers||[]).length;
@@ -5687,26 +5676,25 @@ function renderX(){
   if(!host) return;
   var cnt = document.getElementById('xCount');
   var parts = [];
-  if(S.x.list.length) parts.push(S.x.list.length+'개 계정');
   if((S.x.tickers||[]).length) parts.push(S.x.tickers.length+'개 티커');
   if(cnt) cnt.textContent = parts.join(' · ');
   var box = document.getElementById('xAddBox');
   if(box) box.hidden = !S.x.addOpen;
   var tog = document.getElementById('xToggleBtn');
-  if(tog){ tog.classList.toggle('on', !!S.x.addOpen); tog.textContent = S.x.addOpen ? '닫기' : '+ 계정·티커'; }
+  if(tog){ tog.classList.toggle('on', !!S.x.addOpen); tog.textContent = S.x.addOpen ? '닫기' : '+ 티커 추가'; }
   var msg = document.getElementById('xMsg');
   if(msg){ msg.hidden = !S.x.msg; msg.textContent = S.x.msg || ''; msg.className = 'yt-msg' + (S.x.msgErr?' err':''); }
   renderXQuick(); renderXChips();
-  if(!S.x.list.length && !(S.x.tickers||[]).length){
-    host.innerHTML = '<div class="fempty"><div class="ic">𝕏</div><b>구독 중인 X 계정·티커가 없어요</b>'
-      + '<p>@핸들이나 x.com 링크, 또는 $IONQ 같은 티커를 넣으면 그 종목 이야기가 여기에 모여요.</p>'
-      + '<button type="button" class="go" data-xtoggle="1">계정·티커 추가하기</button></div>';
+  if(!(S.x.tickers||[]).length){
+    host.innerHTML = '<div class="fempty"><div class="ic">💬</div><b>구독 중인 Stocktwits 티커가 없어요</b>'
+      + '<p>IONQ, NVDA, TSLA 같은 미국주식 티커를 추가하면 Stocktwits 실시간 투자자 의견이 여기에 모여요.</p>'
+      + '<button type="button" class="go" data-xtoggle="1">티커 추가하기</button></div>';
     return;
   }
   if(!(S.x.items||[]).length){
     host.innerHTML = S.x.loading
-      ? '<div class="empty">글을 불러오는 중…</div>'
-      : '<div class="empty">'+esc(S.x.err || '등록한 계정·티커의 글을 아직 못 가져왔어요.')+'</div>';
+      ? '<div class="empty">Stocktwits 글을 불러오는 중…</div>'
+      : '<div class="empty">'+esc(S.x.err || '등록한 티커의 글을 아직 못 가져왔어요.')+'</div>';
     return;
   }
   var shown = xShown();
@@ -5723,20 +5711,14 @@ function renderX(){
   host.innerHTML = h;
 }
 function fetchX(force){
-  var hs = S.x.list.map(function(c){ return c.handle; });
   var tks = (S.x.tickers||[]).slice();
-  if(!hs.length && !tks.length){ S.x.items = []; S.x.accounts = []; S.x.loading = false; renderX(); return; }
+  if(!tks.length){ S.x.items = []; S.x.accounts = []; S.x.loading = false; renderX(); return; }
   if(S.x.loading) return;
-  if(!force && S.x.at && (Date.now() - S.x.at) < 120000) return;   // 서버가 캐시(계정 10분 · 티커 90초)
+  if(!force && S.x.at && (Date.now() - S.x.at) < 120000) return;
   S.x.loading = true;
   if(S.fanKind === 'x') renderX();
-  var jA = hs.length
-    ? fetch('api/x/posts?handles='+encodeURIComponent(hs.join(','))+(force?'&force=1':''))
-    : null;
-  var jT = tks.length
-    ? fetch('api/x/ticker?syms='+encodeURIComponent(tks.join(','))+(force?'&force=1':''))
-    : null;
-  if(!jA && !jT){ S.x.loading = false; renderX(); return; }
+  var jA = null;
+  var jT = fetch('api/x/ticker?syms='+encodeURIComponent(tks.join(','))+(force?'&force=1':''));
   var got = {a:null, t:null}, left = (jA?1:0) + (jT?1:0);
   function done(){
     left--;
@@ -5821,34 +5803,11 @@ function xAddQuery(q){
   q = String(q||'').replace(/^\s+|\s+$/g,'');
   if(!q || S.x.busy) return;
   sugHide('x');
-  var tk = xTickerLike(q);
-  if(tk){ xAddTicker(tk); return; }
-  if(S.x.list.length >= X_MAX){ S.x.msg = '계정은 '+X_MAX+'개까지 등록할 수 있어요.'; S.x.msgErr = true; renderX(); return; }
-  S.x.busy = true; S.x.msg = '계정을 확인하는 중…'; S.x.msgErr = false; S.x.addOpen = true;
+  var sym = xTkSym(q);
+  if(/^[A-Z][A-Z0-9.\-]{0,11}$/.test(sym)){ xAddTicker(sym); return; }
+  S.x.msg = 'IONQ, NVDA, TSLA 같은 미국주식 티커를 입력해 주세요.';
+  S.x.msgErr = true;
   renderX();
-  fetch('api/x/resolve?q='+encodeURIComponent(q))
-    .then(function(r){ return r.json(); })
-    .then(function(d){
-      S.x.busy = false;
-      if(!d || !d.ok){
-        /* 그 이름의 계정이 없으면 티커로 한 번 더 — 'tesla' → $TSLA 처럼 */
-        var sym = xTkSym(q);
-        if(/^[A-Z][A-Z0-9.\-]{0,11}$/.test(sym) && !xHasTk(sym)){ xAddTicker(sym); return; }
-        S.x.msg = (d && d.message) || '계정을 찾지 못했어요.'; S.x.msgErr = true; renderX(); return;
-      }
-      var added = false;
-      if(d.handle && !xHas(d.handle)){
-        S.x.list.push({ handle:d.handle, name:d.name || '' });
-        xSaveAll(); added = true;
-      }
-      var inp = document.getElementById('xQ'); if(inp) inp.value = '';
-      S.x.msg = added ? ('@'+d.handle+' 계정을 추가했어요.') : '이미 등록된 계정이에요.';
-      S.x.msgErr = !added;
-      if(added && d.items && d.items.length) xMerge(d.items);
-      renderX();
-      if(added){ S.x.at = 0; fetchX(false); }
-    })
-    .catch(function(){ S.x.busy = false; S.x.msg = '계정을 확인하지 못했어요.'; S.x.msgErr = true; renderX(); });
 }
 function xDel(h){
   h = String(h||'').toLowerCase();
