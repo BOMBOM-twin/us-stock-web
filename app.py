@@ -3521,6 +3521,194 @@ def fear_gauge_route():
     syms = [s.strip() for s in raw_syms.split(",") if s.strip()] if raw_syms else []
     return jsonify(_build_fear_gauge(force=force, holdings_syms=syms))
 
+
+FUND_TTL = 6 * 3600
+
+
+def _ko_tx(text):
+    if not text:
+        return ""
+    try:
+        r = requests.get(
+            "https://translate.googleapis.com/translate_a/single",
+            params={"client": "gtx", "sl": "en", "tl": "ko", "dt": "t", "q": text[:300]},
+            headers={"User-Agent": UA},
+            timeout=2.5,
+        )
+        if r.status_code == 200:
+            j = r.json()
+            if isinstance(j, list) and j and isinstance(j[0], list):
+                return "".join(seg[0] for seg in j[0] if isinstance(seg, list) and seg and seg[0]) or text
+    except Exception:
+        pass
+    return text
+
+
+def yahoo_fundamentals(sym, force=False):
+    safe_sym = re.sub(r"[^A-Za-z0-9._-]", "_", sym)
+    cp = cache_path("fund", safe_sym)
+    now = time.time()
+    if not force:
+        cached = read_json(cp)
+        if cached and now - cached.get("at", 0) < FUND_TTL:
+            return cached.get("data")
+
+    def once(c):
+        h = dict(YAHOO_HEADERS)
+        if c.get("cookie"):
+            h["Cookie"] = c["cookie"]
+        url = "https://query1.finance.yahoo.com/v10/finance/quoteSummary/" + requests.utils.quote(sym)
+        return requests.get(
+            url,
+            params={"modules": "financialData,defaultKeyStatistics,summaryDetail", "crumb": c.get("crumb") or ""},
+            headers=h,
+            timeout=6,
+        )
+
+    c = yahoo_crumb()
+    r = once(c)
+    if r.status_code in (401, 403):
+        c = yahoo_crumb(force=True)
+        r = once(c)
+    if r.status_code != 200:
+        return None
+    try:
+        j = r.json()
+    except ValueError:
+        return None
+    res = ((j.get("quoteSummary") or {}).get("result") or [])
+    if not res:
+        return None
+    item = res[0] or {}
+    fin = item.get("financialData") or {}
+    ks = item.get("defaultKeyStatistics") or {}
+    sd = item.get("summaryDetail") or {}
+
+    def rawv(obj, k):
+        v = obj.get(k)
+        if isinstance(v, dict):
+            return num(v.get("raw"))
+        return num(v)
+
+    rev_g = rawv(fin, "revenueGrowth")
+    earn_g = rawv(fin, "earningsGrowth")
+    if earn_g is None:
+        earn_g = rawv(ks, "earningsQuarterlyGrowth")
+    op_m = rawv(fin, "operatingMargins")
+    fwd_pe = rawv(ks, "forwardPE")
+    if fwd_pe is None:
+        fwd_pe = rawv(sd, "forwardPE")
+    t_mean = rawv(fin, "targetMeanPrice")
+    t_high = rawv(fin, "targetHighPrice")
+    t_low = rawv(fin, "targetLowPrice")
+    analysts = rawv(fin, "numberOfAnalystOpinions")
+    rec_key = fin.get("recommendationKey") or ""
+
+    rev_pct = rnd(rev_g * 100.0, 1) if rev_g is not None else None
+    earn_pct = rnd(earn_g * 100.0, 1) if earn_g is not None else None
+    op_pct = rnd(op_m * 100.0, 1) if op_m is not None else None
+    fwd_pe_v = rnd(fwd_pe, 1) if fwd_pe is not None else None
+
+    growth_ok = None
+    if rev_pct is not None or earn_pct is not None:
+        growth_ok = ((rev_pct is not None and rev_pct > 0) or (earn_pct is not None and earn_pct > 0))
+
+    health = None
+    if growth_ok is not None or op_pct is not None:
+        if growth_ok is True and (op_pct is None or op_pct > 0):
+            health = "strong"
+        else:
+            health = "check"
+
+    out = {
+        "sym": sym,
+        "revGrowth": rev_pct,
+        "earnGrowth": earn_pct,
+        "opMargin": op_pct,
+        "fwdPE": fwd_pe_v,
+        "targetMean": rnd(t_mean, 2) if t_mean is not None else None,
+        "targetHigh": rnd(t_high, 2) if t_high is not None else None,
+        "targetLow": rnd(t_low, 2) if t_low is not None else None,
+        "analysts": int(analysts) if analysts is not None else None,
+        "recKey": rec_key,
+        "growthOk": growth_ok,
+        "health": health,
+    }
+    write_json(cp, {"at": now, "data": out})
+    return out
+
+
+def yahoo_stock_news(sym, count=3):
+    try:
+        r = requests.get(
+            "https://query1.finance.yahoo.com/v1/finance/search",
+            params={"q": sym, "newsCount": max(count + 2, 5), "quotesCount": 0},
+            headers={"User-Agent": UA},
+            timeout=5,
+        )
+        if r.status_code != 200:
+            return []
+        items = (r.json().get("news") or [])[:count]
+        out = []
+        for it in items:
+            title = it.get("title") or ""
+            ko = _ko_tx(title) if title else ""
+            ts = num(it.get("providerPublishTime"))
+            dt_str = ""
+            if ts:
+                dt_str = datetime.fromtimestamp(ts, KST_TZ).strftime("%m/%d %H:%M")
+            out.append({
+                "title": ko or title,
+                "titleEn": title,
+                "publisher": it.get("publisher") or "",
+                "link": it.get("link") or "",
+                "time": dt_str,
+            })
+        return out
+    except Exception:
+        return []
+
+
+@app.get("/api/fundamentals")
+def fundamentals_route():
+    raw_syms = request.args.get("syms", "")
+    syms = [s.strip() for s in raw_syms.split(",") if s.strip()][:40]
+    force = request.args.get("force") == "1"
+    if not syms:
+        return jsonify({"ok": True, "fundamentals": {}})
+    out = {}
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        futs = {ex.submit(yahoo_fundamentals, s, force): s for s in syms}
+        for fut, s in futs.items():
+            try:
+                v = fut.result(timeout=8)
+                if v:
+                    out[s] = v
+            except Exception:
+                pass
+    return jsonify({"ok": True, "fundamentals": out})
+
+
+@app.get("/api/stock_detail")
+def stock_detail_route():
+    sym = (request.args.get("sym") or "").strip().upper()
+    if not sym:
+        return jsonify({"ok": False, "error": "missing sym"}), 400
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        f_fund = ex.submit(yahoo_fundamentals, sym, False)
+        f_news = ex.submit(yahoo_stock_news, sym, 3)
+        fund = None
+        news = []
+        try:
+            fund = f_fund.result(timeout=8)
+        except Exception:
+            pass
+        try:
+            news = f_news.result(timeout=8)
+        except Exception:
+            pass
+    return jsonify({"ok": True, "sym": sym, "fund": fund, "news": news})
+
 if __name__ == "__main__":
     # 로컬 실행: python app.py  (Vercel 등 서버리스에서는 이 블록을 쓰지 않는다)
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT") or 5000), threaded=True)

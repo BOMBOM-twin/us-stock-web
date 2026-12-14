@@ -1094,6 +1094,26 @@ body.chart-open{overflow:hidden}
 .sim-snap-tag{font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:999px;background:var(--card);color:var(--ink3)}
 .sim-snap b{color:var(--ink);font-family:var(--mono)}
 .sim-del{font-size:11px;font-weight:700;color:var(--ink3);padding:3px 8px;border-radius:8px;background:var(--card2)}
+.fund-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.fund-b{font-size:10px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--card2);color:var(--ink2);white-space:nowrap}
+.fund-b.ok{background:rgba(16,185,129,.12);color:#059669}
+.fund-b.warn{background:rgba(239,68,68,.12);color:#DC2626}
+.fund-b.target{background:rgba(59,130,246,.12);color:#2563EB}
+.fund-b.gem{background:rgba(14,165,233,.14);color:#0284C7}
+.pick-card[data-pickdetail]{cursor:pointer}
+.fund-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:9999;display:flex;align-items:flex-end;justify-content:center}
+.fund-modal{width:100%;max-width:480px;max-height:85vh;overflow-y:auto;background:var(--card);border-radius:18px 18px 0 0;padding:16px 16px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.28)}
+.fund-mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.fund-mclose{font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;background:var(--card2);color:var(--ink2)}
+.fund-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.fund-box{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
+.fund-box .k{font-size:10.5px;color:var(--ink3);margin-bottom:3px}
+.fund-box .v{font-family:var(--mono);font-size:15px;font-weight:800;color:var(--ink)}
+.fund-tbox{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin-bottom:12px}
+.fund-news-list{display:flex;flex-direction:column;gap:7px}
+.fund-news-it{display:block;text-decoration:none;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--ink)}
+.fund-news-it .t{font-size:12.5px;font-weight:700;line-height:1.38;margin-bottom:3px}
+.fund-news-it .m{font-size:10.5px;color:var(--ink3)}
 
 @media (max-width:370px){
   .ledger .big{font-size:28px}
@@ -2605,6 +2625,126 @@ function searchRadarStock(quiet){
       if(seq === _rSearchSeq) box.innerHTML = '<div class="snote">검색에 실패했어요.</div>';
     });
 }
+function fetchFundamentals(d){
+  if(!d) return;
+  if(!S.fundamentals) S.fundamentals = {};
+  var syms = [];
+  (d.holdings || []).forEach(function(t){ if(t.sym && !S.fundamentals[t.sym] && syms.indexOf(t.sym) < 0) syms.push(t.sym); });
+  (d.sp500 || []).forEach(function(t){ if(t.sym && !S.fundamentals[t.sym] && syms.indexOf(t.sym) < 0) syms.push(t.sym); });
+  if(!syms.length) return;
+  var chunks = [];
+  for(var i = 0; i < syms.length; i += 25){
+    chunks.push(syms.slice(i, i + 25));
+  }
+  chunks.forEach(function(ch){
+    fetch('api/fundamentals?syms=' + encodeURIComponent(ch.join(',')))
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if(res && res.fundamentals){
+          Object.keys(res.fundamentals).forEach(function(k){
+            S.fundamentals[k] = res.fundamentals[k];
+          });
+          renderOversoldRadar();
+        }
+      }).catch(function(){});
+  });
+}
+
+function closeStockDetail(){
+  var el = document.getElementById('fundModalBg');
+  if(el) el.remove();
+}
+
+function openStockDetail(sym, label, rsi){
+  closeStockDetail();
+  var lq = liveQuote23(sym, null);
+  var curPx = lq.live;
+  var bg = document.createElement('div');
+  bg.id = 'fundModalBg';
+  bg.className = 'fund-modal-bg';
+  bg.innerHTML = '<div class="fund-modal">'
+    + '<div class="fund-mhead">'
+      + '<div><b style="font-size:16px">'+esc(sym)+'</b> <span style="font-size:12.5px;color:var(--ink3)">'+esc(label||'')+'</span>'
+      + (curPx != null ? ' <span style="font-family:var(--mono);font-size:13px;font-weight:700;margin-left:6px">$'+nf2.format(curPx)+'</span>' : '')
+      + '</div>'
+      + '<button type="button" class="fund-mclose" id="fundMClose">닫기</button>'
+    + '</div>'
+    + '<div id="fundMBody"><div class="empty" style="padding:24px 12px">기업 체력 지표와 최신 뉴스를 불러오고 있어요…</div></div>'
+  + '</div>';
+  document.body.appendChild(bg);
+  bg.addEventListener('click', function(e){
+    if(e.target === bg || (e.target && e.target.id === 'fundMClose')) closeStockDetail();
+  });
+
+  fetch('api/stock_detail?sym=' + encodeURIComponent(sym))
+    .then(function(r){ return r.json(); })
+    .then(function(res){
+      var body = document.getElementById('fundMBody');
+      if(!body) return;
+      var f = (res && res.fund) || (S.fundamentals && S.fundamentals[sym]) || {};
+      if(res && res.fund){
+        if(!S.fundamentals) S.fundamentals = {};
+        S.fundamentals[sym] = res.fund;
+      }
+      var revTxt = f.revGrowth != null ? ((f.revGrowth >= 0 ? '+' : '') + f.revGrowth + '%') : '—';
+      var earnTxt = f.earnGrowth != null ? ((f.earnGrowth >= 0 ? '+' : '') + f.earnGrowth + '%') : '—';
+      var opTxt = f.opMargin != null ? (f.opMargin + '%') : '—';
+      var peTxt = f.fwdPE != null ? (f.fwdPE + '배') : '—';
+
+      var tMean = f.targetMean;
+      var upPct = (tMean != null && curPx) ? ((tMean - curPx) / curPx * 100) : null;
+      var upTxt = upPct != null ? ((upPct >= 0 ? '+' : '') + nf1.format(upPct) + '% 여력') : '—';
+
+      var badgesHtml = '';
+      if(f.growthOk === true) badgesHtml += '<span class="fund-b ok">🟢 성장 중</span>';
+      else if(f.growthOk === false) badgesHtml += '<span class="fund-b warn">🔴 역성장</span>';
+      if(upPct != null) badgesHtml += '<span class="fund-b '+(upPct >= 0 ? 'target' : 'warn')+'">목표가 대비 '+(upPct >= 0 ? '+' : '')+nf1.format(upPct)+'%</span>';
+      if(f.health === 'strong') badgesHtml += '<span class="fund-b gem">💎 우량 체력</span>';
+      else if(f.health === 'check') badgesHtml += '<span class="fund-b warn">⚠️ 체력 점검</span>';
+
+      var h = '';
+      if(badgesHtml) h += '<div class="fund-row" style="margin-bottom:10px">'+badgesHtml+'</div>';
+      h += '<div class="fund-grid">'
+        + '<div class="fund-box"><div class="k">매출 성장률 (YoY)</div><div class="v" style="color:'+(f.revGrowth>0?'#059669':(f.revGrowth<0?'#DC2626':'var(--ink)'))+'">'+revTxt+'</div></div>'
+        + '<div class="fund-box"><div class="k">이익 성장률 (YoY)</div><div class="v" style="color:'+(f.earnGrowth>0?'#059669':(f.earnGrowth<0?'#DC2626':'var(--ink)'))+'">'+earnTxt+'</div></div>'
+        + '<div class="fund-box"><div class="k">영업이익률</div><div class="v" style="color:'+(f.opMargin>0?'#059669':(f.opMargin<0?'#DC2626':'var(--ink)'))+'">'+opTxt+'</div></div>'
+        + '<div class="fund-box"><div class="k">선행 PER (Forward)</div><div class="v">'+peTxt+'</div></div>'
+      + '</div>';
+
+      h += '<div class="fund-tbox">'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">'
+          + '<b style="font-size:12px">🎯 월가 애널리스트 목표주가 범위</b>'
+          + '<span style="font-size:11px;color:var(--ink3)">'+(f.analysts ? f.analysts+'명 참여' : '')+'</span>'
+        + '</div>'
+        + '<div style="display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:12.5px">'
+          + '<span style="color:var(--ink3)">최저 '+(f.targetLow!=null?'$'+nf2.format(f.targetLow):'—')+'</span>'
+          + '<b style="font-size:14px;color:var(--acc)">평균 '+(tMean!=null?'$'+nf2.format(tMean):'—')+' ('+upTxt+')</b>'
+          + '<span style="color:var(--ink3)">최고 '+(f.targetHigh!=null?'$'+nf2.format(f.targetHigh):'—')+'</span>'
+        + '</div>'
+      + '</div>';
+
+      var news = (res && res.news) || [];
+      h += '<div style="font-size:12.5px;font-weight:800;margin-bottom:7px">📰 '+esc(sym)+' 최신 뉴스 3건</div>';
+      if(!news.length){
+        h += '<div class="empty" style="padding:12px">최신 영문/한국어 뉴스를 찾지 못했어요.</div>';
+      } else {
+        h += '<div class="fund-news-list">';
+        news.forEach(function(n){
+          h += '<a class="fund-news-it" href="'+esc(n.link||'#')+'" target="_blank" rel="noopener">'
+            + '<div class="t">'+esc(n.title||'')+'</div>'
+            + '<div class="m">'+esc(n.publisher||'')+(n.time?' · '+esc(n.time):'')+'</div>'
+          + '</a>';
+        });
+        h += '</div>';
+      }
+      body.innerHTML = h;
+    })
+    .catch(function(){
+      var body = document.getElementById('fundMBody');
+      if(body) body.innerHTML = '<div class="empty" style="padding:18px">상세 정보를 불러오지 못했어요. 잠시 후 다시 눌러 주세요.</div>';
+    });
+}
+
 function fetchLiveRadarQuotes(d){
   if(!d) return;
   var syms = [];
@@ -2641,6 +2781,7 @@ function fetchFearGauge(force){
   var symsKey = allSyms.join(',');
   if(S.fearGauge && !force && S.fearGaugeSyms === symsKey && (Date.now() - (S.fearGaugeAt||0)) < 600000){
     fetchLiveRadarQuotes(S.fearGauge);
+    fetchFundamentals(S.fearGauge);
     return;
   }
   S.fearGaugeLoading = true;
@@ -2659,6 +2800,7 @@ function fetchFearGauge(force){
         renderOversoldRadar();
         renderSimOps();
         fetchLiveRadarQuotes(d);
+        fetchFundamentals(d);
       }
     })
     .catch(function(){
@@ -3009,7 +3151,22 @@ function renderOversoldRadar(){
     var lq = liveQuote23(t.sym, t.price);
     var showPx = lq.live != null ? lq.live : t.price;
     var pctHtml = lq.pct != null ? (' <span style="font-family:var(--mono);font-size:11px;font-weight:700;color:'+(lq.pct>0?'var(--up)':(lq.pct<0?'var(--down)':'var(--flat)'))+'">'+(lq.pct>=0?'+':'')+nf2.format(lq.pct)+'%</span>') : '';
-    return '<div class="pick-card">'
+    var fd = (S.fundamentals && S.fundamentals[t.sym]) || null;
+    var fundRowHtml = '';
+    if(fd){
+      var fbs = [];
+      if(fd.growthOk === true) fbs.push('<span class="fund-b ok">🟢 성장 중</span>');
+      else if(fd.growthOk === false) fbs.push('<span class="fund-b warn">🔴 역성장</span>');
+      if(fd.targetMean != null && showPx){
+        var upP = (fd.targetMean - showPx) / showPx * 100;
+        if(upP > 0) fbs.push('<span class="fund-b target">목표가 대비 +'+nf0.format(upP)+'% 여력</span>');
+        else fbs.push('<span class="fund-b warn">목표가 대비 '+nf0.format(upP)+'%</span>');
+      }
+      if(fd.health === 'strong') fbs.push('<span class="fund-b gem">💎 우량 체력</span>');
+      else if(fd.health === 'check') fbs.push('<span class="fund-b warn">⚠️ 체력 점검</span>');
+      if(fbs.length) fundRowHtml = '<div class="fund-row">'+fbs.join('')+'</div>';
+    }
+    return '<div class="pick-card" data-pickdetail="1" data-sym="'+esc(t.sym)+'" data-label="'+esc(t.label||t.sym)+'" data-rsi="'+(t.rsi!=null?t.rsi:'')+'">'
       + '<div class="pick-top">'
         + '<div class="pick-l">'
           + (rank ? '<span class="sim-dday" style="color:var(--acc)">#'+rank+'</span>' : '')
@@ -3022,6 +3179,7 @@ function renderOversoldRadar(){
           + '<span class="pick-rsi '+rsiCls+'">RSI '+t.rsi+' · '+rsiTag+'</span>'
         + '</div>'
       + '</div>'
+      + fundRowHtml
       + '<div class="pick-meta"><span>'+esc(stTxt)+'</span><span>'+esc(ddTxt)+'</span></div>'
       + '<button type="button" class="pick-btn '+(isLogged?'logged':'')+'" data-simlog="1" data-sym="'+esc(t.sym)+'" data-label="'+esc(t.label||t.sym)+'" data-px="'+(t.price!=null?t.price:'')+'" data-rsi="'+(t.rsi!=null?t.rsi:'')+'" data-dd="'+(t.dd52Pct!=null?t.dd52Pct:'')+'">'
         + (isLogged ? '✅ 모의진입 기록됨 (추가 기록)' : '🎯 모의진입 기록')
@@ -3029,7 +3187,13 @@ function renderOversoldRadar(){
     + '</div>';
   }
 
-  var myPicks = (d.holdings || []).filter(function(t){ return t && !t.error && t.rsi != null && mineSet[t.sym]; })
+  var strongOnly = !!S.radarStrongOnly;
+  function passStrong(t){
+    if(!strongOnly) return true;
+    var fd = S.fundamentals && S.fundamentals[t.sym];
+    return !!(fd && fd.health === 'strong');
+  }
+  var myPicks = (d.holdings || []).filter(function(t){ return t && !t.error && t.rsi != null && mineSet[t.sym] && passStrong(t); })
     .sort(function(a,b){ return a.rsi - b.rsi; });
 
   html += '<div class="sechead"><h2>💼 내 보유 종목</h2><div class="rule"></div><span class="hint">'+myPicks.length+'개 · RSI 낮은 순</span></div>';
@@ -3072,6 +3236,7 @@ function renderOversoldRadar(){
     .sort(function(a,b){ return a.rsi - b.rsi; });
   var rFilt = S.radarFilt || 'all';
   var marketPicks = marketAll.filter(function(t){
+    if(!passStrong(t)) return false;
     if(rFilt === 'sale') return t.rsi <= 35;
     if(rFilt === 'watch') return t.rsi <= 42;
     if(rFilt === 'down') return t.streakDir === 'down' && (t.streakDays || 0) >= 2;
@@ -3080,6 +3245,7 @@ function renderOversoldRadar(){
 
   html += '<div class="sechead"><h2>🏆 미국주식 시총 TOP 100 레이더</h2><div class="rule"></div><span class="hint">RSI 낮은 순 '+marketPicks.length+'/'+marketAll.length+'개</span></div>'
     + '<div class="fear-chips">'
+      + '<button type="button" class="fear-chip '+(strongOnly?'on':'')+'" data-rstrong="1" style="'+(strongOnly?'background:#0284C7;border-color:#0284C7;color:#fff':'')+'">💎 우량 체력만 보기</button>'
       + '<button type="button" class="fear-chip '+(rFilt==='all'?'on':'')+'" data-rfilt="all">전체 '+marketAll.length+'</button>'
       + '<button type="button" class="fear-chip '+(rFilt==='sale'?'on':'')+'" data-rfilt="sale">🔥 바겐세일 RSI≤35</button>'
       + '<button type="button" class="fear-chip '+(rFilt==='watch'?'on':'')+'" data-rfilt="watch">🛒 관심 ≤42</button>'
@@ -5287,11 +5453,18 @@ document.addEventListener('click', function(e){
   if(sf){ setSp500Filter(sf.getAttribute('data-spfilt')); return; }
   var rf = t.closest && t.closest('[data-rfilt]');
   if(rf){ S.radarFilt = rf.getAttribute('data-rfilt'); renderOversoldRadar(); return; }
+  var rs = t.closest && t.closest('[data-rstrong]');
+  if(rs){ S.radarStrongOnly = !S.radarStrongOnly; renderOversoldRadar(); return; }
   if(t && (t.id === 'radarQBtn' || (t.closest && t.closest('#radarQBtn')))){ searchRadarStock(); return; }
   var ra = t.closest && t.closest('[data-radd]');
   if(ra){ addRadarWatch(ra.getAttribute('data-radd')); return; }
   var rd = t.closest && t.closest('[data-rdel]');
   if(rd){ delRadarWatch(rd.getAttribute('data-rdel')); return; }
+  var pd = t.closest && t.closest('[data-pickdetail]');
+  if(pd && !(t.closest && (t.closest('button') || t.closest('a')))){
+    openStockDetail(pd.getAttribute('data-sym'), pd.getAttribute('data-label'), pd.getAttribute('data-rsi'));
+    return;
+  }
 });
 document.addEventListener('input', function(e){
   if(e.target && e.target.id === 'radarQ'){
