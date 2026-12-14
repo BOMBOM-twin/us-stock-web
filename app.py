@@ -3748,7 +3748,7 @@ def stock_detail_route():
 
 def yahoo_stock_extra(sym, force=False):
     safe_sym = re.sub(r"[^A-Za-z0-9._-]", "_", sym)
-    cp = cache_path("fext", safe_sym)
+    cp = cache_path("fext2", safe_sym)
     now = time.time()
     if not force:
         cached = read_json(cp)
@@ -3762,7 +3762,7 @@ def yahoo_stock_extra(sym, force=False):
         url = "https://query1.finance.yahoo.com/v10/finance/quoteSummary/" + requests.utils.quote(sym)
         return requests.get(
             url,
-            params={"modules": "defaultKeyStatistics,incomeStatementHistoryQuarterly,earningsTrend", "crumb": c.get("crumb") or ""},
+            params={"modules": "defaultKeyStatistics,incomeStatementHistoryQuarterly,earningsTrend,earnings", "crumb": c.get("crumb") or ""},
             headers=h,
             timeout=6,
         )
@@ -3792,6 +3792,24 @@ def yahoo_stock_extra(sym, force=False):
 
     t_eps = rawv(ks, "trailingEps")
     f_eps = rawv(ks, "forwardEps")
+
+    q_eps_list = (((item.get("earnings") or {}).get("earningsChart") or {}).get("quarterly") or [])
+    last_q_eps = None
+    if q_eps_list:
+        lq = q_eps_list[-1] or {}
+        act = rawv(lq, "actual")
+        est = rawv(lq, "estimate")
+        rep_dt = ((lq.get("reportedDate") or {}).get("fmt") or ((lq.get("periodEndDate") or {}).get("fmt")) or "")
+        fq = lq.get("fiscalQuarter") or lq.get("date") or ""
+        surp = lq.get("surprisePct")
+        if act is not None:
+            last_q_eps = {
+                "actual": rnd(act, 2),
+                "estimate": rnd(est, 2) if est is not None else None,
+                "reportedDate": rep_dt,
+                "fiscalQuarter": fq,
+                "surprisePct": surp,
+            }
 
     q_hist = ((item.get("incomeStatementHistoryQuarterly") or {}).get("incomeStatementHistory") or [])
     qoq_pct = None
@@ -3830,6 +3848,7 @@ def yahoo_stock_extra(sym, force=False):
     out = {
         "trailingEps": rnd(t_eps, 2) if t_eps is not None else None,
         "forwardEps": rnd(f_eps, 2) if f_eps is not None else None,
+        "lastQuarterEps": last_q_eps,
         "qoqRevGrowth": qoq_pct,
         "qoqPeriod": qoq_period,
         "annualConsensus": annual,

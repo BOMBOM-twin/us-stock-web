@@ -2703,18 +2703,33 @@ function openStockDetail(sym, label, rsi){
       else if(f.health === 'check') badgesHtml += '<span class="fund-b warn">⚠️ 체력 점검</span>';
 
       var ex = (res && res.extra) || {};
-      var epsTxt = ex.trailingEps != null ? ('$'+nf2.format(ex.trailingEps) + (ex.forwardEps != null ? ' → $'+nf2.format(ex.forwardEps) : '')) : (ex.forwardEps != null ? ('선행 $'+nf2.format(ex.forwardEps)) : '—');
+      var lqe = ex.lastQuarterEps || null;
+      var epsTitle = '최신 분기 EPS (어닝콜)';
+      var epsTxt = '—';
+      var epsSub = '';
+      if(lqe && lqe.actual != null){
+        epsTxt = '$' + nf2.format(lqe.actual);
+        if(lqe.estimate != null) epsTxt += ' <span style="font-size:11px;font-weight:600;color:var(--ink3)">(예상 $'+nf2.format(lqe.estimate)+')</span>';
+        var parts = [];
+        if(lqe.reportedDate) parts.push('발표 ' + esc(lqe.reportedDate));
+        if(lqe.fiscalQuarter) parts.push(esc(lqe.fiscalQuarter));
+        if(lqe.surprisePct != null) parts.push('서프라이즈 ' + (Number(lqe.surprisePct)>=0?'+':'') + lqe.surprisePct + '%');
+        epsSub = parts.join(' · ');
+      } else if(ex.trailingEps != null || ex.forwardEps != null){
+        epsTitle = 'EPS (실적 → 선행)';
+        epsTxt = ex.trailingEps != null ? ('$'+nf2.format(ex.trailingEps) + (ex.forwardEps != null ? ' → $'+nf2.format(ex.forwardEps) : '')) : ('선행 $'+nf2.format(ex.forwardEps));
+      }
       var qoqTxt = ex.qoqRevGrowth != null ? ((ex.qoqRevGrowth >= 0 ? '+' : '') + ex.qoqRevGrowth + '%') : '—';
 
       var h = '';
       if(badgesHtml) h += '<div class="fund-row" style="margin-bottom:10px">'+badgesHtml+'</div>';
       h += '<div class="fund-grid">'
         + '<div class="fund-box"><div class="k">매출 성장률 (YoY)</div><div class="v" style="color:'+(f.revGrowth>0?'#059669':(f.revGrowth<0?'#DC2626':'var(--ink)'))+'">'+revTxt+'</div></div>'
-        + '<div class="fund-box"><div class="k">전분기 매출상승률 (QoQ)</div><div class="v" style="color:'+(ex.qoqRevGrowth>0?'#059669':(ex.qoqRevGrowth<0?'#DC2626':'var(--ink)'))+'">'+qoqTxt+'</div></div>'
+        + '<div class="fund-box"><div class="k">전분기 매출상승률 (QoQ)'+(ex.qoqPeriod?' · '+esc(ex.qoqPeriod):'')+'</div><div class="v" style="color:'+(ex.qoqRevGrowth>0?'#059669':(ex.qoqRevGrowth<0?'#DC2626':'var(--ink)'))+'">'+qoqTxt+'</div></div>'
         + '<div class="fund-box"><div class="k">이익 성장률 (YoY)</div><div class="v" style="color:'+(f.earnGrowth>0?'#059669':(f.earnGrowth<0?'#DC2626':'var(--ink)'))+'">'+earnTxt+'</div></div>'
         + '<div class="fund-box"><div class="k">영업이익률</div><div class="v" style="color:'+(f.opMargin>0?'#059669':(f.opMargin<0?'#DC2626':'var(--ink)'))+'">'+opTxt+'</div></div>'
         + '<div class="fund-box"><div class="k">선행 PER (Forward)</div><div class="v">'+peTxt+'</div></div>'
-        + '<div class="fund-box"><div class="k">EPS (실적 → 선행)</div><div class="v" style="font-size:13.5px">'+epsTxt+'</div></div>'
+        + '<div class="fund-box"><div class="k">'+epsTitle+'</div><div class="v" style="font-size:13.5px">'+epsTxt+'</div>'+(epsSub?'<div style="font-size:10px;color:var(--ink3);margin-top:2px">'+epsSub+'</div>':'')+'</div>'
       + '</div>';
 
       var cons = ex.annualConsensus || [];
