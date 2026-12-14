@@ -3748,7 +3748,7 @@ def stock_detail_route():
 
 def yahoo_stock_extra(sym, force=False):
     safe_sym = re.sub(r"[^A-Za-z0-9._-]", "_", sym)
-    cp = cache_path("fext2", safe_sym)
+    cp = cache_path("fext3", safe_sym)
     now = time.time()
     if not force:
         cached = read_json(cp)
@@ -3762,7 +3762,7 @@ def yahoo_stock_extra(sym, force=False):
         url = "https://query1.finance.yahoo.com/v10/finance/quoteSummary/" + requests.utils.quote(sym)
         return requests.get(
             url,
-            params={"modules": "defaultKeyStatistics,incomeStatementHistoryQuarterly,earningsTrend,earnings", "crumb": c.get("crumb") or ""},
+            params={"modules": "defaultKeyStatistics,incomeStatementHistoryQuarterly,earningsTrend,earnings,summaryDetail,price", "crumb": c.get("crumb") or ""},
             headers=h,
             timeout=6,
         )
@@ -3792,6 +3792,11 @@ def yahoo_stock_extra(sym, force=False):
 
     t_eps = rawv(ks, "trailingEps")
     f_eps = rawv(ks, "forwardEps")
+    sd = item.get("summaryDetail") or {}
+    pr = item.get("price") or {}
+    comp_name = (pr.get("longName") or pr.get("shortName") or "").strip()
+    mkt_cap = rawv(pr, "marketCap") or rawv(sd, "marketCap")
+    ttm_psr = rawv(sd, "priceToSalesTrailing12Months")
 
     q_eps_list = (((item.get("earnings") or {}).get("earningsChart") or {}).get("quarterly") or [])
     last_q_eps = None
@@ -3841,13 +3846,22 @@ def yahoo_stock_extra(sym, force=False):
             "year": end_dt or ("올해" if per == "0y" else "내년"),
             "epsAvg": rnd(eps_avg, 2) if eps_avg is not None else None,
             "epsGrowth": rnd(eps_g * 100.0, 1) if eps_g is not None else None,
+            "revAvg": rev_avg,
             "revAvgFmt": (re_est.get("avg") or {}).get("fmt") if isinstance(re_est.get("avg"), dict) else None,
             "revGrowth": rnd(rev_g * 100.0, 1) if rev_g is not None else None,
         })
 
+    fwd_psr = None
+    if mkt_cap and annual and annual[0].get("revAvg"):
+        fwd_psr = rnd(mkt_cap / annual[0]["revAvg"], 1)
+    elif ttm_psr is not None:
+        fwd_psr = rnd(ttm_psr, 1)
+
     out = {
+        "companyName": comp_name,
         "trailingEps": rnd(t_eps, 2) if t_eps is not None else None,
         "forwardEps": rnd(f_eps, 2) if f_eps is not None else None,
+        "fwdPSR": fwd_psr,
         "lastQuarterEps": last_q_eps,
         "qoqRevGrowth": qoq_pct,
         "qoqPeriod": qoq_period,

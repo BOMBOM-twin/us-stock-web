@@ -2659,12 +2659,14 @@ function openStockDetail(sym, label, rsi){
   closeStockDetail();
   var lq = liveQuote23(sym, null);
   var curPx = lq.live;
+  var qInfo = (S.quotes && S.quotes[sym]) || {};
+  var initName = (label && label !== sym) ? label : (qInfo.short || qInfo.name || '');
   var bg = document.createElement('div');
   bg.id = 'fundModalBg';
   bg.className = 'fund-modal-bg';
   bg.innerHTML = '<div class="fund-modal">'
     + '<div class="fund-mhead">'
-      + '<div><b style="font-size:16px">'+esc(sym)+'</b> <span style="font-size:12.5px;color:var(--ink3)">'+esc(label||'')+'</span>'
+      + '<div><b style="font-size:16px">'+esc(sym)+'</b> <span id="fundMName" style="font-size:12.5px;color:var(--ink3)">'+esc(initName)+'</span>'
       + (curPx != null ? ' <span style="font-family:var(--mono);font-size:13px;font-weight:700;margin-left:6px">$'+nf2.format(curPx)+'</span>' : '')
       + '</div>'
       + '<button type="button" class="fund-mclose" id="fundMClose">닫기</button>'
@@ -2688,8 +2690,25 @@ function openStockDetail(sym, label, rsi){
       }
       var revTxt = f.revGrowth != null ? ((f.revGrowth >= 0 ? '+' : '') + f.revGrowth + '%') : '—';
       var earnTxt = f.earnGrowth != null ? ((f.earnGrowth >= 0 ? '+' : '') + f.earnGrowth + '%') : '—';
+      var ex = (res && res.extra) || {};
+      var nameEl = document.getElementById('fundMName');
+      var dispName = initName || ex.companyName || '';
+      if(nameEl && dispName && dispName !== sym) nameEl.textContent = dispName;
+
       var opTxt = f.opMargin != null ? (f.opMargin + '%') : '—';
+      var isLoss = (f.fwdPE != null && f.fwdPE <= 0) || (ex.forwardEps != null && ex.forwardEps <= 0);
+      var peTitle = '선행 PER (Forward)';
       var peTxt = f.fwdPE != null ? (f.fwdPE + '배') : '—';
+      var peSub = '';
+      if(isLoss){
+        if(ex.fwdPSR != null){
+          peTitle = '선행 PSR (주가매출비율)';
+          peTxt = ex.fwdPSR + '배';
+          peSub = 'PER N/A (적자 기업)';
+        } else {
+          peTxt = 'N/A (적자)';
+        }
+      }
 
       var tMean = f.targetMean;
       var upPct = (tMean != null && curPx) ? ((tMean - curPx) / curPx * 100) : null;
@@ -2721,14 +2740,28 @@ function openStockDetail(sym, label, rsi){
       }
       var qoqTxt = ex.qoqRevGrowth != null ? ((ex.qoqRevGrowth >= 0 ? '+' : '') + ex.qoqRevGrowth + '%') : '—';
 
+      var summaryMsg = '';
+      if(f.revGrowth != null && f.revGrowth >= 20 && f.opMargin != null && f.opMargin < 0){
+        summaryMsg = '매출은 크게 늘고 있지만 아직 영업적자 단계예요.';
+      } else if(f.health === 'strong'){
+        summaryMsg = '매출·이익이 성장하고 영업이익률도 흑자인 우량 체력이에요.';
+      } else if(f.growthOk === true && f.opMargin != null && f.opMargin < 0){
+        summaryMsg = '매출은 늘고 있으나 수익성(영업적자) 개선이 필요한 단계예요.';
+      } else if(f.growthOk === false && f.opMargin != null && f.opMargin > 0){
+        summaryMsg = '흑자는 유지 중이지만 최근 매출·이익 성장세가 둔화됐어요.';
+      } else if(f.health === 'check'){
+        summaryMsg = '성장률과 수익성이 다소 흔들려 실적 추이를 점검해야 해요.';
+      }
+
       var h = '';
-      if(badgesHtml) h += '<div class="fund-row" style="margin-bottom:10px">'+badgesHtml+'</div>';
+      if(badgesHtml) h += '<div class="fund-row" style="margin-bottom:6px">'+badgesHtml+'</div>';
+      if(summaryMsg) h += '<div style="font-size:12px;color:var(--ink2);background:var(--card2);border-left:3px solid var(--acc);padding:7px 10px;border-radius:6px;margin-bottom:10px">'+esc(summaryMsg)+'</div>';
       h += '<div class="fund-grid">'
         + '<div class="fund-box"><div class="k">매출 성장률 (YoY)</div><div class="v" style="color:'+(f.revGrowth>0?'#059669':(f.revGrowth<0?'#DC2626':'var(--ink)'))+'">'+revTxt+'</div></div>'
         + '<div class="fund-box"><div class="k">전분기 매출상승률 (QoQ)'+(ex.qoqPeriod?' · '+esc(ex.qoqPeriod):'')+'</div><div class="v" style="color:'+(ex.qoqRevGrowth>0?'#059669':(ex.qoqRevGrowth<0?'#DC2626':'var(--ink)'))+'">'+qoqTxt+'</div></div>'
         + '<div class="fund-box"><div class="k">이익 성장률 (YoY)</div><div class="v" style="color:'+(f.earnGrowth>0?'#059669':(f.earnGrowth<0?'#DC2626':'var(--ink)'))+'">'+earnTxt+'</div></div>'
         + '<div class="fund-box"><div class="k">영업이익률</div><div class="v" style="color:'+(f.opMargin>0?'#059669':(f.opMargin<0?'#DC2626':'var(--ink)'))+'">'+opTxt+'</div></div>'
-        + '<div class="fund-box"><div class="k">선행 PER (Forward)</div><div class="v">'+peTxt+'</div></div>'
+        + '<div class="fund-box"><div class="k">'+peTitle+'</div><div class="v">'+peTxt+'</div>'+(peSub?'<div style="font-size:10px;color:var(--ink3);margin-top:2px">'+peSub+'</div>':'')+'</div>'
         + '<div class="fund-box"><div class="k">'+epsTitle+'</div><div class="v" style="font-size:13.5px">'+epsTxt+'</div>'+(epsSub?'<div style="font-size:10px;color:var(--ink3);margin-top:2px">'+epsSub+'</div>':'')+'</div>'
       + '</div>';
 
@@ -2776,7 +2809,17 @@ function openStockDetail(sym, label, rsi){
         });
         h += '</div>';
       }
+      var alreadySim = getSimOps().some(function(x){ return x.sym === sym; });
+      h += '<button type="button" id="fundMSimBtn" class="pick-btn '+(alreadySim?'logged':'')+'" style="width:100%;margin-top:12px;padding:11px;font-size:13px">'+(alreadySim?'✅ 이미 모의 작전에 기록된 종목이에요':'🎯 지금 바로 모의진입 기록하기')+'</button>';
       body.innerHTML = h;
+      var sBtn = document.getElementById('fundMSimBtn');
+      if(sBtn && !alreadySim){
+        sBtn.addEventListener('click', function(){
+          logSimEntry(sym, dispName || sym, curPx, rsi ? Number(rsi) : null);
+          sBtn.className = 'pick-btn logged';
+          sBtn.textContent = '✅ 모의 작전에 기록 완료!';
+        });
+      }
     })
     .catch(function(){
       var body = document.getElementById('fundMBody');
