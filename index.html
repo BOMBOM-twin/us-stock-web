@@ -2562,24 +2562,41 @@ function delRadarWatch(sym){
   renderOversoldRadar();
   renderFearGauge();
 }
-function searchRadarStock(){
+var _rSearchTimer = 0, _rSearchSeq = 0;
+function searchRadarStock(quiet){
+  clearTimeout(_rSearchTimer);
   var inp = document.getElementById('radarQ');
+  var box = document.getElementById('radarSres');
   var q = inp ? inp.value.trim() : '';
-  if(!q) return;
   S.radarSearchQ = q;
-  S.radarSearching = true;
-  renderOversoldRadar();
+  if(!box) return;
+  if(!q){ _rSearchSeq++; box.classList.remove('show'); box.innerHTML = ''; return; }
+  box.classList.add('show');
+  if(!quiet) box.innerHTML = '<div class="snote">검색 중…</div>';
+  var seq = ++_rSearchSeq;
   fetch('api/search?q=' + encodeURIComponent(q))
     .then(function(r){ return r.json(); })
     .then(function(d){
-      S.radarSearching = false;
-      S.radarSearchRes = (d && d.items) ? d.items : [];
-      renderOversoldRadar();
+      if(seq !== _rSearchSeq) return;
+      var rs = (d && d.results) ? d.results : [];
+      if(!rs.length){
+        box.innerHTML = '<div class="snote">'+esc((d && d.note) || '결과가 없어요. 영문 티커(예: PLTR, QBTS)로도 검색해 보세요.')+'</div>';
+        return;
+      }
+      var mineSet = {};
+      (S.order || []).forEach(function(s){ mineSet[s] = true; });
+      var watchSyms = getRadarWatch();
+      box.innerHTML = (d.note ? '<div class="snote">'+esc(d.note)+'</div>' : '')
+        + rs.slice(0, 8).map(function(r){
+          var added = watchSyms.indexOf(r.sym) >= 0 || !!mineSet[r.sym];
+          return '<button type="button" class="sr" data-radd="'+esc(r.sym)+'" '+(added?'disabled':'')+'>'
+            + '<div class="s1"><div class="sym">'+esc(r.sym)+'</div><div class="nm">'+esc(r.name||'')+'</div></div>'
+            + '<span class="tag">'+esc(r.exch||r.type||'')+'</span>'
+            + '<span class="add">'+(added?'추가됨':'+ 레이더 추가')+'</span></button>';
+        }).join('');
     })
     .catch(function(){
-      S.radarSearching = false;
-      S.radarSearchRes = [];
-      renderOversoldRadar();
+      if(seq === _rSearchSeq) box.innerHTML = '<div class="snote">검색에 실패했어요.</div>';
     });
 }
 function fetchFearGauge(force){
@@ -2933,7 +2950,7 @@ function renderOversoldRadar(){
     html += '</div>';
   }
 
-  // 미국주식 전체 종목 검색 & 관심 추가 섹션
+  // 미국주식 전체 종목 검색 & 관심 추가 섹션 (입력창은 포커스 유지를 위해 #radarSres만 부분 갱신)
   var watchSyms = getRadarWatch().filter(function(s){ return !mineSet[s]; });
   var watchMap = {};
   (d.holdings || []).concat(d.sp500 || []).forEach(function(t){
@@ -2943,27 +2960,13 @@ function renderOversoldRadar(){
     .sort(function(a,b){ return a.rsi - b.rsi; });
 
   html += '<div class="sechead"><h2>🔍 미국주식 전체 검색 · 관심 레이더</h2><div class="rule"></div><span class="hint">'+watchPicks.length+'개 추가됨</span></div>'
-    + '<div class="sbox" style="margin-bottom:8px">'
-      + '<input id="radarQ" value="'+esc(S.radarSearchQ||'')+'" placeholder="미국주식 전체 검색 (예: PLTR, 리게티, ASML)" autocomplete="off" autocapitalize="characters">'
-      + '<button type="button" id="radarQBtn">검색</button>'
+    + '<div class="search" style="margin-bottom:8px">'
+      + '<div class="sbox">'
+        + '<input id="radarQ" value="'+esc(S.radarSearchQ||'')+'" placeholder="종목명 또는 티커 (예: 팔란티어, PLTR, 리게티)" autocomplete="off" autocapitalize="characters">'
+        + '<button type="button" id="radarQBtn">검색</button>'
+      + '</div>'
+      + '<div class="sresults" id="radarSres"></div>'
     + '</div>';
-  if(S.radarSearching){
-    html += '<div class="empty" style="padding:10px;margin-bottom:8px">미국주식 전체 종목에서 찾는 중…</div>';
-  } else if(Array.isArray(S.radarSearchRes)){
-    if(!S.radarSearchRes.length){
-      html += '<div class="empty" style="padding:10px;margin-bottom:8px">검색 결과가 없어요. 영문 티커(예: QBTS)로도 검색해 보세요.</div>';
-    } else {
-      html += '<div class="sresults" style="margin-bottom:10px">';
-      S.radarSearchRes.slice(0, 6).forEach(function(it){
-        var added = watchSyms.indexOf(it.sym) >= 0 || !!mineSet[it.sym];
-        html += '<div class="srow">'
-          + '<div class="srow-l"><b style="font-family:var(--mono)">'+esc(it.sym)+'</b><span>'+esc(it.name||it.short||'')+'</span></div>'
-          + '<button type="button" class="add-tog" data-radd="'+esc(it.sym)+'" '+(added?'disabled':'')+'>'+(added?'추가됨':'+ 레이더 추가')+'</button>'
-        + '</div>';
-      });
-      html += '</div>';
-    }
-  }
   if(watchPicks.length){
     html += '<div class="pick-list">';
     watchPicks.forEach(function(t){
@@ -5198,6 +5201,21 @@ document.addEventListener('click', function(e){
   if(ra){ addRadarWatch(ra.getAttribute('data-radd')); return; }
   var rd = t.closest && t.closest('[data-rdel]');
   if(rd){ delRadarWatch(rd.getAttribute('data-rdel')); return; }
+});
+document.addEventListener('input', function(e){
+  if(e.target && e.target.id === 'radarQ'){
+    clearTimeout(_rSearchTimer);
+    _rSearchTimer = setTimeout(function(){ searchRadarStock(true); }, 200);
+  }
+});
+document.addEventListener('keydown', function(e){
+  if(e.target && e.target.id === 'radarQ' && e.key === 'Enter'){
+    e.preventDefault();
+    searchRadarStock(false);
+  }
+});
+document.addEventListener('click', function(e){
+  var t = e.target;
   var sl = t.closest && t.closest('[data-simlog]');
   if(sl){
     logSimEntry(
