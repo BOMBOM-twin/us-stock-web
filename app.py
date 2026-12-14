@@ -3394,12 +3394,16 @@ def _build_antman_sentiment(fg, vix_val, sp_ma200, force=False):
 
     history30 = []
     try:
-        sp_c = yahoo_chart("^GSPC", rng="1y", interval="1d")
-        vx_c = yahoo_chart("^VIX", rng="1y", interval="1d")
-        sp_pts = [(p["t"], p["c"]) for p in (sp_c.get("points") or []) if p.get("c") is not None]
-        vx_pts = [(p["t"], p["c"]) for p in (vx_c.get("points") or []) if p.get("c") is not None]
+        sp_res = fetch_chart("^GSPC", interval="1d", rng="1y")
+        vx_res = fetch_chart("^VIX", interval="1d", rng="1y")
+        sp_ts = sp_res.get("timestamp") or []
+        sp_cl = ((sp_res.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
+        vx_ts = vx_res.get("timestamp") or []
+        vx_cl = ((vx_res.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
+        sp_pts = [(t, float(c)) for t, c in zip(sp_ts, sp_cl) if t is not None and c is not None]
+        vx_pts = [(t, float(c)) for t, c in zip(vx_ts, vx_cl) if t is not None and c is not None]
         if len(sp_pts) >= 210 and len(vx_pts) >= 30:
-            vx_map = {datetime.fromtimestamp(t, tz=ET).strftime("%m-%d"): c for t, c in vx_pts[-45:]}
+            vx_map = {datetime.fromtimestamp(t, tz=ET_TZ).strftime("%m-%d"): c for t, c in vx_pts[-45:]}
             fg_prev = num((fg or {}).get("prev")) or fg_score
             fg_week = num((fg or {}).get("week")) or fg_prev
             fg_month = num((fg or {}).get("month")) or fg_week
@@ -3408,7 +3412,7 @@ def _build_antman_sentiment(fg, vix_val, sp_ma200, force=False):
             span = max(1, (n - 1) - start_i)
             for idx in range(start_i, n):
                 t_val, c_val = sp_pts[idx]
-                d_str = datetime.fromtimestamp(t_val, tz=ET).strftime("%m-%d")
+                d_str = datetime.fromtimestamp(t_val, tz=ET_TZ).strftime("%m-%d")
                 ma200_d = sum(x[1] for x in sp_pts[idx - 199: idx + 1]) / 200.0
                 gap_d = (c_val - ma200_d) / ma200_d * 100.0 if ma200_d else 0.0
                 ma_d = max(0.0, min(100.0, (gap_d + 15.0) / 30.0 * 100.0))
