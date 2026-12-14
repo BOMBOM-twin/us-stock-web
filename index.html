@@ -5109,6 +5109,7 @@ function postRow(p){
 }
 function renderFanTabs(){
   var host = document.getElementById('fanTabs');
+  if(!host) return;
   var d = S.fanding;
   var chs = (d && (d.channels||[]).length) ? d.channels : CHN;
   host.innerHTML = chs.map(function(c){
@@ -5129,10 +5130,12 @@ function fanChannel(){
 }
 function renderFanding(){
   var host = document.getElementById('fanList');
+  if(!host) return;
   var d = S.fanding;
   renderFanTabs();
   if(!d){ host.innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
-  document.getElementById('fanAsOf').textContent = d.asOf ? d.asOf+' 기준' : '';
+  var asOfEl = document.getElementById('fanAsOf');
+  if(asOfEl) asOfEl.textContent = d.asOf ? d.asOf+' 기준' : '';
   var noteEl = document.getElementById('fanNote');
   if(noteEl){
     var md = d.member || {};
@@ -5187,7 +5190,7 @@ function fetchFanding(force){
   fetch('api/fanding' + (force?'?force=1':''))
     .then(function(r){ return r.json(); })
     .then(function(d){ S.fanding = d; renderFanding(); })
-    .catch(function(){ document.getElementById('fanList').innerHTML = '<div class="empty">'+esc(T('fanFail'))+'</div>'; });
+    .catch(function(){ var fl = document.getElementById('fanList'); if(fl) fl.innerHTML = '<div class="empty">'+esc(T('fanFail'))+'</div>'; });
 }
 
 /* ---------------------------------------------------------------- 구독 상단탭 (유튜브 · X) */
