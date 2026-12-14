@@ -4263,7 +4263,26 @@ function renderHoldings(t, soft){
       var hr = cj.querySelector('.hright');
       if(hr){
         var nH = hrightHTML(pj);
-        if(hr.innerHTML !== nH) hr.innerHTML = nH;
+        if(hr.innerHTML !== nH){
+          hr.innerHTML = nH;
+        } else {
+          var hp = hr.querySelector('.hpx');
+          if(hp){
+            var tC = tickCls(pj.sym).trim();
+            hp.classList.remove('tick-up','tick-down');
+            if(tC){ void hp.offsetWidth; hp.classList.add(tC); }
+          }
+        }
+      }
+      var plLine = cj.querySelector('.hpl');
+      if(plLine){
+        var nPl = plHTML(pj);
+        if(plLine.innerHTML !== nPl) plLine.innerHTML = nPl;
+      }
+      var beLine = cj.querySelector('.hbe');
+      if(beLine){
+        var nBe = beHTML(pj);
+        if(beLine.innerHTML !== nBe) beLine.innerHTML = nBe;
       }
     }
     if(j===t.list.length) return;
@@ -6956,10 +6975,10 @@ setInterval(function(){
   fetchMarket();
   refreshOpenCharts();
   _simTick++;
-  if(S.posSub === 'sim' || (_simTick % 2 === 0 && getSimOps().length)){
+  if(S.tab === 'pos' && S.posSub === 'sim' || (_simTick % 2 === 0 && getSimOps().length)){
     fetchSimQuotes();
   }
-  if(S.posSub === 'radar' && _simTick % 3 === 0 && S.fearGauge){
+  if(S.tab === 'pos' && S.posSub === 'radar' && _simTick % 3 === 0 && S.fearGauge){
     fetchLiveRadarQuotes(S.fearGauge);
   }
 }, 3000);
