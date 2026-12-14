@@ -194,6 +194,10 @@ a{color:inherit;text-decoration:none}
 .live-dot{width:5px;height:5px;border-radius:50%;background:var(--ink3);opacity:.55;flex:0 0 auto;
   transition:transform .25s ease,opacity .25s ease}
 .live-dot.pulse{opacity:1;transform:scale(1.5)}
+@keyframes tickFlashUp{0%{background:rgba(240,68,82,.28);color:var(--up)}100%{background:transparent}}
+@keyframes tickFlashDown{0%{background:rgba(49,130,246,.28);color:var(--down)}100%{background:transparent}}
+.tick-up{animation:tickFlashUp .7s ease-out;border-radius:4px;padding:0 2px;margin:0 -2px}
+.tick-down{animation:tickFlashDown .7s ease-out;border-radius:4px;padding:0 2px;margin:0 -2px}
 .upd b{font-family:var(--mono);color:var(--ink2);font-weight:600;letter-spacing:-0.02em}
 .ck-d{display:none}
 .spin{animation:rot .8s linear infinite}
@@ -1928,9 +1932,33 @@ function isUserScrolling(){
   return _touchActive || Date.now() < _scrollBusyUntil;
 }
 
+function mergeQuotesWithTick(qMap){
+  if(!qMap) return;
+  if(!S._tickDir) S._tickDir = {};
+  if(!S._tickAt) S._tickAt = {};
+  var now = Date.now();
+  Object.keys(qMap).forEach(function(k){
+    var nq = qMap[k];
+    var oq = S.quotes[k];
+    if(nq && oq){
+      var oPx = (oq.ext != null && oq.price != null && Math.abs(oq.ext - oq.price) > 1e-9) ? oq.ext : oq.price;
+      var nPx = (nq.ext != null && nq.price != null && Math.abs(nq.ext - nq.price) > 1e-9) ? nq.ext : nq.price;
+      if(oPx != null && nPx != null && Math.abs(nPx - oPx) > 1e-9){
+        S._tickDir[k] = nPx > oPx ? 'up' : 'down';
+        S._tickAt[k] = now;
+      }
+    }
+    S.quotes[k] = nq;
+  });
+}
+function tickCls(sym){
+  if(!S._tickAt || !S._tickDir || !S._tickDir[sym]) return '';
+  if((Date.now() - S._tickAt[sym]) > 750) return '';
+  return S._tickDir[sym] === 'up' ? ' tick-up' : ' tick-down';
+}
 function applyMarket(d){
   var q = d.quotes || {};
-  S.quotes = Object.assign({}, S.quotes || {}, q);
+  mergeQuotesWithTick(q);
   S.session = d.session || S.session;
   S.fx = d.fx || (q['KRW=X'] && q['KRW=X'].price) || S.fx;
   S.asOf = d.asOf || null;
@@ -1980,7 +2008,7 @@ function ixCard(def){
   var hi = q.dayHigh!=null&&q.dayLow!=null ? px(q.dayLow)+'~'+px(q.dayHigh) : '—';
   return '<button class="ix" data-ix="'+esc(def.sym)+'">'
     + '<div class="ix-top"><span class="ix-name">'+esc(name)+'</span></div>'
-    + '<div class="ix-price">'+px(q.price)+'</div>'
+    + '<div class="ix-price'+tickCls(def.sym)+'">'+px(q.price)+'</div>'
     + '<div class="ix-chg '+dir+'"><span>'+pct(q.pct)+'</span><span class="abs">'+abs(q.chg)+'</span></div>'
     + sparkHTML(q.spark, dir)
     + '<div class="ix-foot"><span>전일 '+px(q.prev)+'</span><span>'+(isFx?'원':'')+'</span></div>'
@@ -2023,7 +2051,7 @@ function macroCard(def){
   }
   return '<div class="macro" data-macro="'+esc(def.sym)+'">'
     + '<span class="mk">'+esc(def.name)+'</span>'
-    + '<div class="mv"><b>'+macroVal(def,q)+'</b><span class="'+cls(q.pct)+'">'+pct(q.pct)+'</span></div>'
+    + '<div class="mv"><b class="'+tickCls(def.sym).trim()+'">'+macroVal(def,q)+'</b><span class="'+cls(q.pct)+'">'+pct(q.pct)+'</span></div>'
     + '</div>';
 }
 function renderMacro(){
@@ -2270,7 +2298,7 @@ function vixCard(){
   var v = Number(q.price || 0);
   var mood = v >= 30 ? '공포 구간' : (v >= 20 ? '경계 구간' : '안정 구간');
   return '<div class="oil"><div class="oil-top"><span>VIX 공포지수</span></div>'
-    + '<div class="oil-line"><b class="oil-px">'+px(q.price)+'</b>'
+    + '<div class="oil-line"><b class="oil-px'+tickCls('^VIX')+'">'+px(q.price)+'</b>'
     + '<span class="oil-chg '+cls(q.pct)+'"><span>'+pct(q.pct)+'</span><span class="a">'+abs(q.chg)+'</span></span></div>'
     + '<div class="oil-sub">'+mood+' · 전일 '+px(q.prev)+'</div></div>';
 }
@@ -2281,7 +2309,7 @@ function nqFutCard(){
       + '<div class="oil-px skel">00,000.00</div><div class="oil-sub">—</div></div>';
   }
   return '<div class="oil"><div class="oil-top"><span>나스닥100 선물</span></div>'
-    + '<div class="oil-line"><b class="oil-px">'+px(q.price)+'</b>'
+    + '<div class="oil-line"><b class="oil-px'+tickCls('NQ=F')+'">'+px(q.price)+'</b>'
     + '<span class="oil-chg '+cls(q.pct)+'"><span>'+pct(q.pct)+'</span><span class="a">'+abs(q.chg)+'</span></span></div>'
     + '<div class="oil-sub">실시간 · 전일 '+px(q.prev)+'</div></div>';
 }
@@ -2851,9 +2879,7 @@ function fetchLiveRadarQuotes(d){
       .then(function(r){ return r.json(); })
       .then(function(res){
         if(res && res.quotes){
-          Object.keys(res.quotes).forEach(function(k){
-            S.quotes[k] = res.quotes[k];
-          });
+          mergeQuotesWithTick(res.quotes);
           if(res.session) S.session = res.session;
           renderPositions(true);
           renderOversoldRadar();
@@ -3003,7 +3029,7 @@ function fetchSimQuotes(){
     .then(function(r){ return r.json(); })
     .then(function(d){
       if(d && d.quotes){
-        Object.keys(d.quotes).forEach(function(k){ S.quotes[k] = d.quotes[k]; });
+        mergeQuotesWithTick(d.quotes);
         if(d.session) S.session = d.session;
         renderPositions(true);
         renderSimOps();
@@ -3268,7 +3294,7 @@ function renderOversoldRadar(){
           + (isMine ? '<span class="pick-mine">보유중</span>' : '')
         + '</div>'
         + '<div class="pick-r">'
-          + '<span class="pick-px">'+(showPx!=null?'$'+nf2.format(showPx):'—')+pctHtml+'</span>'
+          + '<span class="pick-px'+tickCls(t.sym)+'">'+(showPx!=null?'$'+nf2.format(showPx):'—')+pctHtml+'</span>'
           + '<span class="pick-rsi '+rsiCls+'">RSI '+t.rsi+' · '+rsiTag+'</span>'
         + '</div>'
       + '</div>'
@@ -3837,7 +3863,7 @@ function sessionMarketLabel(){
 function hrightHTML(p){
   var extTag = p.extOn ? esc(sessionMarketLabel()) : (p.extEst ? esc(Math.abs(p.mult)+'배 추정') : '');
   var pxHTML = p.live!=null
-    ? '<div class="hpx">$'+px(p.live)+(extTag? '<small>'+extTag+'</small>' : '')+'</div>'
+    ? '<div class="hpx'+tickCls(p.sym)+'">$'+px(p.live)+(extTag? '<small>'+extTag+'</small>' : '')+'</div>'
     : '<div class="hpx" style="color:var(--ink3)">—</div>';
   var chgHTML = '';
   if(p.liveChg!=null && p.prev){
