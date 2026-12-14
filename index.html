@@ -2802,10 +2802,13 @@ function openStockDetail(sym, label, rsi){
       } else {
         h += '<div class="fund-news-list">';
         news.forEach(function(n){
-          h += '<a class="fund-news-it" href="'+esc(n.link||'#')+'" target="_blank" rel="noopener">'
-            + '<div class="t">'+esc(n.title||'')+'</div>'
-            + '<div class="m">'+esc(n.publisher||'')+(n.time?' · '+esc(n.time):'')+'</div>'
-          + '</a>';
+          h += '<div class="fund-news-it">'
+            + '<a href="'+esc(n.link||'#')+'" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:block">'
+              + '<div class="t">'+esc(n.title||'')+' ↗</div>'
+              + '<div class="m">'+esc(n.publisher||'')+(n.time?' · '+esc(n.time):'')+'</div>'
+            + '</a>'
+            + (n.link ? '<div style="margin-top:4px;font-size:9.5px;color:var(--ink3);word-break:break-all;user-select:text;-webkit-user-select:text">'+esc(n.link)+'</div>' : '')
+          + '</div>';
         });
         h += '</div>';
       }
