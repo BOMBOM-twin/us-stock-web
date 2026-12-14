@@ -3214,14 +3214,29 @@ def _calc_rsi(closes, period=14):
 
 
 SP500_BLUECHIPS = [
+    # 빅테크 · M7
     ("AAPL", "애플"), ("MSFT", "마이크로소프트"), ("NVDA", "엔비디아"), ("AMZN", "아마존"),
-    ("GOOGL", "알파벳"), ("META", "메타"), ("TSLA", "테슬라"), ("BRK-B", "버크셔"),
-    ("AVGO", "브로드컴"), ("LLY", "일라이릴리"), ("JPM", "JP모건"), ("V", "비자"),
-    ("MA", "마스터카드"), ("UNH", "유나이티드헬스"), ("XOM", "엑슨모빌"), ("COST", "코스트코"),
-    ("HD", "홈디포"), ("PG", "P&G"), ("JNJ", "존슨앤존슨"), ("WMT", "월마트"),
-    ("NFLX", "넷플릭스"), ("AMD", "AMD"), ("CRM", "세일즈포스"), ("ORCL", "오라클"),
-    ("ADBE", "어도비"), ("CSCO", "시스코"), ("PEP", "펩시코"), ("KO", "코카콜라"),
-    ("MRK", "머크"), ("ABBV", "애브비"),
+    ("GOOGL", "알파벳"), ("META", "메타"), ("TSLA", "테슬라"),
+    # 반도체 · AI · 소프트웨어 · 보안 (나스닥 중심)
+    ("AVGO", "브로드컴"), ("AMD", "AMD"), ("TSM", "TSMC"), ("ASML", "ASML"),
+    ("QCOM", "퀄컴"), ("MU", "마이크론"), ("AMAT", "어플라이드머티"), ("LRCX", "램리서치"),
+    ("KLAC", "KLA"), ("ARM", "ARM"), ("MRVL", "마벨테크"), ("TXN", "텍사스인스트루"),
+    ("PLTR", "팔란티어"), ("CRWD", "크라우드스트라이크"), ("PANW", "팔로알토"), ("NOW", "서비스나우"),
+    ("SNOW", "스노우플레이크"), ("DDOG", "데이터독"), ("NET", "클라우드플레어"), ("CRM", "세일즈포스"),
+    ("ORCL", "오라클"), ("ADBE", "어도비"), ("INTU", "인튜이트"), ("CSCO", "시스코"),
+    # 나스닥 성장 · 플랫폼 · 핀테크 · 테마
+    ("NFLX", "넷플릭스"), ("UBER", "우버"), ("ABNB", "에어비앤비"), ("BKNG", "부킹홀딩스"),
+    ("APP", "앱러빈"), ("COIN", "코인베이스"), ("HOOD", "로빈후드"), ("SHOP", "쇼피파이"),
+    ("MELI", "메르카도리브레"), ("PYPL", "페이팔"), ("SPOT", "스포티파이"),
+    ("RKLB", "로켓랩"), ("CEG", "콘스텔레이션"), ("VST", "비스트라"),
+    # S&P 500 우량 · 금융 · 헬스 · 소비 · 방산
+    ("BRK-B", "버크셔"), ("JPM", "JP모건"), ("GS", "골드만삭스"), ("V", "비자"),
+    ("MA", "마스터카드"), ("LLY", "일라이릴리"), ("UNH", "유나이티드헬스"), ("JNJ", "존슨앤존슨"),
+    ("MRK", "머크"), ("ABBV", "애브비"), ("COST", "코스트코"), ("WMT", "월마트"),
+    ("HD", "홈디포"), ("PG", "P&G"), ("KO", "코카콜라"), ("PEP", "펩시코"),
+    ("MCD", "맥도날드"), ("SBUX", "스타벅스"), ("DIS", "디즈니"), ("NKE", "나이키"),
+    ("XOM", "엑슨모빌"), ("CVX", "셰브론"), ("LMT", "록히드마틴"), ("CAT", "캐터필러"),
+    ("GE", "GE에어로스페이스"),
 ]
 
 
@@ -3357,7 +3372,7 @@ def _build_fear_gauge(force=False, holdings_syms=None):
         idx_targets = [("^GSPC", "S&P 500"), ("^NDX", "나스닥 100"), ("^SOX", "반도체")]
         all_base = idx_targets + SP500_BLUECHIPS
         results_map = {}
-        with ThreadPoolExecutor(max_workers=10) as ex:
+        with ThreadPoolExecutor(max_workers=12) as ex:
             futs = {ex.submit(_fear_tech, sym, label, force): (sym, label) for sym, label in all_base}
             for fut, (sym, label) in futs.items():
                 try:

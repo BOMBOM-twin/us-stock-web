@@ -2834,23 +2834,13 @@ function renderOversoldRadar(){
   });
   html += '</div>';
 
-  // 3. 하단 - 줍줍 레이더 (RSI 낮은 순 정렬)
+  // 3. 하단 - 내 보유 종목 & 우량주·기술주·나스닥 레이더 분리
   var mineSet = {};
   (S.order || []).forEach(function(s){ mineSet[s] = true; });
-  var mergedMap = {};
-  (d.holdings || []).concat(d.sp500 || []).forEach(function(t){
-    if(t && t.sym && !t.error && !mergedMap[t.sym]) mergedMap[t.sym] = t;
-  });
-  var picks = Object.keys(mergedMap).map(function(k){ return mergedMap[k]; })
-    .filter(function(t){ return t.rsi != null; })
-    .sort(function(a,b){ return a.rsi - b.rsi; });
-
   var simSet = {};
   getSimOps().forEach(function(x){ simSet[x.sym] = true; });
 
-  html += '<div class="sechead"><h2>🛒 줍줍 레이더 (바겐세일 순)</h2><div class="rule"></div><span class="hint">RSI 낮은 순 '+picks.length+'개</span></div>'
-    + '<div class="pick-list">';
-  picks.forEach(function(t){
+  function buildPickCard(t, isMine){
     var rsiCls = t.rsi <= 32 ? 'sale' : (t.rsi <= 40 ? 'watch' : (t.rsi >= 70 ? 'hot' : 'mid'));
     var rsiTag = t.rsi <= 32 ? '🔥 바겐세일' : (t.rsi <= 40 ? '🛒 줍줍 관심' : (t.rsi >= 70 ? '⚠️ 과열' : '🌤️ 보통'));
     var stTxt = t.streakDir === 'down'
@@ -2858,12 +2848,12 @@ function renderOversoldRadar(){
       : ('연속 '+t.streakDays+'일 상승 / 평균 '+(t.avgUpDays||'—')+'일');
     var ddTxt = t.dd52Pct != null ? ('52주 고점 대비 '+t.dd52Pct+'%') : '';
     var isLogged = !!simSet[t.sym];
-    html += '<div class="pick-card">'
+    return '<div class="pick-card">'
       + '<div class="pick-top">'
         + '<div class="pick-l">'
           + '<span class="pick-sym">'+esc(t.sym)+'</span>'
           + (t.label && t.label !== t.sym ? '<span class="pick-name">'+esc(t.label)+'</span>' : '')
-          + (mineSet[t.sym] ? '<span class="pick-mine">보유중</span>' : '')
+          + (isMine ? '<span class="pick-mine">보유중</span>' : '')
         + '</div>'
         + '<div class="pick-r">'
           + '<span class="pick-px">$'+(t.price!=null?nf2.format(t.price):'—')+'</span>'
@@ -2875,7 +2865,43 @@ function renderOversoldRadar(){
         + (isLogged ? '✅ 모의진입 기록됨 (추가 기록)' : '🎯 모의진입 기록')
       + '</button>'
     + '</div>';
+  }
+
+  var myPicks = (d.holdings || []).filter(function(t){ return t && !t.error && t.rsi != null; })
+    .sort(function(a,b){ return a.rsi - b.rsi; });
+
+  html += '<div class="sechead"><h2>💼 내 보유 종목</h2><div class="rule"></div><span class="hint">'+myPicks.length+'개 · RSI 낮은 순</span></div>';
+  if(!myPicks.length){
+    html += '<div class="empty" style="padding:14px 12px;margin-bottom:10px">「실전 계좌」에 보유 종목을 추가하면 여기에서 과매도 여부를 따로 점검해 드려요.</div>';
+  } else {
+    html += '<div class="pick-list">';
+    myPicks.forEach(function(t){ html += buildPickCard(t, true); });
+    html += '</div>';
+  }
+
+  var marketAll = (d.sp500 || []).filter(function(t){ return t && !t.error && t.rsi != null && !mineSet[t.sym]; })
+    .sort(function(a,b){ return a.rsi - b.rsi; });
+  var rFilt = S.radarFilt || 'all';
+  var marketPicks = marketAll.filter(function(t){
+    if(rFilt === 'sale') return t.rsi <= 35;
+    if(rFilt === 'watch') return t.rsi <= 42;
+    if(rFilt === 'down') return t.streakDir === 'down' && (t.streakDays || 0) >= 2;
+    return true;
   });
+
+  html += '<div class="sechead"><h2>🛒 우량주 · 기술주 · 나스닥 레이더</h2><div class="rule"></div><span class="hint">RSI 낮은 순 '+marketPicks.length+'/'+marketAll.length+'개</span></div>'
+    + '<div class="fear-chips">'
+      + '<button type="button" class="fear-chip '+(rFilt==='all'?'on':'')+'" data-rfilt="all">전체 '+marketAll.length+'</button>'
+      + '<button type="button" class="fear-chip '+(rFilt==='sale'?'on':'')+'" data-rfilt="sale">🔥 바겐세일 RSI≤35</button>'
+      + '<button type="button" class="fear-chip '+(rFilt==='watch'?'on':'')+'" data-rfilt="watch">🛒 관심 ≤42</button>'
+      + '<button type="button" class="fear-chip '+(rFilt==='down'?'on':'')+'" data-rfilt="down">☔ 연속하락 ≥2일</button>'
+    + '</div>'
+    + '<div class="pick-list">';
+  if(!marketPicks.length){
+    html += '<div class="empty" style="padding:16px 12px">해당 조건에 맞는 종목이 지금은 없어요.</div>';
+  } else {
+    marketPicks.forEach(function(t){ html += buildPickCard(t, false); });
+  }
   html += '</div>';
   host.innerHTML = html;
 }
@@ -5070,6 +5096,8 @@ document.addEventListener('click', function(e){
   if(sd){ delSimEntry(sd.getAttribute('data-simdel')); return; }
   var sf = t.closest && t.closest('[data-spfilt]');
   if(sf){ setSp500Filter(sf.getAttribute('data-spfilt')); return; }
+  var rf = t.closest && t.closest('[data-rfilt]');
+  if(rf){ S.radarFilt = rf.getAttribute('data-rfilt'); renderOversoldRadar(); return; }
   var sl = t.closest && t.closest('[data-simlog]');
   if(sl){
     logSimEntry(
