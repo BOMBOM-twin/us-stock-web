@@ -9,7 +9,7 @@
 <meta property="og:title" content="미국주식 데스크">
 <meta property="og:description" content="미국 주식 지수·환율·내 종목 수익률·목표 역산 계산·유튜브/X 구독·미장 뉴스를 한 화면에서. 무료 정보 도구.">
 <meta property="og:type" content="website">
-<title>미국주식 데스크</title>
+<title>ANTMAN · 앤트맨</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/variable/pretendardvariable.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&display=swap">
 <style>
@@ -148,11 +148,14 @@ a{color:inherit;text-decoration:none}
    헤더 — 2줄 컴팩트 (도미노식)
    1줄: 브랜드 + 자동·새로고침·밝기 아이콘   2줄: 한국·뉴욕 시계 · 장상태 · 갱신시각
    ========================================================================== */
-.hdr{padding:2px 0 0;position:relative}
-.kicker{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:28px}
-.brand{display:flex;align-items:baseline;gap:6px;min-width:0;overflow:hidden}
-.brand b{font-family:var(--font-head);font-size:15px;font-weight:800;letter-spacing:-0.035em;
-  color:var(--ink);white-space:nowrap}
+.hdr{padding:4px 0 6px;position:relative;border-bottom:1px solid var(--line);margin-bottom:4px}
+:root[data-theme="dark"] .hdr{background:linear-gradient(180deg,rgba(79,131,255,.06) 0%,transparent 100%);border-bottom-color:rgba(148,163,184,.14)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hdr{background:linear-gradient(180deg,rgba(79,131,255,.06) 0%,transparent 100%);border-bottom-color:rgba(148,163,184,.14)}}
+.kicker{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:34px}
+.brand{display:flex;flex-direction:column;gap:1px;min-width:0;overflow:hidden}
+.brand b{font-family:var(--font-head);font-size:15.5px;font-weight:800;letter-spacing:-0.03em;
+  color:var(--ink);white-space:nowrap;line-height:1.15}
+.brand-sub{font-size:10px;font-weight:700;color:var(--acc);letter-spacing:-0.01em;white-space:nowrap;opacity:.92}
 .hctl{display:flex;align-items:center;gap:3px;flex:0 0 auto}
 .hdot{display:inline-flex;align-items:center;gap:4px;font-size:9.5px;font-weight:700;color:var(--ink3);
   padding:5px 6px 5px 4px;white-space:nowrap;letter-spacing:-0.01em;flex:0 0 auto}
@@ -1007,6 +1010,23 @@ body.chart-open{overflow:hidden}
 
 .fear-quote-card{background:var(--card2);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:11.5px;color:var(--ink2);line-height:1.55}
 .fear-quote-card b{color:var(--ink);display:block;margin-bottom:4px;font-size:12px}
+.fear-sent-banner{border-radius:14px;padding:13px 15px;margin:8px 0 10px;border:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.fear-sent-banner.cold{background:linear-gradient(135deg,rgba(5,150,105,.14),rgba(59,130,246,.10));border-color:rgba(5,150,105,.38)}
+.fear-sent-banner.cool{background:linear-gradient(135deg,rgba(59,130,246,.12),rgba(100,116,139,.08));border-color:rgba(59,130,246,.32)}
+.fear-sent-banner.calm{background:linear-gradient(135deg,rgba(16,185,129,.10),rgba(148,163,184,.06));border-color:rgba(16,185,129,.28)}
+.fear-sent-banner.hot{background:linear-gradient(135deg,rgba(239,68,68,.15),rgba(245,158,11,.10));border-color:rgba(239,68,68,.38)}
+.fear-sent-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fear-sent-badge{font-size:14px;font-weight:800;color:var(--ink);letter-spacing:-0.02em}
+.fear-sent-tag{font-size:10px;font-weight:700;color:var(--ink3);white-space:nowrap}
+.fear-sent-desc{font-size:11px;color:var(--ink2);line-height:1.45}
+.fear-cyc{font-size:10.5px;color:var(--ink2);white-space:nowrap}
+.fear-streak{display:inline-block;padding:1px 6px;border-radius:999px;font-size:10px;font-weight:800;white-space:nowrap}
+.fear-streak.up{background:rgba(16,185,129,.14);color:#10B981}
+.fear-streak.down{background:rgba(239,68,68,.14);color:#EF4444}
+.fear-chips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.fear-chip{padding:4px 9px;border-radius:999px;font-size:10.5px;font-weight:700;border:1px solid var(--line);background:var(--card2);color:var(--ink2)}
+.fear-chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.fear-scroll{max-height:360px;overflow-y:auto}
 
 @media (max-width:370px){
   .ledger .big{font-size:28px}
@@ -1218,11 +1238,11 @@ body.chart-open{overflow:hidden}
 </style>
 </head>
 <body>
-<div class="splash" id="splashScreen" role="presentation" aria-label="미국주식 데스크 시작 화면">
+<div class="splash" id="splashScreen" role="presentation" aria-label="ANTMAN · 앤트맨 시작 화면">
   <div class="sp-top">
-    <span class="sp-badge">HODL · US MARKET</span>
-    <h1 class="sp-title" id="spTitle">미국주식 데스크</h1>
-    <p class="sp-sub">오늘도 험난한 장투의 길을 달리는 중</p>
+    <span class="sp-badge">ANTMAN · US MARKET</span>
+    <h1 class="sp-title" id="spTitle">ANTMAN · 앤트맨</h1>
+    <p class="sp-sub">개미의 미장 심리전 · 오늘도 험난한 장투의 길을 달리는 중</p>
   </div>
   <div class="sp-stage">
     <svg class="sp-svg" viewBox="0 0 320 148" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -1287,7 +1307,7 @@ body.chart-open{overflow:hidden}
 <div class="shell">
   <header class="hdr">
     <div class="kicker">
-      <span class="brand"><b data-c="brandB">미국주식 데스크</b></span>
+      <span class="brand"><b data-c="brandB">ANTMAN · 앤트맨</b><span class="brand-sub">개미의 미장 심리전</span></span>
       <div class="hctl">
         <button class="hdot on" id="autoBtn" type="button" aria-label="자동 새로고침"><span class="sw"></span><span id="autoTxt">자동 3초</span></button>
         <button class="hic" id="refreshBtn" type="button" aria-label="새로고침" title="새로고침"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button>
@@ -1569,7 +1589,7 @@ var LS = {
 var COPY = {
   /* 1안 · 모던 핀테크 — 쉽고 직관적인 말투 */
   fintech:{
-    brandK:'미국주식', brandB:'미국주식 데스크',
+    brandK:'ANTMAN', brandB:'ANTMAN · 앤트맨',
     updLabel:'방금 업데이트', autoOn:'자동 3초', autoOff:'자동 꺼짐', refresh:'새로고침',
     sessDetailLoading:'시세를 가져오는 중이에요', nextDefault:'다음 장', nextOrd:'ko',
     fearTitle:'시장 심리', fearTitleSub:'공포·탐욕', fearSumK:'지금 시장은',
@@ -2248,24 +2268,64 @@ function fetchFearGreed(force){
 }
 
 /* ---------------------------------------------------------------- 공포·매수 탭 지표 */
+function _fearRowHTML(t, showSym){
+  if(t.error){
+    return '<tr><td class="name">'+esc(t.label||t.sym)+'</td><td colspan="4" style="color:var(--ink3);text-align:right">조회 실패</td></tr>';
+  }
+  var rsiTxt = t.rsi != null ? t.rsi : '—';
+  var rsiCol = t.rsi <= 32 ? 'color:#059669;font-weight:800' : (t.rsi <= 35 ? 'color:#10B981;font-weight:700' : (t.rsi >= 70 ? 'color:#EF4444;font-weight:800' : ''));
+  var upD = t.avgUpDays != null ? t.avgUpDays : '—';
+  var dnD = t.avgDownDays != null ? t.avgDownDays : '—';
+  var cycTxt = (upD !== '—' || dnD !== '—') ? ('+'+upD+' / -'+dnD+'일') : '—';
+  var stDir = t.streakDir === 'up' ? 'up' : (t.streakDir === 'down' ? 'down' : '');
+  var stTxt = t.streakDays ? ((t.streakDir === 'up' ? '↑' : (t.streakDir === 'down' ? '↓' : '')) + t.streakDays + '일째') : '—';
+  var ddTxt = t.dd52Pct != null ? t.dd52Pct+'%' : '—';
+  var ddCol = t.dd52Pct != null && t.dd52Pct <= -10 ? 'color:#059669;font-weight:700' : '';
+  var labelHtml = esc(t.label || t.sym) + (showSym && t.label && t.label !== t.sym ? ' <span style="font-size:9.5px;color:var(--ink3);font-weight:600">'+esc(t.sym)+'</span>' : '');
+  return '<tr>'
+    + '<td class="name">'+labelHtml+'</td>'
+    + '<td style="'+rsiCol+'">'+rsiTxt+'</td>'
+    + '<td class="fear-cyc">'+cycTxt+'</td>'
+    + '<td>'+(stDir ? '<span class="fear-streak '+stDir+'">'+stTxt+'</span>' : stTxt)+'</td>'
+    + '<td style="'+ddCol+'">'+ddTxt+'</td>'
+  + '</tr>';
+}
+
+function setSp500Filter(mode){
+  S.sp500Filter = mode || 'all';
+  renderFearGauge();
+}
+
 function renderFearGauge(){
   var host = document.getElementById('fearBody');
   var asOf = document.getElementById('fearAsOf');
   if(!host) return;
   var d = S.fearGauge;
   if(!d){
-    host.innerHTML = '<div class="empty" style="padding:24px 12px">공포 지표를 분석하고 있어요…</div>';
+    host.innerHTML = '<div class="empty" style="padding:24px 12px">공포 지표와 1년 일봉 사이클을 분석하고 있어요…</div>';
     return;
   }
   if(asOf && d.at){
     var dt = new Date(d.at * 1000);
-    asOf.textContent = (dt.getMonth()+1)+'/' + dt.getDate() + ' ' + ('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2);
+    asOf.textContent = (dt.getMonth()+1)+'/' + dt.getDate() + ' ' + ('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2) + ' (10분 캐시)';
   }
   var sc = d.fearScore;
   var scColor = sc >= 75 ? '#059669' : (sc >= 55 ? '#10B981' : (sc >= 40 ? '#6B7280' : '#EF4444'));
   var barWidth = sc != null ? Math.max(0, Math.min(100, sc)) : 50;
+  var sent = d.sentiment || {};
 
   var html = '';
+  // 0. 4단계 시장 심리 종합 판별 배지
+  if(sent.badge){
+    html += '<div class="fear-sent-banner '+esc(sent.level||'calm')+'">'
+      + '<div class="fear-sent-top">'
+        + '<span class="fear-sent-badge">'+esc(sent.badge)+'</span>'
+        + '<span class="fear-sent-tag">4단계 심리 판별</span>'
+      + '</div>'
+      + '<div class="fear-sent-desc">'+esc(sent.desc||'')+'</div>'
+    + '</div>';
+  }
+
   // 1. 종합 공포 점수 카드
   html += '<div class="fear-hero">'
     + '<div class="fear-hero-top">'
@@ -2280,7 +2340,7 @@ function renderFearGauge(){
       + '<div class="fear-hero-bar-fill" style="width:'+barWidth+'%;background:'+scColor+'"></div>'
     + '</div>'
     + '<div class="fear-hero-guide">'+esc(d.guide||'')+'</div>'
-    + '<div class="fear-hero-sub">대중 공포(CNN 공포·VIX)와 기술적 과매도(RSI·200일선 이격도)를 종합 가중한 지표입니다.</div>'
+    + '<div class="fear-hero-sub">CNN 공포·VIX·RSI(14)·200일선 이격도를 종합 가중한 지표입니다.</div>'
   + '</div>';
 
   // 2. 4대 핵심 지표 2x2 카드
@@ -2299,47 +2359,78 @@ function renderFearGauge(){
     + '</div>'
     + '<div class="fear-card">'
       + '<div class="fear-card-h"><span>VIX 공포지수</span><span style="color:var(--ink3)">CBOE</span></div>'
-      + '<div class="fear-card-val" style="color:'+(d.vix&&d.vix.price>=25?'#059669':'inherit')+'">'+vixPrice+'</div>'
+      + '<div class="fear-card-val" style="color:'+(d.vix&&d.vix.price>=28?'#059669':'inherit')+'">'+vixPrice+'</div>'
       + '<div class="fear-card-sub">'+esc(vixPct)+'</div>'
     + '</div>'
     + '<div class="fear-card">'
-      + '<div class="fear-card-h"><span>S&P 500 RSI (14)</span><span style="color:var(--ink3)">14일</span></div>'
-      + '<div class="fear-card-val" style="color:'+(sp.rsi&&sp.rsi<=35?'#059669':'inherit')+'">'+(sp.rsi!=null?sp.rsi:'—')+'</div>'
-      + '<div class="fear-card-sub">'+(sp.rsi<=30?'과매도 구간':(sp.rsi>=70?'과매수 구간':'중립 구간'))+'</div>'
+      + '<div class="fear-card-h"><span>S&P 500 RSI (14)</span><span style="color:var(--ink3)">1년 일봉</span></div>'
+      + '<div class="fear-card-val" style="color:'+(sp.rsi&&sp.rsi<=32?'#059669':'inherit')+'">'+(sp.rsi!=null?sp.rsi:'—')+'</div>'
+      + '<div class="fear-card-sub">'+(sp.streakDays?((sp.streakDir==='up'?'↑':'↓')+sp.streakDays+'일째 · 평균 +'+sp.avgUpDays+'/-'+sp.avgDownDays+'일'):'중립 구간')+'</div>'
     + '</div>'
     + '<div class="fear-card">'
-      + '<div class="fear-card-h"><span>나스닥 100 RSI (14)</span><span style="color:var(--ink3)">14일</span></div>'
-      + '<div class="fear-card-val" style="color:'+(ndx.rsi&&ndx.rsi<=35?'#059669':'inherit')+'">'+(ndx.rsi!=null?ndx.rsi:'—')+'</div>'
-      + '<div class="fear-card-sub">'+(ndx.rsi<=30?'과매도 구간':(ndx.rsi>=70?'과매수 구간':'중립 구간'))+'</div>'
+      + '<div class="fear-card-h"><span>나스닥 100 RSI (14)</span><span style="color:var(--ink3)">1년 일봉</span></div>'
+      + '<div class="fear-card-val" style="color:'+(ndx.rsi&&ndx.rsi<=32?'#059669':'inherit')+'">'+(ndx.rsi!=null?ndx.rsi:'—')+'</div>'
+      + '<div class="fear-card-sub">'+(ndx.streakDays?((ndx.streakDir==='up'?'↑':'↓')+ndx.streakDays+'일째 · 평균 +'+ndx.avgUpDays+'/-'+ndx.avgDownDays+'일'):'중립 구간')+'</div>'
     + '</div>'
   + '</div>';
 
-  // 3. 주요 지수 기술적 지표 (RSI · 200일선 · 52주 고점 대비)
+  // 3. 주요 지수 RSI · 사이클 현황
   html += '<div class="fear-tech-box">'
-    + '<div class="fear-tech-head"><b>대표 지수 과매도 · 이격도 현황</b><span>1일봉 기준</span></div>'
+    + '<div class="fear-tech-head"><b>주요 지수 RSI · 상승/하락 사이클</b><span>1년 일봉 기준</span></div>'
     + '<table class="fear-tech-table">'
-      + '<thead><tr><th>종목</th><th>현재가</th><th>RSI(14)</th><th>200일선</th><th>고점대비</th></tr></thead>'
+      + '<thead><tr><th>지수</th><th>RSI(14)</th><th>평균 상승/하락</th><th>현재 경과</th><th>고점대비</th></tr></thead>'
       + '<tbody>'
-      + (d.techs || []).map(function(t){
-          var rsiTxt = t.rsi != null ? t.rsi : '—';
-          var rsiCol = t.rsi <= 35 ? 'color:#059669;font-weight:800' : (t.rsi >= 70 ? 'color:#EF4444' : '');
-          var ma200Txt = t.ma200Pct != null ? (t.ma200Pct > 0 ? '+'+t.ma200Pct+'%' : t.ma200Pct+'%') : '—';
-          var ma200Col = t.ma200Pct != null && t.ma200Pct < 0 ? 'color:#059669;font-weight:700' : '';
-          var ddTxt = t.dd52Pct != null ? t.dd52Pct+'%' : '—';
-          var ddCol = t.dd52Pct != null && t.dd52Pct <= -10 ? 'color:#059669;font-weight:700' : '';
-          return '<tr>'
-            + '<td class="name">'+esc(t.label)+'</td>'
-            + '<td>$'+(t.price!=null?nf2.format(t.price):'—')+'</td>'
-            + '<td style="'+rsiCol+'">'+rsiTxt+'</td>'
-            + '<td style="'+ma200Col+'">'+ma200Txt+'</td>'
-            + '<td style="'+ddCol+'">'+ddTxt+'</td>'
-          + '</tr>';
-        }).join('')
+      + (d.techs || []).map(function(t){ return _fearRowHTML(t, false); }).join('')
       + '</tbody>'
     + '</table>'
   + '</div>';
 
-  // 4. 장기 분할매수 체크리스트
+  // 4. 내 보유 종목 RSI · 사이클 현황
+  var holdings = d.holdings || [];
+  html += '<div class="fear-tech-box">'
+    + '<div class="fear-tech-head"><b>내 보유 종목 RSI · 사이클</b><span>'+(holdings.length? holdings.length+'종목' : '미등록')+'</span></div>';
+  if(holdings.length){
+    html += '<table class="fear-tech-table">'
+      + '<thead><tr><th>종목</th><th>RSI(14)</th><th>평균 상승/하락</th><th>현재 경과</th><th>고점대비</th></tr></thead>'
+      + '<tbody>'
+      + holdings.map(function(t){ return _fearRowHTML(t, false); }).join('')
+      + '</tbody>'
+    + '</table>';
+  } else {
+    html += '<div style="font-size:11.5px;color:var(--ink3);padding:6px 0">「내 종목」 탭에 종목을 추가하면 여기에서 RSI와 상승·하락 사이클을 바로 볼 수 있어요.</div>';
+  }
+  html += '</div>';
+
+  // 5. S&P 500 대표 우량주 30종목
+  var sp500 = d.sp500 || [];
+  var fMode = S.sp500Filter || 'all';
+  var filtered = sp500.filter(function(t){
+    if(fMode === 'oversold') return t.rsi != null && t.rsi <= 35;
+    if(fMode === 'overbought') return t.rsi != null && t.rsi >= 70;
+    if(fMode === 'down') return t.streakDir === 'down' && t.streakDays >= 2;
+    return true;
+  });
+  html += '<div class="fear-tech-box">'
+    + '<div class="fear-tech-head"><b>S&P 500 대표 우량주 30</b><span>1년 일봉 · 10분 캐시</span></div>'
+    + '<div class="fear-chips">'
+      + '<button type="button" class="fear-chip '+(fMode==='all'?'on':'')+'" onclick="setSp500Filter(\'all\')">전체 '+sp500.length+'</button>'
+      + '<button type="button" class="fear-chip '+(fMode==='oversold'?'on':'')+'" onclick="setSp500Filter(\'oversold\')">과매도 RSI≤35</button>'
+      + '<button type="button" class="fear-chip '+(fMode==='down'?'on':'')+'" onclick="setSp500Filter(\'down\')">연속하락 ≥2일</button>'
+      + '<button type="button" class="fear-chip '+(fMode==='overbought'?'on':'')+'" onclick="setSp500Filter(\'overbought\')">과열 RSI≥70</button>'
+    + '</div>'
+    + '<div class="fear-scroll">'
+      + '<table class="fear-tech-table">'
+        + '<thead><tr><th>종목</th><th>RSI(14)</th><th>평균 상승/하락</th><th>현재 경과</th><th>고점대비</th></tr></thead>'
+        + '<tbody>'
+        + (filtered.length
+            ? filtered.map(function(t){ return _fearRowHTML(t, true); }).join('')
+            : '<tr><td colspan="5" style="text-align:center;color:var(--ink3);padding:14px 4px">해당 조건의 종목이 없어요.</td></tr>')
+        + '</tbody>'
+      + '</table>'
+    + '</div>'
+  + '</div>';
+
+  // 6. 장기 분할매수 체크리스트
   html += '<div class="fear-check-box">'
     + '<div class="fear-check-title">📌 장기투자 분할매수 조건 체크</div>'
     + (d.checks || []).map(function(c){
@@ -2353,7 +2444,7 @@ function renderFearGauge(){
       }).join('')
   + '</div>';
 
-  // 5. 장투 명언 카드
+  // 7. 장투 명언 카드
   html += '<div class="fear-quote-card">'
     + '<b>💡 워런 버핏의 장기투자 원칙</b>'
     + '“남들이 탐욕을 부릴 때 두려워하고, 남들이 두려워할 때 탐욕을 부려라.”<br>'
@@ -2365,15 +2456,20 @@ function renderFearGauge(){
 
 function fetchFearGauge(force){
   if(S.fearGaugeLoading) return;
-  if(S.fearGauge && !force && (Date.now() - (S.fearGaugeAt||0)) < 300000) return;
+  var symsKey = (S.order || []).join(',');
+  if(S.fearGauge && !force && S.fearGaugeSyms === symsKey && (Date.now() - (S.fearGaugeAt||0)) < 600000) return;
   S.fearGaugeLoading = true;
-  fetch('api/fear_gauge' + (force?'?force=1':''))
+  var qs = [];
+  if(force) qs.push('force=1');
+  if(symsKey) qs.push('syms=' + encodeURIComponent(symsKey));
+  fetch('api/fear_gauge' + (qs.length ? '?' + qs.join('&') : ''))
     .then(function(r){ return r.json(); })
     .then(function(d){
       S.fearGaugeLoading = false;
       if(d && d.ok){
         S.fearGauge = d;
         S.fearGaugeAt = Date.now();
+        S.fearGaugeSyms = symsKey;
         renderFearGauge();
       }
     })

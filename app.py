@@ -3213,134 +3213,284 @@ def _calc_rsi(closes, period=14):
     return rnd(100.0 - 100.0 / (1.0 + rs), 1)
 
 
-def _fear_tech(sym, label):
+SP500_BLUECHIPS = [
+    ("AAPL", "애플"), ("MSFT", "마이크로소프트"), ("NVDA", "엔비디아"), ("AMZN", "아마존"),
+    ("GOOGL", "알파벳"), ("META", "메타"), ("TSLA", "테슬라"), ("BRK-B", "버크셔"),
+    ("AVGO", "브로드컴"), ("LLY", "일라이릴리"), ("JPM", "JP모건"), ("V", "비자"),
+    ("MA", "마스터카드"), ("UNH", "유나이티드헬스"), ("XOM", "엑슨모빌"), ("COST", "코스트코"),
+    ("HD", "홈디포"), ("PG", "P&G"), ("JNJ", "존슨앤존슨"), ("WMT", "월마트"),
+    ("NFLX", "넷플릭스"), ("AMD", "AMD"), ("CRM", "세일즈포스"), ("ORCL", "오라클"),
+    ("ADBE", "어도비"), ("CSCO", "시스코"), ("PEP", "펩시코"), ("KO", "코카콜라"),
+    ("MRK", "머크"), ("ABBV", "애브비"),
+]
+
+
+def _calc_cycle_stats(closes):
+    """최근 1년 일봉 종가 기준 연속 상승·하락 기간 평균 및 현재 경과일 계산."""
+    if not closes or len(closes) < 2:
+        return {"avgUpDays": None, "avgDownDays": None, "streakDir": "flat", "streakDays": 0}
+    up_runs, down_runs = [], []
+    cur_dir = None
+    cur_len = 0
+    for i in range(1, len(closes)):
+        d = closes[i] - closes[i - 1]
+        if d > 0:
+            step = "up"
+        elif d < 0:
+            step = "down"
+        else:
+            if cur_dir:
+                cur_len += 1
+            continue
+        if step == cur_dir:
+            cur_len += 1
+        else:
+            if cur_dir == "up" and cur_len > 0:
+                up_runs.append(cur_len)
+            elif cur_dir == "down" and cur_len > 0:
+                down_runs.append(cur_len)
+            cur_dir = step
+            cur_len = 1
+    if cur_dir == "up" and cur_len > 0:
+        up_runs.append(cur_len)
+    elif cur_dir == "down" and cur_len > 0:
+        down_runs.append(cur_len)
+    return {
+        "avgUpDays": rnd(sum(up_runs) / len(up_runs), 1) if up_runs else 0.0,
+        "avgDownDays": rnd(sum(down_runs) / len(down_runs), 1) if down_runs else 0.0,
+        "streakDir": cur_dir or "flat",
+        "streakDays": cur_len,
+    }
+
+
+def _fear_tech(sym, label, force=False):
+    safe_sym = re.sub(r"[^A-Za-z0-9._-]", "_", sym)
+    cp = cache_path("fear_sym", safe_sym)
+    now = time.time()
+    if not force:
+        cached = read_json(cp)
+        if cached and now - cached.get("at", 0) < 600:
+            d = cached.get("data")
+            if d and not d.get("error"):
+                out = dict(d)
+                if label:
+                    out["label"] = label
+                return out
     res = fetch_chart(sym, interval="1d", rng="1y")
     meta = res.get("meta") or {}
     q_list = (res.get("indicators") or {}).get("quote") or [{}]
     raw_closes = q_list[0].get("close") or []
     closes = [float(c) for c in raw_closes if c is not None]
     if not closes:
-        return {"sym": sym, "label": label, "error": True}
+        return {"sym": sym, "label": label or sym, "error": True}
     cur = num(meta.get("regularMarketPrice")) or closes[-1]
     rsi = _calc_rsi(closes, 14)
+    cyc = _calc_cycle_stats(closes)
     sma50 = (sum(closes[-50:]) / 50.0) if len(closes) >= 50 else None
     sma200 = (sum(closes[-200:]) / 200.0) if len(closes) >= 200 else (sum(closes) / len(closes) if len(closes) >= 120 else None)
     ma50_pct = rnd((cur - sma50) / sma50 * 100.0, 2) if sma50 else None
     ma200_pct = rnd((cur - sma200) / sma200 * 100.0, 2) if sma200 else None
     hi52 = max(closes[-252:])
     dd52 = rnd((cur - hi52) / hi52 * 100.0, 2) if hi52 else None
-    return {
+    out = {
         "sym": sym,
-        "label": label,
+        "label": label or meta.get("shortName") or sym,
         "price": rnd(cur, 2),
         "rsi": rsi,
         "ma50Pct": ma50_pct,
         "ma200Pct": ma200_pct,
         "dd52Pct": dd52,
+        "avgUpDays": cyc["avgUpDays"],
+        "avgDownDays": cyc["avgDownDays"],
+        "streakDir": cyc["streakDir"],
+        "streakDays": cyc["streakDays"],
+    }
+    write_json(cp, {"at": now, "data": out})
+    return out
+
+
+def _classify_market_sentiment(fg_score, vix_val, idx_min_rsi, idx_max_rsi):
+    if (
+        (fg_score is not None and fg_score <= 25)
+        or (vix_val is not None and vix_val >= 28)
+        or (idx_min_rsi is not None and idx_min_rsi <= 32)
+    ):
+        return {
+            "badge": "🥶 한파 경보 · 바겐세일 구간",
+            "level": "cold",
+            "desc": "공포·탐욕 25 이하, VIX 28 이상 또는 지수 RSI 32 이하 — 공포가 극심한 저가 분할매수 구간",
+        }
+    if (fg_score is not None and fg_score >= 75) or (idx_max_rsi is not None and idx_max_rsi >= 70):
+        return {
+            "badge": "🔥 폭염 경보 · 과열 주의",
+            "level": "hot",
+            "desc": "공포·탐욕 75 이상 또는 지수 RSI 70 이상 — 단기 과열 신호, 추격 매수 자제",
+        }
+    if (
+        (fg_score is not None and fg_score <= 45)
+        or (vix_val is not None and vix_val >= 20)
+        or (idx_min_rsi is not None and idx_min_rsi <= 45)
+    ):
+        return {
+            "badge": "🌤️ 선선한 관망 구간",
+            "level": "cool",
+            "desc": "약세·조정 초입 구간 — 공포 지표와 RSI를 살피며 분할매수 준비",
+        }
+    return {
+        "badge": "☀️ 평온한 순항 구간",
+        "level": "calm",
+        "desc": "과열도 공포도 아닌 중립 순항 구간 — 정해진 적립식 원칙 유지",
     }
 
 
-def _build_fear_gauge(force=False):
-    p = cache_path("fear_gauge", "main")
+def _build_fear_gauge(force=False, holdings_syms=None):
+    p = cache_path("fear_gauge", "main_v2")
     cached = read_json(p)
     now = time.time()
+    base_data = None
     if not force and cached and now - cached.get("at", 0) < 600:
-        return cached.get("data") or {}
-    fg = fear_greed()
-    vix = get_quote("^VIX")
-    targets = [("^GSPC", "S&P 500"), ("^NDX", "나스닥 100"), ("^SOX", "반도체"), ("IONQ", "IONQ")]
-    techs = []
-    for sym, label in targets:
-        try:
-            techs.append(_fear_tech(sym, label))
-        except Exception:
-            techs.append({"sym": sym, "label": label, "error": True})
+        base_data = cached.get("data")
 
-    fg_score = num(fg.get("score"))
-    vix_val = num(vix.get("price"))
-    sp = next((t for t in techs if t.get("sym") == "^GSPC" and not t.get("error")), {})
-    ndx = next((t for t in techs if t.get("sym") == "^NDX" and not t.get("error")), {})
-    sp_rsi = num(sp.get("rsi"))
-    ndx_rsi = num(ndx.get("rsi"))
-    sp_ma200 = num(sp.get("ma200Pct"))
-    sp_dd = num(sp.get("dd52Pct"))
+    if not base_data:
+        fg = fear_greed()
+        vix = get_quote("^VIX")
+        idx_targets = [("^GSPC", "S&P 500"), ("^NDX", "나스닥 100"), ("^SOX", "반도체")]
+        all_base = idx_targets + SP500_BLUECHIPS
+        results_map = {}
+        with ThreadPoolExecutor(max_workers=10) as ex:
+            futs = {ex.submit(_fear_tech, sym, label, force): (sym, label) for sym, label in all_base}
+            for fut, (sym, label) in futs.items():
+                try:
+                    results_map[sym] = fut.result()
+                except Exception:
+                    results_map[sym] = {"sym": sym, "label": label, "error": True}
 
-    # 종합 공포 점수 (0~100, 높을수록 대중 공포 심화 = 장기투자 분할매수 유리)
-    parts = []
-    if fg_score is not None:
-        parts.append((0.30, max(0.0, min(100.0, 100.0 - fg_score))))
-    if vix_val is not None:
-        parts.append((0.25, max(0.0, min(100.0, (vix_val - 12.0) / 28.0 * 100.0))))
-    if sp_rsi is not None:
-        parts.append((0.25, max(0.0, min(100.0, (70.0 - sp_rsi) / 40.0 * 100.0))))
-    if sp_ma200 is not None:
-        parts.append((0.20, max(0.0, min(100.0, (10.0 - sp_ma200) / 20.0 * 100.0))))
+        techs = [results_map[sym] for sym, _ in idx_targets]
+        sp500 = [results_map[sym] for sym, _ in SP500_BLUECHIPS]
 
-    if parts:
-        wsum = sum(w for w, _ in parts)
-        fear_score = round(sum(w * v for w, v in parts) / wsum)
-    else:
-        fear_score = None
+        fg_score = num(fg.get("score"))
+        vix_val = num(vix.get("price"))
+        sp = next((t for t in techs if t.get("sym") == "^GSPC" and not t.get("error")), {})
+        ndx = next((t for t in techs if t.get("sym") == "^NDX" and not t.get("error")), {})
+        sox = next((t for t in techs if t.get("sym") == "^SOX" and not t.get("error")), {})
+        sp_rsi = num(sp.get("rsi"))
+        ndx_rsi = num(ndx.get("rsi"))
+        sox_rsi = num(sox.get("rsi"))
+        sp_ma200 = num(sp.get("ma200Pct"))
+        sp_dd = num(sp.get("dd52Pct"))
 
-    if fear_score is None:
-        zone, guide = "확인 중", "지표를 불러오고 있어요."
-    elif fear_score >= 75:
-        zone, guide = "극단적 공포", "대중이 크게 겁먹은 구간 · 장기 분할매수 적극 참고"
-    elif fear_score >= 55:
-        zone, guide = "공포 · 눌림목", "공포 심리가 높아진 구간 · 분할매수 유리"
-    elif fear_score >= 40:
-        zone, guide = "중립 · 관망", "과열도 공포도 아닌 구간 · 정해진 적립식 유지"
-    else:
-        zone, guide = "탐욕 · 과열", "시장 낙관론 우세 · 추격매수 자제 및 현금 점검"
+        parts = []
+        if fg_score is not None:
+            parts.append((0.30, max(0.0, min(100.0, 100.0 - fg_score))))
+        if vix_val is not None:
+            parts.append((0.25, max(0.0, min(100.0, (vix_val - 12.0) / 28.0 * 100.0))))
+        if sp_rsi is not None:
+            parts.append((0.25, max(0.0, min(100.0, (70.0 - sp_rsi) / 40.0 * 100.0))))
+        if sp_ma200 is not None:
+            parts.append((0.20, max(0.0, min(100.0, (10.0 - sp_ma200) / 20.0 * 100.0))))
 
-    min_rsi = min([x for x in (sp_rsi, ndx_rsi) if x is not None], default=None)
-    max_dd = min([x for x in (sp_dd, num(ndx.get("dd52Pct"))) if x is not None], default=None)
-    checks = [
-        {
-            "label": "CNN 공포·탐욕 25 이하",
-            "met": fg_score is not None and fg_score <= 25,
-            "val": f"{fg_score:.1f}" if fg_score is not None else "—",
-        },
-        {
-            "label": "VIX 공포지수 25 이상",
-            "met": vix_val is not None and vix_val >= 25,
-            "val": f"{vix_val:.2f}" if vix_val is not None else "—",
-        },
-        {
-            "label": "S&P·나스닥 RSI 35 이하",
-            "met": min_rsi is not None and min_rsi <= 35,
-            "val": f"{min_rsi:.1f}" if min_rsi is not None else "—",
-        },
-        {
-            "label": "지수 고점 대비 -10% 이상 조정",
-            "met": max_dd is not None and max_dd <= -10,
-            "val": f"{max_dd:+.1f}%" if max_dd is not None else "—",
-        },
-    ]
+        if parts:
+            wsum = sum(w for w, _ in parts)
+            fear_score = round(sum(w * v for w, v in parts) / wsum)
+        else:
+            fear_score = None
 
-    data = {
-        "ok": True,
-        "at": int(now),
-        "fearScore": fear_score,
-        "zone": zone,
-        "guide": guide,
-        "fg": fg,
-        "vix": {
-            "price": vix.get("price"),
-            "chg": vix.get("chg"),
-            "pct": vix.get("pct"),
-        },
-        "techs": techs,
-        "checks": checks,
-    }
-    write_json(p, {"at": now, "data": data})
-    return data
+        if fear_score is None:
+            zone, guide = "확인 중", "지표를 불러오고 있어요."
+        elif fear_score >= 75:
+            zone, guide = "극단적 공포", "대중이 크게 겁먹은 구간 · 장기 분할매수 적극 참고"
+        elif fear_score >= 55:
+            zone, guide = "공포 · 눌림목", "공포 심리가 높아진 구간 · 분할매수 유리"
+        elif fear_score >= 40:
+            zone, guide = "중립 · 관망", "과열도 공포도 아닌 구간 · 정해진 적립식 유지"
+        else:
+            zone, guide = "탐욕 · 과열", "시장 낙관론 우세 · 추격매수 자제 및 현금 점검"
+
+        idx_rsis = [x for x in (sp_rsi, ndx_rsi, sox_rsi) if x is not None]
+        idx_min_rsi = min(idx_rsis) if idx_rsis else None
+        idx_max_rsi = max(idx_rsis) if idx_rsis else None
+        sentiment = _classify_market_sentiment(fg_score, vix_val, idx_min_rsi, idx_max_rsi)
+
+        min_rsi = min([x for x in (sp_rsi, ndx_rsi) if x is not None], default=None)
+        max_dd = min([x for x in (sp_dd, num(ndx.get("dd52Pct"))) if x is not None], default=None)
+        checks = [
+            {
+                "label": "CNN 공포·탐욕 25 이하",
+                "met": fg_score is not None and fg_score <= 25,
+                "val": f"{fg_score:.1f}" if fg_score is not None else "—",
+            },
+            {
+                "label": "VIX 공포지수 28 이상",
+                "met": vix_val is not None and vix_val >= 28,
+                "val": f"{vix_val:.2f}" if vix_val is not None else "—",
+            },
+            {
+                "label": "주요 지수 RSI 32 이하",
+                "met": idx_min_rsi is not None and idx_min_rsi <= 32,
+                "val": f"{idx_min_rsi:.1f}" if idx_min_rsi is not None else "—",
+            },
+            {
+                "label": "지수 고점 대비 -10% 이상 조정",
+                "met": max_dd is not None and max_dd <= -10,
+                "val": f"{max_dd:+.1f}%" if max_dd is not None else "—",
+            },
+        ]
+
+        base_data = {
+            "ok": True,
+            "at": int(now),
+            "fearScore": fear_score,
+            "zone": zone,
+            "guide": guide,
+            "sentiment": sentiment,
+            "fg": fg,
+            "vix": {
+                "price": vix.get("price"),
+                "chg": vix.get("chg"),
+                "pct": vix.get("pct"),
+            },
+            "techs": techs,
+            "sp500": sp500,
+            "checks": checks,
+        }
+        write_json(p, {"at": now, "data": base_data})
+
+    clean_syms = []
+    for s in (holdings_syms or []):
+        s2 = re.sub(r"[^A-Za-z0-9.^=-]", "", str(s).strip().upper())
+        if s2 and s2 not in clean_syms:
+            clean_syms.append(s2)
+    clean_syms = clean_syms[:20]
+
+    sp_map = {t["sym"]: t for t in (base_data.get("sp500") or []) + (base_data.get("techs") or []) if t.get("sym")}
+    holdings = []
+    missing = [s for s in clean_syms if s not in sp_map]
+    fetched_missing = {}
+    if missing:
+        with ThreadPoolExecutor(max_workers=min(8, len(missing))) as ex:
+            futs = {ex.submit(_fear_tech, sym, sym, force): sym for sym in missing}
+            for fut, sym in futs.items():
+                try:
+                    fetched_missing[sym] = fut.result()
+                except Exception:
+                    fetched_missing[sym] = {"sym": sym, "label": sym, "error": True}
+    for sym in clean_syms:
+        if sym in sp_map:
+            holdings.append(sp_map[sym])
+        else:
+            holdings.append(fetched_missing.get(sym, {"sym": sym, "label": sym, "error": True}))
+
+    out = dict(base_data)
+    out["holdings"] = holdings
+    return out
 
 
 @app.get("/api/fear_gauge")
 def fear_gauge_route():
     force = request.args.get("force") == "1"
-    return jsonify(_build_fear_gauge(force=force))
+    raw_syms = request.args.get("syms", "")
+    syms = [s.strip() for s in raw_syms.split(",") if s.strip()] if raw_syms else []
+    return jsonify(_build_fear_gauge(force=force, holdings_syms=syms))
 
 if __name__ == "__main__":
     # 로컬 실행: python app.py  (Vercel 등 서버리스에서는 이 블록을 쓰지 않는다)
