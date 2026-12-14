@@ -1085,11 +1085,13 @@ body.chart-open{overflow:hidden}
 .sim-feedback{font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.45;background:var(--card2);border-radius:10px;padding:9px 11px;border-left:3px solid var(--acc)}
 .sim-card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 13px;margin-bottom:8px;display:flex;flex-direction:column;gap:7px}
 .sim-dday{font-family:var(--mono);font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:var(--card2);color:var(--ink2)}
-.sim-snap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card2);border-radius:9px;padding:8px 10px}
-.sim-snap-cell{display:flex;flex-direction:column;gap:1px;min-width:0}
+.sim-snap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:2px}
+.sim-snap-cell{display:flex;flex-direction:column;gap:2px;min-width:0;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 8px}
 .sim-snap-k{font-size:10.5px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sim-snap-sub{font-size:9.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sim-snap-v{font-family:var(--mono);font-size:12.5px;font-weight:800;color:var(--ink);margin-top:2px}
+.sim-snap-row{display:flex;align-items:baseline;justify-content:space-between;gap:4px;margin-top:3px}
+.sim-snap-v{font-family:var(--mono);font-size:13.5px;font-weight:800;color:var(--ink)}
+.sim-snap-tag{font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:999px;background:var(--card);color:var(--ink3)}
 .sim-snap b{color:var(--ink);font-family:var(--mono)}
 .sim-del{font-size:11px;font-weight:700;color:var(--ink3);padding:3px 8px;border-radius:8px;background:var(--card2)}
 
@@ -2783,6 +2785,14 @@ function renderSimOps(){
     var vixTxt = vixVal != null ? nf2.format(vixVal) : '—';
     var rsiTxt = item.rsi != null ? item.rsi : '—';
 
+    var rsiNum = item.rsi != null ? Number(item.rsi) : null;
+    var rsiCol = rsiNum == null ? 'var(--ink)' : (rsiNum <= 35 ? '#059669' : (rsiNum >= 70 ? '#EF4444' : 'var(--ink)'));
+    var rsiTag = rsiNum == null ? '' : (rsiNum <= 35 ? '세일' : (rsiNum >= 70 ? '과열' : '보통'));
+    var fgCol = fgVal == null ? 'var(--ink)' : (fgVal <= 25 ? '#059669' : (fgVal >= 75 ? '#EF4444' : 'var(--ink)'));
+    var fgTag = fgVal == null ? '' : (fgVal <= 25 ? '공포' : (fgVal >= 75 ? '탐욕' : '중립'));
+    var vixCol = vixVal == null ? 'var(--ink)' : (vixVal >= 28 ? '#059669' : (vixVal >= 20 ? '#F59E0B' : 'var(--ink)'));
+    var vixTag = vixVal == null ? '' : (vixVal >= 28 ? '급등' : (vixVal >= 20 ? '긴장' : '안정'));
+
     cardsHtml += '<div class="sim-card">'
       + '<div class="pick-top">'
         + '<div class="pick-l">'
@@ -2800,9 +2810,9 @@ function renderSimOps(){
         + '<span>'+esc(item.atStr||'')+'</span>'
       + '</div>'
       + '<div class="sim-snap">'
-        + '<div class="sim-snap-cell"><div class="sim-snap-k">RSI</div><div class="sim-snap-sub">(과열·세일 온도)</div><div class="sim-snap-v">'+rsiTxt+'</div></div>'
-        + '<div class="sim-snap-cell"><div class="sim-snap-k">공포·탐욕 지수</div><div class="sim-snap-sub">(개미 체감 온도)</div><div class="sim-snap-v">'+fgTxt+'</div></div>'
-        + '<div class="sim-snap-cell"><div class="sim-snap-k">VIX 지수</div><div class="sim-snap-sub">(시장 심박수)</div><div class="sim-snap-v">'+vixTxt+'</div></div>'
+        + '<div class="sim-snap-cell" style="border-top:2px solid '+rsiCol+'"><div class="sim-snap-k">RSI</div><div class="sim-snap-sub">(과열·세일 온도)</div><div class="sim-snap-row"><div class="sim-snap-v" style="color:'+rsiCol+'">'+rsiTxt+'</div>'+(rsiTag?'<span class="sim-snap-tag" style="color:'+rsiCol+'">'+rsiTag+'</span>':'')+'</div></div>'
+        + '<div class="sim-snap-cell" style="border-top:2px solid '+fgCol+'"><div class="sim-snap-k">공포·탐욕 지수</div><div class="sim-snap-sub">(개미 체감 온도)</div><div class="sim-snap-row"><div class="sim-snap-v" style="color:'+fgCol+'">'+fgTxt+'</div>'+(fgTag?'<span class="sim-snap-tag" style="color:'+fgCol+'">'+fgTag+'</span>':'')+'</div></div>'
+        + '<div class="sim-snap-cell" style="border-top:2px solid '+vixCol+'"><div class="sim-snap-k">VIX 지수</div><div class="sim-snap-sub">(시장 심박수)</div><div class="sim-snap-row"><div class="sim-snap-v" style="color:'+vixCol+'">'+vixTxt+'</div>'+(vixTag?'<span class="sim-snap-tag" style="color:'+vixCol+'">'+vixTag+'</span>':'')+'</div></div>'
       + '</div>'
     + '</div>';
   });
