@@ -3377,8 +3377,82 @@ def _classify_market_sentiment(fg_score, vix_val, idx_min_rsi, idx_max_rsi):
     }
 
 
+def _build_antman_sentiment(fg, vix_val, sp_ma200, force=False):
+    fg_score = num((fg or {}).get("score"))
+    if fg_score is None or vix_val is None or sp_ma200 is None:
+        return {
+            "ready": False,
+            "status": "일부 지표 누락으로 산출 대기",
+            "missing": [
+                k for k, v in (("CNN 공포·탐욕", fg_score), ("VIX", vix_val), ("S&P500 200일선", sp_ma200)) if v is None
+            ],
+        }
+    cnn_s = round(max(0.0, min(100.0, fg_score)), 1)
+    vix_s = round(max(0.0, min(100.0, (40.0 - vix_val) / 28.0 * 100.0)), 1)
+    ma_s = round(max(0.0, min(100.0, (sp_ma200 + 15.0) / 30.0 * 100.0)), 1)
+    total = round(cnn_s * 0.40 + vix_s * 0.25 + ma_s * 0.35, 1)
+
+    history30 = []
+    try:
+        sp_c = yahoo_chart("^GSPC", rng="1y", interval="1d")
+        vx_c = yahoo_chart("^VIX", rng="1y", interval="1d")
+        sp_pts = [(p["t"], p["c"]) for p in (sp_c.get("points") or []) if p.get("c") is not None]
+        vx_pts = [(p["t"], p["c"]) for p in (vx_c.get("points") or []) if p.get("c") is not None]
+        if len(sp_pts) >= 210 and len(vx_pts) >= 30:
+            vx_map = {datetime.fromtimestamp(t, tz=ET).strftime("%m-%d"): c for t, c in vx_pts[-45:]}
+            fg_prev = num((fg or {}).get("prev")) or fg_score
+            fg_week = num((fg or {}).get("week")) or fg_prev
+            fg_month = num((fg or {}).get("month")) or fg_week
+            n = len(sp_pts)
+            start_i = max(200, n - 30)
+            span = max(1, (n - 1) - start_i)
+            for idx in range(start_i, n):
+                t_val, c_val = sp_pts[idx]
+                d_str = datetime.fromtimestamp(t_val, tz=ET).strftime("%m-%d")
+                ma200_d = sum(x[1] for x in sp_pts[idx - 199: idx + 1]) / 200.0
+                gap_d = (c_val - ma200_d) / ma200_d * 100.0 if ma200_d else 0.0
+                ma_d = max(0.0, min(100.0, (gap_d + 15.0) / 30.0 * 100.0))
+                vx_d_raw = vx_map.get(d_str)
+                if vx_d_raw is None:
+                    vx_d_raw = vx_pts[min(len(vx_pts) - 1, max(0, len(vx_pts) - (n - idx)))][1]
+                vix_d = max(0.0, min(100.0, (40.0 - vx_d_raw) / 28.0 * 100.0))
+                days_ago = (n - 1) - idx
+                if days_ago == 0:
+                    cnn_d = fg_score
+                elif days_ago == 1:
+                    cnn_d = fg_prev
+                elif days_ago <= 5:
+                    cnn_d = fg_prev + (fg_week - fg_prev) * ((days_ago - 1) / 4.0)
+                else:
+                    cnn_d = fg_week + (fg_month - fg_week) * min(1.0, (days_ago - 5) / max(1.0, span - 5))
+                cnn_d = max(0.0, min(100.0, cnn_d))
+                s_d = round(cnn_d * 0.40 + vix_d * 0.25 + ma_d * 0.35, 1)
+                history30.append({
+                    "d": d_str,
+                    "s": s_d,
+                    "c": round(cnn_d, 1),
+                    "v": round(vix_d, 1),
+                    "m": round(ma_d, 1),
+                })
+    except Exception:
+        history30 = []
+
+    delta1d = round(total - history30[-2]["s"], 1) if len(history30) >= 2 else None
+    return {
+        "ready": True,
+        "score": total,
+        "delta1d": delta1d,
+        "components": {
+            "cnn": {"score": cnn_s, "weight": 40, "raw": round(fg_score, 1)},
+            "vix": {"score": vix_s, "weight": 25, "raw": round(vix_val, 2)},
+            "ma200": {"score": ma_s, "weight": 35, "raw": round(sp_ma200, 2)},
+        },
+        "history30": history30,
+    }
+
+
 def _build_fear_gauge(force=False, holdings_syms=None):
-    p = cache_path("fear_gauge", "main_v3")
+    p = cache_path("fear_gauge", "main_v4")
     cached = read_json(p)
     now = time.time()
     base_data = None
@@ -3470,6 +3544,8 @@ def _build_fear_gauge(force=False, holdings_syms=None):
             },
         ]
 
+        antman_index = _build_antman_sentiment(fg, vix_val, sp_ma200, force=force)
+
         base_data = {
             "ok": True,
             "at": int(now),
@@ -3477,6 +3553,7 @@ def _build_fear_gauge(force=False, holdings_syms=None):
             "zone": zone,
             "guide": guide,
             "sentiment": sentiment,
+            "antmanIndex": antman_index,
             "fg": fg,
             "vix": {
                 "price": vix.get("price"),

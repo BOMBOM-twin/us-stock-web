@@ -1091,6 +1091,20 @@ body.chart-open{overflow:hidden}
 .card-meta-bar .src{font-weight:700;color:var(--ink2)}
 .card-meta-bar .st{padding:1px 5px;border-radius:4px;background:var(--card2);font-weight:600}
 .card-meta-bar .st.delay{color:#EF4444;background:rgba(239,68,68,.12)}
+.antman-comp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 8px}
+.antman-comp{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 8px;display:flex;flex-direction:column;gap:2px}
+.antman-comp .ck{font-size:10px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.antman-comp .cv{font-family:var(--mono);font-size:14px;font-weight:800;color:var(--ink)}
+.antman-comp .cs{font-size:9.5px;color:var(--ink3)}
+.antman-wbtn{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:7px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);cursor:pointer}
+.antman-wpanel{margin-top:8px;padding:10px;border-radius:10px;background:var(--card2);border:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.antman-wrow{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:var(--ink2)}
+.antman-wrow span:first-child{width:92px;flex:0 0 auto}
+.antman-wrow input[type=range]{flex:1;accent-color:var(--acc)}
+.antman-wrow b{width:34px;text-align:right;font-family:var(--mono);color:var(--ink)}
+.antman-chart-wrap{margin-top:9px;padding-top:8px;border-top:1px solid var(--line)}
+.antman-chart-head{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:700;color:var(--ink2);margin-bottom:4px}
+.antman-chart-head small{font-size:9.5px;font-weight:600;color:var(--ink3)}
 .sim-feedback{font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.45;background:var(--card2);border-radius:10px;padding:9px 11px;border-left:3px solid var(--acc)}
 .sim-card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 13px;margin-bottom:8px;display:flex;flex-direction:column;gap:7px}
 .sim-dday{font-family:var(--mono);font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:var(--card2);color:var(--ink2)}
@@ -2483,6 +2497,118 @@ function setSp500Filter(mode){
   renderFearGauge();
 }
 
+function getAntmanWeights(){
+  try {
+    var raw = localStorage.getItem('usv1.antmanW');
+    var o = raw ? JSON.parse(raw) : null;
+    if(o && Number(o.cnn)>=0 && Number(o.vix)>=0 && Number(o.ma200)>=0){
+      var s = Number(o.cnn)+Number(o.vix)+Number(o.ma200);
+      if(s > 0) return { cnn: Number(o.cnn), vix: Number(o.vix), ma200: Number(o.ma200) };
+    }
+  } catch(e){}
+  return { cnn: 40, vix: 25, ma200: 35 };
+}
+function saveAntmanWeights(w){
+  try { localStorage.setItem('usv1.antmanW', JSON.stringify(w)); } catch(e){}
+}
+function classifyAntmanScore(sc){
+  if(sc <= 20) return { label:'극단적 공포', color:'#059669', guide:'0~20 극단적 공포 · 대중 투매 구간 (장기 분할매수 적극 참고)' };
+  if(sc <= 40) return { label:'공포', color:'#10B981', guide:'21~40 공포 · 투자 심리 위축 구간 (분할매수 유리)' };
+  if(sc <= 60) return { label:'중립', color:'#6B7280', guide:'41~60 중립 · 과열도 공포도 아닌 균형 구간' };
+  if(sc <= 80) return { label:'탐욕', color:'#F59E0B', guide:'61~80 탐욕 · 낙관론 우세 (추격 매수 자제)' };
+  return { label:'극단적 탐욕', color:'#EF4444', guide:'81~100 극단적 탐욕 · 과열 경계 (현금 비중 점검)' };
+}
+function renderAntmanSentimentCard(ai){
+  if(!ai || !ai.ready){
+    var miss = (ai && ai.missing && ai.missing.length) ? ' ('+esc(ai.missing.join(', '))+')' : '';
+    return '<div class="fear-hero">'
+      + '<div class="fear-hero-top"><span class="fear-hero-title">ANTMAN 시장 심리 종합지수 (0~100)</span><span class="fear-hero-badge" style="background:#6B7280">산출 대기</span></div>'
+      + '<div style="padding:12px 0;font-size:12.5px;font-weight:700;color:#EF4444">⚠️ 일부 지표 누락으로 산출 대기 중이에요'+miss+'</div>'
+      + '<div class="fear-hero-sub">허위 점수를 만들지 않고 필수 3대 지표(CNN·VIX·S&P500 200일선)가 모두 모이면 계산해요.</div>'
+    + '</div>';
+  }
+  var w = getAntmanWeights();
+  var wSum = (w.cnn + w.vix + w.ma200) || 100;
+  var wc = w.cnn / wSum, wv = w.vix / wSum, wm = w.ma200 / wSum;
+  var cp = ai.components || {};
+  var scCnn = cp.cnn ? cp.cnn.score : 50;
+  var scVix = cp.vix ? cp.vix.score : 50;
+  var scMa  = cp.ma200 ? cp.ma200.score : 50;
+  var score = Math.round((scCnn * wc + scVix * wv + scMa * wm) * 10) / 10;
+  var clsInfo = classifyAntmanScore(score);
+  var hist = (ai.history30 || []).map(function(pt){
+    return { d: pt.d, s: Math.round((pt.c * wc + pt.v * wv + pt.m * wm) * 10) / 10 };
+  });
+  var delta1d = hist.length >= 2 ? Math.round((score - hist[hist.length - 2].s) * 10) / 10 : ai.delta1d;
+  var deltaHtml = delta1d != null
+    ? '<span style="font-size:12px;font-weight:800;margin-left:8px;color:'+(delta1d>=0?'#EF4444':'#2563EB')+'">전일 대비 '+(delta1d>=0?'▲+':'▼')+nf1.format(delta1d)+'p</span>'
+    : '';
+  var barWidth = Math.max(0, Math.min(100, score));
+
+  var contribC = Math.round(wc * 100);
+  var contribV = Math.round(wv * 100);
+  var contribM = Math.max(0, 100 - contribC - contribV);
+
+  var svgHtml = '';
+  if(hist.length >= 3){
+    var W = 300, H = 56, pad = 4;
+    var vals = hist.map(function(x){ return x.s; });
+    var minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
+    var lo = Math.max(0, Math.min(minV - 5, 20)), hi = Math.min(100, Math.max(maxV + 5, 80));
+    var spanV = (hi - lo) || 1;
+    var pts = hist.map(function(x, i){
+      var px = pad + (i / (hist.length - 1)) * (W - pad * 2);
+      var py = pad + (1 - (x.s - lo) / spanV) * (H - pad * 2);
+      return px.toFixed(1) + ',' + py.toFixed(1);
+    });
+    var dLine = 'M' + pts.join(' L');
+    var y40 = (pad + (1 - (40 - lo) / spanV) * (H - pad * 2)).toFixed(1);
+    svgHtml = '<div class="antman-chart-wrap">'
+      + '<div class="antman-chart-head"><span>최근 30거래일 심리 점수 추이 ('+esc(hist[0].d)+' ~ '+esc(hist[hist.length-1].d)+')</span><small>과거 데이터 기반 시뮬레이션</small></div>'
+      + '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:58px;display:block" preserveAspectRatio="none">'
+        + '<line x1="0" y1="'+y40+'" x2="'+W+'" y2="'+y40+'" stroke="rgba(16,185,129,0.35)" stroke-dasharray="3 3" stroke-width="1"/>'
+        + '<path d="'+dLine+'" fill="none" stroke="'+clsInfo.color+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
+      + '</svg>'
+    + '</div>';
+  }
+
+  var wPanel = S.antmanWOpen
+    ? '<div class="antman-wpanel">'
+        + '<div class="antman-wrow"><span>CNN 심리</span><input type="range" min="0" max="100" step="5" value="'+w.cnn+'" data-aw="cnn"><b>'+w.cnn+'</b></div>'
+        + '<div class="antman-wrow"><span>VIX 변동성</span><input type="range" min="0" max="100" step="5" value="'+w.vix+'" data-aw="vix"><b>'+w.vix+'</b></div>'
+        + '<div class="antman-wrow"><span>S&P 200일선</span><input type="range" min="0" max="100" step="5" value="'+w.ma200+'" data-aw="ma200"><b>'+w.ma200+'</b></div>'
+        + '<div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--ink3)">'
+          + '<span>비율 합계 자동 정규화 (반영: '+contribC+'% / '+contribV+'% / '+contribM+'%)</span>'
+          + '<button type="button" class="antman-wbtn" data-aw-reset="1">기본값 초기화</button>'
+        + '</div>'
+      + '</div>'
+    : '';
+
+  return '<div class="fear-hero">'
+    + '<div class="fear-hero-top">'
+      + '<span class="fear-hero-title">ANTMAN 시장 심리 종합지수 (0~100)</span>'
+      + '<div style="display:flex;align-items:center;gap:6px">'
+        + '<button type="button" class="antman-wbtn" data-aw-toggle="1">⚙️ 가중치</button>'
+        + '<span class="fear-hero-badge" style="background:'+clsInfo.color+'">'+esc(clsInfo.label)+'</span>'
+      + '</div>'
+    + '</div>'
+    + '<div class="fear-hero-score" style="display:flex;align-items:baseline;flex-wrap:wrap">'
+      + '<b style="color:'+clsInfo.color+'">'+nf1.format(score)+'</b>'
+      + '<span style="color:'+clsInfo.color+'">점</span>'
+      + deltaHtml
+    + '</div>'
+    + '<div class="fear-hero-bar"><div class="fear-hero-bar-fill" style="width:'+barWidth+'%;background:'+clsInfo.color+'"></div></div>'
+    + '<div class="fear-hero-guide">'+esc(clsInfo.guide)+'</div>'
+    + '<div class="antman-comp-grid">'
+      + '<div class="antman-comp"><div class="ck">CNN 심리 ('+contribC+'%)</div><div class="cv">'+nf1.format(scCnn)+'</div><div class="cs">원본 '+nf1.format(cp.cnn?cp.cnn.raw:0)+'</div></div>'
+      + '<div class="antman-comp"><div class="ck">VIX 역산 ('+contribV+'%)</div><div class="cv">'+nf1.format(scVix)+'</div><div class="cs">VIX '+nf2.format(cp.vix?cp.vix.raw:0)+'</div></div>'
+      + '<div class="antman-comp"><div class="ck">200일선 ('+contribM+'%)</div><div class="cv">'+nf1.format(scMa)+'</div><div class="cs">괴리 '+(cp.ma200&&cp.ma200.raw>=0?'+':'')+nf2.format(cp.ma200?cp.ma200.raw:0)+'%</div></div>'
+    + '</div>'
+    + wPanel
+    + svgHtml
+  + '</div>';
+}
+
 function renderFearGauge(){
   var host = document.getElementById('fearBody');
   var asOf = document.getElementById('fearAsOf');
@@ -2517,22 +2643,8 @@ function renderFearGauge(){
     + '</div>';
   }
 
-  // 1. 종합 공포 점수 카드
-  html += '<div class="fear-hero">'
-    + '<div class="fear-hero-top">'
-      + '<span class="fear-hero-title">장기투자 공포 지수 (0~100)</span>'
-      + '<span class="fear-hero-badge" style="background:'+scColor+'">'+esc(d.zone||'확인 중')+'</span>'
-    + '</div>'
-    + '<div class="fear-hero-score">'
-      + '<b style="color:'+scColor+'">'+(sc!=null ? sc : '—')+'</b>'
-      + '<span style="color:'+scColor+'">점</span>'
-    + '</div>'
-    + '<div class="fear-hero-bar">'
-      + '<div class="fear-hero-bar-fill" style="width:'+barWidth+'%;background:'+scColor+'"></div>'
-    + '</div>'
-    + '<div class="fear-hero-guide">'+esc(d.guide||'')+'</div>'
-    + '<div class="fear-hero-sub">CNN 공포·VIX·RSI(14)·200일선 이격도를 종합 가중한 지표입니다.</div>'
-  + '</div>';
+  // 1. ANTMAN 시장 심리 종합지수 카드 (0~100점 + 가중치 + 30일 추이)
+  html += renderAntmanSentimentCard(d.antmanIndex);
 
   // 2. 4대 핵심 지표 2x2 카드
   var fgScore = d.fg && d.fg.score != null ? nf1.format(d.fg.score) : '—';
@@ -5669,6 +5781,10 @@ document.addEventListener('click', function(e){
   if(pt){ setPosSub(pt.getAttribute('data-ptab')); return; }
   var gr = t.closest && t.closest('[data-goradar]');
   if(gr){ showTab('pos'); setPosSub('radar'); return; }
+  var awt = t.closest && t.closest('[data-aw-toggle]');
+  if(awt){ S.antmanWOpen = !S.antmanWOpen; renderFearGauge(); return; }
+  var awr = t.closest && t.closest('[data-aw-reset]');
+  if(awr){ saveAntmanWeights({cnn:40,vix:25,ma200:35}); renderFearGauge(); return; }
   var rt = t.closest && t.closest('[data-rtip]');
   if(rt){ toggleRadarTip(rt.getAttribute('data-rtip')); return; }
   var sd = t.closest && t.closest('[data-simdel]');
@@ -5691,6 +5807,14 @@ document.addEventListener('click', function(e){
   }
 });
 document.addEventListener('input', function(e){
+  if(e.target && e.target.getAttribute && e.target.getAttribute('data-aw')){
+    var k = e.target.getAttribute('data-aw');
+    var w = getAntmanWeights();
+    w[k] = Number(e.target.value || 0);
+    saveAntmanWeights(w);
+    renderFearGauge();
+    return;
+  }
   if(e.target && e.target.id === 'radarQ'){
     clearTimeout(_rSearchTimer);
     _rSearchTimer = setTimeout(function(){ searchRadarStock(true); }, 200);
