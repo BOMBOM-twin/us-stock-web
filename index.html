@@ -1086,6 +1086,11 @@ body.chart-open{overflow:hidden}
 .sim-stat{background:var(--card2);border-radius:10px;padding:9px 8px;text-align:center}
 .sim-stat .k{font-size:10px;font-weight:700;color:var(--ink3);margin-bottom:3px}
 .sim-stat .v{font-family:var(--mono);font-size:16px;font-weight:800;color:var(--ink)}
+.card-meta-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10px;color:var(--ink3);padding:3px 2px 7px;margin-top:-2px}
+.card-meta-bar span{display:inline-flex;align-items:center;gap:3px}
+.card-meta-bar .src{font-weight:700;color:var(--ink2)}
+.card-meta-bar .st{padding:1px 5px;border-radius:4px;background:var(--card2);font-weight:600}
+.card-meta-bar .st.delay{color:#EF4444;background:rgba(239,68,68,.12)}
 .sim-feedback{font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.45;background:var(--card2);border-radius:10px;padding:9px 11px;border-left:3px solid var(--acc)}
 .sim-card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 13px;margin-bottom:8px;display:flex;flex-direction:column;gap:7px}
 .sim-dday{font-family:var(--mono);font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:var(--card2);color:var(--ink2)}
@@ -1451,8 +1456,16 @@ body.chart-open{overflow:hidden}
 
       <div class="sechead"><h2 data-c="idxTitle">미국 대표 지수</h2><div class="rule"></div><span class="hint" data-c="idxHint">탭하면 자세히</span></div>
       <div class="grid" id="ixGrid"></div>
+      <div class="card-meta-bar" id="idxMetaBar">
+        <span>출처 <b class="src">Yahoo Finance 실시간</b></span>
+        <span><b class="st" id="idxMetaState">정규장</b> <span id="idxMetaAt">--:--:--</span></span>
+      </div>
       <div class="sechead"><h2 data-c="fxTitle">환율 · 금리 · 비트코인</h2><div class="rule"></div><span class="hint" data-c="fxHint">USD/KRW · US10Y · BTC</span></div>
       <div class="grid" id="fxGrid"></div>
+      <div class="card-meta-bar" id="fxMetaBar">
+        <span>출처 <b class="src">CBOE · FX 연동</b></span>
+        <span><b class="st">23시간 실시간</b> <span id="fxMetaAt">--:--:--</span></span>
+      </div>
     </section>
 
     <!-- 2. 내 종목 -->
@@ -1503,14 +1516,26 @@ body.chart-open{overflow:hidden}
           <div class="sresults" id="sres"></div>
         </div>
         <div id="holdList"></div>
+        <div class="card-meta-bar" id="realMetaBar">
+          <span>출처 <b class="src">실전 계좌 · 23시간 실시간</b></span>
+          <span><b class="st" id="realMetaState">23h 거래중</b> <span id="realMetaAt">--:--:--</span></span>
+        </div>
       </div>
 
       <div id="posSub-sim" hidden>
         <div id="simBody"></div>
+        <div class="card-meta-bar" id="simMetaBar">
+          <span>출처 <b class="src">모의 작전 기록 · 브라우저 저장</b></span>
+          <span><b class="st">실시간 시세 연동</b> <span id="simMetaAt">--:--:--</span></span>
+        </div>
       </div>
 
       <div id="posSub-radar" hidden>
         <div id="radarBody"><div class="empty" style="padding:24px 12px">과매도 레이더를 불러오고 있어요…</div></div>
+        <div class="card-meta-bar" id="radarMetaBar">
+          <span>출처 <b class="src">CNN · CBOE · 1년 일봉 분석</b></span>
+          <span><b class="st">10분 캐시</b> <span id="radarMetaAt">--:--:--</span></span>
+        </div>
       </div>
 
       <div style="height:10px"></div>
@@ -1981,6 +2006,20 @@ function applyMarket(d){
   } catch(e){}
   document.getElementById('asOf').textContent = S.asOf || '--:--:--';
   document.getElementById('staleTag').textContent = d.stale ? '· 일부 지연' : '';
+  var metaClock = S.asOf || '--:--:--';
+  var metaSess = sessionMarketLabel();
+  var idxState = document.getElementById('idxMetaState');
+  if(idxState) idxState.textContent = metaSess + (d.stale ? ' (일부 지연)' : '');
+  var idxAt = document.getElementById('idxMetaAt');
+  if(idxAt) idxAt.textContent = metaClock;
+  var fxAt = document.getElementById('fxMetaAt');
+  if(fxAt) fxAt.textContent = metaClock;
+  var realState = document.getElementById('realMetaState');
+  if(realState) realState.textContent = metaSess + ' (실시간)';
+  var realAt = document.getElementById('realMetaAt');
+  if(realAt) realAt.textContent = metaClock;
+  var simAt = document.getElementById('simMetaAt');
+  if(simAt) simAt.textContent = metaClock;
   renderSession();
   if(isUserScrolling()) return;
   if(S.tab==='idx'){ renderIndices(); renderOil(); renderMacro(); }
@@ -2450,7 +2489,11 @@ function renderFearGauge(){
   if(!host) return;
   var d = S.fearGauge;
   if(!d){
-    host.innerHTML = '<div class="empty" style="padding:24px 12px">공포 지표와 1년 일봉 사이클을 분석하고 있어요…</div>';
+    if(S.fearGaugeError){
+      host.innerHTML = '<div class="empty" style="padding:24px 12px;color:#EF4444">⚠️ 데이터 지연/수집 실패 — 공포·기술 지표를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>';
+    } else {
+      host.innerHTML = '<div class="empty" style="padding:24px 12px">공포 지표와 1년 일봉 사이클을 분석하고 있어요…</div>';
+    }
     return;
   }
   if(asOf && d.at){
@@ -2533,50 +2576,14 @@ function renderFearGauge(){
     + '</table>'
   + '</div>';
 
-  // 4. 내 보유 종목 RSI · 사이클 현황
-  var holdings = d.holdings || [];
-  html += '<div class="fear-tech-box">'
-    + '<div class="fear-tech-head"><b>내 보유 종목 RSI · 사이클</b><span>'+(holdings.length? holdings.length+'종목' : '미등록')+'</span></div>';
-  if(holdings.length){
-    html += '<table class="fear-tech-table">'
-      + '<thead><tr><th>종목</th><th>RSI(14)</th><th>평균 상승/하락</th><th>현재 경과</th><th>고점대비</th></tr></thead>'
-      + '<tbody>'
-      + holdings.map(function(t){ return _fearRowHTML(t, false); }).join('')
-      + '</tbody>'
-    + '</table>';
-  } else {
-    html += '<div style="font-size:11.5px;color:var(--ink3);padding:6px 0">「내 종목」 탭에 종목을 추가하면 여기에서 RSI와 상승·하락 사이클을 바로 볼 수 있어요.</div>';
-  }
-  html += '</div>';
-
-  // 5. 미국주식 시총 TOP 100
-  var sp500 = d.sp500 || [];
-  var fMode = S.sp500Filter || 'all';
-  var filtered = sp500.filter(function(t){
-    if(fMode === 'oversold') return t.rsi != null && t.rsi <= 35;
-    if(fMode === 'overbought') return t.rsi != null && t.rsi >= 70;
-    if(fMode === 'down') return t.streakDir === 'down' && t.streakDays >= 2;
-    return true;
-  });
-  html += '<div class="fear-tech-box">'
-    + '<div class="fear-tech-head"><b>미국주식 시총 TOP '+sp500.length+'</b><span>1년 일봉 · 10분 캐시</span></div>'
-    + '<div class="fear-chips">'
-      + '<button type="button" class="fear-chip '+(fMode==='all'?'on':'')+'" data-spfilt="all">전체 '+sp500.length+'</button>'
-      + '<button type="button" class="fear-chip '+(fMode==='oversold'?'on':'')+'" data-spfilt="oversold">과매도 RSI≤35</button>'
-      + '<button type="button" class="fear-chip '+(fMode==='down'?'on':'')+'" data-spfilt="down">연속하락 ≥2일</button>'
-      + '<button type="button" class="fear-chip '+(fMode==='overbought'?'on':'')+'" data-spfilt="overbought">과열 RSI≥70</button>'
+  // 4. 내 보유 종목 & TOP 100은 '과매도 레이더'로 일원화 (중복 제거)
+  html += '<button type="button" class="fear-tech-box" data-goradar="1" style="width:100%;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px">'
+    + '<div>'
+      + '<div style="font-size:13px;font-weight:800;color:var(--ink)">🎯 내 종목 · TOP '+((d.sp500||[]).length||100)+' 과매도 레이더 보기</div>'
+      + '<div style="font-size:11px;color:var(--ink3);margin-top:2px">개별 종목 RSI · 체력 배지 · 모의진입은 「내 종목 &gt; 과매도 레이더」에서 한눈에 볼 수 있어요.</div>'
     + '</div>'
-    + '<div class="fear-scroll">'
-      + '<table class="fear-tech-table">'
-        + '<thead><tr><th>종목</th><th>RSI(14)</th><th>평균 상승/하락</th><th>현재 경과</th><th>고점대비</th></tr></thead>'
-        + '<tbody>'
-        + (filtered.length
-            ? filtered.map(function(t){ return _fearRowHTML(t, true); }).join('')
-            : '<tr><td colspan="5" style="text-align:center;color:var(--ink3);padding:14px 4px">해당 조건의 종목이 없어요.</td></tr>')
-        + '</tbody>'
-      + '</table>'
-    + '</div>'
-  + '</div>';
+    + '<span style="font-size:16px;font-weight:800;color:var(--acc)">›</span>'
+  + '</button>';
 
   // 6. 장기 분할매수 체크리스트
   html += '<div class="fear-check-box">'
@@ -2597,6 +2604,17 @@ function renderFearGauge(){
     + '<b>💡 워런 버핏의 장기투자 원칙</b>'
     + '“남들이 탐욕을 부릴 때 두려워하고, 남들이 두려워할 때 탐욕을 부려라.”<br>'
     + '시장 심리가 극단적 공포(25 이하)에 머무를 때는 시장을 떠날 때가 아니라, 좋은 자산을 분할로 모아가기에 가장 유리한 구간입니다.'
+  + '</div>';
+
+  var fgTimeStr = '--:--';
+  if(d.at){
+    var dAt = new Date(d.at * 1000);
+    fgTimeStr = ('0'+dAt.getHours()).slice(-2)+':'+('0'+dAt.getMinutes()).slice(-2);
+  }
+  var hasMissing = !(d.fg && d.fg.score != null) || !(d.vix && d.vix.price != null);
+  html += '<div class="card-meta-bar">'
+    + '<span>출처 <b class="src">CNN · CBOE · Yahoo Finance</b></span>'
+    + '<span><b class="st'+(hasMissing?' delay':'')+'">'+(hasMissing?'일부 데이터 지연':'10분 캐시')+'</b> '+fgTimeStr+'</span>'
   + '</div>';
 
   host.innerHTML = html;
@@ -2920,6 +2938,7 @@ function fetchFearGauge(force){
     return;
   }
   S.fearGaugeLoading = true;
+  S.fearGaugeError = false;
   var qs = [];
   if(force) qs.push('force=1');
   if(symsKey) qs.push('syms=' + encodeURIComponent(symsKey));
@@ -2929,6 +2948,7 @@ function fetchFearGauge(force){
       S.fearGaugeLoading = false;
       if(d && d.ok){
         S.fearGauge = d;
+        S.fearGaugeError = false;
         S.fearGaugeAt = Date.now();
         S.fearGaugeSyms = symsKey;
         renderFearGauge();
@@ -2936,10 +2956,15 @@ function fetchFearGauge(force){
         renderSimOps();
         fetchLiveRadarQuotes(d);
         fetchFundamentals(d);
+      } else {
+        S.fearGaugeError = true;
+        renderFearGauge();
+        renderOversoldRadar();
       }
     })
     .catch(function(){
       S.fearGaugeLoading = false;
+      S.fearGaugeError = true;
       renderFearGauge();
       renderOversoldRadar();
     });
@@ -3193,6 +3218,11 @@ function renderOversoldRadar(){
   if(!d){
     host.innerHTML = '<div class="empty" style="padding:26px 12px">과매도 레이더를 불러오고 있어요…</div>';
     return;
+  }
+  var radarAt = document.getElementById('radarMetaAt');
+  if(radarAt && d.at){
+    var dt = new Date(d.at * 1000);
+    radarAt.textContent = (dt.getMonth()+1)+'/'+dt.getDate()+' '+('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2);
   }
   var sent = d.sentiment || {};
   var lvl = sent.level || 'calm';
@@ -5637,6 +5667,8 @@ document.addEventListener('click', function(e){
   var t = e.target;
   var pt = t.closest && t.closest('[data-ptab]');
   if(pt){ setPosSub(pt.getAttribute('data-ptab')); return; }
+  var gr = t.closest && t.closest('[data-goradar]');
+  if(gr){ showTab('pos'); setPosSub('radar'); return; }
   var rt = t.closest && t.closest('[data-rtip]');
   if(rt){ toggleRadarTip(rt.getAttribute('data-rtip')); return; }
   var sd = t.closest && t.closest('[data-simdel]');
