@@ -2748,6 +2748,7 @@ function logSimEntry(sym, label, price, rsi, dd52){
   saveSimOps(list);
   renderOversoldRadar();
   renderSimOps();
+  fetchSimQuotes();
   showSimToast('모의 작전에 기록되었습니다! 나중에 전황을 복기해 보세요.');
 }
 function delSimEntry(id){
@@ -2769,6 +2770,7 @@ function fetchSimQuotes(){
     .then(function(d){
       if(d && d.quotes){
         Object.keys(d.quotes).forEach(function(k){ S.quotes[k] = d.quotes[k]; });
+        if(d.session) S.session = d.session;
         renderSimOps();
       }
     })
@@ -6114,12 +6116,20 @@ setTimeout(function(){
   fetchCalendar(false);
 }, 350);
 setInterval(tickClock, 1000); tickClock();
+var _simTick = 0;
 setInterval(function(){
   if(!S.auto) return;
   if(document.visibilityState!=='visible') return;
   if(isUserScrolling()) return;
   fetchMarket();
   refreshOpenCharts();
+  _simTick++;
+  if(S.posSub === 'sim' || (_simTick % 2 === 0 && getSimOps().length)){
+    fetchSimQuotes();
+  }
+  if(S.posSub === 'radar' && _simTick % 3 === 0 && S.fearGauge){
+    fetchLiveRadarQuotes(S.fearGauge);
+  }
 }, 3000);
 })();
 </script>
