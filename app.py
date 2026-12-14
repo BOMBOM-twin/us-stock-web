@@ -2763,7 +2763,7 @@ def market():
         s = s.strip().upper()
         if s and SYM_RE.match(s) and s not in syms:
             syms.append(s)
-    syms = syms[:26]
+    syms = syms[:60]
 
     quotes = {}
     period = None

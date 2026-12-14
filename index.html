@@ -1894,7 +1894,20 @@ function allSyms(){
     .concat(MAC.map(function(x){ return x.sym; }));
   var uniq = [];
   list.forEach(function(s){ if(s && uniq.indexOf(s)<0) uniq.push(s); });
-  S.order.forEach(function(s){ if(uniq.indexOf(s)<0) uniq.push(s); });
+  S.order.forEach(function(s){
+    if(uniq.indexOf(s)<0) uniq.push(s);
+    var lv = levInfo(s, S.quotes[s] || {});
+    if(lv && lv.base && uniq.indexOf(lv.base)<0) uniq.push(lv.base);
+  });
+  return uniq.join(',');
+}
+function posSyms(){
+  var uniq = ['^GSPC', 'KRW=X'];
+  S.order.forEach(function(s){
+    if(s && uniq.indexOf(s)<0) uniq.push(s);
+    var lv = levInfo(s, S.quotes[s] || {});
+    if(lv && lv.base && uniq.indexOf(lv.base)<0) uniq.push(lv.base);
+  });
   return uniq.join(',');
 }
 function fetchMarket(manual){
@@ -1907,8 +1920,7 @@ function fetchMarket(manual){
   var btn = document.getElementById('refreshBtn');
   if(manual) btn.classList.add('spin'); 
   setErr('');
-  // 어느 탭에서도 유가·매크로 카드가 비지 않도록 항상 전체 목록을 요청한다
-  var needSyms = allSyms();
+  var needSyms = (S.tab==='pos') ? posSyms() : allSyms();
   fetch('api/market?idx=0&syms=' + encodeURIComponent(needSyms))
     .then(function(r){ return r.json(); })
     .then(function(d2){
