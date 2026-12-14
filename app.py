@@ -3343,15 +3343,16 @@ def _fear_tech(sym, label, force=False):
 
 
 def _classify_market_sentiment(fg_score, vix_val, idx_min_rsi, idx_max_rsi):
-    if (
-        (fg_score is not None and fg_score <= 25)
-        or (vix_val is not None and vix_val >= 28)
-        or (idx_min_rsi is not None and idx_min_rsi <= 32)
-    ):
+    cold_hits = (
+        int(fg_score is not None and fg_score <= 25)
+        + int(vix_val is not None and vix_val >= 28)
+        + int(idx_min_rsi is not None and idx_min_rsi <= 32)
+    )
+    if cold_hits >= 2:
         return {
             "badge": "🥶 한파 경보 · 바겐세일 구간",
             "level": "cold",
-            "desc": "공포·탐욕 25 이하, VIX 28 이상 또는 지수 RSI 32 이하 — 공포가 극심한 저가 분할매수 구간",
+            "desc": "공포·탐욕 25 이하, VIX 28 이상, 지수 RSI 32 이하 중 2개 이상 동시 충족 — 공포가 극심한 저가 분할매수 구간",
         }
     if (fg_score is not None and fg_score >= 75) or (idx_max_rsi is not None and idx_max_rsi >= 70):
         return {
@@ -3377,7 +3378,7 @@ def _classify_market_sentiment(fg_score, vix_val, idx_min_rsi, idx_max_rsi):
 
 
 def _build_fear_gauge(force=False, holdings_syms=None):
-    p = cache_path("fear_gauge", "main_v2")
+    p = cache_path("fear_gauge", "main_v3")
     cached = read_json(p)
     now = time.time()
     base_data = None

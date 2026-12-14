@@ -2766,6 +2766,9 @@ function openStockDetail(sym, label, rsi){
       else if(f.health === 'check') badgesHtml += '<span class="fund-b warn">⚠️ 체력 점검</span>';
 
       var ex = (res && res.extra) || {};
+      var cons = ex.annualConsensus || [];
+      var hasAnnualEpsLoss = cons.some(function(c){ return c && c.epsAvg != null && Number(c.epsAvg) < 0; });
+      if(hasAnnualEpsLoss) badgesHtml += '<span class="fund-b warn">⚠️ 적자 기업 (일회성 회계이익 주의)</span>';
       var lqe = ex.lastQuarterEps || null;
       var epsTitle = '최신 분기 EPS (어닝콜)';
       var epsTxt = '—';
@@ -2781,6 +2784,9 @@ function openStockDetail(sym, label, rsi){
       } else if(ex.trailingEps != null || ex.forwardEps != null){
         epsTitle = 'EPS (실적 → 선행)';
         epsTxt = ex.trailingEps != null ? ('$'+nf2.format(ex.trailingEps) + (ex.forwardEps != null ? ' → $'+nf2.format(ex.forwardEps) : '')) : ('선행 $'+nf2.format(ex.forwardEps));
+      }
+      if(hasAnnualEpsLoss){
+        epsSub = (epsSub ? epsSub + '<br>' : '') + '<span style="color:#DC2626;font-weight:700">적자 기업 (일회성 회계이익 주의)</span>';
       }
       var qoqTxt = ex.qoqRevGrowth != null ? ((ex.qoqRevGrowth >= 0 ? '+' : '') + ex.qoqRevGrowth + '%') : '—';
 
@@ -3154,11 +3160,20 @@ function renderSimOps(){
   var avgRet = validCnt ? (sumRet / validCnt) : null;
   var avgCol = avgRet == null ? 'var(--ink)' : (avgRet > 0 ? 'var(--up)' : (avgRet < 0 ? 'var(--down)' : 'var(--ink)'));
   var avgTxt = avgRet != null ? ((avgRet >= 0 ? '+' : '') + nf2.format(avgRet) + '%') : '—';
+  var heldLev2x = (S.order || []).filter(function(sym){
+    var lv = levInfo(sym, (S.quotes && S.quotes[sym]) || {});
+    return lv && Math.abs(lv.mult || 1) >= 2;
+  });
   var fbMsg = (fearCnt > 0 && fearWins / fearCnt >= 0.5)
-    ? '공포 구간(공포·탐욕 지수 25 이하)에서 기록한 작전의 승률이 높아요. 다음엔 소액이라도 실전 진입을 고려해 보세요!'
+    ? (heldLev2x.length
+      ? '공포 구간(공포·탐욕 지수 25 이하)에서 기록한 작전의 승률이 높아요. 다만 레버리지 비중이 큰 만큼 추세 확인 후 원칙대로만 대응하세요.'
+      : '공포 구간(공포·탐욕 지수 25 이하)에서 기록한 작전의 승률이 높아요. 다음엔 소액이라도 실전 진입을 고려해 보세요!')
     : (avgRet != null && avgRet > 0
       ? '지금까지 모의 작전 평균 수익률이 플러스예요! 나만의 매수 감각이 맞아가고 있어요.'
       : '단기 등락은 자연스러운 과정이에요. D+7일, D+30일 뒤 전황이 어떻게 바뀌는지 계속 복기해 보세요!');
+  var levWarnHtml = heldLev2x.length
+    ? '<div class="sim-feedback" style="margin-top:6px;border-left-color:#EF4444;background:rgba(239,68,68,.08);color:var(--ink)">⚠️ <b>보유 레버리지 주의 ('+esc(heldLev2x.join(', '))+')</b>: 레버리지 상품은 일간 복리 효과(음의 복리)로 장기 보유 시 원금 손실 위험이 크므로 비중 관리에 주의하세요.</div>'
+    : '';
 
   var html = '<div class="sim-sum">'
     + '<div class="sim-stats">'
@@ -3167,6 +3182,7 @@ function renderSimOps(){
       + '<div class="sim-stat"><div class="k">평균 수익률</div><div class="v" style="color:'+avgCol+'">'+avgTxt+'</div></div>'
     + '</div>'
     + '<div class="sim-feedback">💡 '+fbMsg+'</div>'
+    + levWarnHtml
   + '</div>' + cardsHtml;
   host.innerHTML = html;
 }
