@@ -1710,7 +1710,7 @@ var COPY = {
     allocTitle:'내 종목 비중', allocNote:'평가금액 기준 · 원화 환산',
     allocEmpty:'종목 수량을 입력하면 비중이 동그란 그래프로 나와요.', maxShare:'최대 비중',
     calcTitle:'목표 달성까지 얼마나 오를까?', calcTarget:'목표', won:'원',
-    calcFoot:'정규장 종가 기준이에요. 다른 종목 가치는 그대로 두고 계산했어요.',
+    calcFoot:'23시간 실시간 시세 기준이에요. 다른 종목 가치는 그대로 두고 계산했어요.',
     rowTotal:'내 자산 전체', rowTotalSub:'목표까지 남은 금액', rowDone:'목표를 넘었어요',
     rowAll:'보유 종목이 다 같이 오를 때',
     rowTagSolo:'단독', rowTagAll:'동반', needNone:'수량 없음', priceNone:'시세 없음', lev2x:'2배', levMult:'{n}배',
@@ -2936,9 +2936,9 @@ function showSimToast(txt){
 }
 function liveQuote23(sym, fallbackPx){
   var q = S.quotes[sym] || {};
-  var isDay = !!(S.session && S.session.state === 'day');
+  var st = S.session && S.session.state;
+  var isExtSess = (st === 'pre' || st === 'post' || st === 'day');
   var price = q.price != null ? q.price : (fallbackPx != null ? fallbackPx : null);
-  var prev = (isDay && q.price != null) ? q.price : (q.prev != null ? q.prev : q.price);
   var lv = levInfo(sym, q);
   var extOn = (q.ext != null && q.price != null && Math.abs(q.ext - q.price) > 1e-9);
   var live = extOn ? q.ext : price;
@@ -2946,13 +2946,14 @@ function liveQuote23(sym, fallbackPx){
   if(!extOn && lv.mult !== 1 && lv.base && price != null){
     var bq = S.quotes[lv.base] || {};
     var bPrice = bq.price != null ? bq.price : null;
-    var bPrev = (isDay && bPrice != null) ? bPrice : (bq.prev != null ? bq.prev : bPrice);
+    var bPrev = (isExtSess && bPrice != null) ? bPrice : (bq.prev != null ? bq.prev : bPrice);
     var bExtOn = (bq.ext != null && bPrice != null && Math.abs(bq.ext - bPrice) > 1e-9);
     if(bExtOn && bPrev){
       live = price * (1 + ((bq.ext - bPrev) / bPrev) * lv.mult);
       extEst = true;
     }
   }
+  var prev = ((isExtSess && (extOn || extEst)) && q.price != null) ? q.price : (q.prev != null ? q.prev : q.price);
   var pct = (live != null && prev) ? ((live - prev) / prev * 100) : null;
   return { live: live, prev: prev, pct: pct, extOn: extOn, extEst: extEst };
 }
@@ -3273,7 +3274,7 @@ function renderOversoldRadar(){
       + '</div>'
       + fundRowHtml
       + '<div class="pick-meta"><span>'+esc(stTxt)+'</span><span>'+esc(ddTxt)+'</span></div>'
-      + '<button type="button" class="pick-btn '+(isLogged?'logged':'')+'" data-simlog="1" data-sym="'+esc(t.sym)+'" data-label="'+esc(t.label||t.sym)+'" data-px="'+(t.price!=null?t.price:'')+'" data-rsi="'+(t.rsi!=null?t.rsi:'')+'" data-dd="'+(t.dd52Pct!=null?t.dd52Pct:'')+'">'
+      + '<button type="button" class="pick-btn '+(isLogged?'logged':'')+'" data-simlog="1" data-sym="'+esc(t.sym)+'" data-label="'+esc(t.label||t.sym)+'" data-px="'+(showPx!=null?showPx:'')+'" data-rsi="'+(t.rsi!=null?t.rsi:'')+'" data-dd="'+(t.dd52Pct!=null?t.dd52Pct:'')+'">'
         + (isLogged ? '✅ 모의진입 기록됨 (추가 기록)' : '🎯 모의진입 기록')
       + '</button>'
     + '</div>';
@@ -3356,37 +3357,37 @@ function renderOversoldRadar(){
 /* ---------------------------------------------------------------- 자산 */
 function positions(){
   var fx = S.fx || 0;
-  var isDay = !!(S.session && S.session.state === 'day');
+  var st = S.session && S.session.state;
+  var isExtSess = (st === 'pre' || st === 'post' || st === 'day');
   var out = [];
   S.order.forEach(function(sym){
     var p = S.pos[sym] || {q:0,a:0};
     var q = S.quotes[sym] || {};
     var price = q.price!=null ? q.price : null;
-    /* 데이장에서는 직전 정규장 종가(q.price)를 기준 전일 종가로 사용 */
-    var prev = (isDay && price!=null) ? price : (q.prev!=null ? q.prev : null);
-    var val = (price!=null && p.q) ? price*p.q : 0;
     var lv = levInfo(sym, q);
-    /* 실시간 시세 = 시간외 체결가가 있으면 그 값, 없으면(레버리지/인버스는 본주 변동률 연동 추정) 정규장 가격 */
+    /* 실시간 시세 = 23시간 기준(프리·애프터·데이장 체결가 있으면 그 값, 레버리지는 본주 변동률 연동 추정) */
     var extOn = (q.ext!=null && price!=null && Math.abs(q.ext - price) > 1e-9);
     var extEst = false;
     var live = extOn ? q.ext : price;
     if(!extOn && lv.mult!==1 && lv.base && price!=null){
       var bq = S.quotes[lv.base] || {};
       var bPrice = bq.price!=null ? bq.price : null;
-      var bPrev = (isDay && bPrice!=null) ? bPrice : (bq.prev!=null ? bq.prev : null);
+      var bPrev = (isExtSess && bPrice!=null) ? bPrice : (bq.prev!=null ? bq.prev : null);
       var bExtOn = (bq.ext!=null && bPrice!=null && Math.abs(bq.ext - bPrice) > 1e-9);
       var bLive = bExtOn ? bq.ext : bPrice;
       if(bLive!=null && bPrev){
         var bRet = (bLive - bPrev) / bPrev;
         if(Math.abs(bRet) > 1e-9){
-          live = Math.max(0.0001, prev!=null ? prev * (1 + lv.mult * bRet) : price * (1 + lv.mult * bRet));
+          live = Math.max(0.0001, price * (1 + lv.mult * bRet));
           extEst = true;
         }
       }
     }
-    var liveChg = (live!=null && prev!=null) ? live - prev : null;
-    var livePct = (liveChg!=null && prev) ? liveChg/prev*100 : null;
+    /* 프리·애프터·데이장에서 시간외 체결가가 있으면 직전 정규장 종가(q.price)를 기준 종가로 사용 */
+    var prev = ((isExtSess && (extOn || extEst)) && price!=null) ? price : (q.prev!=null ? q.prev : null);
     var dispPx = live!=null ? (Math.abs(live)>=1 ? Math.round(live*100)/100 : Math.round(live*10000)/10000) : null;
+    var liveChg = (dispPx!=null && prev!=null) ? dispPx - prev : null;
+    var livePct = (liveChg!=null && prev) ? liveChg/prev*100 : null;
     var dispFx = fx ? Math.round(fx*100)/100 : 0;
     var val = (dispPx!=null && p.q) ? dispPx*p.q : 0;
     var valKrw = Math.round(val * dispFx);
@@ -3674,13 +3675,14 @@ function eqLine(items, other){
   return parts.join(' + ') + ' = ' + krw(S.target);
 }
 function levCell2(p, needPct){
-  var tgt = p.price*(1+needPct/100);
+  var cur = p.live != null ? p.live : p.price;
+  var tgt = cur*(1+needPct/100);
   var dcls = needPct>=0 ? 'up' : 'down';
   var dsgn = needPct>=0 ? '+' : '';
   return '<div class="levcell">'
     + '<div class="s"><span>'+esc(p.sym)+'</span><span>'+esc(levLabel(p.mult))+'</span></div>'
     + '<div class="p">'+(tgt>0 ? '$'+px(tgt) : '≈$0')+'</div>'
-    + '<div class="d '+dcls+'">'+dsgn+nf1.format(needPct)+'% <em>현 $'+px(p.price)+'</em></div></div>';
+    + '<div class="d '+dcls+'">'+dsgn+nf1.format(needPct)+'% <em>현 $'+px(cur)+'</em></div></div>';
 }
 function levGroupHTML(g, t){
   var items = g.items;
@@ -3722,12 +3724,13 @@ function levMoreText(n){
 /* 그룹에 안 묶인 종목의 단독 상승 역산 (+ 레버리지면 기초자산 환산 참고) */
 function soloRow(p, gap, fx){
   var lbl = fmt(T('rowSolo'), {sym:p.sym});
+  var cur = p.live != null ? p.live : p.price;
   if(!p.q) return calcRow(lbl, T('rowTagSolo'), T('needNone'), '—', '—', false);
-  if(p.price==null || !(fx>0)) return calcRow(lbl, T('rowTagSolo'), '—', T('priceNone'), '—', false);
+  if(cur==null || !(fx>0)) return calcRow(lbl, T('rowTagSolo'), '—', T('priceNone'), '—', false);
   if(gap<=0) return calcRow(lbl, T('rowTagSolo'), T('rowDone'), '—', '✓', true);
-  var need = p.price + gap/(p.q*fx);
-  var pc = (need/p.price - 1)*100;
-  var sub = fmt(T('holdNow'), {p:px(p.price), q:p.q.toLocaleString('ko-KR')});
+  var need = cur + gap/(p.q*fx);
+  var pc = (need/cur - 1)*100;
+  var sub = fmt(T('holdNow'), {p:px(cur), q:p.q.toLocaleString('ko-KR')});
   if(p.mult && p.mult!==1){
     var bp = p.mult>0 ? pc/p.mult : -pc/Math.abs(p.mult);
     if(p.mult<0 && bp < -100) sub += ' · ' + fmt(T('soloBaseZero'), {b:p.base});
@@ -3740,10 +3743,11 @@ function soloRow(p, gap, fx){
    필요 상승률 = (평단가 / 현재가 - 1) × 100
    레버리지는 기초자산 환산(÷m), 인버스는 기초자산 하락(-X/|m|)으로 함께 보여준다 */
 function beHTML(p){
-  if(!p || !p.q || !(p.a>0) || p.price==null) return '';
-  var need = (p.a/p.price - 1)*100;
+  var cur = p ? (p.live != null ? p.live : p.price) : null;
+  if(!p || !p.q || !(p.a>0) || cur==null) return '';
+  var need = (p.a/cur - 1)*100;
   if(need<=0){
-    var gain = (p.price/p.a-1)*100;
+    var gain = (cur/p.a-1)*100;
     return '<div class="hbe"><b class="up">'+(T('beProfitPre')?esc(T('beProfitPre'))+' ':'')+'+'+nf1.format(gain)+'% '+esc(T('beProfitSuf'))+'</b></div>';
   }
   var out = '<div class="hbe"><span>'+esc(T('beHead'))+'</span><b class="down">+'+nf1.format(need)+'%</b>'
@@ -3956,7 +3960,7 @@ function avgSaved(sym){
 }
 function avgCalc(p, addQty){
   if(!p) return null;
-  var fx = S.fx || 0, price = p.price;
+  var fx = S.fx || 0, price = (p.live != null ? p.live : p.price);
   if(price==null || !(addQty>0)) return null;
   var addUsd = addQty * price;
   var addKrw = fx > 0 ? addUsd * fx : null;
