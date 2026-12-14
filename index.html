@@ -2975,6 +2975,26 @@ function openStockDetail(sym, label, rsi){
         + '</div>'
       + '</div>';
 
+      var pai = res && res.pai;
+      if(pai && pai.score != null){
+        var pCol = pai.level === 'hot' ? '#EF4444' : (pai.level === 'warm' ? '#F59E0B' : (pai.level === 'cool' ? '#2563EB' : '#10B981'));
+        var pSub = [];
+        if(pai.volRatio != null) pSub.push('최근 거래량 평상시 대비 ' + nf2.format(pai.volRatio) + '배');
+        pSub.push('최신 뉴스 ' + (pai.newsCount || 0) + '건');
+        h += '<div class="fund-tbox" style="margin-top:8px">'
+          + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">'
+            + '<b style="font-size:12px">📣 대중 관심도 (PAI · 15분 캐시)</b>'
+            + '<span class="fear-hero-badge" style="background:'+pCol+';font-size:10.5px">'+esc(pai.badge)+'</span>'
+          + '</div>'
+          + '<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">'
+            + '<b style="font-family:var(--mono);font-size:16px;color:'+pCol+'">'+nf1.format(pai.score)+'점</b>'
+            + '<span style="font-size:11px;color:var(--ink3)">'+esc(pSub.join(' · '))+'</span>'
+          + '</div>'
+          + '<div class="fear-hero-bar" style="height:6px;margin-bottom:5px"><div class="fear-hero-bar-fill" style="width:'+Math.max(0,Math.min(100,pai.score))+'%;background:'+pCol+'"></div></div>'
+          + '<div style="font-size:11px;color:var(--ink2)">'+esc(pai.guide || '')+'</div>'
+        + '</div>';
+      }
+
       var news = (res && res.news) || [];
       h += '<div style="font-size:12.5px;font-weight:800;margin-bottom:7px">📰 '+esc(sym)+' 최신 뉴스 3건</div>';
       if(!news.length){
@@ -3435,6 +3455,9 @@ function renderOversoldRadar(){
       ? ('연속 '+t.streakDays+'일 하락 / 평균 '+(t.avgDownDays||'—')+'일')
       : ('연속 '+t.streakDays+'일 상승 / 평균 '+(t.avgUpDays||'—')+'일');
     var ddTxt = t.dd52Pct != null ? ('52주 고점 대비 '+t.dd52Pct+'%') : '';
+    var ma200Html = t.ma200Pct != null
+      ? (' <span style="margin-left:6px;font-weight:700;color:'+(t.ma200Pct<0?'#2563EB':'#EF4444')+'">200일선 '+(t.ma200Pct>=0?'+':'')+nf1.format(t.ma200Pct)+'%</span>')
+      : '';
     var isLogged = !!simSet[t.sym];
     var rank = capRankMap[t.sym];
     var lq = liveQuote23(t.sym, t.price);
@@ -3469,7 +3492,7 @@ function renderOversoldRadar(){
         + '</div>'
       + '</div>'
       + fundRowHtml
-      + '<div class="pick-meta"><span>'+esc(stTxt)+'</span><span>'+esc(ddTxt)+'</span></div>'
+      + '<div class="pick-meta"><span>'+esc(stTxt)+'</span><span>'+esc(ddTxt)+ma200Html+'</span></div>'
       + '<button type="button" class="pick-btn '+(isLogged?'logged':'')+'" data-simlog="1" data-sym="'+esc(t.sym)+'" data-label="'+esc(t.label||t.sym)+'" data-px="'+(showPx!=null?showPx:'')+'" data-rsi="'+(t.rsi!=null?t.rsi:'')+'" data-dd="'+(t.dd52Pct!=null?t.dd52Pct:'')+'">'
         + (isLogged ? '✅ 모의진입 기록됨 (추가 기록)' : '🎯 모의진입 기록')
       + '</button>'
@@ -3526,7 +3549,9 @@ function renderOversoldRadar(){
   var rFilt = S.radarFilt || 'all';
   var marketPicks = marketAll.filter(function(t){
     if(!passStrong(t)) return false;
-    if(rFilt === 'sale') return t.rsi <= 35;
+    if(rFilt === 'rsi30') return t.rsi <= 30;
+    if(rFilt === 'below200') return t.ma200Pct != null && t.ma200Pct < 0;
+    if(rFilt === 'drop15') return t.dd52Pct != null && t.dd52Pct <= -15;
     if(rFilt === 'watch') return t.rsi <= 42;
     if(rFilt === 'down') return t.streakDir === 'down' && (t.streakDays || 0) >= 2;
     return true;
@@ -3534,11 +3559,13 @@ function renderOversoldRadar(){
 
   html += '<div class="sechead"><h2>🏆 미국주식 시총 TOP 100 레이더</h2><div class="rule"></div><span class="hint">RSI 낮은 순 '+marketPicks.length+'/'+marketAll.length+'개</span></div>'
     + '<div class="fear-chips">'
-      + '<button type="button" class="fear-chip '+(strongOnly?'on':'')+'" data-rstrong="1" style="'+(strongOnly?'background:#0284C7;border-color:#0284C7;color:#fff':'')+'">💎 우량 체력만 보기</button>'
+      + '<button type="button" class="fear-chip '+(strongOnly?'on':'')+'" data-rstrong="1" style="'+(strongOnly?'background:#0284C7;border-color:#0284C7;color:#fff':'')+'">💎 펀더멘털 우량</button>'
       + '<button type="button" class="fear-chip '+(rFilt==='all'?'on':'')+'" data-rfilt="all">전체 '+marketAll.length+'</button>'
-      + '<button type="button" class="fear-chip '+(rFilt==='sale'?'on':'')+'" data-rfilt="sale">🔥 바겐세일 RSI≤35</button>'
-      + '<button type="button" class="fear-chip '+(rFilt==='watch'?'on':'')+'" data-rfilt="watch">🛒 관심 ≤42</button>'
+      + '<button type="button" class="fear-chip '+(rFilt==='rsi30'?'on':'')+'" data-rfilt="rsi30">🔥 RSI≤30 극과매도</button>'
+      + '<button type="button" class="fear-chip '+(rFilt==='below200'?'on':'')+'" data-rfilt="below200">📉 200일선 하회</button>'
+      + '<button type="button" class="fear-chip '+(rFilt==='drop15'?'on':'')+'" data-rfilt="drop15">⚡ 고점대비 -15%↓</button>'
       + '<button type="button" class="fear-chip '+(rFilt==='down'?'on':'')+'" data-rfilt="down">☔ 연속하락 ≥2일</button>'
+      + '<button type="button" class="fear-chip '+(rFilt==='watch'?'on':'')+'" data-rfilt="watch">🛒 관심 ≤42</button>'
     + '</div>'
     + '<div class="pick-list">';
   if(!marketPicks.length){

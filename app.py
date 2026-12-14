@@ -3842,12 +3842,77 @@ def fundamentals_route():
     return jsonify({"ok": True, "fundamentals": out})
 
 
+PAI_TTL = 900
+
+
+def compute_pai(sym, news=None, force=False):
+    safe_sym = re.sub(r"[^A-Za-z0-9._-]", "_", sym)
+    cp = cache_path("pai_v1", safe_sym)
+    now = time.time()
+    if not force:
+        cached = read_json(cp)
+        if cached and now - cached.get("at", 0) < PAI_TTL:
+            return cached.get("data")
+    vol_ratio = None
+    try:
+        res = fetch_chart(sym, interval="1d", rng="3mo")
+        q_list = (res.get("indicators") or {}).get("quote") or [{}]
+        vols = [float(v) for v in (q_list[0].get("volume") or []) if v is not None and float(v) > 0]
+        if len(vols) >= 10:
+            recent5 = sum(vols[-5:]) / min(5, len(vols[-5:]))
+            base_pool = vols[:-5] if len(vols) > 10 else vols
+            base_avg = sum(base_pool) / len(base_pool)
+            if base_avg > 0:
+                vol_ratio = round(recent5 / base_avg, 2)
+    except Exception:
+        pass
+    if news is None:
+        try:
+            news = yahoo_stock_news(sym, 5)
+        except Exception:
+            news = []
+    news_cnt = len(news or [])
+    today_str = datetime.now(ET_TZ).strftime("%m/%d")
+    kst_today = datetime.now(KST).strftime("%m/%d")
+    recent_cnt = sum(1 for n in (news or []) if (n.get("date") or "").startswith(today_str) or (n.get("date") or "").startswith(kst_today))
+    vol_score = min(100.0, max(10.0, 45.0 + ((vol_ratio or 1.0) - 1.0) * 40.0))
+    news_score = min(100.0, 28.0 + news_cnt * 10.0 + recent_cnt * 12.0)
+    score = round(vol_score * 0.65 + news_score * 0.35, 1)
+    if score >= 75:
+        badge, level, guide = "🔥 관심 급증", "hot", "대중의 이목이 급격히 쏠려 있어요. 추격 매수는 신중하게 접근하세요."
+    elif score >= 55:
+        badge, level, guide = "📈 관심 증가", "warm", "거래량과 뉴스 관심이 평소보다 늘어나고 있어요."
+    elif score >= 35:
+        badge, level, guide = "😐 관심 보통", "mid", "평소 수준의 수급과 뉴스 관심이 유지되고 있어요."
+    else:
+        badge, level, guide = "🧊 관심 저조", "cool", "대중이 잊은 조용한 구간이에요. 체력이 탄탄하다면 분할매수 기회일 수 있어요."
+    out = {
+        "score": score,
+        "badge": badge,
+        "level": level,
+        "guide": guide,
+        "volRatio": vol_ratio,
+        "newsCount": news_cnt,
+        "recentNewsCount": recent_cnt,
+    }
+    write_json(cp, {"at": now, "data": out})
+    return out
+
+
+@app.get("/api/pai")
+def pai_route():
+    sym = (request.args.get("sym") or "").strip().upper()
+    if not sym:
+        return jsonify({"ok": False, "error": "missing sym"}), 400
+    return jsonify({"ok": True, "sym": sym, "pai": compute_pai(sym)})
+
+
 @app.get("/api/stock_detail")
 def stock_detail_route():
     sym = (request.args.get("sym") or "").strip().upper()
     if not sym:
         return jsonify({"ok": False, "error": "missing sym"}), 400
-    with ThreadPoolExecutor(max_workers=3) as ex:
+    with ThreadPoolExecutor(max_workers=4) as ex:
         f_fund = ex.submit(yahoo_fundamentals, sym, False)
         f_extra = ex.submit(yahoo_stock_extra, sym, False)
         f_news = ex.submit(yahoo_stock_news, sym, 3)
@@ -3866,7 +3931,12 @@ def stock_detail_route():
             news = f_news.result(timeout=8)
         except Exception:
             pass
-    return jsonify({"ok": True, "sym": sym, "fund": fund, "extra": extra, "news": news})
+        pai = None
+        try:
+            pai = compute_pai(sym, news=news)
+        except Exception:
+            pass
+    return jsonify({"ok": True, "sym": sym, "fund": fund, "extra": extra, "news": news, "pai": pai})
 
 
 def yahoo_stock_extra(sym, force=False):
