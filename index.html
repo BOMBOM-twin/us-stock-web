@@ -2582,7 +2582,7 @@ function renderAntmanSentimentCard(ai){
     var dLine = 'M' + pts.join(' L');
     var y40 = (pad + (1 - (40 - lo) / spanV) * (H - pad * 2)).toFixed(1);
     svgHtml = '<div class="antman-chart-wrap">'
-      + '<div class="antman-chart-head"><span>최근 30거래일 심리 점수 추이 ('+esc(hist[0].d)+' ~ '+esc(hist[hist.length-1].d)+')</span><small>과거 데이터 기반 시뮬레이션</small></div>'
+      + '<div class="antman-chart-head"><span>최근 30거래일 심리 점수 추이 ('+esc(hist[0].d)+' ~ '+esc(hist[hist.length-1].d)+')</span><small>과거 일봉·VIX 역산 기준</small></div>'
       + '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:58px;display:block" preserveAspectRatio="none">'
         + '<line x1="0" y1="'+y40+'" x2="'+W+'" y2="'+y40+'" stroke="rgba(16,185,129,0.35)" stroke-dasharray="3 3" stroke-width="1"/>'
         + '<path d="'+dLine+'" fill="none" stroke="'+clsInfo.color+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
@@ -5228,6 +5228,10 @@ function setFanKind(kind, quiet){
   else { renderX(); fetchX(false); }
 }
 
+function decodeHtml(s){
+  if(!s) return '';
+  return String(s).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+}
 function renderReddit(){
   var host = document.getElementById('redditList');
   if(!host) return;
@@ -5261,7 +5265,7 @@ function renderReddit(){
       + '<div style="width:24px;text-align:center;font-weight:900;font-size:13px;color:'+(it.rank<=3?'var(--acc)':'var(--ink2)')+'">'+it.rank+'</div>'
       + '<div style="flex:1;min-width:0">'
         + '<div style="display:flex;align-items:center;gap:6px"><strong style="font-size:13.5px">$'+esc(it.ticker)+'</strong> '+rBadge+'</div>'
-        + '<div style="font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(it.name||'')+'</div>'
+        + '<div style="font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(decodeHtml(it.name||''))+'</div>'
       + '</div>'
       + '<div style="text-align:right">'
         + '<div style="font-size:12.5px;font-weight:700;font-family:var(--mono)">'+nf0.format(it.mentions)+'건 <span style="font-size:10.5px;color:'+mCol+'">('+mStr+')</span></div>'

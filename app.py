@@ -4091,7 +4091,7 @@ def api_reddit_trending():
                 {
                     "rank": int(r.get("rank") or 0),
                     "ticker": str(r.get("ticker") or ""),
-                    "name": str(r.get("name") or ""),
+                    "name": html.unescape(str(r.get("name") or "")),
                     "mentions": int(r.get("mentions") or 0),
                     "upvotes": int(r.get("upvotes") or 0),
                     "rank24hAgo": int(r.get("rank_24h_ago") or 0),
