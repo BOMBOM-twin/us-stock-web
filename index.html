@@ -962,8 +962,56 @@ body.chart-open{overflow:hidden}
 
 /* 공통 마감 */
 .skel{background:var(--line2);border-radius:4px;color:transparent!important}
+
+/* ==========================================================================
+   5. 공포·매수 탭
+   ========================================================================== */
+.fear-hero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:8px 0 12px;box-shadow:0 2px 8px rgba(15,23,42,.03)}
+.fear-hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fear-hero-title{font-size:12px;font-weight:700;color:var(--ink3);letter-spacing:.02em}
+.fear-hero-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;color:#fff;background:var(--ink3)}
+.fear-hero-score{display:flex;align-items:baseline;gap:6px;margin-top:6px}
+.fear-hero-score b{font-family:var(--mono);font-size:36px;font-weight:800;line-height:1;letter-spacing:-.03em}
+.fear-hero-score span{font-size:15px;font-weight:800}
+.fear-hero-bar{height:7px;background:var(--line);border-radius:4px;overflow:hidden;margin:10px 0 8px;display:flex}
+.fear-hero-bar-fill{height:100%;transition:width .4s ease;border-radius:4px}
+.fear-hero-guide{font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.45}
+.fear-hero-sub{font-size:10.5px;color:var(--ink3);margin-top:3px}
+
+.fear-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.fear-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;justify-content:space-between}
+.fear-card-h{font-size:11px;font-weight:700;color:var(--ink3);display:flex;justify-content:space-between;align-items:center}
+.fear-card-val{font-family:var(--mono);font-size:22px;font-weight:800;line-height:1.2;margin:4px 0 2px}
+.fear-card-sub{font-size:10px;color:var(--ink3);font-weight:600}
+
+.fear-tech-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.fear-tech-head{font-size:12px;font-weight:800;color:var(--ink);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.fear-tech-head span{font-size:10px;font-weight:600;color:var(--ink3)}
+.fear-tech-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.fear-tech-table th{text-align:left;color:var(--ink3);font-weight:600;padding:5px 2px;border-bottom:1px solid var(--line);font-size:10px}
+.fear-tech-table th:not(:first-child){text-align:right}
+.fear-tech-table td{padding:7px 2px;border-bottom:1px solid var(--line);font-family:var(--mono)}
+.fear-tech-table td:not(:first-child){text-align:right}
+.fear-tech-table td.name{font-family:var(--font);font-weight:700;color:var(--ink)}
+.fear-tech-table tr:last-child td{border-bottom:none}
+
+.fear-check-box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.fear-check-title{font-size:12px;font-weight:800;color:var(--ink);margin-bottom:8px}
+.fear-check-item{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:11.5px}
+.fear-check-item:last-child{border-bottom:none}
+.fear-check-l{display:flex;align-items:center;gap:7px}
+.fear-check-dot{width:7px;height:7px;border-radius:50%;background:var(--line2)}
+.fear-check-dot.on{background:#059669}
+.fear-check-val{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--ink3)}
+.fear-check-val.met{color:#059669;font-weight:800}
+
+.fear-quote-card{background:var(--card2);border:1px dashed var(--line);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:11.5px;color:var(--ink2);line-height:1.55}
+.fear-quote-card b{color:var(--ink);display:block;margin-bottom:4px;font-size:12px}
+
 @media (max-width:370px){
   .ledger .big{font-size:28px}
+  .tabs button{font-size:9.5px}
+  .tabs svg{width:18px;height:18px}
 }
 /* ==========================================================================
    1번 탭 한 화면 압축 — 헤더·지수판만 좀게 (2~4번 탭은 그대로)
@@ -1397,6 +1445,14 @@ body.chart-open{overflow:hidden}
       </div>
       <div style="height:10px"></div>
     </section>
+
+    <!-- 5. 공포·매수 -->
+    <section id="panel-fear" hidden>
+      <div class="sechead"><h2>공포 · 분할매수 지표</h2><div class="rule"></div><span class="hint" id="fearAsOf">실시간 계산</span></div>
+      <div class="nsub">대중이 극도로 겁먹을 때를 찾는 장기투자 보조 지표</div>
+      <div id="fearBody"><div class="empty" style="padding:24px 12px">공포 지표 분석 중…</div></div>
+      <div style="height:14px"></div>
+    </section>
   </main>
 
   <footer class="sitefoot">
@@ -1425,6 +1481,9 @@ body.chart-open{overflow:hidden}
   </button>
   <button data-tab="pos">
     <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><path d="M16 15h2"/></svg><span data-c="tab2">내 종목</span>
+  </button>
+  <button data-tab="fear">
+    <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><span>공포·매수</span>
   </button>
   <button data-tab="fan">
     <svg viewBox="0 0 24 24"><path d="M12 4v16"/><path d="M5 9v6"/><path d="M19 9v6"/><path d="M8 7v10"/><path d="M16 7v10"/></svg><span data-c="tab3">구독</span>
@@ -1460,7 +1519,7 @@ var X_TK_DEFAULT = [];   // 구독 → X 탭의 기본 $티커 (공개 웹앱은
 var S = { quotes:{}, session:null, fx:null, asOf:null, auto:true, tab:'idx', skin:'fintech',
           pos:{}, order:[], target:0, loading:false, err:null,
           fetchedAt:0, nextOpenIn:null, pendingDelete:null,
-          news:null, newsAt:0, fg:null,
+          news:null, newsAt:0, fg:null, fearGauge:null, fearGaugeAt:0, fearGaugeLoading:false,
           cal:null, calAt:0, calOpen:false, earn:{}, earnKey:'', earnAt:0, avg:{},
           fanKind:'yt',
           yt:{ list:[], items:[], channels:[], errors:[], at:0, loading:false, err:'', open:'',
@@ -2186,6 +2245,142 @@ function fetchFearGreed(force){
     .then(function(r){ return r.json(); })
     .then(function(d){ S.fg = d; S.fgAt = Date.now(); renderFearGreed(); })
     .catch(function(){ renderFearGreed(); });
+}
+
+/* ---------------------------------------------------------------- 공포·매수 탭 지표 */
+function renderFearGauge(){
+  var host = document.getElementById('fearBody');
+  var asOf = document.getElementById('fearAsOf');
+  if(!host) return;
+  var d = S.fearGauge;
+  if(!d){
+    host.innerHTML = '<div class="empty" style="padding:24px 12px">공포 지표를 분석하고 있어요…</div>';
+    return;
+  }
+  if(asOf && d.at){
+    var dt = new Date(d.at * 1000);
+    asOf.textContent = (dt.getMonth()+1)+'/' + dt.getDate() + ' ' + ('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2);
+  }
+  var sc = d.fearScore;
+  var scColor = sc >= 75 ? '#059669' : (sc >= 55 ? '#10B981' : (sc >= 40 ? '#6B7280' : '#EF4444'));
+  var barWidth = sc != null ? Math.max(0, Math.min(100, sc)) : 50;
+
+  var html = '';
+  // 1. 종합 공포 점수 카드
+  html += '<div class="fear-hero">'
+    + '<div class="fear-hero-top">'
+      + '<span class="fear-hero-title">장기투자 공포 지수 (0~100)</span>'
+      + '<span class="fear-hero-badge" style="background:'+scColor+'">'+esc(d.zone||'확인 중')+'</span>'
+    + '</div>'
+    + '<div class="fear-hero-score">'
+      + '<b style="color:'+scColor+'">'+(sc!=null ? sc : '—')+'</b>'
+      + '<span style="color:'+scColor+'">점</span>'
+    + '</div>'
+    + '<div class="fear-hero-bar">'
+      + '<div class="fear-hero-bar-fill" style="width:'+barWidth+'%;background:'+scColor+'"></div>'
+    + '</div>'
+    + '<div class="fear-hero-guide">'+esc(d.guide||'')+'</div>'
+    + '<div class="fear-hero-sub">대중 공포(CNN 공포·VIX)와 기술적 과매도(RSI·200일선 이격도)를 종합 가중한 지표입니다.</div>'
+  + '</div>';
+
+  // 2. 4대 핵심 지표 2x2 카드
+  var fgScore = d.fg && d.fg.score != null ? nf1.format(d.fg.score) : '—';
+  var fgRating = d.fg && d.fg.ratingKo ? d.fg.ratingKo : '';
+  var vixPrice = d.vix && d.vix.price != null ? nf2.format(d.vix.price) : '—';
+  var vixPct = d.vix && d.vix.pct != null ? (d.vix.pct > 0 ? '+'+nf2.format(d.vix.pct)+'%' : nf2.format(d.vix.pct)+'%') : '';
+  var sp = (d.techs || []).filter(function(t){ return t.sym === '^GSPC'; })[0] || {};
+  var ndx = (d.techs || []).filter(function(t){ return t.sym === '^NDX'; })[0] || {};
+
+  html += '<div class="fear-grid">'
+    + '<div class="fear-card">'
+      + '<div class="fear-card-h"><span>CNN 공포·탐욕</span><span style="color:var(--ink3)">CNN</span></div>'
+      + '<div class="fear-card-val" style="color:'+(d.fg&&d.fg.score<=25?'#059669':'inherit')+'">'+fgScore+'</div>'
+      + '<div class="fear-card-sub">'+esc(fgRating)+'</div>'
+    + '</div>'
+    + '<div class="fear-card">'
+      + '<div class="fear-card-h"><span>VIX 공포지수</span><span style="color:var(--ink3)">CBOE</span></div>'
+      + '<div class="fear-card-val" style="color:'+(d.vix&&d.vix.price>=25?'#059669':'inherit')+'">'+vixPrice+'</div>'
+      + '<div class="fear-card-sub">'+esc(vixPct)+'</div>'
+    + '</div>'
+    + '<div class="fear-card">'
+      + '<div class="fear-card-h"><span>S&P 500 RSI (14)</span><span style="color:var(--ink3)">14일</span></div>'
+      + '<div class="fear-card-val" style="color:'+(sp.rsi&&sp.rsi<=35?'#059669':'inherit')+'">'+(sp.rsi!=null?sp.rsi:'—')+'</div>'
+      + '<div class="fear-card-sub">'+(sp.rsi<=30?'과매도 구간':(sp.rsi>=70?'과매수 구간':'중립 구간'))+'</div>'
+    + '</div>'
+    + '<div class="fear-card">'
+      + '<div class="fear-card-h"><span>나스닥 100 RSI (14)</span><span style="color:var(--ink3)">14일</span></div>'
+      + '<div class="fear-card-val" style="color:'+(ndx.rsi&&ndx.rsi<=35?'#059669':'inherit')+'">'+(ndx.rsi!=null?ndx.rsi:'—')+'</div>'
+      + '<div class="fear-card-sub">'+(ndx.rsi<=30?'과매도 구간':(ndx.rsi>=70?'과매수 구간':'중립 구간'))+'</div>'
+    + '</div>'
+  + '</div>';
+
+  // 3. 주요 지수 기술적 지표 (RSI · 200일선 · 52주 고점 대비)
+  html += '<div class="fear-tech-box">'
+    + '<div class="fear-tech-head"><b>대표 지수 과매도 · 이격도 현황</b><span>1일봉 기준</span></div>'
+    + '<table class="fear-tech-table">'
+      + '<thead><tr><th>종목</th><th>현재가</th><th>RSI(14)</th><th>200일선</th><th>고점대비</th></tr></thead>'
+      + '<tbody>'
+      + (d.techs || []).map(function(t){
+          var rsiTxt = t.rsi != null ? t.rsi : '—';
+          var rsiCol = t.rsi <= 35 ? 'color:#059669;font-weight:800' : (t.rsi >= 70 ? 'color:#EF4444' : '');
+          var ma200Txt = t.ma200Pct != null ? (t.ma200Pct > 0 ? '+'+t.ma200Pct+'%' : t.ma200Pct+'%') : '—';
+          var ma200Col = t.ma200Pct != null && t.ma200Pct < 0 ? 'color:#059669;font-weight:700' : '';
+          var ddTxt = t.dd52Pct != null ? t.dd52Pct+'%' : '—';
+          var ddCol = t.dd52Pct != null && t.dd52Pct <= -10 ? 'color:#059669;font-weight:700' : '';
+          return '<tr>'
+            + '<td class="name">'+esc(t.label)+'</td>'
+            + '<td>$'+(t.price!=null?nf2.format(t.price):'—')+'</td>'
+            + '<td style="'+rsiCol+'">'+rsiTxt+'</td>'
+            + '<td style="'+ma200Col+'">'+ma200Txt+'</td>'
+            + '<td style="'+ddCol+'">'+ddTxt+'</td>'
+          + '</tr>';
+        }).join('')
+      + '</tbody>'
+    + '</table>'
+  + '</div>';
+
+  // 4. 장기 분할매수 체크리스트
+  html += '<div class="fear-check-box">'
+    + '<div class="fear-check-title">📌 장기투자 분할매수 조건 체크</div>'
+    + (d.checks || []).map(function(c){
+        return '<div class="fear-check-item">'
+          + '<div class="fear-check-l">'
+            + '<span class="fear-check-dot '+(c.met?'on':'')+'"></span>'
+            + '<span>'+esc(c.label)+'</span>'
+          + '</div>'
+          + '<span class="fear-check-val '+(c.met?'met':'')+'">'+(c.met?'충족 ('+esc(c.val)+')':esc(c.val))+'</span>'
+        + '</div>';
+      }).join('')
+  + '</div>';
+
+  // 5. 장투 명언 카드
+  html += '<div class="fear-quote-card">'
+    + '<b>💡 워런 버핏의 장기투자 원칙</b>'
+    + '“남들이 탐욕을 부릴 때 두려워하고, 남들이 두려워할 때 탐욕을 부려라.”<br>'
+    + '시장 심리가 극단적 공포(25 이하)에 머무를 때는 시장을 떠날 때가 아니라, 좋은 자산을 분할로 모아가기에 가장 유리한 구간입니다.'
+  + '</div>';
+
+  host.innerHTML = html;
+}
+
+function fetchFearGauge(force){
+  if(S.fearGaugeLoading) return;
+  if(S.fearGauge && !force && (Date.now() - (S.fearGaugeAt||0)) < 300000) return;
+  S.fearGaugeLoading = true;
+  fetch('api/fear_gauge' + (force?'?force=1':''))
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      S.fearGaugeLoading = false;
+      if(d && d.ok){
+        S.fearGauge = d;
+        S.fearGaugeAt = Date.now();
+        renderFearGauge();
+      }
+    })
+    .catch(function(){
+      S.fearGaugeLoading = false;
+      renderFearGauge();
+    });
 }
 
 /* ---------------------------------------------------------------- 자산 */
@@ -4350,11 +4545,13 @@ function renderNews(){
 /* ---------------------------------------------------------------- 탭 */
 function showTab(tab){
   S.tab = tab; LS.ss('tab', tab);
-  ['idx','pos','fan','news'].forEach(function(t){
-    document.getElementById('panel-'+t).hidden = (t!==tab);
+  ['idx','pos','fear','fan','news'].forEach(function(t){
+    var el = document.getElementById('panel-'+t);
+    if(el) el.hidden = (t!==tab);
     var b = document.querySelector('.tabs button[data-tab="'+t+'"]');
     if(b) b.classList.toggle('on', t===tab);
   });
+  if(tab==='fear') fetchFearGauge(false);
   if(tab==='fan') setFanKind(S.fanKind);
   if(tab==='news') fetchNews(false);
   if(tab==='pos' && !S.session) fetchMarket();
@@ -4619,6 +4816,7 @@ document.addEventListener('click', function(e){
 document.getElementById('refreshBtn').addEventListener('click', function(){
   fetchMarket(true);
   fetchFearGreed(true);
+  fetchFearGauge(true);
   fetchCalendar(true);
   refreshOpenCharts();
   fetchEarnings(true);
