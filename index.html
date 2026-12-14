@@ -1077,8 +1077,16 @@ body.chart-open{overflow:hidden}
 .pick-btn{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--acc);background:var(--accsoft);color:var(--acc);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px}
 .pick-btn:active{transform:scale(.99)}
 .pick-btn.logged{background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.4);color:#10B981}
-.sim-sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.sim-card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 13px;margin-bottom:8px;display:flex;flex-direction:column;gap:5px}
+.sim-sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px;margin-bottom:10px;display:flex;flex-direction:column;gap:10px}
+.sim-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sim-stat{background:var(--card2);border-radius:10px;padding:9px 8px;text-align:center}
+.sim-stat .k{font-size:10px;font-weight:700;color:var(--ink3);margin-bottom:3px}
+.sim-stat .v{font-family:var(--mono);font-size:16px;font-weight:800;color:var(--ink)}
+.sim-feedback{font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.45;background:var(--card2);border-radius:10px;padding:9px 11px;border-left:3px solid var(--acc)}
+.sim-card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 13px;margin-bottom:8px;display:flex;flex-direction:column;gap:7px}
+.sim-dday{font-family:var(--mono);font-size:10px;font-weight:800;padding:2px 6px;border-radius:999px;background:var(--card2);color:var(--ink2)}
+.sim-snap{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--ink3);background:var(--card2);border-radius:9px;padding:7px 10px}
+.sim-snap b{color:var(--ink);font-family:var(--mono)}
 .sim-del{font-size:11px;font-weight:700;color:var(--ink3);padding:3px 8px;border-radius:8px;background:var(--card2)}
 
 @media (max-width:370px){
@@ -2577,20 +2585,26 @@ function logSimEntry(sym, label, price, rsi, dd52){
   var list = getSimOps();
   var now = new Date();
   var dtStr = (now.getMonth()+1)+'/' + now.getDate() + ' ' + ('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2);
+  var d = S.fearGauge || {};
+  var fgScore = (d.fg && d.fg.score != null) ? Math.round(d.fg.score * 10) / 10 : null;
+  var vixPrice = (d.vix && d.vix.price != null) ? Math.round(d.vix.price * 100) / 100 : null;
   list.unshift({
     id: sym + '_' + Date.now(),
     sym: sym,
     label: label || sym,
+    entryAt: Date.now(),
+    atStr: dtStr,
     entryPrice: price,
     rsi: rsi,
-    dd52Pct: dd52,
-    atStr: dtStr
+    fgScore: fgScore,
+    vixPrice: vixPrice,
+    dd52Pct: dd52
   });
   saveSimOps(list);
   renderOversoldRadar();
   renderSimOps();
   if(typeof toast === 'function'){
-    toast(sym + ' 모의진입 기록 완료! 「모의 작전」에서 확인하세요.');
+    toast('모의 작전에 기록되었습니다! 나중에 전황을 복기해 보세요.');
   }
 }
 function delSimEntry(id){
@@ -2598,6 +2612,24 @@ function delSimEntry(id){
   saveSimOps(list);
   renderSimOps();
   renderOversoldRadar();
+}
+function fetchSimQuotes(){
+  var list = getSimOps();
+  if(!list.length) return;
+  var need = [];
+  list.forEach(function(item){
+    if(item.sym && need.indexOf(item.sym) < 0) need.push(item.sym);
+  });
+  if(!need.length) return;
+  fetch('api/market?syms=' + encodeURIComponent(need.join(',')))
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if(d && d.quotes){
+        Object.keys(d.quotes).forEach(function(k){ S.quotes[k] = d.quotes[k]; });
+        renderSimOps();
+      }
+    })
+    .catch(function(){});
 }
 function setPosSub(sub){
   S.posSub = sub || 'real';
@@ -2612,6 +2644,7 @@ function setPosSub(sub){
     renderOversoldRadar();
   } else if(S.posSub === 'sim'){
     fetchFearGauge(false);
+    fetchSimQuotes();
     renderSimOps();
   }
 }
@@ -2630,33 +2663,81 @@ function renderSimOps(){
     if(t && t.sym && t.price != null) pxMap[t.sym] = t.price;
   });
   if(!list.length){
-    host.innerHTML = '<div class="sim-sum"><div><b style="font-size:13.5px;color:var(--ink)">🎯 모의 작전 일지</b><div style="font-size:11px;color:var(--ink3);margin-top:2px">실제 돈 쓰기 무서울 때 연습 진입을 기록해 두세요.</div></div></div>'
-      + '<div class="empty" style="padding:26px 14px">아직 모의진입 기록이 없어요.<br>오른쪽 <b>「과매도 레이더」</b>에서 <b>[🎯 모의진입 기록]</b>을 눌러보세요!</div>';
+    host.innerHTML = '<div class="sim-sum">'
+      + '<div class="sim-stats">'
+        + '<div class="sim-stat"><div class="k">총 모의작전</div><div class="v">0건</div></div>'
+        + '<div class="sim-stat"><div class="k">승률</div><div class="v">—</div></div>'
+        + '<div class="sim-stat"><div class="k">평균 수익률</div><div class="v">—</div></div>'
+      + '</div>'
+      + '<div class="sim-feedback">겁나서 못 샀던 종목을 기록해 두고 전황을 복기해 보세요! 오른쪽 <b>「과매도 레이더」</b>에서 <b>[🎯 모의진입 기록]</b>을 누르면 바로 등록됩니다.</div>'
+    + '</div>';
     return;
   }
-  var html = '<div class="sim-sum">'
-    + '<div><b style="font-size:13.5px;color:var(--ink)">🎯 모의 작전 현황 ('+list.length+'건)</b><div style="font-size:11px;color:var(--ink3);margin-top:2px">과매도 레이더에서 기록한 모의진입 내역이에요.</div></div>'
-  + '</div>';
+
+  var wins = 0, validCnt = 0, sumRet = 0;
+  var fearWins = 0, fearCnt = 0;
+  var cardsHtml = '';
   list.forEach(function(item){
     var curPx = (S.quotes[item.sym] && S.quotes[item.sym].price != null) ? S.quotes[item.sym].price : pxMap[item.sym];
     var diffPct = (curPx != null && item.entryPrice) ? ((curPx - item.entryPrice) / item.entryPrice * 100) : null;
-    var diffCls = diffPct == null ? '' : (diffPct >= 0 ? 'up' : 'dn');
+    if(diffPct != null){
+      validCnt++;
+      sumRet += diffPct;
+      if(diffPct > 0) wins++;
+      if(item.fgScore != null && item.fgScore <= 25){
+        fearCnt++;
+        if(diffPct > 0) fearWins++;
+      }
+    }
+    var diffCol = diffPct == null ? 'var(--ink2)' : (diffPct > 0 ? 'var(--up)' : (diffPct < 0 ? 'var(--down)' : 'var(--flat)'));
     var diffTxt = diffPct != null ? ((diffPct >= 0 ? '+' : '') + nf2.format(diffPct) + '%') : '—';
-    html += '<div class="sim-card">'
+    var dDays = item.entryAt ? Math.max(0, Math.floor((Date.now() - item.entryAt) / 86400000)) : 0;
+    var fgTxt = item.fgScore != null ? item.fgScore : '—';
+    var vixTxt = item.vixPrice != null ? item.vixPrice : '—';
+    var rsiTxt = item.rsi != null ? item.rsi : '—';
+
+    cardsHtml += '<div class="sim-card">'
       + '<div class="pick-top">'
-        + '<div class="pick-l"><span class="pick-sym">'+esc(item.sym)+'</span><span class="pick-name">'+esc(item.label)+'</span></div>'
-        + '<button type="button" class="sim-del" onclick="delSimEntry(\''+esc(item.id)+'\')">삭제</button>'
+        + '<div class="pick-l">'
+          + '<span class="pick-sym">'+esc(item.sym)+'</span>'
+          + '<span class="pick-name">'+esc(item.label)+'</span>'
+          + '<span class="sim-dday">D+'+dDays+'일</span>'
+        + '</div>'
+        + '<div class="pick-r">'
+          + '<b style="font-family:var(--mono);font-size:15px;color:'+diffCol+'">'+diffTxt+'</b>'
+          + '<button type="button" class="sim-del" onclick="delSimEntry(\''+esc(item.id)+'\')">삭제</button>'
+        + '</div>'
       + '</div>'
       + '<div class="pick-meta">'
-        + '<span>진입 $'+(item.entryPrice!=null?nf2.format(item.entryPrice):'—')+' → 현재 '+(curPx!=null?'$'+nf2.format(curPx):'—')+'</span>'
-        + '<b class="'+diffCls+'" style="font-family:var(--mono);font-size:12.5px">'+diffTxt+'</b>'
-      + '</div>'
-      + '<div class="pick-meta">'
-        + '<span>진입 당시 RSI '+(item.rsi!=null?item.rsi:'—')+(item.dd52Pct!=null?' · 고점대비 '+item.dd52Pct+'%':'')+'</span>'
+        + '<span>진입가 $'+(item.entryPrice!=null?nf2.format(item.entryPrice):'—')+' → 현재가 '+(curPx!=null?'$'+nf2.format(curPx):'조회 중')+'</span>'
         + '<span>'+esc(item.atStr||'')+'</span>'
+      + '</div>'
+      + '<div class="sim-snap">'
+        + '<span>당시 RSI <b>'+rsiTxt+'</b></span>'
+        + '<span>개미 체감온도 <b>'+fgTxt+'</b></span>'
+        + '<span>심박수 VIX <b>'+vixTxt+'</b></span>'
       + '</div>'
     + '</div>';
   });
+
+  var winRate = validCnt ? Math.round(wins / validCnt * 100) : null;
+  var avgRet = validCnt ? (sumRet / validCnt) : null;
+  var avgCol = avgRet == null ? 'var(--ink)' : (avgRet > 0 ? 'var(--up)' : (avgRet < 0 ? 'var(--down)' : 'var(--ink)'));
+  var avgTxt = avgRet != null ? ((avgRet >= 0 ? '+' : '') + nf2.format(avgRet) + '%') : '—';
+  var fbMsg = (fearCnt > 0 && fearWins / fearCnt >= 0.5)
+    ? '공포 구간(체감온도 25 이하)에서 기록한 작전의 승률이 높아요. 다음엔 소액이라도 실전 진입을 고려해 보세요!'
+    : (avgRet != null && avgRet > 0
+      ? '지금까지 모의 작전 평균 수익률이 플러스예요! 나만의 매수 감각이 맞아가고 있어요.'
+      : '단기 등락은 자연스러운 과정이에요. D+7일, D+30일 뒤 전황이 어떻게 바뀌는지 계속 복기해 보세요!');
+
+  var html = '<div class="sim-sum">'
+    + '<div class="sim-stats">'
+      + '<div class="sim-stat"><div class="k">총 모의작전</div><div class="v">'+list.length+'건</div></div>'
+      + '<div class="sim-stat"><div class="k">승률</div><div class="v">'+(winRate!=null?winRate+'%':'—')+'</div></div>'
+      + '<div class="sim-stat"><div class="k">평균 수익률</div><div class="v" style="color:'+avgCol+'">'+avgTxt+'</div></div>'
+    + '</div>'
+    + '<div class="sim-feedback">💡 '+fbMsg+'</div>'
+  + '</div>' + cardsHtml;
   host.innerHTML = html;
 }
 function renderOversoldRadar(){
