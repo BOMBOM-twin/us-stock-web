@@ -4063,6 +4063,53 @@ def yahoo_stock_extra(sym, force=False):
     write_json(cp, {"at": now, "data": out})
     return out
 
+
+REDDIT_TTL = 10 * 60
+
+
+@app.get("/api/reddit/trending")
+def api_reddit_trending():
+    sub_filter = request.args.get("filter") or "all-stocks"
+    if sub_filter not in ("all-stocks", "wallstreetbets"):
+        sub_filter = "all-stocks"
+    force = request.args.get("force") == "1"
+    cp = cache_path("reddit_top", sub_filter)
+    cached = read_json(cp) or {}
+    now = time.time()
+    if not force and cached.get("_at") and now - cached["_at"] < REDDIT_TTL:
+        return jsonify(cached["data"])
+    url = f"https://apewisdom.io/api/v1.0/filter/{sub_filter}/page/1"
+    try:
+        raw = net_get(url, timeout=8)
+        payload = json.loads(raw)
+        rows = (payload.get("results") or [])[:15]
+        out = {
+            "ok": True,
+            "filter": sub_filter,
+            "asOf": datetime.now(KST).strftime("%H:%M:%S"),
+            "items": [
+                {
+                    "rank": int(r.get("rank") or 0),
+                    "ticker": str(r.get("ticker") or ""),
+                    "name": str(r.get("name") or ""),
+                    "mentions": int(r.get("mentions") or 0),
+                    "upvotes": int(r.get("upvotes") or 0),
+                    "rank24hAgo": int(r.get("rank_24h_ago") or 0),
+                    "mentions24hAgo": int(r.get("mentions_24h_ago") or 0),
+                }
+                for r in rows
+                if r.get("ticker")
+            ],
+        }
+        write_json(cp, {"_at": now, "data": out})
+        return jsonify(out)
+    except Exception as e:
+        if cached.get("data"):
+            stale = dict(cached["data"])
+            stale["stale"] = True
+            return jsonify(stale)
+        return jsonify({"ok": False, "error": "레딧 인기 종목을 가져오지 못했어요.", "detail": type(e).__name__})
+
 if __name__ == "__main__":
     # 로컬 실행: python app.py  (Vercel 등 서버리스에서는 이 블록을 쓰지 않는다)
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT") or 5000), threaded=True)

@@ -1543,8 +1543,9 @@ body.chart-open{overflow:hidden}
     <!-- 3. 구독 — 유튜브 · X -->
     <section id="panel-fan" hidden>
       <div class="fanseg" id="fanTopTabs" role="tablist" aria-label="구독 종류">
-        <button type="button" role="tab" id="fanTab-yt" data-ftab="yt" class="on">유튜브</button>
+        <button type="button" role="tab" id="fanTab-yt" data-ftab="yt" class="on">YouTube</button>
         <button type="button" role="tab" id="fanTab-x" data-ftab="x">X</button>
+        <button type="button" role="tab" id="fanTab-reddit" data-ftab="reddit">Reddit</button>
       </div>
 
       <div id="fanPane-yt">
@@ -1576,6 +1577,16 @@ body.chart-open{overflow:hidden}
           <div class="fchips" id="xChips"></div>
         </div>
         <div id="xList"></div>
+        <div style="height:10px"></div>
+      </div>
+
+      <div id="fanPane-reddit" hidden>
+        <div class="sechead"><h2>Reddit 인기 종목</h2><div class="rule"></div><span class="hint" id="redditAsOf"></span><a class="open-link" href="https://www.reddit.com/r/wallstreetbets/" target="_blank" rel="noopener">WSB 열기 ↗</a></div>
+        <div class="subtabs" id="redditFilterTabs">
+          <button type="button" data-rfilter="all-stocks" class="on">전체 주식 (All)</button>
+          <button type="button" data-rfilter="wallstreetbets">WSB</button>
+        </div>
+        <div id="redditList"></div>
         <div style="height:10px"></div>
       </div>
     </section>
@@ -1672,6 +1683,7 @@ var S = { quotes:{}, session:null, fx:null, asOf:null, auto:true, tab:'idx', ski
           news:null, newsAt:0, fanCh:'', pinOpen:false, fg:null,
           cal:null, calAt:0, calOpen:false, earn:{}, earnKey:'', earnAt:0, avg:{},
           fanKind:'yt',
+          reddit:{ filter:'all-stocks', items:[], asOf:'', loading:false, err:'', at:0 },
           yt:{ list:[], items:[], channels:[], errors:[], at:0, loading:false, err:'', open:'',
                filter:'all', limit:24, addOpen:false, busy:false, msg:'', msgErr:false,
                sug:[], sugOpen:false, sugQ:'', sugLoading:false, sugIdx:-1, sugT:0, sugErr:'' },
@@ -1842,7 +1854,7 @@ function loadState(){
   S.skin = 'fintech';
   S.fanCh = LS.ssg('fanch') || (CHN[0] && CHN[0].handle) || 'shawnkwon';
   var fk = LS.ssg('fankind');
-  S.fanKind = (fk==='x') ? 'x' : 'yt';
+  S.fanKind = (fk==='x'||fk==='reddit') ? fk : 'yt';
   // 구독 탭에 등록해 둔 유튜브 채널 · X 계정 (usv1.yt / usv1.x)
   try {
     var yl = JSON.parse(LS.get('yt')||'[]');
@@ -5193,9 +5205,9 @@ function fetchFanding(force){
     .catch(function(){ var fl = document.getElementById('fanList'); if(fl) fl.innerHTML = '<div class="empty">'+esc(T('fanFail'))+'</div>'; });
 }
 
-/* ---------------------------------------------------------------- 구독 상단탭 (유튜브 · X) */
+/* ---------------------------------------------------------------- 구독 상단탭 (YouTube · X · Reddit) */
 function paintFanKind(){
-  ['yt','x'].forEach(function(k){
+  ['yt','x','reddit'].forEach(function(k){
     var p = document.getElementById('fanPane-'+k);
     if(p) p.hidden = (k !== S.fanKind);
     var b = document.getElementById('fanTab-'+k);
@@ -5206,12 +5218,76 @@ function paintFanKind(){
   });
 }
 function setFanKind(kind, quiet){
-  S.fanKind = (kind === 'x') ? 'x' : 'yt';
+  S.fanKind = (kind === 'x' || kind === 'reddit') ? kind : 'yt';
   try{ sessionStorage.setItem('usv1.fankind', S.fanKind); }catch(e){}
   paintFanKind();
   if(quiet) return;
   if(S.fanKind === 'yt'){ renderYt(); fetchYt(false); }
+  else if(S.fanKind === 'reddit'){ renderReddit(); fetchReddit(false); }
   else { renderX(); fetchX(false); }
+}
+
+function renderReddit(){
+  var host = document.getElementById('redditList');
+  if(!host) return;
+  var asOfEl = document.getElementById('redditAsOf');
+  if(asOfEl) asOfEl.textContent = S.reddit.asOf ? S.reddit.asOf+' 기준' : '10분 캐시';
+  document.querySelectorAll('[data-rfilter]').forEach(function(btn){
+    btn.classList.toggle('on', btn.getAttribute('data-rfilter') === S.reddit.filter);
+  });
+  if(S.reddit.loading && !(S.reddit.items||[]).length){
+    host.innerHTML = '<div class="empty">레딧 인기 종목을 불러오는 중…</div>';
+    return;
+  }
+  if(S.reddit.err && !(S.reddit.items||[]).length){
+    host.innerHTML = '<div class="empty">'+esc(S.reddit.err)+'</div>';
+    return;
+  }
+  var items = S.reddit.items || [];
+  if(!items.length){
+    host.innerHTML = '<div class="empty">표시할 레딧 인기 종목이 없어요.</div>';
+    return;
+  }
+  var h = '<div class="card" style="padding:8px 12px">';
+  items.forEach(function(it, idx){
+    var diff = (it.rank24hAgo && it.rank24hAgo > 0) ? (it.rank24hAgo - it.rank) : 0;
+    var rBadge = diff > 0 ? '<span style="color:var(--up);font-size:10px;font-weight:800">▲'+diff+'</span>'
+               : (diff < 0 ? '<span style="color:var(--down);font-size:10px;font-weight:800">▼'+Math.abs(diff)+'</span>' : '<span style="color:var(--ink3);font-size:10px">─</span>');
+    var mGrowth = (it.mentions24hAgo > 0) ? Math.round(((it.mentions - it.mentions24hAgo)/it.mentions24hAgo)*100) : 0;
+    var mStr = (mGrowth > 0 ? '+' : '') + mGrowth + '%';
+    var mCol = mGrowth > 0 ? 'var(--up)' : (mGrowth < 0 ? 'var(--down)' : 'var(--ink3)');
+    h += '<div class="rrow" data-detail="'+esc(it.ticker)+'" role="button" tabindex="0" style="display:flex;align-items:center;gap:10px;padding:9px 2px;'+(idx?'border-top:1px solid var(--line2);':'')+'cursor:pointer">'
+      + '<div style="width:24px;text-align:center;font-weight:900;font-size:13px;color:'+(it.rank<=3?'var(--acc)':'var(--ink2)')+'">'+it.rank+'</div>'
+      + '<div style="flex:1;min-width:0">'
+        + '<div style="display:flex;align-items:center;gap:6px"><strong style="font-size:13.5px">$'+esc(it.ticker)+'</strong> '+rBadge+'</div>'
+        + '<div style="font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(it.name||'')+'</div>'
+      + '</div>'
+      + '<div style="text-align:right">'
+        + '<div style="font-size:12.5px;font-weight:700;font-family:var(--mono)">'+nf0.format(it.mentions)+'건 <span style="font-size:10.5px;color:'+mCol+'">('+mStr+')</span></div>'
+        + '<div style="font-size:10.5px;color:var(--ink3)">👍 '+nf0.format(it.upvotes)+'</div>'
+      + '</div>'
+    + '</div>';
+  });
+  h += '</div><div class="snote" style="margin-top:8px">출처: ApeWisdom (Reddit 주식 커뮤니티 24시간 언급량 집계) · 종목을 누르면 상세 분석이 열립니다.</div>';
+  host.innerHTML = h;
+}
+function fetchReddit(force){
+  if(S.reddit.loading) return;
+  if(!force && S.reddit.at && (Date.now() - S.reddit.at) < 120000 && (S.reddit.items||[]).length) return;
+  S.reddit.loading = true;
+  if(S.fanKind === 'reddit') renderReddit();
+  fetch('api/reddit/trending?filter='+encodeURIComponent(S.reddit.filter)+(force?'&force=1':''))
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      S.reddit.loading = false;
+      S.reddit.at = Date.now();
+      if(!d || !d.ok){ S.reddit.err = (d && d.error) || '레딧 데이터를 가져오지 못했어요.'; renderReddit(); return; }
+      S.reddit.items = d.items || [];
+      S.reddit.asOf = d.asOf || '';
+      S.reddit.err = '';
+      renderReddit();
+    })
+    .catch(function(){ S.reddit.loading = false; S.reddit.err = '레딧 데이터를 가져오지 못했어요.'; renderReddit(); });
 }
 
 /* 토스트 · 복사 — 동적으로 만든 링크는 미니앱에서 안 열리므로 주소를 복사해 준다 */
@@ -6269,6 +6345,17 @@ document.addEventListener('click', function(e){
   var pin = t.closest('[data-pin]'); if(pin){ S.pinOpen = !S.pinOpen; renderFanding(); return; }
   /* 구독 — 팬딩 · 유튜브 · X */
   var ft = t.closest('[data-ftab]'); if(ft){ setFanKind(ft.getAttribute('data-ftab')); return; }
+  var rf = t.closest('[data-rfilter]');
+  if(rf){
+    var nextF = rf.getAttribute('data-rfilter');
+    if(nextF && nextF !== S.reddit.filter){
+      S.reddit.filter = nextF;
+      S.reddit.at = 0;
+      renderReddit();
+      fetchReddit(false);
+    }
+    return;
+  }
   var ycp = t.closest('[data-ytcopy]');
   if(ycp){ copyText('https://www.youtube.com/watch?v='+ycp.getAttribute('data-ytcopy'), '영상 링크를 복사했어요'); return; }
   var ytg = t.closest('[data-ytoggle]');
@@ -6314,6 +6401,7 @@ document.getElementById('refreshBtn').addEventListener('click', function(){
   fetchEarnings(true);
   if(S.tab==='fan'){
     if(S.fanKind==='x') fetchX(true);
+    else if(S.fanKind==='reddit') fetchReddit(true);
     else fetchYt(true);
   }
   if(S.tab==='news') fetchNews(true);
@@ -6393,6 +6481,7 @@ document.addEventListener('visibilitychange', function(){
     fetchCalendar(false);
     if(S.tab==='fan'){
       if(S.fanKind==='x') fetchX(false);
+      else if(S.fanKind==='reddit') fetchReddit(false);
       else fetchYt(false);
     }
     if(S.tab==='news') fetchNews(false);
