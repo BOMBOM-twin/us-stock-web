@@ -2491,10 +2491,10 @@ function renderFearGauge(){
   html += '<div class="fear-tech-box">'
     + '<div class="fear-tech-head"><b>S&P 500 대표 우량주 30</b><span>1년 일봉 · 10분 캐시</span></div>'
     + '<div class="fear-chips">'
-      + '<button type="button" class="fear-chip '+(fMode==='all'?'on':'')+'" onclick="setSp500Filter(\'all\')">전체 '+sp500.length+'</button>'
-      + '<button type="button" class="fear-chip '+(fMode==='oversold'?'on':'')+'" onclick="setSp500Filter(\'oversold\')">과매도 RSI≤35</button>'
-      + '<button type="button" class="fear-chip '+(fMode==='down'?'on':'')+'" onclick="setSp500Filter(\'down\')">연속하락 ≥2일</button>'
-      + '<button type="button" class="fear-chip '+(fMode==='overbought'?'on':'')+'" onclick="setSp500Filter(\'overbought\')">과열 RSI≥70</button>'
+      + '<button type="button" class="fear-chip '+(fMode==='all'?'on':'')+'" data-spfilt="all">전체 '+sp500.length+'</button>'
+      + '<button type="button" class="fear-chip '+(fMode==='oversold'?'on':'')+'" data-spfilt="oversold">과매도 RSI≤35</button>'
+      + '<button type="button" class="fear-chip '+(fMode==='down'?'on':'')+'" data-spfilt="down">연속하락 ≥2일</button>'
+      + '<button type="button" class="fear-chip '+(fMode==='overbought'?'on':'')+'" data-spfilt="overbought">과열 RSI≥70</button>'
     + '</div>'
     + '<div class="fear-scroll">'
       + '<table class="fear-tech-table">'
@@ -2715,7 +2715,7 @@ function renderSimOps(){
         + '</div>'
         + '<div class="pick-r">'
           + '<b style="font-family:var(--mono);font-size:15px;color:'+diffCol+'">'+diffTxt+'</b>'
-          + '<button type="button" class="sim-del" onclick="delSimEntry(\''+esc(item.id)+'\')">삭제</button>'
+          + '<button type="button" class="sim-del" data-simdel="'+esc(item.id)+'">삭제</button>'
         + '</div>'
       + '</div>'
       + '<div class="pick-meta">'
@@ -2790,17 +2790,17 @@ function renderOversoldRadar(){
 
   html += '<div class="radar-3grid">'
     + '<div class="radar-mcard">'
-      + '<div class="radar-mhead"><div><div class="radar-mtitle">공포·탐욕 지수</div><div class="radar-msub">개미 체감 온도</div></div><button type="button" class="radar-qbtn '+(S.radarTip==='fg'?'on':'')+'" onclick="toggleRadarTip(\'fg\')">?</button></div>'
+      + '<div class="radar-mhead"><div><div class="radar-mtitle">공포·탐욕 지수</div><div class="radar-msub">개미 체감 온도</div></div><button type="button" class="radar-qbtn '+(S.radarTip==='fg'?'on':'')+'" data-rtip="fg">?</button></div>'
       + '<div class="radar-mval" style="color:'+(d.fg&&d.fg.score<=25?'#059669':'var(--ink)')+'">'+fgScore+'</div>'
       + '<div class="radar-mfoot">'+esc((d.fg&&d.fg.ratingKo)||'확인 중')+'</div>'
     + '</div>'
     + '<div class="radar-mcard">'
-      + '<div class="radar-mhead"><div><div class="radar-mtitle">VIX 지수</div><div class="radar-msub">시장 심박수</div></div><button type="button" class="radar-qbtn '+(S.radarTip==='vix'?'on':'')+'" onclick="toggleRadarTip(\'vix\')">?</button></div>'
+      + '<div class="radar-mhead"><div><div class="radar-mtitle">VIX 지수</div><div class="radar-msub">시장 심박수</div></div><button type="button" class="radar-qbtn '+(S.radarTip==='vix'?'on':'')+'" data-rtip="vix">?</button></div>'
       + '<div class="radar-mval" style="color:'+(d.vix&&d.vix.price>=28?'#059669':'var(--ink)')+'">'+vixPrice+'</div>'
       + '<div class="radar-mfoot">'+(d.vix&&d.vix.price>=28?'심박수 급상승':(d.vix&&d.vix.price>=20?'긴장 상태':'안정적'))+'</div>'
     + '</div>'
     + '<div class="radar-mcard">'
-      + '<div class="radar-mhead"><div><div class="radar-mtitle">S&P / 나스닥 RSI</div><div class="radar-msub">과열·세일 온도</div></div><button type="button" class="radar-qbtn '+(S.radarTip==='rsi'?'on':'')+'" onclick="toggleRadarTip(\'rsi\')">?</button></div>'
+      + '<div class="radar-mhead"><div><div class="radar-mtitle">S&P / 나스닥 RSI</div><div class="radar-msub">과열·세일 온도</div></div><button type="button" class="radar-qbtn '+(S.radarTip==='rsi'?'on':'')+'" data-rtip="rsi">?</button></div>'
       + '<div class="radar-mval" style="font-size:15px">'+rsiPair+'</div>'
       + '<div class="radar-mfoot">'+(sp.rsi<=35||ndx.rsi<=35?'세일 구간 진입':'중립 온도')+'</div>'
     + '</div>'
@@ -5064,6 +5064,12 @@ document.addEventListener('click', function(e){
   var t = e.target;
   var pt = t.closest && t.closest('[data-ptab]');
   if(pt){ setPosSub(pt.getAttribute('data-ptab')); return; }
+  var rt = t.closest && t.closest('[data-rtip]');
+  if(rt){ toggleRadarTip(rt.getAttribute('data-rtip')); return; }
+  var sd = t.closest && t.closest('[data-simdel]');
+  if(sd){ delSimEntry(sd.getAttribute('data-simdel')); return; }
+  var sf = t.closest && t.closest('[data-spfilt]');
+  if(sf){ setSp500Filter(sf.getAttribute('data-spfilt')); return; }
   var sl = t.closest && t.closest('[data-simlog]');
   if(sl){
     logSimEntry(
