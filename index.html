@@ -2581,6 +2581,18 @@ function updateSimBadge(){
   var n = getSimOps().length;
   el.textContent = n ? ' ('+n+')' : '';
 }
+function showSimToast(txt){
+  var el = document.getElementById('toast'), msg = document.getElementById('toastMsg'), u = document.getElementById('toastUndo');
+  if(!el) return;
+  if(msg) msg.textContent = txt;
+  if(u) u.hidden = true;
+  el.hidden = false;
+  clearTimeout(window._simToastTimer);
+  window._simToastTimer = setTimeout(function(){
+    el.hidden = true;
+    if(u) u.hidden = false;
+  }, 2800);
+}
 function logSimEntry(sym, label, price, rsi, dd52){
   var list = getSimOps();
   var now = new Date();
@@ -2603,9 +2615,7 @@ function logSimEntry(sym, label, price, rsi, dd52){
   saveSimOps(list);
   renderOversoldRadar();
   renderSimOps();
-  if(typeof toast === 'function'){
-    toast('모의 작전에 기록되었습니다! 나중에 전황을 복기해 보세요.');
-  }
+  showSimToast('모의 작전에 기록되었습니다! 나중에 전황을 복기해 보세요.');
 }
 function delSimEntry(id){
   var list = getSimOps().filter(function(x){ return x.id !== id; });
