@@ -5332,9 +5332,9 @@ function ytCard(it){
   var desc = open ? (it.descFull || it.desc || '') : (it.desc || '');
   var url = it.url || ('https://www.youtube.com/watch?v=' + it.videoId);
   return '<div class="ytv'+(open?' open':'')+'" data-ytv="'+esc(it.videoId)+'" role="button" tabindex="0">'
-    + '<div class="yt-th"><img src="api/yt/thumb?id='+esc(it.videoId)+'" alt="" loading="lazy" decoding="async">'
+    + '<a href="'+esc(url)+'" target="_blank" rel="noopener" class="yt-th" style="display:block;text-decoration:none" onclick="event.stopPropagation()"><img src="api/yt/thumb?id='+esc(it.videoId)+'" alt="" loading="lazy" decoding="async">'
     + (it.summary ? '<span class="yt-sbadge-th">✨ 요약</span>' : '')
-    + '<span class="ph" hidden>▶</span><span class="yt-play">▶</span></div>'
+    + '<span class="ph" hidden>▶</span><span class="yt-play">▶</span></a>'
     + '<div class="yt-b"><div class="yt-meta"><span class="bd">'+esc(it.channel||'')+'</span>'
     + (it.summary ? '<span class="yt-sbadge">✨ 요약</span>' : '')
     + '<span class="ago">'+esc(ytAgo(it))+'</span>'
