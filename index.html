@@ -2773,8 +2773,10 @@ function renderSimOps(){
     var diffCol = diffPct == null ? 'var(--ink2)' : (diffPct > 0 ? 'var(--up)' : (diffPct < 0 ? 'var(--down)' : 'var(--flat)'));
     var diffTxt = diffPct != null ? ((diffPct >= 0 ? '+' : '') + nf2.format(diffPct) + '%') : '—';
     var dDays = item.entryAt ? Math.max(0, Math.floor((Date.now() - item.entryAt) / 86400000)) : 0;
-    var fgTxt = item.fgScore != null ? item.fgScore : '—';
-    var vixTxt = item.vixPrice != null ? item.vixPrice : '—';
+    var fgVal = item.fgScore != null ? item.fgScore : (d.fg && d.fg.score != null ? Math.round(d.fg.score * 10) / 10 : null);
+    var fgTxt = fgVal != null ? nf1.format(fgVal) : '—';
+    var vixVal = item.vixPrice != null ? item.vixPrice : (d.vix && d.vix.price != null ? Math.round(d.vix.price * 100) / 100 : null);
+    var vixTxt = vixVal != null ? nf2.format(vixVal) : '—';
     var rsiTxt = item.rsi != null ? item.rsi : '—';
 
     cardsHtml += '<div class="sim-card">'
@@ -2795,8 +2797,8 @@ function renderSimOps(){
       + '</div>'
       + '<div class="sim-snap">'
         + '<span>당시 RSI <b>'+rsiTxt+'</b></span>'
-        + '<span>개미 체감온도(공탐지수) <b>'+fgTxt+'</b></span>'
-        + '<span>심박수 VIX <b>'+vixTxt+'</b></span>'
+        + '<span>공포·탐욕 지수 (개미 체감 온도) <b>'+fgTxt+'</b></span>'
+        + '<span>VIX 지수 (시장 심박수) <b>'+vixTxt+'</b></span>'
       + '</div>'
     + '</div>';
   });
