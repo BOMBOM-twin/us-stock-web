@@ -1027,6 +1027,59 @@ body.chart-open{overflow:hidden}
 .fear-chip{padding:4px 9px;border-radius:999px;font-size:10.5px;font-weight:700;border:1px solid var(--line);background:var(--card2);color:var(--ink2)}
 .fear-chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .fear-scroll{max-height:360px;overflow-y:auto}
+/* 내 종목 서브탭 — 과매도 레이더 & 모의 작전 */
+.radar-hero{border-radius:16px;padding:15px 16px;margin:2px 0 12px;border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.radar-hero.cold{background:linear-gradient(135deg,rgba(5,150,105,.15),rgba(59,130,246,.10));border-color:rgba(5,150,105,.4)}
+.radar-hero.cool{background:linear-gradient(135deg,rgba(59,130,246,.12),rgba(100,116,139,.08));border-color:rgba(59,130,246,.35)}
+.radar-hero.calm{background:linear-gradient(135deg,rgba(16,185,129,.10),rgba(148,163,184,.06));border-color:rgba(16,185,129,.30)}
+.radar-hero.hot{background:linear-gradient(135deg,rgba(239,68,68,.15),rgba(245,158,11,.10));border-color:rgba(239,68,68,.4)}
+.radar-badge-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.radar-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;font-size:13px;font-weight:800;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.radar-subtag{font-size:10px;font-weight:700;color:var(--ink3)}
+.radar-advice{font-size:13px;font-weight:700;color:var(--ink);line-height:1.5}
+.radar-3grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:8px}
+.radar-mcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 9px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.radar-mhead{display:flex;align-items:flex-start;justify-content:space-between;gap:3px}
+.radar-mtitle{font-size:10.5px;font-weight:800;color:var(--ink);line-height:1.25}
+.radar-msub{font-size:9.5px;font-weight:600;color:var(--ink3);line-height:1.2}
+.radar-qbtn{width:17px;height:17px;border-radius:50%;border:1px solid var(--line2);background:var(--card2);color:var(--ink2);font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;line-height:1}
+.radar-qbtn.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.radar-mval{font-family:var(--mono);font-size:18px;font-weight:800;color:var(--ink);line-height:1.15;margin-top:2px}
+.radar-mfoot{font-size:9.5px;font-weight:700;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.radar-tip{background:var(--card2);border:1px solid var(--acc);border-radius:11px;padding:10px 12px;margin-bottom:12px;font-size:11.5px;line-height:1.5;color:var(--ink)}
+.radar-tip b{display:block;font-size:11.5px;color:var(--acc);margin-bottom:2px}
+.rain-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:12px}
+.rain-title{font-size:13px;font-weight:800;color:var(--ink);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.rain-title span{font-size:10px;font-weight:600;color:var(--ink3)}
+.rain-item{padding:8px 0;border-bottom:1px solid var(--line)}
+.rain-item:last-child{border-bottom:none;padding-bottom:2px}
+.rain-top{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:800;color:var(--ink);margin-bottom:5px}
+.rain-bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin-bottom:5px}
+.rain-fill{height:100%;border-radius:999px;transition:width .4s ease}
+.rain-fill.down{background:linear-gradient(90deg,#3B82F6,#10B981)}
+.rain-fill.up{background:linear-gradient(90deg,#10B981,#34D399)}
+.rain-msg{font-size:11.5px;color:var(--ink2);line-height:1.45}
+.pick-list{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.pick-card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 13px;display:flex;flex-direction:column;gap:8px}
+.pick-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pick-l{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}
+.pick-sym{font-family:var(--mono);font-size:14px;font-weight:800;color:var(--ink)}
+.pick-name{font-size:12px;font-weight:700;color:var(--ink2)}
+.pick-mine{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:999px;background:var(--accsoft);color:var(--acc)}
+.pick-r{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+.pick-px{font-family:var(--mono);font-size:13.5px;font-weight:800;color:var(--ink)}
+.pick-rsi{font-family:var(--mono);font-size:11px;font-weight:800;padding:3px 7px;border-radius:999px}
+.pick-rsi.sale{background:rgba(5,150,105,.16);color:#059669}
+.pick-rsi.watch{background:rgba(16,185,129,.14);color:#10B981}
+.pick-rsi.mid{background:var(--card2);color:var(--ink2)}
+.pick-rsi.hot{background:rgba(239,68,68,.15);color:#EF4444}
+.pick-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:var(--ink3)}
+.pick-btn{width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--acc);background:var(--accsoft);color:var(--acc);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:5px}
+.pick-btn:active{transform:scale(.99)}
+.pick-btn.logged{background:rgba(16,185,129,.14);border-color:rgba(16,185,129,.4);color:#10B981}
+.sim-sum{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sim-card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px 13px;margin-bottom:8px;display:flex;flex-direction:column;gap:5px}
+.sim-del{font-size:11px;font-weight:700;color:var(--ink3);padding:3px 8px;border-radius:8px;background:var(--card2)}
 
 @media (max-width:370px){
   .ledger .big{font-size:28px}
@@ -1366,45 +1419,62 @@ body.chart-open{overflow:hidden}
 
     <!-- 2. 내 종목 -->
     <section id="panel-pos" hidden>
-      <div class="ledger" id="ledger">
-        <div class="ledger-top">
-          <div class="ledger-main">
-            <div class="lb" data-c="ledgerLabel">내 미국주식 총액</div>
-            <div class="big" id="totKrw">₩--</div>
-            <div class="usd" id="totUsd">$-- · 환율 --</div>
-            <div class="pl" id="plRow"></div>
+      <div class="fanseg" id="posSubTabs" role="tablist" aria-label="내 종목 보기 전환">
+        <button type="button" role="tab" id="posTab-real" data-ptab="real" class="on">실전 계좌</button>
+        <button type="button" role="tab" id="posTab-sim" data-ptab="sim">모의 작전<span id="simBadge"></span></button>
+        <button type="button" role="tab" id="posTab-radar" data-ptab="radar">과매도 레이더</button>
+      </div>
+
+      <div id="posSub-real">
+        <div class="ledger" id="ledger">
+          <div class="ledger-top">
+            <div class="ledger-main">
+              <div class="lb" data-c="ledgerLabel">내 미국주식 총액</div>
+              <div class="big" id="totKrw">₩--</div>
+              <div class="usd" id="totUsd">$-- · 환율 --</div>
+              <div class="pl" id="plRow"></div>
+            </div>
+            <div class="lalloc" id="allocBox" hidden></div>
           </div>
-          <div class="lalloc" id="allocBox" hidden></div>
+          <div class="gauge">
+            <div class="gauge-top"><span class="gtop-l"><span data-c="goalLabel">목표까지 남은 금액</span><button type="button" class="goal-tog" id="goalToggleBtn">목표액 설정 ▾</button></span><b id="gapTxt">--</b></div>
+            <div class="track"><div class="fill" id="fill" style="width:0%"></div>
+              <div class="ticks"><i></i><i></i><i></i><i></i><i></i></div></div>
+            <div class="gauge-foot"><span id="progTxt">0.0%</span></div>
+            <div class="gauge-goal"><span>0</span><span id="goalTxt">목표 미설정</span></div>
+          </div>
         </div>
-        <div class="gauge">
-          <div class="gauge-top"><span class="gtop-l"><span data-c="goalLabel">목표까지 남은 금액</span><button type="button" class="goal-tog" id="goalToggleBtn">목표액 설정 ▾</button></span><b id="gapTxt">--</b></div>
-          <div class="track"><div class="fill" id="fill" style="width:0%"></div>
-            <div class="ticks"><i></i><i></i><i></i><i></i><i></i></div></div>
-          <div class="gauge-foot"><span id="progTxt">0.0%</span></div>
-          <div class="gauge-goal"><span>0</span><span id="goalTxt">목표 미설정</span></div>
+
+        <div class="calc" id="calcBox" hidden style="margin-top:8px">
+          <div class="calc-h">
+            <h3 data-c="calcTitle">목표 달성까지 얼마나 오를까?</h3>
+            <div class="target"><span data-c="calcTarget">목표</span><input id="targetInput" inputmode="numeric" placeholder="예: 100,000,000"><span data-c="won">원</span></div>
+          </div>
+          <div id="calcRows"></div>
+          <div class="calc-foot" id="calcFoot" data-c="calcFoot">정규장 종가 기준 · 다른 종목 가치는 그대로 두고 계산합니다.</div>
         </div>
+
+        <div class="sechead"><h2 data-c="holdTitle">내 종목</h2><div class="rule"></div><span class="hint" id="posCount"></span><button type="button" class="add-tog" id="addToggleBtn">+ 종목 추가</button></div>
+        <div class="ghint" id="gHint"><b>길게 눌러</b> 순서 · <b>밀어서</b> 차트/삭제</div>
+        <div class="search" id="searchBox" hidden>
+          <div class="sbox">
+            <input id="q" placeholder="종목명 또는 티커 (예: NVDA, 테슬라)" data-cp="searchPh" autocomplete="off" autocapitalize="characters">
+            <button id="qBtn" data-c="searchBtn">검색</button>
+          </div>
+          <div class="chips" id="popChips"></div>
+          <div class="sresults" id="sres"></div>
+        </div>
+        <div id="holdList"></div>
       </div>
 
-      <div class="calc" id="calcBox" hidden style="margin-top:8px">
-        <div class="calc-h">
-          <h3 data-c="calcTitle">목표 달성까지 얼마나 오를까?</h3>
-          <div class="target"><span data-c="calcTarget">목표</span><input id="targetInput" inputmode="numeric" placeholder="예: 100,000,000"><span data-c="won">원</span></div>
-        </div>
-        <div id="calcRows"></div>
-        <div class="calc-foot" id="calcFoot" data-c="calcFoot">정규장 종가 기준 · 다른 종목 가치는 그대로 두고 계산합니다.</div>
+      <div id="posSub-sim" hidden>
+        <div id="simBody"></div>
       </div>
 
-      <div class="sechead"><h2 data-c="holdTitle">내 종목</h2><div class="rule"></div><span class="hint" id="posCount"></span><button type="button" class="add-tog" id="addToggleBtn">+ 종목 추가</button></div>
-      <div class="ghint" id="gHint"><b>길게 눌러</b> 순서 · <b>밀어서</b> 차트/삭제</div>
-      <div class="search" id="searchBox" hidden>
-        <div class="sbox">
-          <input id="q" placeholder="종목명 또는 티커 (예: NVDA, 테슬라)" data-cp="searchPh" autocomplete="off" autocapitalize="characters">
-          <button id="qBtn" data-c="searchBtn">검색</button>
-        </div>
-        <div class="chips" id="popChips"></div>
-        <div class="sresults" id="sres"></div>
+      <div id="posSub-radar" hidden>
+        <div id="radarBody"><div class="empty" style="padding:24px 12px">과매도 레이더를 불러오고 있어요…</div></div>
       </div>
-      <div id="holdList"></div>
+
       <div style="height:10px"></div>
     </section>
 
@@ -2471,12 +2541,252 @@ function fetchFearGauge(force){
         S.fearGaugeAt = Date.now();
         S.fearGaugeSyms = symsKey;
         renderFearGauge();
+        renderOversoldRadar();
+        renderSimOps();
       }
     })
     .catch(function(){
       S.fearGaugeLoading = false;
       renderFearGauge();
+      renderOversoldRadar();
     });
+}
+
+/* ---------------------------------------------------------------- 내 종목 서브탭 (실전 계좌 / 모의 작전 / 과매도 레이더) */
+S.posSub = 'real';
+S.radarTip = '';
+
+function getSimOps(){
+  try {
+    var raw = localStorage.getItem('usv1.simOps');
+    var arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch(e){ return []; }
+}
+function saveSimOps(list){
+  try { localStorage.setItem('usv1.simOps', JSON.stringify(list)); } catch(e){}
+  updateSimBadge();
+}
+function updateSimBadge(){
+  var el = document.getElementById('simBadge');
+  if(!el) return;
+  var n = getSimOps().length;
+  el.textContent = n ? ' ('+n+')' : '';
+}
+function logSimEntry(sym, label, price, rsi, dd52){
+  var list = getSimOps();
+  var now = new Date();
+  var dtStr = (now.getMonth()+1)+'/' + now.getDate() + ' ' + ('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2);
+  list.unshift({
+    id: sym + '_' + Date.now(),
+    sym: sym,
+    label: label || sym,
+    entryPrice: price,
+    rsi: rsi,
+    dd52Pct: dd52,
+    atStr: dtStr
+  });
+  saveSimOps(list);
+  renderOversoldRadar();
+  renderSimOps();
+  if(typeof toast === 'function'){
+    toast(sym + ' 모의진입 기록 완료! 「모의 작전」에서 확인하세요.');
+  }
+}
+function delSimEntry(id){
+  var list = getSimOps().filter(function(x){ return x.id !== id; });
+  saveSimOps(list);
+  renderSimOps();
+  renderOversoldRadar();
+}
+function setPosSub(sub){
+  S.posSub = sub || 'real';
+  ['real','sim','radar'].forEach(function(k){
+    var p = document.getElementById('posSub-'+k);
+    var b = document.getElementById('posTab-'+k);
+    if(p) p.hidden = (k !== S.posSub);
+    if(b) b.classList.toggle('on', k === S.posSub);
+  });
+  if(S.posSub === 'radar'){
+    fetchFearGauge(false);
+    renderOversoldRadar();
+  } else if(S.posSub === 'sim'){
+    fetchFearGauge(false);
+    renderSimOps();
+  }
+}
+function toggleRadarTip(key){
+  S.radarTip = (S.radarTip === key) ? '' : key;
+  renderOversoldRadar();
+}
+function renderSimOps(){
+  var host = document.getElementById('simBody');
+  if(!host) return;
+  updateSimBadge();
+  var list = getSimOps();
+  var d = S.fearGauge || {};
+  var pxMap = {};
+  (d.holdings||[]).concat(d.sp500||[]).concat(d.techs||[]).forEach(function(t){
+    if(t && t.sym && t.price != null) pxMap[t.sym] = t.price;
+  });
+  if(!list.length){
+    host.innerHTML = '<div class="sim-sum"><div><b style="font-size:13.5px;color:var(--ink)">🎯 모의 작전 일지</b><div style="font-size:11px;color:var(--ink3);margin-top:2px">실제 돈 쓰기 무서울 때 연습 진입을 기록해 두세요.</div></div></div>'
+      + '<div class="empty" style="padding:26px 14px">아직 모의진입 기록이 없어요.<br>오른쪽 <b>「과매도 레이더」</b>에서 <b>[🎯 모의진입 기록]</b>을 눌러보세요!</div>';
+    return;
+  }
+  var html = '<div class="sim-sum">'
+    + '<div><b style="font-size:13.5px;color:var(--ink)">🎯 모의 작전 현황 ('+list.length+'건)</b><div style="font-size:11px;color:var(--ink3);margin-top:2px">과매도 레이더에서 기록한 모의진입 내역이에요.</div></div>'
+  + '</div>';
+  list.forEach(function(item){
+    var curPx = (S.quotes[item.sym] && S.quotes[item.sym].price != null) ? S.quotes[item.sym].price : pxMap[item.sym];
+    var diffPct = (curPx != null && item.entryPrice) ? ((curPx - item.entryPrice) / item.entryPrice * 100) : null;
+    var diffCls = diffPct == null ? '' : (diffPct >= 0 ? 'up' : 'dn');
+    var diffTxt = diffPct != null ? ((diffPct >= 0 ? '+' : '') + nf2.format(diffPct) + '%') : '—';
+    html += '<div class="sim-card">'
+      + '<div class="pick-top">'
+        + '<div class="pick-l"><span class="pick-sym">'+esc(item.sym)+'</span><span class="pick-name">'+esc(item.label)+'</span></div>'
+        + '<button type="button" class="sim-del" onclick="delSimEntry(\''+esc(item.id)+'\')">삭제</button>'
+      + '</div>'
+      + '<div class="pick-meta">'
+        + '<span>진입 $'+(item.entryPrice!=null?nf2.format(item.entryPrice):'—')+' → 현재 '+(curPx!=null?'$'+nf2.format(curPx):'—')+'</span>'
+        + '<b class="'+diffCls+'" style="font-family:var(--mono);font-size:12.5px">'+diffTxt+'</b>'
+      + '</div>'
+      + '<div class="pick-meta">'
+        + '<span>진입 당시 RSI '+(item.rsi!=null?item.rsi:'—')+(item.dd52Pct!=null?' · 고점대비 '+item.dd52Pct+'%':'')+'</span>'
+        + '<span>'+esc(item.atStr||'')+'</span>'
+      + '</div>'
+    + '</div>';
+  });
+  host.innerHTML = html;
+}
+function renderOversoldRadar(){
+  var host = document.getElementById('radarBody');
+  if(!host) return;
+  var d = S.fearGauge;
+  if(!d){
+    host.innerHTML = '<div class="empty" style="padding:26px 12px">과매도 레이더를 불러오고 있어요…</div>';
+    return;
+  }
+  var sent = d.sentiment || {};
+  var lvl = sent.level || 'calm';
+  var adviceMap = {
+    cold: '지금 월가는 겁에 질려 있어요. 우량주를 싸게 줍기 좋은 바겐세일 구간입니다. 무섭다면 모의작전으로 먼저 담아보세요!',
+    cool: '월가 분위기가 슬슬 식어가며 조정이 들어오는 중이에요. 급하게 사지 말고 줍줍 레이더에서 싼 종목부터 살펴보세요!',
+    calm: '시장이 과열도 공포도 없이 평온하게 순항 중이에요. 정해둔 적립식 루틴을 지키되, 싼 종목만 골라 담아도 좋아요.',
+    hot: '월가가 너무 들떠 있는 과열 구간이에요! 추격 매수는 잠깐 멈추고 현금을 챙기거나 모의작전으로만 지켜보세요.'
+  };
+  var fgScore = d.fg && d.fg.score != null ? nf1.format(d.fg.score) : '—';
+  var vixPrice = d.vix && d.vix.price != null ? nf2.format(d.vix.price) : '—';
+  var sp = (d.techs || []).filter(function(t){ return t.sym === '^GSPC'; })[0] || {};
+  var ndx = (d.techs || []).filter(function(t){ return t.sym === '^NDX'; })[0] || {};
+  var rsiPair = (sp.rsi != null ? sp.rsi : '—') + ' / ' + (ndx.rsi != null ? ndx.rsi : '—');
+
+  var tips = {
+    fg: { title:'공포·탐욕 지수 (개미 체감 온도)', body:'0에 가까울수록 개미들이 겁먹고 투매하는 추운 장, 100에 가까울수록 들뜬 뜨거운 장이에요.\n보통 25 이하로 떨어지면 우량주를 싸게 줍는 바겐세일 신호로 봅니다.' },
+    vix: { title:'VIX 지수 (시장 심박수)', body:'주가가 출렁일수록 뛰는 월가의 심박수예요. 평온할 땐 12~18, 긴장하면 20대, 공포가 크면 28 이상으로 치솟아요.\n심박수가 높을수록 시장이 겁먹었다는 뜻이라 오히려 분할매수 기회가 열립니다.' },
+    rsi: { title:'S&P500 / 나스닥 RSI (과열·세일 온도)', body:'최근 14일 동안 오른 날과 내린 날의 힘을 0~100으로 나타낸 온도계예요.\n35 이하면 너무 많이 빠져서 세일 중(과매도), 70 이상이면 너무 올라서 과열이라는 신호예요.' }
+  };
+
+  var html = '';
+  // 1. 상단 - 오늘의 개미 심리
+  html += '<div class="radar-hero '+esc(lvl)+'">'
+    + '<div class="radar-badge-row">'
+      + '<span class="radar-badge">'+esc(sent.badge || '☀️ 평온한 순항 구간')+'</span>'
+      + '<span class="radar-subtag">오늘의 개미 심리</span>'
+    + '</div>'
+    + '<div class="radar-advice">'+esc(adviceMap[lvl] || adviceMap.calm)+'</div>'
+  + '</div>';
+
+  html += '<div class="radar-3grid">'
+    + '<div class="radar-mcard">'
+      + '<div class="radar-mhead"><div><div class="radar-mtitle">공포·탐욕 지수</div><div class="radar-msub">개미 체감 온도</div></div><button type="button" class="radar-qbtn '+(S.radarTip==='fg'?'on':'')+'" onclick="toggleRadarTip(\'fg\')">?</button></div>'
+      + '<div class="radar-mval" style="color:'+(d.fg&&d.fg.score<=25?'#059669':'var(--ink)')+'">'+fgScore+'</div>'
+      + '<div class="radar-mfoot">'+esc((d.fg&&d.fg.ratingKo)||'확인 중')+'</div>'
+    + '</div>'
+    + '<div class="radar-mcard">'
+      + '<div class="radar-mhead"><div><div class="radar-mtitle">VIX 지수</div><div class="radar-msub">시장 심박수</div></div><button type="button" class="radar-qbtn '+(S.radarTip==='vix'?'on':'')+'" onclick="toggleRadarTip(\'vix\')">?</button></div>'
+      + '<div class="radar-mval" style="color:'+(d.vix&&d.vix.price>=28?'#059669':'var(--ink)')+'">'+vixPrice+'</div>'
+      + '<div class="radar-mfoot">'+(d.vix&&d.vix.price>=28?'심박수 급상승':(d.vix&&d.vix.price>=20?'긴장 상태':'안정적'))+'</div>'
+    + '</div>'
+    + '<div class="radar-mcard">'
+      + '<div class="radar-mhead"><div><div class="radar-mtitle">S&P / 나스닥 RSI</div><div class="radar-msub">과열·세일 온도</div></div><button type="button" class="radar-qbtn '+(S.radarTip==='rsi'?'on':'')+'" onclick="toggleRadarTip(\'rsi\')">?</button></div>'
+      + '<div class="radar-mval" style="font-size:15px">'+rsiPair+'</div>'
+      + '<div class="radar-mfoot">'+(sp.rsi<=35||ndx.rsi<=35?'세일 구간 진입':'중립 온도')+'</div>'
+    + '</div>'
+  + '</div>';
+
+  if(S.radarTip && tips[S.radarTip]){
+    var tp = tips[S.radarTip];
+    html += '<div class="radar-tip"><b>💡 '+esc(tp.title)+'</b>'+esc(tp.body).replace(/\n/g,'<br>')+'</div>';
+  }
+
+  // 2. 중단 - 시장 비 오는 날 카운터 (지수 사이클)
+  html += '<div class="rain-box">'
+    + '<div class="rain-title">☔ 시장 비 오는 날 카운터<span>최근 1년 일봉 사이클</span></div>';
+  [sp, ndx].forEach(function(ix){
+    if(!ix || !ix.sym) return;
+    var isDown = ix.streakDir === 'down';
+    var avg = isDown ? (ix.avgDownDays || 2) : (ix.avgUpDays || 2);
+    var cur = ix.streakDays || 0;
+    var ratio = avg > 0 ? Math.min(100, Math.round(cur / avg * 100)) : 50;
+    var hint = isDown
+      ? (cur >= avg ? '(평균보다 길게 조정 중)' : (cur >= avg * 0.7 ? '(막바지 근접)' : '(조정 초·중반)'))
+      : (cur >= avg ? '(평균 이상 상승 이어가는 중)' : '(상승 흐름 시작)');
+    var sentence = isDown
+      ? '보통 하락(조정) 기간 평균 <b>'+avg+'일</b> 중 현재 <b>'+cur+'일째</b> 지나는 중 '+hint
+      : '보통 상승 기간 평균 <b>'+avg+'일</b> 중 현재 <b>'+cur+'일째</b> 순항 중 '+hint;
+    html += '<div class="rain-item">'
+      + '<div class="rain-top"><span>'+esc(ix.label)+'</span><span style="font-family:var(--mono);color:'+(isDown?'#3B82F6':'#10B981')+'">'+(isDown?'☔ 하락 ':'☀️ 상승 ')+cur+'일째</span></div>'
+      + '<div class="rain-bar"><div class="rain-fill '+(isDown?'down':'up')+'" style="width:'+ratio+'%"></div></div>'
+      + '<div class="rain-msg">'+sentence+'</div>'
+    + '</div>';
+  });
+  html += '</div>';
+
+  // 3. 하단 - 줍줍 레이더 (RSI 낮은 순 정렬)
+  var mineSet = {};
+  (S.order || []).forEach(function(s){ mineSet[s] = true; });
+  var mergedMap = {};
+  (d.holdings || []).concat(d.sp500 || []).forEach(function(t){
+    if(t && t.sym && !t.error && !mergedMap[t.sym]) mergedMap[t.sym] = t;
+  });
+  var picks = Object.keys(mergedMap).map(function(k){ return mergedMap[k]; })
+    .filter(function(t){ return t.rsi != null; })
+    .sort(function(a,b){ return a.rsi - b.rsi; });
+
+  var simSet = {};
+  getSimOps().forEach(function(x){ simSet[x.sym] = true; });
+
+  html += '<div class="sechead"><h2>🛒 줍줍 레이더 (바겐세일 순)</h2><div class="rule"></div><span class="hint">RSI 낮은 순 '+picks.length+'개</span></div>'
+    + '<div class="pick-list">';
+  picks.forEach(function(t){
+    var rsiCls = t.rsi <= 32 ? 'sale' : (t.rsi <= 40 ? 'watch' : (t.rsi >= 70 ? 'hot' : 'mid'));
+    var rsiTag = t.rsi <= 32 ? '🔥 바겐세일' : (t.rsi <= 40 ? '🛒 줍줍 관심' : (t.rsi >= 70 ? '⚠️ 과열' : '🌤️ 보통'));
+    var stTxt = t.streakDir === 'down'
+      ? ('연속 '+t.streakDays+'일 하락 / 평균 '+(t.avgDownDays||'—')+'일')
+      : ('연속 '+t.streakDays+'일 상승 / 평균 '+(t.avgUpDays||'—')+'일');
+    var ddTxt = t.dd52Pct != null ? ('52주 고점 대비 '+t.dd52Pct+'%') : '';
+    var isLogged = !!simSet[t.sym];
+    html += '<div class="pick-card">'
+      + '<div class="pick-top">'
+        + '<div class="pick-l">'
+          + '<span class="pick-sym">'+esc(t.sym)+'</span>'
+          + (t.label && t.label !== t.sym ? '<span class="pick-name">'+esc(t.label)+'</span>' : '')
+          + (mineSet[t.sym] ? '<span class="pick-mine">보유중</span>' : '')
+        + '</div>'
+        + '<div class="pick-r">'
+          + '<span class="pick-px">$'+(t.price!=null?nf2.format(t.price):'—')+'</span>'
+          + '<span class="pick-rsi '+rsiCls+'">RSI '+t.rsi+' · '+rsiTag+'</span>'
+        + '</div>'
+      + '</div>'
+      + '<div class="pick-meta"><span>'+esc(stTxt)+'</span><span>'+esc(ddTxt)+'</span></div>'
+      + '<button type="button" class="pick-btn '+(isLogged?'logged':'')+'" data-simlog="1" data-sym="'+esc(t.sym)+'" data-label="'+esc(t.label||t.sym)+'" data-px="'+(t.price!=null?t.price:'')+'" data-rsi="'+(t.rsi!=null?t.rsi:'')+'" data-dd="'+(t.dd52Pct!=null?t.dd52Pct:'')+'">'
+        + (isLogged ? '✅ 모의진입 기록됨 (추가 기록)' : '🎯 모의진입 기록')
+      + '</button>'
+    + '</div>';
+  });
+  html += '</div>';
+  host.innerHTML = html;
 }
 
 /* ---------------------------------------------------------------- 자산 */
@@ -4650,7 +4960,10 @@ function showTab(tab){
   if(tab==='fear') fetchFearGauge(false);
   if(tab==='fan') setFanKind(S.fanKind);
   if(tab==='news') fetchNews(false);
-  if(tab==='pos' && !S.session) fetchMarket();
+  if(tab==='pos'){
+    if(!S.session) fetchMarket();
+    setPosSub(S.posSub || 'real');
+  }
   window.scrollTo({top:0,behavior:'instant'});
 }
 
@@ -4658,6 +4971,19 @@ function showTab(tab){
 document.addEventListener('click', function(e){
   if(gpClickGuard(e)) return;                    // 끌기·밀기 직후의 클릭은 삼킨다
   var t = e.target;
+  var pt = t.closest && t.closest('[data-ptab]');
+  if(pt){ setPosSub(pt.getAttribute('data-ptab')); return; }
+  var sl = t.closest && t.closest('[data-simlog]');
+  if(sl){
+    logSimEntry(
+      sl.getAttribute('data-sym'),
+      sl.getAttribute('data-label'),
+      parseFloat(sl.getAttribute('data-px')) || null,
+      parseFloat(sl.getAttribute('data-rsi')) || null,
+      parseFloat(sl.getAttribute('data-dd')) || null
+    );
+    return;
+  }
   /* 썸네일처럼 <a href>로 감싼 영역은 카드 펼치기 같은 제스처를 건드리지 않고 그냥 통과시킨다 */
   if(t && t.closest && t.closest('a[href]')) return;
   if(t && t.closest && !t.closest('#holdList')) swipeCloseAll();
