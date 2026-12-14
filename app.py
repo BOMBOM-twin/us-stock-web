@@ -2676,8 +2676,12 @@ def yt_sum_key(req):
 # ---------------------------------------------------------------- 라우트
 @app.get("/")
 def index_page():
-    """한 장짜리 앱 — index.html 을 그대로 내려준다."""
-    return send_from_directory(HERE, "index.html")
+    """한 장짜리 앱 — index.html 을 캐시 없이 그대로 내려준다."""
+    resp = send_from_directory(HERE, "index.html")
+    resp.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+    resp.headers["Pragma"] = "no-cache"
+    resp.headers["Expires"] = "0"
+    return resp
 
 
 @app.get("/favicon.ico")
