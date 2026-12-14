@@ -2897,10 +2897,16 @@ function renderOversoldRadar(){
     var sentence = isDown
       ? '보통 하락(조정) 기간 평균 <b>'+avg+'일</b> 중 현재 <b>'+cur+'일째</b> 지나는 중 '+hint
       : '보통 상승 기간 평균 <b>'+avg+'일</b> 중 현재 <b>'+cur+'일째</b> 순항 중 '+hint;
+    var u60 = ix.upDays60 != null ? ix.upDays60 : null;
+    var d60 = ix.downDays60 != null ? ix.downDays60 : null;
+    var tot60 = (u60 != null && d60 != null) ? (u60 + d60) : 0;
+    var u60Pct = tot60 ? Math.round(u60 / tot60 * 100) : 0;
+    var d60Pct = tot60 ? (100 - u60Pct) : 0;
     html += '<div class="rain-item">'
-      + '<div class="rain-top"><span>'+esc(ix.label)+'</span><span style="font-family:var(--mono);color:'+(isDown?'#3B82F6':'#10B981')+'">'+(isDown?'☔ 하락 ':'☀️ 상승 ')+cur+'일째</span></div>'
+      + '<div class="rain-top"><span>'+esc(ix.label)+'</span><span style="font-family:var(--mono);color:'+(isDown?'var(--down)':'var(--up)')+'">'+(isDown?'☔ 하락 ':'☀️ 상승 ')+cur+'일째</span></div>'
       + '<div class="rain-bar"><div class="rain-fill '+(isDown?'down':'up')+'" style="width:'+ratio+'%"></div></div>'
       + '<div class="rain-msg">'+sentence+'</div>'
+      + (tot60 ? '<div class="rain-msg" style="margin-top:4px;font-size:11px;color:var(--ink3)">최근 60거래일: <b style="color:var(--up)">☀️ 상승 '+u60+'일 ('+u60Pct+'%)</b> · <b style="color:var(--down)">☔ 하락 '+d60+'일 ('+d60Pct+'%)</b></div>' : '')
     + '</div>';
   });
   html += '</div>';

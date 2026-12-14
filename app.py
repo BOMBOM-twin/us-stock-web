@@ -3270,11 +3270,16 @@ def _calc_cycle_stats(closes):
         up_runs.append(cur_len)
     elif cur_dir == "down" and cur_len > 0:
         down_runs.append(cur_len)
+    w60 = closes[-61:] if len(closes) >= 2 else []
+    up60 = sum(1 for i in range(1, len(w60)) if w60[i] > w60[i - 1])
+    dn60 = sum(1 for i in range(1, len(w60)) if w60[i] < w60[i - 1])
     return {
         "avgUpDays": rnd(sum(up_runs) / len(up_runs), 1) if up_runs else 0.0,
         "avgDownDays": rnd(sum(down_runs) / len(down_runs), 1) if down_runs else 0.0,
         "streakDir": cur_dir or "flat",
         "streakDays": cur_len,
+        "upDays60": up60,
+        "downDays60": dn60,
     }
 
 
@@ -3286,7 +3291,7 @@ def _fear_tech(sym, label, force=False):
         cached = read_json(cp)
         if cached and now - cached.get("at", 0) < 600:
             d = cached.get("data")
-            if d and not d.get("error"):
+            if d and not d.get("error") and d.get("upDays60") is not None:
                 out = dict(d)
                 if label:
                     out["label"] = label
@@ -3363,7 +3368,7 @@ def _build_fear_gauge(force=False, holdings_syms=None):
     cached = read_json(p)
     now = time.time()
     base_data = None
-    if not force and cached and now - cached.get("at", 0) < 600 and len((cached.get("data") or {}).get("sp500", [])) == len(SP500_BLUECHIPS):
+    if not force and cached and now - cached.get("at", 0) < 600 and len((cached.get("data") or {}).get("sp500", [])) == len(SP500_BLUECHIPS) and all((t.get("upDays60") is not None) for t in (cached.get("data") or {}).get("techs", []) if not t.get("error")):
         base_data = cached.get("data")
 
     if not base_data:
