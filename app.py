@@ -1358,7 +1358,7 @@ CHART_TF = {
     "60m": {"interval": "60m", "range": "1mo", "ttl": 5, "cap": 400},
     "120m": {"interval": "60m", "range": "3mo", "ttl": 10, "cap": 1200, "bucket": 7200},
     "240m": {"interval": "60m", "range": "3mo", "ttl": 10, "cap": 1200, "bucket": 14400},
-    "d": {"interval": "1d", "range": "6mo", "ttl": 3, "cap": 300},
+    "d": {"interval": "1d", "range": "1y", "ttl": 3, "cap": 260},
     "w": {"interval": "1wk", "range": "2y", "ttl": 3, "cap": 300},
     "mo": {"interval": "1mo", "range": "5y", "ttl": 3, "cap": 300},
 }
@@ -1421,6 +1421,41 @@ def _merge_chart_bars(bars, tf, off):
     return [x[1] for x in out]
 
 
+# 레이더의 200일선과 분봉 차트의 200일선 기준선이 같은 값을 쓰도록 한 곳에서 계산한다.
+# (fear_sym 캐시 → 없으면 1년 일봉 1콜. 메모리 600초 캐시)
+_MA200_MEM = {}
+
+
+def chart_ma200(sym):
+    key = str(sym).upper()
+    now = time.time()
+    hit = _MA200_MEM.get(key)
+    if hit and now - hit[0] < 600:
+        return hit[1]
+    val = None
+    try:
+        safe_sym = re.sub(r"[^A-Za-z0-9._-]", "_", key)
+        cached = read_json(cache_path("fear_sym", safe_sym))
+        d = (cached or {}).get("data") or {}
+        if d.get("ma200") is not None:
+            val = d["ma200"]
+        elif d.get("ma200Pct") is not None and d.get("price") is not None:
+            val = round(d["price"] / (1 + d["ma200Pct"] / 100.0), 2)
+    except Exception:
+        val = None
+    if val is None:
+        try:
+            res = fetch_chart(key, interval="1d", rng="1y")
+            q0 = ((res.get("indicators") or {}).get("quote") or [{}])[0] or {}
+            cls = [float(c) for c in (q0.get("close") or []) if c is not None]
+            if len(cls) >= 200:
+                val = round(sum(cls[-200:]) / 200.0, 2)
+        except Exception:
+            val = None
+    _MA200_MEM[key] = (now, val)
+    return val
+
+
 def chart_bars(sym, tf):
     """Yahoo chart v8 → {sym, tf, bars:[[ts,o,h,l,c,v],...], meta...}"""
     cfg = CHART_TF[tf]
@@ -1466,6 +1501,12 @@ def chart_bars(sym, tf):
     price = num(meta.get("regularMarketPrice"))
     if price is None and bars:
         price = bars[-1][4]
+    ma200_ref = None
+    if tf in ("1m", "3m", "5m", "15m", "60m", "120m", "240m"):
+        try:
+            ma200_ref = chart_ma200(sym)
+        except Exception:
+            ma200_ref = None
     # 전일 종가: 분봉은 meta 의 previousClose(어제 정규장 종가),
     # 일·주·월봉은 직전 봉 종가를 쓴다(meta 의 chartPreviousClose 는 기간 시작 전 값).
     if tf in ("1m", "3m", "5m", "15m", "60m", "120m", "240m"):
@@ -1491,6 +1532,7 @@ def chart_bars(sym, tf):
         "chg": rnd(price - prev, 4) if (price is not None and prev) else None,
         "pct": rnd(pct, 3),
         "bars": bars,
+        "ma200": ma200_ref,
         "asOf": datetime.now(KST).strftime("%H:%M:%S"),
         "stale": False,
     }
@@ -3303,7 +3345,7 @@ def _fear_tech(sym, label, force=False):
         cached = read_json(cp)
         if cached and now - cached.get("at", 0) < 600:
             d = cached.get("data")
-            if d and not d.get("error") and d.get("upDays60") is not None:
+            if d and not d.get("error") and d.get("upDays60") is not None and d.get("v") == 2:
                 out = dict(d)
                 if label:
                     out["label"] = label
@@ -3311,8 +3353,26 @@ def _fear_tech(sym, label, force=False):
     res = fetch_chart(sym, interval="1d", rng="1y")
     meta = res.get("meta") or {}
     q_list = (res.get("indicators") or {}).get("quote") or [{}]
-    raw_closes = q_list[0].get("close") or []
-    closes = [float(c) for c in raw_closes if c is not None]
+    q0 = q_list[0] if q_list else {}
+    raw_closes = q0.get("close") or []
+    raw_highs = q0.get("high") or []
+    raw_lows = q0.get("low") or []
+    raw_vols = q0.get("volume") or []
+
+    def _q(arr, i):
+        try:
+            v = arr[i]
+        except Exception:
+            return None
+        return num(v)
+
+    rows = []
+    for _i, _c in enumerate(raw_closes):
+        if _c is None:
+            continue
+        rows.append((float(_c), _q(raw_highs, _i), _q(raw_lows, _i), _q(raw_vols, _i)))
+    closes = [r[0] for r in rows]
+    vols = [r[3] for r in rows]
     if not closes:
         return {"sym": sym, "label": label or sym, "error": True}
     cur = num(meta.get("regularMarketPrice")) or closes[-1]
@@ -3324,6 +3384,28 @@ def _fear_tech(sym, label, force=False):
     ma200_pct = rnd((cur - sma200) / sma200 * 100.0, 2) if sma200 else None
     hi52 = max(closes[-252:])
     dd52 = rnd((cur - hi52) / hi52 * 100.0, 2) if hi52 else None
+    # 2차 매수 타점용 — RSI(2) · 볼린저 %B(20,2) · 거래량 배수(5일/20일)
+    rsi2 = _calc_rsi(closes, 2)
+    pb = None
+    if len(closes) >= 20:
+        win = closes[-20:]
+        mean = sum(win) / 20.0
+        var = sum((x - mean) ** 2 for x in win) / 19.0
+        sd = var ** 0.5
+        if sd > 0:
+            upper = mean + 2 * sd
+            lower = mean - 2 * sd
+            if upper > lower:
+                pb = rnd((cur - lower) / (upper - lower), 3)
+    vol_ratio = None
+    vv = [v for v in vols[-25:] if v and v > 0]
+    if len(vv) >= 10:
+        recent5 = sum(vv[-5:]) / 5.0
+        base_pool = vv[:-5]
+        base_avg = sum(base_pool) / len(base_pool)
+        if base_avg > 0:
+            vol_ratio = rnd(recent5 / base_avg, 2)
+    above_ma200 = (cur >= sma200) if sma200 else None
     out = {
         "sym": sym,
         "label": label or meta.get("shortName") or sym,
@@ -3338,6 +3420,12 @@ def _fear_tech(sym, label, force=False):
         "streakDays": cyc["streakDays"],
         "upDays60": cyc["upDays60"],
         "downDays60": cyc["downDays60"],
+        "rsi2": rsi2,
+        "pb": pb,
+        "volRatio": vol_ratio,
+        "ma200": rnd(sma200, 2) if sma200 else None,
+        "aboveMa200": above_ma200,
+        "v": 2,
     }
     write_json(cp, {"at": now, "data": out})
     return out
@@ -3461,7 +3549,7 @@ def _build_fear_gauge(force=False, holdings_syms=None):
     cached = read_json(p)
     now = time.time()
     base_data = None
-    if not force and cached and now - cached.get("at", 0) < 600 and len((cached.get("data") or {}).get("sp500", [])) == len(SP500_BLUECHIPS) and all((t.get("upDays60") is not None) for t in (cached.get("data") or {}).get("techs", []) if not t.get("error")):
+    if not force and cached and now - cached.get("at", 0) < 600 and len((cached.get("data") or {}).get("sp500", [])) == len(SP500_BLUECHIPS) and all((t.get("upDays60") is not None) for t in (cached.get("data") or {}).get("techs", []) if not t.get("error")) and (cached.get("data") or {}).get("v") == 2:
         base_data = cached.get("data")
 
     if not base_data:
@@ -3553,6 +3641,7 @@ def _build_fear_gauge(force=False, holdings_syms=None):
 
         base_data = {
             "ok": True,
+            "v": 2,
             "at": int(now),
             "fearScore": fear_score,
             "zone": zone,
