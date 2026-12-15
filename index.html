@@ -3311,7 +3311,7 @@ function renderFearGauge(){
   html += '<div class="fear-quote-card">'
     + '<b>💡 워런 버핏의 장기투자 원칙</b>'
     + '“남들이 탐욕을 부릴 때 두려워하고, 남들이 두려워할 때 탐욕을 부려라.”<br>'
-    + '시장 심리가 극단적 공포(25 이하)에 머무를 때는 시장을 떠날 때가 아니라, 좋은 자산을 분할로 모아가기에 가장 유리한 구간입니다.'
+    + '시장 심리가 극단적 공포(25 이하)에 머무를 때는 시장을 떠날 때가 아니라, 좋은 자산을 분할로 모아가기에 가장 유리한 구간이에요.'
   + '</div>';
 
   var fgTimeStr = '--:--';
@@ -4135,7 +4135,7 @@ function renderOversoldRadar(){
   var sent = d.sentiment || {};
   var lvl = sent.level || 'calm';
   var adviceMap = {
-    cold: '지금 월가는 겁에 질려 있어요. 우량주를 싸게 줍기 좋은 바겐세일 구간입니다. 무섭다면 모의 작전으로 먼저 담아보세요!',
+    cold: '지금 월가는 겁에 질려 있어요. 우량주를 싸게 줍기 좋은 바겐세일 구간이에요. 무섭다면 모의 작전으로 먼저 담아보세요!',
     cool: '월가 분위기가 슬슬 식어가며 조정이 들어오는 중이에요. 급하게 사지 말고 Ant-enna Radar에서 싼 종목부터 살펴보세요!',
     calm: '시장이 과열도 공포도 없이 평온하게 순항 중이에요. 정해둔 적립식 루틴을 지키되, 싼 종목만 골라 담아도 좋아요.',
     hot: '월가가 너무 들떠 있는 과열 구간이에요! 추격 매수는 잠깐 멈추고 현금을 챙기거나 모의 작전으로만 지켜보세요.'
@@ -4293,7 +4293,7 @@ function renderOversoldRadar(){
   html += '<div class="sechead"><h2>💼 내 보유 종목</h2><div class="rule"></div><span class="hint">'+myPicks.length+'개 · RSI 낮은 순</span></div>';
   if(!myPicks.length){
     html += '<div class="empty" style="padding:14px 12px;margin-bottom:10px">'
-      + ((S.order && S.order.length) ? '보유 종목(' + esc(S.order.join(', ')) + ') 과매도 지표를 불러오는 중입니다…' : '「실전 계좌」에 보유 종목을 추가하면 여기에서 과매도 여부를 따로 점검해 드려요.')
+      + ((S.order && S.order.length) ? '보유 종목(' + esc(S.order.join(', ')) + ') 지표를 불러오는 중이에요…' : '「내 종목」에 종목을 추가하면 여기에서 체력·타점을 따로 점검해 드려요.')
       + '</div>';
   } else {
     html += '<div class="pick-list">';
