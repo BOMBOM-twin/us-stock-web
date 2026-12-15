@@ -2777,7 +2777,7 @@ def _cached_snapshot():
 def load():
     quotes, fx, sess, fg, cal = _cached_snapshot()
     return jsonify(
-        app_name="미국주식 데스크",
+        app_name="Ant-enna",
         indices=INDEX_DEFS,
         macro=MACRO_DEFS,
         popular=POPULAR,
