@@ -1341,46 +1341,82 @@ body.chart-open{overflow:hidden}
 .njump{padding-top:7px;margin-top:2px}
 
 /* ==========================================================================
-   첫 진입 화면 (C안 다크 스플래시 + 실제 장투 개미 모션)
+   첫 진입 화면 — ANT-ENNA 스플래시 (딥네이비 · 민트/시안 네온)
    ========================================================================== */
 .splash{
-  position:fixed;inset:0;z-index:9999;background:#0B0F17;color:#F8FAFC;
+  position:fixed;inset:0;z-index:9999;overflow:hidden;
+  background:linear-gradient(168deg,#050e1c 0%,#071627 44%,#0a1f33 100%);
+  color:#F8FAFC;font-family:var(--sans);
   display:flex;flex-direction:column;align-items:center;justify-content:space-between;
-  padding:calc(36px + env(safe-area-inset-top)) 22px calc(26px + env(safe-area-inset-bottom));
+  padding:calc(26px + env(safe-area-inset-top)) 16px calc(44px + env(safe-area-inset-bottom));
   transition:opacity .42s ease,transform .42s ease;user-select:none;cursor:pointer;
+  text-align:center;
 }
 .splash.hide{opacity:0;transform:scale(1.02);pointer-events:none}
-.sp-top{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8vh;text-align:center}
-.sp-badge{
-  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
-  background:rgba(79,131,255,.14);border:1px solid rgba(79,131,255,.32);
-  font-family:var(--mono);font-size:10.5px;font-weight:700;letter-spacing:.08em;color:#93C5FD;
+.sp-bg{position:absolute;inset:0;pointer-events:none;z-index:0}
+.sp-bg svg{width:100%;height:100%;display:block}
+.sp-hero{
+  position:relative;z-index:2;flex:1 1 auto;width:100%;min-height:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
 }
-.sp-title{margin:0;font-size:26px;font-weight:900;letter-spacing:-0.03em;color:#FFFFFF}
-.sp-sub{margin:0;font-size:12.5px;color:#94A3B8;font-weight:500}
-.sp-stage{width:100%;max-width:340px;margin:auto 0;display:flex;flex-direction:column;align-items:center;gap:10px}
-.sp-svg{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 8px 24px rgba(0,0,0,.45))}
-.sp-cap{font-size:11.5px;color:#CBD5E1;font-weight:600;letter-spacing:-0.01em;min-height:18px;text-align:center}
-.sp-foot{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
-.sp-mkt{
-  width:100%;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.05);
-  border:1px solid rgba(255,255,255,.09);font-family:var(--mono);font-size:11px;
-  color:#CBD5E1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+.sp-icon{width:min(66vw,256px);margin-bottom:clamp(8px,1.8vh,18px);animation:spRise .85s ease-out both}
+.sp-icon svg{width:100%;height:auto;display:block;overflow:visible;
+  filter:drop-shadow(0 0 18px rgba(64,240,198,.52)) drop-shadow(0 0 50px rgba(56,220,200,.22)) drop-shadow(0 8px 26px rgba(0,0,0,.5))}
+.sp-icon .sp-ring{transform-box:view-box;transform-origin:120px 84px;animation:spPulse 3.6s ease-out infinite}
+.sp-icon .sp-ring1{animation-delay:0s}
+.sp-icon .sp-ring2{animation-delay:.24s}
+.sp-icon .sp-ring3{animation-delay:.48s}
+.sp-icon .sp-ring4{animation-delay:.72s}
+.sp-icon .sp-ring5{animation-delay:.96s}
+.sp-icon .sp-dot{transform-box:view-box;transform-origin:120px 84px;animation:spCore 3.6s ease-in-out infinite}
+.sp-logo{
+  position:relative;margin:0;display:flex;align-items:baseline;justify-content:center;
+  font-size:clamp(31px,12vw,47px);font-weight:800;letter-spacing:.008em;line-height:1;
+  color:#FFFFFF;
+  text-shadow:0 0 13px rgba(150,255,230,.26),0 0 40px rgba(80,220,255,.13),0 2px 8px rgba(0,0,0,.4);
+  animation:spRise .85s cubic-bezier(.2,.7,.3,1) .1s both;white-space:nowrap;
 }
-.sp-skip{font-size:10.5px;color:#64748B;letter-spacing:.02em}
-@keyframes antSweat{
-  0%{opacity:0;transform:translate(0,0) scale(.6)}
-  35%{opacity:1;transform:translate(-2px,-3px) scale(1)}
-  100%{opacity:0;transform:translate(-5px,5px) scale(.75)}
+.sp-logo .sp-a{position:relative;color:#5FF2C8;text-shadow:0 0 16px rgba(95,242,200,.6),0 0 40px rgba(70,230,200,.35)}
+.sp-logo .sp-ai{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:.46em;height:.46em;display:block;overflow:visible}
+.sp-tag{
+  margin:clamp(10px,1.9vh,17px) 0 0;font-size:clamp(13.5px,4.1vw,16.5px);font-weight:800;
+  letter-spacing:-.015em;color:#FFFFFF;text-shadow:0 1px 10px rgba(3,10,20,.75);
+  animation:spRise .85s cubic-bezier(.2,.7,.3,1) .2s both;
 }
-.ant-sw1{animation:antSweat .65s ease-out infinite}
-.ant-sw2{animation:antSweat .65s ease-out .32s infinite}
-@keyframes antLegA{0%,100%{transform:rotate(-20deg)}50%{transform:rotate(22deg)}}
-@keyframes antLegB{0%,100%{transform:rotate(22deg)}50%{transform:rotate(-20deg)}}
-.ant-la{transform-origin:0 -6px;animation:antLegA .24s ease-in-out infinite}
-.ant-lb{transform-origin:0 -6px;animation:antLegB .24s ease-in-out infinite}
-@keyframes doveWing{0%,100%{transform:rotate(-28deg) scaleY(1)}50%{transform:rotate(24deg) scaleY(.82)}}
-.dove-w{transform-origin:-1px -10px;animation:doveWing .32s ease-in-out infinite}
+.sp-tag2{
+  margin:6px 0 0;font-size:clamp(12px,3.7vw,14.5px);font-weight:700;letter-spacing:-.02em;
+  color:#E9F4F8;text-shadow:0 1px 10px rgba(3,10,20,.75);
+  animation:spRise .85s cubic-bezier(.2,.7,.3,1) .28s both;
+}
+.sp-en{
+  margin:clamp(9px,1.6vh,15px) 0 0;font-family:var(--mono);font-size:clamp(8.2px,2.5vw,9.8px);
+  font-weight:600;letter-spacing:.14em;color:#8CA7BE;text-transform:uppercase;
+  animation:spRise .85s cubic-bezier(.2,.7,.3,1) .36s both;
+}
+.sp-foot{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;gap:9px;
+  animation:spFade 1s ease-out .45s both}
+.sp-bar{position:relative;width:min(48vw,186px);height:4.5px;border-radius:999px;
+  background:rgba(94,242,196,.12);box-shadow:inset 0 1px 2px rgba(0,0,0,.4)}
+.sp-bar-run{position:absolute;left:0;top:0;height:100%;width:0;border-radius:999px;
+  background:linear-gradient(90deg,#2FB8D8 0%,#4FE9C6 58%,#9BFFE0 100%);
+  box-shadow:0 0 12px rgba(94,242,196,.6);animation:spBar 2.35s cubic-bezier(.35,.05,.2,1) .1s forwards}
+.sp-bar-run::after{content:"";position:absolute;right:-3.5px;top:50%;width:7px;height:7px;border-radius:50%;
+  background:#F2FFFB;box-shadow:0 0 9px 3px rgba(120,255,220,.75);transform:translateY(-50%)}
+.sp-partner{margin:0;font-size:clamp(10.5px,2.9vw,12px);font-weight:600;letter-spacing:-.01em;color:#CFE2EC;opacity:.9}
+.sp-copy{margin:0;font-family:var(--mono);font-size:9px;letter-spacing:.02em;color:#6C8596}
+@keyframes spBar{from{width:0}to{width:100%}}
+@keyframes spRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes spFade{from{opacity:0}to{opacity:1}}
+@keyframes spPulse{
+  0%{opacity:.25;transform:scale(.90)}
+  38%{opacity:1}
+  100%{opacity:.25;transform:scale(1.05)}
+}
+@keyframes spCore{0%,100%{opacity:.9;transform:scale(.96)}50%{opacity:1;transform:scale(1.05)}}
+@media (max-height:720px){
+  .sp-icon{width:min(47vw,178px);margin-bottom:10px}
+  .sp-tag{margin-top:10px}
+}
 
 @media (prefers-reduced-motion: reduce){
   *{animation:none!important;transition:none!important}
@@ -1884,69 +1920,96 @@ a.nl3{text-decoration:none}
 </head>
 <body>
 <div class="splash" id="splashScreen" role="presentation" aria-label="Ant-enna 시작 화면">
-  <div class="sp-top">
-    <span class="sp-badge">ANT-ENNA · US MARKET</span>
-    <h1 class="sp-title" id="spTitle">Ant-enna</h1>
-    <p class="sp-sub">개미의 미장 심리전 · 오늘도 험난한 장투의 길을 달리는 중</p>
-  </div>
-  <div class="sp-stage">
-    <svg class="sp-svg" viewBox="0 0 320 148" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="spRoadGrad" x1="12" y1="120" x2="302" y2="28" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#64748B"/>
-          <stop offset="55%" stop-color="#4F83FF"/>
-          <stop offset="100%" stop-color="#F04452"/>
-        </linearGradient>
-        <linearGradient id="spFillGrad" x1="0" y1="30" x2="0" y2="146" gradientUnits="userSpaceOnUse">
-          <stop offset="0%" stop-color="#4F83FF" stop-opacity=".22"/>
-          <stop offset="100%" stop-color="#0B0F17" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      <path d="M 148 94 Q 167 148 188 94 Z" fill="#1D4ED8" opacity=".42"/>
-      <path d="M 149 95 Q 168 98 187 95" stroke="#60A5FA" stroke-width="1.4" opacity=".8"/>
-      <g transform="translate(161,85)">
-        <path d="M0 7 L14 7 L11 11 L3 11 Z" fill="#E2E8F0"/>
-        <rect x="6" y="2" width="2" height="5" fill="#94A3B8"/>
-        <polygon points="8,2 13,6 8,6" fill="#F04452"/>
-      </g>
-      <g fill="#64748B" opacity=".85">
-        <circle cx="48" cy="127" r="3.2"/><circle cx="54" cy="129" r="2.8"/><circle cx="59" cy="126" r="2.5"/>
-      </g>
-      <g transform="translate(86,74)">
-        <polygon points="5,0 10,11 0,11" fill="#22C55E" opacity=".85"/>
-        <polygon points="13,3 17,12 9,12" fill="#16A34A" opacity=".85"/>
-      </g>
-      <line x1="100" y1="78" x2="142" y2="66" stroke="#64748B" stroke-width="1" stroke-dasharray="2 2"/>
-      <g transform="translate(116,72)">
-        <line x1="4" y1="0" x2="4" y2="5" stroke="#94A3B8" stroke-width="1"/>
-        <rect x="0" y="5" width="8" height="6" rx="1.5" fill="#FBBF24"/>
-      </g>
-      <path d="M 197 87 Q 209 77 221 87" stroke="#94A3B8" stroke-width="2.2" fill="none"/>
-      <g transform="translate(226,22)">
-        <path d="M6 12 H22 A4 4 0 0 0 22 4 A5 5 0 0 0 12 2 A4 4 0 0 0 6 12 Z" fill="#64748B" opacity=".9"/>
-        <line x1="9" y1="15" x2="7" y2="21" stroke="#60A5FA" stroke-width="1.3" stroke-linecap="round"/>
-        <line x1="15" y1="15" x2="13" y2="22" stroke="#60A5FA" stroke-width="1.3" stroke-linecap="round"/>
-        <line x1="21" y1="15" x2="19" y2="21" stroke="#60A5FA" stroke-width="1.3" stroke-linecap="round"/>
-      </g>
-      <g stroke="#CBD5E1" stroke-width="1.2" opacity=".85">
-        <line x1="239" y1="112" x2="251" y2="62"/>
-        <line x1="244" y1="113" x2="256" y2="63"/>
-        <line x1="241" y1="102" x2="246" y2="103"/><line x1="244" y1="90" x2="249" y2="91"/><line x1="247" y1="78" x2="252" y2="79"/>
-      </g>
-      <g id="spFlag" transform="translate(292,6)">
-        <line x1="2" y1="0" x2="2" y2="28" stroke="#E2E8F0" stroke-width="1.8"/>
-        <path d="M3 1 H26 L22 7.5 L26 14 H3 Z" fill="#F04452"/>
-        <text x="13" y="10.2" text-anchor="middle" fill="#FFFFFF" font-size="7.5" font-weight="900" font-family="var(--mono)">x10</text>
-      </g>
-      <path d="M 14 114 L 38 100 L 52 128 Q 61 136 70 118 L 96 90 L 126 84 L 145 72 L 156 122 Q 168 138 184 102 L 214 82 L 236 116 L 254 58 L 298 34 L 298 144 L 14 144 Z" fill="url(#spFillGrad)"/>
-      <path id="hodlPath" d="M 14 114 L 38 100 L 52 128 Q 61 136 70 118 L 96 90 L 126 84 L 145 72 L 156 122 Q 168 138 184 102 L 214 82 L 236 116 L 254 58 L 298 34" stroke="url(#spRoadGrad)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-      <circle id="spDot" cx="14" cy="114" r="4.2" fill="#4F83FF" stroke="#FFFFFF" stroke-width="1.8"/>
-    </svg>
-    <div class="sp-cap" id="spCap">실시간 미국 시장 데이터를 불러오는 중…</div>
+  <div class="sp-bg"><svg class="sp-bgsvg" viewBox="0 0 390 820" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="spBGg" x1=".06" y1="0" x2=".5" y2="1">
+<stop offset="0" stop-color="#050e1c"/><stop offset=".38" stop-color="#071627"/><stop offset="1" stop-color="#0a1f33"/>
+</linearGradient>
+<radialGradient id="spHalo" cx=".5" cy=".33" r=".55">
+<stop offset="0" stop-color="#33F5C6" stop-opacity=".24"/><stop offset=".45" stop-color="#1E9FB4" stop-opacity=".12"/><stop offset="1" stop-color="#071426" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="spHalo2" cx=".95" cy=".34" r=".46">
+<stop offset="0" stop-color="#2FD8F0" stop-opacity=".11"/><stop offset="1" stop-color="#071426" stop-opacity="0"/>
+</radialGradient>
+<radialGradient id="spScrim" cx=".5" cy=".5" r=".5">
+<stop offset="0" stop-color="#04101d" stop-opacity=".55"/><stop offset=".55" stop-color="#04101d" stop-opacity=".34"/><stop offset="1" stop-color="#04101d" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="spVig" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#03080f" stop-opacity=".5"/><stop offset=".26" stop-color="#03080f" stop-opacity="0"/><stop offset=".8" stop-color="#03080f" stop-opacity="0"/><stop offset="1" stop-color="#03080f" stop-opacity=".5"/>
+</linearGradient>
+<linearGradient id="spLg" x1="0" y1="1" x2="1" y2="0">
+<stop offset="0" stop-color="#2FB8E0" stop-opacity=".10"/><stop offset=".5" stop-color="#48F2C0" stop-opacity=".5"/><stop offset="1" stop-color="#7CFFDD" stop-opacity=".85"/>
+</linearGradient>
+</defs>
+<rect width="390" height="820" fill="url(#spBGg)"/>
+<rect width="390" height="820" fill="url(#spHalo)"/>
+<rect width="390" height="820" fill="url(#spHalo2)"/>
+<g class="sp-nodes"><line x1="282" y1="54" x2="316" y2="30" stroke="#7FE6E0" stroke-width=".65" opacity="0.26"/><line x1="316" y1="30" x2="346" y2="78" stroke="#7FE6E0" stroke-width=".65" opacity="0.26"/><line x1="346" y1="78" x2="306" y2="108" stroke="#7FE6E0" stroke-width=".65" opacity="0.26"/><line x1="306" y1="108" x2="282" y2="54" stroke="#7FE6E0" stroke-width=".65" opacity="0.26"/><line x1="346" y1="78" x2="372" y2="122" stroke="#7FE6E0" stroke-width=".65" opacity="0.26"/><line x1="372" y1="122" x2="370" y2="182" stroke="#7FE6E0" stroke-width=".65" opacity="0.26"/><line x1="306" y1="108" x2="258" y2="98" stroke="#7FE6E0" stroke-width=".65" opacity="0.26"/><line x1="258" y1="98" x2="282" y2="54" stroke="#7FE6E0" stroke-width=".65" opacity="0.26"/><line x1="372" y1="122" x2="392" y2="50" stroke="#7FE6E0" stroke-width=".65" opacity="0.26"/><line x1="316" y1="30" x2="392" y2="50" stroke="#7FE6E0" stroke-width=".65" opacity="0.26"/><line x1="306" y1="108" x2="334" y2="152" stroke="#7FE6E0" stroke-width=".65" opacity="0.26"/><circle cx="282" cy="54" r="2.2" fill="#8BF3E4" opacity="0.42"/><circle cx="316" cy="30" r="1.4" fill="#8BF3E4" opacity="0.42"/><circle cx="346" cy="78" r="1.4" fill="#8BF3E4" opacity="0.42"/><circle cx="306" cy="108" r="2.2" fill="#8BF3E4" opacity="0.42"/><circle cx="372" cy="122" r="1.4" fill="#8BF3E4" opacity="0.42"/><circle cx="258" cy="98" r="1.4" fill="#8BF3E4" opacity="0.42"/><circle cx="334" cy="152" r="2.2" fill="#8BF3E4" opacity="0.42"/><circle cx="392" cy="50" r="1.4" fill="#8BF3E4" opacity="0.42"/><circle cx="370" cy="182" r="1.4" fill="#8BF3E4" opacity="0.42"/></g>
+<g class="sp-nodes sp-nodes-b"><line x1="20" y1="700" x2="64" y2="662" stroke="#7FE6E0" stroke-width=".65" opacity="0.2"/><line x1="64" y1="662" x2="26" y2="634" stroke="#7FE6E0" stroke-width=".65" opacity="0.2"/><line x1="20" y1="700" x2="26" y2="634" stroke="#7FE6E0" stroke-width=".65" opacity="0.2"/><line x1="64" y1="662" x2="106" y2="684" stroke="#7FE6E0" stroke-width=".65" opacity="0.2"/><line x1="20" y1="700" x2="54" y2="736" stroke="#7FE6E0" stroke-width=".65" opacity="0.2"/><line x1="54" y1="736" x2="14" y2="772" stroke="#7FE6E0" stroke-width=".65" opacity="0.2"/><line x1="106" y1="684" x2="138" y2="646" stroke="#7FE6E0" stroke-width=".65" opacity="0.2"/><line x1="64" y1="662" x2="138" y2="646" stroke="#7FE6E0" stroke-width=".65" opacity="0.2"/><line x1="54" y1="736" x2="92" y2="782" stroke="#7FE6E0" stroke-width=".65" opacity="0.2"/><circle cx="20" cy="700" r="2.2" fill="#8BF3E4" opacity="0.36"/><circle cx="64" cy="662" r="1.4" fill="#8BF3E4" opacity="0.36"/><circle cx="26" cy="634" r="1.4" fill="#8BF3E4" opacity="0.36"/><circle cx="106" cy="684" r="2.2" fill="#8BF3E4" opacity="0.36"/><circle cx="54" cy="736" r="1.4" fill="#8BF3E4" opacity="0.36"/><circle cx="138" cy="646" r="1.4" fill="#8BF3E4" opacity="0.36"/><circle cx="14" cy="772" r="2.2" fill="#8BF3E4" opacity="0.36"/><circle cx="92" cy="782" r="1.4" fill="#8BF3E4" opacity="0.36"/></g>
+<g class="sp-candles"><line x1="-8.5" y1="451.3" x2="-8.5" y2="528.2" stroke="#3BBEE6" stroke-width="1" opacity="0.30"/><rect x="-12.0" y="468.1" width="7" height="42.9" rx="1.3" fill="#3BBEE6" opacity="0.22"/><line x1="9.5" y1="453.3" x2="9.5" y2="522.3" stroke="#3BBEE6" stroke-width="1" opacity="0.40"/><rect x="6.0" y="465.8" width="7" height="42.6" rx="1.3" fill="#3BBEE6" opacity="0.32"/><line x1="27.5" y1="452.8" x2="27.5" y2="521.4" stroke="#46E9C2" stroke-width="1" opacity="0.48"/><rect x="24.0" y="464.6" width="7" height="44.2" rx="1.3" fill="#46E9C2" opacity="0.40"/><line x1="45.5" y1="453.3" x2="45.5" y2="509.2" stroke="#46E9C2" stroke-width="1" opacity="0.39"/><rect x="42.0" y="467.5" width="7" height="26.3" rx="1.3" fill="#46E9C2" opacity="0.31"/><line x1="63.5" y1="444.7" x2="63.5" y2="501.8" stroke="#3BBEE6" stroke-width="1" opacity="0.44"/><rect x="60.0" y="461.0" width="7" height="24.4" rx="1.3" fill="#3BBEE6" opacity="0.36"/><line x1="81.5" y1="425.5" x2="81.5" y2="501.0" stroke="#3BBEE6" stroke-width="1" opacity="0.30"/><rect x="78.0" y="437.3" width="7" height="46.2" rx="1.3" fill="#3BBEE6" opacity="0.22"/><line x1="99.5" y1="410.6" x2="99.5" y2="466.4" stroke="#3BBEE6" stroke-width="1" opacity="0.40"/><rect x="96.0" y="427.8" width="7" height="29.9" rx="1.3" fill="#3BBEE6" opacity="0.32"/><line x1="117.5" y1="403.3" x2="117.5" y2="453.1" stroke="#6FA8DC" stroke-width="1" opacity="0.43"/><rect x="114.0" y="416.4" width="7" height="20.5" rx="1.3" fill="#6FA8DC" opacity="0.35"/><line x1="135.5" y1="380.9" x2="135.5" y2="462.1" stroke="#46E9C2" stroke-width="1" opacity="0.29"/><rect x="132.0" y="391.1" width="7" height="55.3" rx="1.3" fill="#46E9C2" opacity="0.21"/><line x1="153.5" y1="376.0" x2="153.5" y2="423.2" stroke="#46E9C2" stroke-width="1" opacity="0.35"/><rect x="150.0" y="385.6" width="7" height="25.5" rx="1.3" fill="#46E9C2" opacity="0.27"/><line x1="171.5" y1="353.8" x2="171.5" y2="402.8" stroke="#3BBEE6" stroke-width="1" opacity="0.46"/><rect x="168.0" y="368.1" width="7" height="25.1" rx="1.3" fill="#3BBEE6" opacity="0.38"/><line x1="189.5" y1="341.0" x2="189.5" y2="386.7" stroke="#46E9C2" stroke-width="1" opacity="0.35"/><rect x="186.0" y="355.2" width="7" height="23.3" rx="1.3" fill="#46E9C2" opacity="0.27"/><line x1="207.5" y1="324.9" x2="207.5" y2="406.1" stroke="#46E9C2" stroke-width="1" opacity="0.45"/><rect x="204.0" y="341.5" width="7" height="56.3" rx="1.3" fill="#46E9C2" opacity="0.37"/><line x1="225.5" y1="326.1" x2="225.5" y2="395.3" stroke="#3BBEE6" stroke-width="1" opacity="0.34"/><rect x="222.0" y="336.0" width="7" height="47.5" rx="1.3" fill="#3BBEE6" opacity="0.26"/><line x1="243.5" y1="319.2" x2="243.5" y2="372.1" stroke="#46E9C2" stroke-width="1" opacity="0.36"/><rect x="240.0" y="329.7" width="7" height="25.1" rx="1.3" fill="#46E9C2" opacity="0.28"/><line x1="261.5" y1="306.3" x2="261.5" y2="354.3" stroke="#3BBEE6" stroke-width="1" opacity="0.31"/><rect x="258.0" y="314.6" width="7" height="26.1" rx="1.3" fill="#3BBEE6" opacity="0.23"/><line x1="279.5" y1="302.2" x2="279.5" y2="357.7" stroke="#46E9C2" stroke-width="1" opacity="0.46"/><rect x="276.0" y="311.9" width="7" height="31.3" rx="1.3" fill="#46E9C2" opacity="0.38"/><line x1="297.5" y1="290.7" x2="297.5" y2="358.4" stroke="#46E9C2" stroke-width="1" opacity="0.37"/><rect x="294.0" y="306.9" width="7" height="35.0" rx="1.3" fill="#46E9C2" opacity="0.29"/><line x1="315.5" y1="284.9" x2="315.5" y2="337.8" stroke="#6FA8DC" stroke-width="1" opacity="0.41"/><rect x="312.0" y="296.5" width="7" height="28.7" rx="1.3" fill="#6FA8DC" opacity="0.33"/><line x1="333.5" y1="271.4" x2="333.5" y2="349.2" stroke="#3BBEE6" stroke-width="1" opacity="0.36"/><rect x="330.0" y="280.9" width="7" height="54.5" rx="1.3" fill="#3BBEE6" opacity="0.28"/><line x1="351.5" y1="271.7" x2="351.5" y2="320.0" stroke="#46E9C2" stroke-width="1" opacity="0.45"/><rect x="348.0" y="284.8" width="7" height="25.9" rx="1.3" fill="#46E9C2" opacity="0.37"/><line x1="369.5" y1="247.7" x2="369.5" y2="333.4" stroke="#46E9C2" stroke-width="1" opacity="0.37"/><rect x="366.0" y="263.9" width="7" height="57.1" rx="1.3" fill="#46E9C2" opacity="0.29"/><line x1="387.5" y1="225.1" x2="387.5" y2="301.2" stroke="#3BBEE6" stroke-width="1" opacity="0.38"/><rect x="384.0" y="233.3" width="7" height="51.0" rx="1.3" fill="#3BBEE6" opacity="0.30"/><line x1="405.5" y1="220.9" x2="405.5" y2="272.5" stroke="#46E9C2" stroke-width="1" opacity="0.36"/><rect x="402.0" y="233.5" width="7" height="30.7" rx="1.3" fill="#46E9C2" opacity="0.28"/></g>
+<path d="M4 532 L52 488 L92 510 L132 448 L172 466 L212 400 L252 414 L292 348 L332 304 L372 252 L404 222" fill="none" stroke="url(#spLg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".65"/>
+<g class="sp-linepts"><circle cx="92" cy="510" r="2.7" fill="#7CFFDD" opacity=".9"/><circle cx="132" cy="448" r="3.1" fill="#7CFFDD" opacity=".9"/><circle cx="172" cy="466" r="2.7" fill="#7CFFDD" opacity=".9"/><circle cx="212" cy="400" r="3.1" fill="#7CFFDD" opacity=".9"/><circle cx="252" cy="414" r="2.7" fill="#7CFFDD" opacity=".9"/><circle cx="292" cy="348" r="3.1" fill="#7CFFDD" opacity=".9"/><circle cx="332" cy="304" r="2.7" fill="#7CFFDD" opacity=".9"/><circle cx="372" cy="252" r="3.1" fill="#7CFFDD" opacity=".9"/><circle cx="404" cy="222" r="2.7" fill="#7CFFDD" opacity=".9"/></g>
+<g fill="#9BF7E6"><circle cx="206" cy="232" r="2.0" opacity=".42"/><circle cx="356" cy="302" r="1.5" opacity=".42"/><circle cx="250" cy="748" r="1.6" opacity=".42"/><circle cx="324" cy="706" r="2.1" opacity=".42"/><circle cx="98" cy="508" r="1.4" opacity=".42"/><circle cx="168" cy="258" r="1.3" opacity=".42"/><circle cx="40" cy="296" r="1.6" opacity=".42"/><circle cx="302" cy="648" r="1.3" opacity=".42"/></g>
+<ellipse cx="195" cy="430" rx="250" ry="290" fill="url(#spScrim)"/>
+<rect width="390" height="820" fill="url(#spVig)"/>
+</svg></div>
+  <div class="sp-hero">
+    <div class="sp-icon"><svg class="sp-icsvg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="spRingG" x1="0" y1="1" x2="1" y2="0">
+<stop offset="0" stop-color="#2FB6E6"/><stop offset=".42" stop-color="#43E7D2"/><stop offset="1" stop-color="#84FFD9"/>
+</linearGradient>
+<linearGradient id="spMastG" x1="0" y1="1" x2="0" y2="0">
+<stop offset="0" stop-color="#35CBE0"/><stop offset="1" stop-color="#9BFFE4"/>
+</linearGradient>
+<linearGradient id="spLegL" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#63DEF4"/><stop offset="1" stop-color="#37BFE8"/>
+</linearGradient>
+<linearGradient id="spTowerG" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#4FD8F4"/><stop offset=".42" stop-color="#43E7D2"/><stop offset="1" stop-color="#7CFFD8"/>
+</linearGradient>
+<linearGradient id="spLegR" x1="1" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#84FFDB"/><stop offset="1" stop-color="#3FE3BE"/>
+</linearGradient>
+<linearGradient id="spArrowG" x1="0" y1="1" x2="1" y2="0">
+<stop offset="0" stop-color="#3FE0C2"/><stop offset="1" stop-color="#9BFFE0"/>
+</linearGradient>
+<radialGradient id="spDotHalo" cx=".5" cy=".5" r=".5">
+<stop offset="0" stop-color="#8CFFE4" stop-opacity=".85"/><stop offset=".42" stop-color="#4FEBC8" stop-opacity=".30"/><stop offset="1" stop-color="#33D8C0" stop-opacity="0"/>
+</radialGradient>
+</defs>
+<g class="sp-waves"><path class="sp-ring sp-ring1" d="M139.32 89.18A20.00 20.00 0 0 1 126.84 102.79M113.16 102.79A20.00 20.00 0 0 1 100.68 89.18M100.68 78.82A20.00 20.00 0 0 1 139.32 78.82" fill="none" stroke="url(#spRingG)" stroke-width="5.00" stroke-linecap="round" opacity="1.00"/><path class="sp-ring sp-ring2" d="M151.88 92.54A33.00 33.00 0 0 1 131.29 115.01M108.71 115.01A33.00 33.00 0 0 1 88.12 92.54M88.12 75.46A33.00 33.00 0 0 1 151.88 75.46" fill="none" stroke="url(#spRingG)" stroke-width="4.80" stroke-linecap="round" opacity="0.95"/><path class="sp-ring sp-ring3" d="M164.43 95.91A46.00 46.00 0 0 1 135.73 127.23M104.27 127.23A46.00 46.00 0 0 1 75.57 95.91M75.57 72.09A46.00 46.00 0 0 1 164.43 72.09" fill="none" stroke="url(#spRingG)" stroke-width="4.60" stroke-linecap="round" opacity="0.90"/><path class="sp-ring sp-ring4" d="M176.99 99.27A59.00 59.00 0 0 1 140.18 139.44M99.82 139.44A59.00 59.00 0 0 1 63.01 99.27M63.01 68.73A59.00 59.00 0 0 1 176.99 68.73" fill="none" stroke="url(#spRingG)" stroke-width="4.40" stroke-linecap="round" opacity="0.85"/><path class="sp-ring sp-ring5" d="M189.55 102.63A72.00 72.00 0 0 1 144.63 151.66M95.37 151.66A72.00 72.00 0 0 1 50.45 102.63M50.45 65.37A72.00 72.00 0 0 1 189.55 65.37" fill="none" stroke="url(#spRingG)" stroke-width="4.20" stroke-linecap="round" opacity="0.80"/></g>
+
+<g class="sp-tower">
+<path d="M120 94 L120 112" stroke="url(#spMastG)" stroke-width="6" fill="none" stroke-linecap="round"/>
+<path d="M104 112 H136 L164 226 H149 L126 138 L120 130 L114 138 L91 226 H76 Z"
+      fill="url(#spTowerG)" stroke="url(#spTowerG)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+
+<g class="sp-arrow" stroke-linecap="round">
+<g class="sp-arrow-cut">
+<path d="M66 218 L149 156" stroke="#05131f" stroke-width="11.6" fill="none"/>
+<g transform="translate(157.7 149.7) scale(1.16) translate(-157.7 -149.7)"><path d="M176 137 L157 166 L140 146 Z" fill="#05131f"/></g>
+</g>
+<path d="M66 218 L149 156" stroke="url(#spArrowG)" stroke-width="8" fill="none"/>
+<path d="M176 137 L157 166 L140 146 Z" fill="url(#spArrowG)" stroke="none"/>
+</g>
+
+<g class="sp-dot">
+<circle cx="120" cy="84" r="21" fill="url(#spDotHalo)"/>
+<circle cx="120" cy="84" r="8" fill="#F2FFFC"/>
+<circle cx="120" cy="84" r="12.6" fill="none" stroke="#8CFFE4" stroke-width="1.5" opacity=".5"/>
+</g>
+</svg></div>
+    <h1 class="sp-logo" aria-label="ANT-ENNA"><span class="sp-a">A<svg class="sp-ai" viewBox="0 0 40 34" fill="none" aria-hidden="true" focusable="false"><circle cx="20" cy="24" r="3.1" fill="#F2FFFC"/><path d="M13.2 18.4a9.6 9.6 0 0 1 13.6 0" stroke="#8CFFDE" stroke-width="2.2" stroke-linecap="round"/><path d="M8.8 13.8a15.8 15.8 0 0 1 22.4 0" stroke="#8CFFDE" stroke-width="2.2" stroke-linecap="round" opacity=".7"/></svg></span>NT-ENNA</h1>
+    <p class="sp-tag">서학개미 가치투자</p>
+    <p class="sp-tag2">공포와 탐욕을 읽는 가치투자 노트</p>
+    <p class="sp-en">FEAR &amp; GREED VALUE INVESTING NOTE</p>
   </div>
   <div class="sp-foot">
-    <div class="sp-mkt" id="splashMarket">실시간 미국 시세 불러오는 중…</div>
-    <span class="sp-skip">터치하면 바로 시작</span>
+    <div class="sp-bar"><i class="sp-bar-run"></i></div>
+    <p class="sp-partner">서학개미를 위한 글로벌 가치투자 파트너</p>
+    <p class="sp-copy">© ANT-ENNA Corp. All rights reserved.</p>
   </div>
 </div>
 <div class="shell">
@@ -7709,25 +7772,10 @@ document.getElementById('popChips').innerHTML = POP.map(function(s){
 renderPositions();
 renderFearGreed();
 renderFanTabs();
-// 첫 진입 화면 (C안 다크 스플래시 + 실제 장투 개미 모션)
+// 첫 진입 화면 — ANT-ENNA 스플래시 (민트/시안 네온 · 터치하면 바로 시작)
 (function initSplash(){
   var sp = document.getElementById('splashScreen');
   if(!sp) return;
-  var mkt = document.getElementById('splashMarket');
-  if(mkt){
-    var parts = [];
-    var spx = S.quotes['^GSPC'], ndx = S.quotes['^NDX'];
-    if(spx && spx.price != null){
-      var p1 = (spx.pct>=0?'+':'') + Number(spx.pct||0).toFixed(2) + '%';
-      parts.push('S&P ' + Number(spx.price).toLocaleString('en-US',{maximumFractionDigits:0}) + ' ('+p1+')');
-    }
-    if(ndx && ndx.price != null){
-      var p2 = (ndx.pct>=0?'+':'') + Number(ndx.pct||0).toFixed(2) + '%';
-      parts.push('나스닥100 ' + Number(ndx.price).toLocaleString('en-US',{maximumFractionDigits:0}) + ' ('+p2+')');
-    }
-    if(S.fx && S.fx.rate) parts.push('₩' + Number(S.fx.rate).toLocaleString('ko-KR',{maximumFractionDigits:1}));
-    if(parts.length) mkt.textContent = parts.join(' · ');
-  }
   var closed = false;
   function closeSplash(){
     if(closed) return;
@@ -7736,58 +7784,7 @@ renderFanTabs();
     setTimeout(function(){ if(sp.parentNode) sp.parentNode.removeChild(sp); }, 440);
   }
   sp.addEventListener('click', closeSplash);
-  var path = document.getElementById('hodlPath');
-  var dot = document.getElementById('spDot');
-  var cap = document.getElementById('spCap');
-  if(!path || typeof path.getTotalLength !== 'function'){
-    setTimeout(closeSplash, 3000);
-    return;
-  }
-  var len = path.getTotalLength();
-  var dur = 3000, start = null;
-  function updateMktLine(){
-    if(!mkt) return;
-    var parts = [];
-    var spx = S.quotes['^GSPC'], ndx = S.quotes['^NDX'];
-    if(spx && spx.price != null){
-      var p1 = (spx.pct>=0?'+':'') + Number(spx.pct||0).toFixed(2) + '%';
-      parts.push('S&P ' + Number(spx.price).toLocaleString('en-US',{maximumFractionDigits:0}) + ' ('+p1+')');
-    }
-    if(ndx && ndx.price != null){
-      var p2 = (ndx.pct>=0?'+':'') + Number(ndx.pct||0).toFixed(2) + '%';
-      parts.push('나스닥100 ' + Number(ndx.price).toLocaleString('en-US',{maximumFractionDigits:0}) + ' ('+p2+')');
-    }
-    if(S.fx && S.fx.rate) parts.push('₩' + Number(S.fx.rate).toLocaleString('ko-KR',{maximumFractionDigits:1}));
-    if(parts.length) mkt.textContent = parts.join(' · ');
-  }
-  updateMktLine();
-  var mktTimer = setInterval(function(){ if(closed){ clearInterval(mktTimer); return; } updateMktLine(); }, 400);
-  function ease(x){ return x < 0.5 ? 2*x*x : 1 - Math.pow(-2*x+2,2)/2; }
-  function step(ts){
-    if(closed) return;
-    if(!start) start = ts;
-    var raw = Math.min(1, (ts - start) / dur);
-    var t = ease(raw);
-    var d = len * t;
-    var p = path.getPointAtLength(d);
-    if(dot){
-      dot.setAttribute('cx', p.x.toFixed(1));
-      dot.setAttribute('cy', p.y.toFixed(1));
-    }
-    if(cap){
-      if(raw < 0.35) cap.textContent = '실시간 지수·환율 로딩 중…';
-      else if(raw < 0.75) cap.textContent = '내 포트폴리오 시세 연결 중…';
-      else if(raw < 0.98) cap.textContent = '텐베거를 향한 장투 로드맵 🚩';
-      else cap.textContent = '준비 완료!';
-    }
-    if(raw < 1){
-      requestAnimationFrame(step);
-    } else {
-      clearInterval(mktTimer);
-      setTimeout(closeSplash, 250);
-    }
-  }
-  setTimeout(function(){ if(!closed) requestAnimationFrame(step); }, 150);
+  setTimeout(closeSplash, 2750);
 })();
 
 paintFanKind();
