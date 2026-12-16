@@ -388,6 +388,9 @@ a{color:inherit;text-decoration:none}
 .hchg.flat{color:var(--ink3);background:var(--card2);border-color:var(--line)}
 .hchg em{font-style:normal;font-weight:700;opacity:.95}
 .hchg .ar{font-size:10.5px;line-height:1;opacity:.95}
+.hext{font-family:var(--mono);font-size:10.5px;font-weight:700;color:var(--ink3);margin-top:2px;letter-spacing:-0.02em;white-space:nowrap}
+.hext .up{color:var(--up)}
+.hext .down{color:var(--down)}
 .hprev{font-family:var(--mono);font-size:10.5px;color:var(--ink3);margin-top:3px;letter-spacing:-0.03em}
 .hprev b{font-weight:700;color:var(--ink2)}
 .hval{font-family:var(--mono);font-size:10.5px;font-weight:600;color:var(--ink2);margin-top:2px;letter-spacing:-0.03em}
@@ -2084,6 +2087,7 @@ a.nl3{text-decoration:none}
               <div class="lb" data-c="ledgerLabel">내 미국주식 총액</div>
               <div class="big" id="totKrw">₩--</div>
               <div class="usd" id="totUsd">$-- · 환율 --</div>
+              <div class="usd" id="totExt" hidden style="margin-top:2px"></div>
               <div class="pl" id="plRow"></div>
             </div>
             <div class="lalloc" id="allocBox" hidden></div>
@@ -4463,9 +4467,10 @@ function positions(){
     var costUsd = p.a * p.q;
     var costKrw = Math.round(costUsd * dispFx);
     var dayPL = (prev!=null && dispPx!=null) ? (dispPx-prev)*p.q : 0;
+    var extVal = (holdClose && q.ext!=null && p.q) ? q.ext * p.q : val;
     out.push({ sym:sym, name:(q.short||q.name||sym), q:p.q, a:p.a, price:price, prev:prev,
-               ext:q.ext, extPct:q.extPct, extOn:extOn, extEst:extEst, live:dispPx, liveChg:liveChg, livePct:livePct,
-               val:val, valKrw:valKrw,
+               ext:q.ext, extPct:q.extPct, extOn:extOn, extEst:extEst, holdClose:holdClose, live:dispPx, liveChg:liveChg, livePct:livePct,
+               val:val, valKrw:valKrw, extVal:extVal,
                cost:costUsd, costKrw:costKrw,
                dayPL:dayPL,
                mult:lv.mult, base:lv.base, levSrc:lv.src, lev:lv.mult!==1 });
@@ -4474,12 +4479,18 @@ function positions(){
 }
 function totals(){
   var fx = S.fx || 0, dispFx = fx ? Math.round(fx*100)/100 : 0, list = positions();
-  var usd = 0, krw = 0, cost = 0, costKrw = 0, day = 0, prevUsd = 0;
+  var usd = 0, krw = 0, extUsd = 0, cost = 0, costKrw = 0, day = 0, prevUsd = 0, hasExt = false;
   list.forEach(function(p){
-    usd += p.val; krw += (p.valKrw||0); cost += p.cost; costKrw += (p.costKrw||0); day += p.dayPL;
+    usd += p.val; krw += (p.valKrw||0); extUsd += (p.extVal!=null ? p.extVal : p.val);
+    cost += p.cost; costKrw += (p.costKrw||0); day += p.dayPL;
     if(p.prev!=null && p.price!=null && p.q) prevUsd += p.prev * p.q;
+    if(p.holdClose && p.ext!=null && p.price!=null && Math.abs(p.ext - p.price) > 1e-9) hasExt = true;
   });
-  return { list:list, fx:dispFx, usd:usd, krw:krw, costKrw:costKrw, dayKrw:Math.round(day*dispFx),
+  var extKrw = Math.round(extUsd * dispFx);
+  var extDiffKrw = extKrw - krw;
+  var extDiffPct = usd>0 ? (extUsd - usd)/usd*100 : 0;
+  return { list:list, fx:dispFx, usd:usd, krw:krw, extKrw:extKrw, extDiffKrw:extDiffKrw, extDiffPct:extDiffPct, hasExt:hasExt,
+           costKrw:costKrw, dayKrw:Math.round(day*dispFx),
            dayPct: prevUsd>0 ? day/prevUsd*100 : null,
            plKrw:krw - costKrw, plPct: cost>0 ? (usd-cost)/cost*100 : null };
 }
@@ -4505,6 +4516,16 @@ function renderPositions(soft){
     el.classList.remove('tick-up','tick-down');
   }
   document.getElementById('totUsd').textContent = '$' + nf2.format(t.usd) + (t.fx? ' · 환율 ₩'+px(t.fx) : ' · 환율 —');
+  var totExtEl = document.getElementById('totExt');
+  if(totExtEl){
+    if(t.hasExt && t.fx && t.extKrw > 0){
+      totExtEl.hidden = false;
+      totExtEl.innerHTML = '애프터 <b style="color:var(--ledger-ink)">'+wonKrw(t.extKrw)+'</b>'
+        + ' <span class="'+cls(t.extDiffKrw)+'" style="font-weight:700">('+(t.extDiffKrw>0?'+':'')+wonKrw(t.extDiffKrw)+' · '+pct(t.extDiffPct)+')</span>';
+    } else {
+      totExtEl.hidden = true;
+    }
+  }
 
   var pl = '';
   if(t.dayKrw || t.plKrw){
@@ -4941,6 +4962,13 @@ function hrightHTML(p){
       + '<span class="ar">'+ar+'</span>'
       + pct(p.livePct) + ' <em>('+sg+'$'+nf2.format(Math.abs(p.liveChg))+')</em></div>';
   }
+  var extHTML = '';
+  if(p.holdClose && p.ext!=null && p.price!=null && Math.abs(p.ext - p.price) > 1e-9){
+    var extChg = p.ext - p.price, extPct = p.price ? extChg/p.price*100 : 0;
+    var esg = extChg>0 ? '+' : (extChg<0 ? '-' : '');
+    var ear = extChg>0 ? '▲' : (extChg<0 ? '▼' : '–');
+    extHTML = '<div class="hext">애프터 $'+px(p.ext)+' <span class="'+cls(extChg)+'">'+ear+' '+pct(extPct)+' ('+esg+'$'+nf2.format(Math.abs(extChg))+')</span></div>';
+  }
   /* 2단계 시안 — 전일 종가 · 원화 평가액을 한 줄로 합쳐 보유 행 106 → ~74px */
   var subParts = [];
   if(p.prev!=null) subParts.push(esc(T('prevClose'))+' <b>$'+px(p.prev)+'</b>');
@@ -4948,7 +4976,7 @@ function hrightHTML(p){
   var subHTML = (p.prev!=null || (p.q && p.price!=null))
     ? '<div class="hsub2">'+subParts.join('<span class="dotsep">·</span>')+'</div>'
     : '<div class="hsub2">'+esc(T('valNoQty'))+'</div>';
-  return pxHTML + chgHTML + subHTML;
+  return pxHTML + chgHTML + extHTML + subHTML;
 }
 function renderHoldings(t, soft){
   var host = document.getElementById('holdList');
