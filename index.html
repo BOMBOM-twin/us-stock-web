@@ -10927,6 +10927,16 @@ function r4Paint(){
   var waitTxt = (tab === 'mine') ? '' : (d.partial ? (total ? ' · 준비 중' : '준비 중') : '');
   if(lc) lc.textContent = (total ? (total + '개') : '') + waitTxt;
 
+  /* 펼친 행 안에서 열어 둔 <details> 인덱스 — 목록이 다시 그려져도 이어서 연다 */
+  var detOpen = [];
+  if(S.r4open){
+    var opRow = list.querySelector('.rrow.open');
+    if(opRow){
+      var ods = opRow.querySelectorAll('.aexp3 details');
+      for(var di = 0; di < ods.length; di++){ if(ods[di].open) detOpen.push(di); }
+    }
+  }
+
   if(!slice.length){
     var filtered = !!(S.r4good || S.r4filt);
     list._r4sig = '';
@@ -10957,6 +10967,10 @@ function r4Paint(){
       if(!again.classList.contains('open')) again.classList.add('open');
       var box = again.querySelector('.aexp3');
       if(box && !box.innerHTML) r4Fill(again);
+      if(detOpen.length && box){
+        var nds = box.querySelectorAll('details');
+        for(var dj = 0; dj < detOpen.length; dj++){ if(nds[detOpen[dj]]) nds[detOpen[dj]].open = true; }
+      }
     }
     else S.r4open = null;
   }
