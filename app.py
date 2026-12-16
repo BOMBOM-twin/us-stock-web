@@ -1109,9 +1109,11 @@ def earnings_for(syms, force=False):
 FED_FOMC_URL = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
 CPI_SCHED_URL = "https://www.usinflationcalculator.com/inflation/consumer-price-index-release-schedule/"
 TV_CAL_URL = "https://economic-calendar.tradingview.com/events"
-CAL_TTL = 6 * 3600
+CAL_TTL = 30 * 60
 CAL_LABELS = {"fomc": "FOMC 금리결정", "cpi": "CPI 소비자물가", "pce": "PCE 물가", "nfp": "비농업 고용"}
 CAL_TIMES = {"fomc": "14:00", "cpi": "08:30", "pce": "08:30", "nfp": "08:30"}
+TV_US_DAYS = 7          # P0-3: 미국 일정 다건을 담아 둘 일수(오늘 ET 포함)
+TV_MAX_PER_DAY = 8      # P0-3: 하루 최대 건수(importance 높은 순 → 시각 순)
 MONTH_NUM = {
     "january": 1, "february": 2, "march": 3, "april": 4, "may": 5, "june": 6,
     "july": 7, "august": 8, "september": 9, "october": 10, "november": 11, "december": 12,
@@ -1181,8 +1183,38 @@ TV_KEYWORDS = [
 ]
 
 
+def _tv_num(v):
+    """TradingView 수치 필드 → 숫자 또는 None."""
+    if v is None or v == "" or isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return v
+    try:
+        return float(str(v).replace(",", ""))
+    except (TypeError, ValueError):
+        return None
+
+
+def _tv_noise(title):
+    """미국 일정 다건에서 뺄 잡음 — 주간 모기지 금리 세부표·국채 입찰 세부 항목."""
+    t = (title or "").strip()
+    if not t:
+        return True
+    if t.startswith("MBA ") and t != "MBA Mortgage Applications":
+        return True
+    for suf in ("Allotted at High", "Bid-to-Cover", "Total Accepted"):
+        if t.endswith(suf):
+            return True
+    return False
+
+
 def fetch_tv_events():
-    """TradingView 공개 캘린더에서 미국 고중요도 PCE·고용·CPI 일정."""
+    """TradingView 공개 캘린더에서 두 가지를 함께 읽는다.
+
+    - macro: PCE·고용·CPI 고중요도(importance>=1) → 기존 D-day 배너
+    - us:    당일/다가오는 미국 일정 다건(importance>=0, 하루 8건, 7일분)
+             actual·previous·forecast·unit·date(UTC) 필드를 살려 GMT/KST 시각과 함께 내려준다.
+    """
     h = {
         "User-Agent": UA,
         "Accept": "application/json",
@@ -1190,8 +1222,10 @@ def fetch_tv_events():
         "Referer": "https://www.tradingview.com/",
     }
     now = datetime.now(timezone.utc)
+    now_et = now.astimezone(ET_TZ)
+    day_start_et = now_et.replace(hour=0, minute=0, second=0, microsecond=0)
     params = {
-        "from": now.strftime("%Y-%m-%dT00:00:00.000Z"),
+        "from": day_start_et.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"),
         "to": (now + timedelta(days=100)).strftime("%Y-%m-%dT00:00:00.000Z"),
         "countries": "US",
     }
@@ -1199,49 +1233,92 @@ def fetch_tv_events():
     if r.status_code != 200:
         raise RuntimeError(f"HTTP {r.status_code}")
     rows = (r.json() or {}).get("result") or []
-    out = []
+    last_day = day_start_et.date() + timedelta(days=TV_US_DAYS)
+    macro, us_by_day = [], {}
     for e in rows:
-        if (e.get("importance") or 0) < 1:
-            continue
-        title = ((e.get("title") or "") + " " + (e.get("indicator") or "")).lower()
-        kind = None
-        for k, kws in TV_KEYWORDS:
-            if any(w in title for w in kws):
-                kind = k
-                break
-        if not kind:
-            continue
+        try:
+            imp = int(e.get("importance") or 0)
+        except (TypeError, ValueError):
+            imp = 0
         raw = e.get("date") or ""
         try:
             dt = datetime.fromisoformat(str(raw).replace("Z", "+00:00"))
         except ValueError:
             continue
-        local = dt.astimezone(ET_TZ)
-        out.append({
-            "k": kind,
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        dt_utc = dt.astimezone(timezone.utc)
+        local = dt_utc.astimezone(ET_TZ)
+        title = (e.get("title") or "").strip()
+        period = (e.get("period") or "").strip()
+
+        # (1) 기존 매크로(PCE·고용·CPI) — D-day 배너
+        if imp >= 1:
+            hay = (title + " " + (e.get("indicator") or "")).lower()
+            kind = None
+            for k, kws in TV_KEYWORDS:
+                if any(w in hay for w in kws):
+                    kind = k
+                    break
+            if kind:
+                macro.append({
+                    "k": kind,
+                    "date": local.strftime("%Y-%m-%d"),
+                    "timeEt": local.strftime("%H:%M"),
+                    "title": title,
+                    "period": period,
+                })
+
+        # (2) 미국 일정 다건 — 오늘(ET)부터 7일, importance>=0, 잡음 제외
+        if imp < 0 or _tv_noise(title):
+            continue
+        if local.date() < day_start_et.date() or local.date() > last_day:
+            continue
+        kst_dt = dt_utc.astimezone(KST)
+        us_by_day.setdefault(local.strftime("%Y-%m-%d"), []).append({
             "date": local.strftime("%Y-%m-%d"),
+            "dt": dt_utc.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "timeEt": local.strftime("%H:%M"),
-            "title": (e.get("title") or "").strip(),
-            "period": (e.get("period") or "").strip(),
+            "gmt": dt_utc.strftime("%H:%M"),
+            "kst": kst_dt.strftime("%H:%M"),
+            "kstDate": kst_dt.strftime("%Y-%m-%d"),
+            "title": title,
+            "period": period,
+            "importance": imp,
+            "actual": _tv_num(e.get("actual")),
+            "previous": _tv_num(e.get("previous")),
+            "forecast": _tv_num(e.get("forecast")),
+            "unit": e.get("unit"),
+            "scale": e.get("scale"),
+            "ticker": e.get("ticker") or "",
         })
+
+    us = []
+    for d in sorted(us_by_day):
+        # importance 높은 순 → 시각 순 상위 8건을 고른 뒤, 화면 표시는 시각 순으로 되돌린다
+        top = sorted(us_by_day[d], key=lambda x: (-x["importance"], x["dt"]))[:TV_MAX_PER_DAY]
+        top.sort(key=lambda x: (x["dt"], -x["importance"]))
+        us.extend(top)
+
     # 같은 날 같은 종류는 한 번만(고용지표는 실업률·비농업 등 여러 줄이 온다)
     seen, uniq = set(), []
-    for e in sorted(out, key=lambda x: (x["date"], x["timeEt"])):
+    for e in sorted(macro, key=lambda x: (x["date"], x["timeEt"])):
         key = (e["k"], e["date"])
         if key in seen:
             continue
         seen.add(key)
         uniq.append(e)
-    return uniq
+    return {"macro": uniq, "us": us}
 
 
 def calendar_events(force=False):
     p = os.path.join(CACHE_DIR, "calendar.json")
     cached = read_json(p)
     now = time.time()
-    if cached and not force and now - cached.get("at", 0) < CAL_TTL:
+    if cached and not force and now - cached.get("at", 0) < CAL_TTL and "us" in cached:
         return cached
     events, sources = [], []
+    old_us = (cached or {}).get("us") or []
 
     def add(items, kind, default_time):
         for it in items:
@@ -1267,14 +1344,20 @@ def calendar_events(force=False):
         except Exception as e:  # noqa: BLE001
             sources.append({"key": kind, "name": name, "state": "error", "detail": f"{type(e).__name__}"})
 
+    us_events = []
     try:
-        tv = fut_tv.result()
-        for e in tv:
+        tv = fut_tv.result() or {}
+        tv_macro = tv.get("macro") or []
+        us_events = tv.get("us") or []
+        for e in tv_macro:
             events.append(e)  # PCE·고용·CPI(있을 때) 모두
         sources.append({
-            "key": "tv", "name": "TradingView 경제 캘린더", "state": "ok" if tv else "empty", "count": len(tv)
+            "key": "tv", "name": "TradingView 경제 캘린더",
+            "state": "ok" if (tv_macro or us_events) else "empty",
+            "count": len(tv_macro), "usCount": len(us_events),
         })
     except Exception as e:  # noqa: BLE001
+        us_events = old_us
         sources.append({"key": "tv", "name": "TradingView 경제 캘린더", "state": "error", "detail": f"{type(e).__name__}"})
 
     seen, uniq = set(), []
@@ -1287,7 +1370,7 @@ def calendar_events(force=False):
         e.setdefault("timeEt", CAL_TIMES.get(e["k"], ""))
         uniq.append(e)
 
-    data = {"at": now, "events": uniq, "sources": sources}
+    data = {"at": now, "events": uniq, "us": us_events, "sources": sources}
     if uniq:
         write_json(p, data)
     elif cached:
@@ -1295,6 +1378,39 @@ def calendar_events(force=False):
         old["stale"] = True
         return old
     return data
+
+
+def _us_event_payload(e):
+    """calendar_events 에 저장된 미국 일정 1건 → 화면용 GMT/KST·발표/이전 값."""
+    try:
+        dt = datetime.fromisoformat(str(e.get("dt") or "").replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    dt = dt.astimezone(timezone.utc)
+    et = dt.astimezone(ET_TZ)
+    kst = dt.astimezone(KST)
+    return {
+        "date": et.strftime("%Y-%m-%d"),
+        "md": et.strftime("%m/%d"),
+        "wd": "월화수목금토일"[et.weekday()],
+        "timeEt": et.strftime("%H:%M"),
+        "gmt": dt.strftime("%H:%M"),
+        "kst": kst.strftime("%H:%M"),
+        "kstDate": kst.strftime("%Y-%m-%d"),
+        "kstNextDay": kst.date() > et.date(),
+        "dt": dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "title": e.get("title") or "",
+        "period": e.get("period") or "",
+        "importance": int(e.get("importance") or 0),
+        "actual": e.get("actual"),
+        "prev": e.get("previous"),
+        "forecast": e.get("forecast"),
+        "unit": e.get("unit"),
+        "scale": e.get("scale"),
+        "ticker": e.get("ticker") or "",
+    }
 
 
 def calendar_payload(force=False):
@@ -1335,9 +1451,43 @@ def calendar_payload(force=False):
             "period": e.get("period") or "",
         })
     upcoming.sort(key=lambda x: (x["date"], x["timeEt"] or ""))
+
+    # P0-3: 당일(뉴욕 날짜) 미국 일정 다건 → 없으면 가장 가까운 다음 날 일정
+    by_day = {}
+    for raw_e in data.get("us") or []:
+        it = _us_event_payload(raw_e)
+        if it:
+            by_day.setdefault(it["date"], []).append(it)
+    today_s = today.isoformat()
+    focus_date = today_s if today_s in by_day else None
+    if focus_date is None:
+        for d_s in sorted(by_day):
+            if d_s > today_s:
+                focus_date = d_s
+                break
+    if focus_date is None and by_day:
+        focus_date = sorted(by_day)[-1]
+
+    def day_obj(d_s):
+        if not d_s or not by_day.get(d_s):
+            return None
+        fd = datetime.strptime(d_s, "%Y-%m-%d").date()
+        items = by_day[d_s]
+        return {
+            "date": d_s,
+            "md": fd.strftime("%m/%d"),
+            "wd": "월화수목금토일"[fd.weekday()],
+            "isToday": d_s == today_s,
+            "count": len(items),
+            "items": items,
+        }
+
+    later = [d_s for d_s in sorted(by_day) if d_s > (focus_date or "")]
     return {
         "next": upcoming[0] if upcoming else None,
         "upcoming": upcoming[:6],
+        "today": day_obj(focus_date),
+        "nextDay": day_obj(later[0]) if later else None,
         "asOf": datetime.now(KST).strftime("%m/%d %H:%M"),
         "asOfEt": now_et.strftime("%Y-%m-%d %H:%M"),
         "stale": bool(data.get("stale")),
