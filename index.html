@@ -4433,7 +4433,7 @@ function positions(){
   var fx = S.fx || 0;
   var st = S.session && S.session.state;
   var kstHour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', hour12: false }).format(new Date()));
-  var holdClose = (st === 'post') || (st !== 'regular' && st !== 'pre' && kstHour >= 6 && kstHour < 10);
+  var holdClose = (st === 'post') || (st !== 'regular' && st !== 'pre' && kstHour >= 6 && kstHour < 11);
   var isExtSess = !holdClose && (st === 'pre' || st === 'post' || st === 'day');
   var out = [];
   S.order.forEach(function(sym){
