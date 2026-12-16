@@ -12,7 +12,12 @@
           "news.json",
           "feargreed.json",
           "yt_ai_seed.json",
-          "antman_credit_seed.json"
+          "antman_credit_seed.json",
+          "cache/fear_gauge_main_v7.json",
+          "cache/list_ndx.json",
+          "cache/list_russell2000.json",
+          "cache/vol_surge_main.json",
+          "cache/screener_cands.json"
         ]
       }
     }

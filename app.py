@@ -79,6 +79,22 @@ def _pick_data_dir():
                 shutil.copyfile(src, dst)
             except OSError:
                 pass
+    # 2026-12-16: 레이더 6탭(나스닥100·러셀2000·거래량 급등) 초기 캐시도 함께 심는다.
+    # 콜드 인스턴스에서도 목록이 비지 않고, 값은 이후 요청이 조각씩 새로 받는다.
+    seed_dir = os.path.join(HERE, "cache")
+    try:
+        os.makedirs(os.path.join(tmp, "cache"), exist_ok=True)
+    except OSError:
+        pass
+    for name in ("fear_gauge_main_v7.json", "list_ndx.json", "list_russell2000.json",
+                 "vol_surge_main.json", "screener_cands.json"):
+        src = os.path.join(seed_dir, name)
+        dst = os.path.join(tmp, "cache", name)
+        if os.path.isfile(src) and not os.path.isfile(dst):
+            try:
+                shutil.copyfile(src, dst)
+            except OSError:
+                pass
     return tmp
 
 
