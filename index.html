@@ -8950,7 +8950,7 @@ function renderFearGauge(){
   var at = '--:--';
   if(d.at){ var dt2 = new Date(d.at * 1000); at = ('0'+dt2.getHours()).slice(-2)+':'+('0'+dt2.getMinutes()).slice(-2); }
   var hasMissing = !(d.fg && d.fg.score != null) || !(d.vix && d.vix.price != null);
-  html += '<div class="card-meta-bar"><span>출처 <b class="src">CNN · CBOE · Yahoo Finance</b></span>'
+  html += '<div class="card-meta-bar"><span>출처 <b class="src">CNN · CBOE · Yahoo Finance · FRED</b></span>'
     + '<span><b class="st'+(hasMissing?' delay':'')+'">'+(hasMissing?'일부 데이터 지연':'10분 캐시')+'</b> '+at+'</span></div>';
 
   host.innerHTML = html;
