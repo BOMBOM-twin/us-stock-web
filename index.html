@@ -1170,10 +1170,56 @@ body.chart-open{overflow:hidden}
 .fund-box .k{font-size:10.5px;color:var(--ink3);margin-bottom:3px}
 .fund-box .v{font-family:var(--mono);font-size:15px;font-weight:800;color:var(--ink)}
 .fund-tbox{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 11px;margin-bottom:12px}
-.fund-news-list{display:flex;flex-direction:column;gap:7px}
-.fund-news-it{display:block;text-decoration:none;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;color:var(--ink)}
+.fund-news-list{display:flex;flex-direction:column;gap:6px}
+.fund-news-it{display:block;text-decoration:none;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink)}
 .fund-news-it .t{font-size:13.5px;font-weight:700;line-height:1.38;margin-bottom:3px}
 .fund-news-it .m{font-size:10.5px;color:var(--ink3)}
+/* 종목 상세 3층 카드 (2026-12-16) */
+.ant3box .ant3cell .fgr{font-style:normal;font-family:inherit;font-size:10.5px;font-weight:700;color:var(--ink3);letter-spacing:0;margin-left:2px}
+.ant3box .ant3cell .fgg{position:relative;height:5px;background:var(--line);border-radius:999px;margin-top:5px;overflow:hidden}
+.ant3box .ant3cell .fgg i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+.ant3box .ant3cell .fgg u{position:absolute;top:-1px;bottom:-1px;left:70%;width:1.5px;margin-left:-.75px;background:var(--ink3);opacity:.85}
+.fund-concl{font-size:12px;color:var(--ink2);background:var(--card2);border-left:3px solid var(--acc);padding:7px 10px;border-radius:6px;margin-bottom:8px;line-height:1.45}
+.fund-mypos{font-size:11.5px;color:var(--ink2);margin:-2px 0 8px 2px}
+.fund-badge1{display:inline-flex;align-items:center;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;margin-bottom:9px}
+.fund-badge1.warn,.fund-badge1.lev{background:rgba(239,68,68,.12);color:#DC2626}
+.fund-badge1.hot{background:rgba(245,158,11,.16);color:#B45309}
+.fund-badge1.good{background:rgba(16,185,129,.14);color:#059669}
+.fund-badge1.gem{background:rgba(14,165,233,.14);color:#0284C7}
+.fund-cta{display:flex;gap:6px;margin:0 0 8px}
+.fund-why2{margin:2px 0 10px}
+.fund-why-h{font-size:12px;font-weight:800;margin-bottom:2px}
+.fund-why-it{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:11.5px;line-height:1.45;color:var(--ink2)}
+.fund-why-it .n{flex:0 0 17px;width:17px;height:17px;border-radius:50%;background:var(--card2);border:1px solid var(--line);color:var(--acc);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.fund-why-it b{color:var(--ink)}
+.fund-accs{margin-top:2px}
+.fund-acc{border-top:1px solid var(--line);margin:0}
+.fund-acc:last-child{border-bottom:1px solid var(--line)}
+.fund-acc>summary{list-style:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 2px;cursor:pointer;font-size:12.5px;font-weight:800}
+.fund-acc>summary::-webkit-details-marker{display:none}
+.fund-acc>summary .sat{flex:1;min-width:0;display:flex;align-items:baseline;gap:6px;overflow:hidden;white-space:nowrap}
+.fund-acc>summary .sub{font-size:10.5px;font-weight:600;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fund-acc>summary .cv{font-size:10px;color:var(--ink3);flex:0 0 auto;transition:transform .15s}
+.fund-acc[open]>summary .cv{transform:rotate(180deg)}
+.fund-acc>summary .mem-tag{font-size:10px;font-weight:700;color:var(--acc);flex:0 0 auto;white-space:nowrap}
+.fund-acc .acc-b{padding:0 0 12px}
+.fsec-t{font-size:11px;font-weight:800;color:var(--ink2);margin:8px 0 5px}
+.fsec-s{font-size:10px;font-weight:600;color:var(--ink3);margin-left:3px}
+.fnote{font-size:10.5px;color:var(--ink3);line-height:1.45}
+.fsub{font-size:10.5px;color:var(--ink3);margin-top:2px;line-height:1.35}
+.fent{font-size:11px;color:var(--ink2);line-height:1.5;margin:6px 0 2px}
+.fund-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px}
+.fund-grid3 .fund-box{padding:7px 8px;border-radius:8px}
+.fund-grid3 .fund-box .k{font-size:9.5px;line-height:1.25;margin-bottom:2px}
+.fund-grid3 .fund-box .v{font-size:12.5px}
+.fund-tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-family:var(--mono);font-size:9.5px}
+.fund-tbl th{font-weight:700;color:var(--ink3);text-align:right;padding:2px 1px;white-space:nowrap}
+.fund-tbl td{text-align:right;padding:3px 1px;border-top:1px solid var(--line);white-space:nowrap;color:var(--ink2)}
+.fund-tbl th:first-child,.fund-tbl td:first-child{text-align:left;width:60px;font-family:inherit;font-size:10px;color:var(--ink3)}
+.fund-tbl td.cur{color:var(--ink);font-weight:800}
+.fnext{font-size:11px;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:6px;line-height:1.45}
+.fpai{font-size:11px;color:var(--ink2);margin-top:6px;line-height:1.45}
+
 
 @media (max-width:370px){
   .ledger .big{font-size:27px}
@@ -3776,13 +3822,18 @@ function openStockDetail(sym, label, rsi){
   var curPx = lq.live;
   var qInfo = (S.quotes && S.quotes[sym]) || {};
   var initName = (label && label !== sym) ? label : (qInfo.short || qInfo.name || '');
+  var pctNow = lq.pct;
+  var pctHead = (pctNow != null)
+    ? ' <span style="font-family:var(--mono);font-size:12px;font-weight:800;color:'+(pctNow>=0?'var(--up)':'var(--down)')+'">'+(pctNow>=0?'+':'')+nf2.format(pctNow)+'%</span>'
+    : '';
   var bg = document.createElement('div');
   bg.id = 'fundModalBg';
   bg.className = 'fund-modal-bg';
   bg.innerHTML = '<div class="fund-modal">'
     + '<div class="fund-mhead">'
-      + '<div><b style="font-size:16px">'+esc(sym)+'</b> <span id="fundMName" style="font-size:12.5px;color:var(--ink3)">'+esc(initName)+'</span>'
+      + '<div style="min-width:0"><b style="font-size:16px">'+esc(sym)+'</b> <span id="fundMName" style="font-size:12.5px;color:var(--ink3)">'+esc(initName)+'</span>'
       + (curPx != null ? ' <span style="font-family:var(--mono);font-size:13px;font-weight:700;margin-left:6px">$'+nf2.format(curPx)+'</span>' : '')
+      + pctHead
       + '</div>'
       + '<button type="button" class="fund-mclose" id="fundMClose">닫기</button>'
     + '</div>'
@@ -3803,14 +3854,37 @@ function openStockDetail(sym, label, rsi){
         if(!S.fundamentals) S.fundamentals = {};
         S.fundamentals[sym] = res.fund;
       }
-      var revTxt = f.revGrowth != null ? ((f.revGrowth >= 0 ? '+' : '') + f.revGrowth + '%') : '—';
-      var earnTxt = f.earnGrowth != null ? ((f.earnGrowth >= 0 ? '+' : '') + f.earnGrowth + '%') : '—';
       var ex = (res && res.extra) || {};
+      var st = (res && res.stmt) || {};
       var nameEl = document.getElementById('fundMName');
       var dispName = initName || ex.companyName || '';
       if(nameEl && dispName && dispName !== sym) nameEl.textContent = dispName;
 
+      var revTxt = f.revGrowth != null ? ((f.revGrowth >= 0 ? '+' : '') + f.revGrowth + '%') : '—';
+      var earnTxt = f.earnGrowth != null ? ((f.earnGrowth >= 0 ? '+' : '') + f.earnGrowth + '%') : '—';
       var opTxt = f.opMargin != null ? (f.opMargin + '%') : '—';
+      var qoqTxt = ex.qoqRevGrowth != null ? ((ex.qoqRevGrowth >= 0 ? '+' : '') + ex.qoqRevGrowth + '%') : '—';
+      var colBy = function(v){ return v > 0 ? '#059669' : (v < 0 ? '#DC2626' : 'var(--ink)'); };
+      var bigNum = function(v, withDollar){
+        if(v == null || !isFinite(v)) return '—';
+        var s = v < 0 ? '-' : '', a = Math.abs(v), pre = withDollar ? '$' : '';
+        var f1 = withDollar ? nf2 : nf1;
+        if(a >= 1e12) return s + pre + f1.format(a/1e12) + 'T';
+        if(a >= 1e9) return s + pre + f1.format(a/1e9) + 'B';
+        if(a >= 1e6) return s + pre + f1.format(a/1e6) + 'M';
+        if(a >= 1e3) return s + pre + nf1.format(a/1e3) + 'K';
+        return s + pre + nf2.format(a);
+      };
+      var shortNum = function(v){
+        if(v == null || !isFinite(v)) return '—';
+        var s = v < 0 ? '-' : '', a = Math.abs(v);
+        if(a >= 1e12) return s + nf1.format(a/1e12) + 'T';
+        if(a >= 1e9) return s + nf2.format(a/1e9) + 'B';
+        if(a >= 1e6) return s + nf1.format(a/1e6) + 'M';
+        if(a >= 1e3) return s + nf1.format(a/1e3) + 'K';
+        return s + nf1.format(a);
+      };
+
       var isLoss = (f.fwdPE != null && f.fwdPE <= 0) || (ex.forwardEps != null && ex.forwardEps <= 0);
       var peTitle = '선행 PER (Forward)';
       var peTxt = f.fwdPE != null ? (f.fwdPE + '배') : '—';
@@ -3827,19 +3901,9 @@ function openStockDetail(sym, label, rsi){
 
       var tMean = f.targetMean;
       var upPct = (tMean != null && curPx) ? ((tMean - curPx) / curPx * 100) : null;
-      var upTxt = upPct != null ? ((upPct >= 0 ? '+' : '') + nf1.format(upPct) + '% 여력') : '—';
 
-      var badgesHtml = '';
-      if(f.growthOk === true) badgesHtml += '<span class="fund-b ok">🟢 성장 중</span>';
-      else if(f.growthOk === false) badgesHtml += '<span class="fund-b warn">🔴 역성장</span>';
-      if(upPct != null) badgesHtml += '<span class="fund-b '+(upPct >= 0 ? 'target' : 'warn')+'">목표가 대비 '+(upPct >= 0 ? '+' : '')+nf1.format(upPct)+'%</span>';
-      if(f.health === 'strong') badgesHtml += '<span class="fund-b gem">💎 우량 체력</span>';
-      else if(f.health === 'check') badgesHtml += '<span class="fund-b warn">⚠️ 체력 점검</span>';
-
-      var ex = (res && res.extra) || {};
       var cons = ex.annualConsensus || [];
       var hasAnnualEpsLoss = cons.some(function(c){ return c && c.epsAvg != null && Number(c.epsAvg) < 0; });
-      if(hasAnnualEpsLoss) badgesHtml += '<span class="fund-b warn">⚠️ 적자 기업 (일회성 회계이익 주의)</span>';
       var lqe = ex.lastQuarterEps || null;
       var epsTitle = '최신 분기 EPS (어닝콜)';
       var epsTxt = '—';
@@ -3850,91 +3914,357 @@ function openStockDetail(sym, label, rsi){
         var parts = [];
         if(lqe.reportedDate) parts.push('발표 ' + esc(lqe.reportedDate));
         if(lqe.fiscalQuarter) parts.push(esc(lqe.fiscalQuarter));
-        if(lqe.surprisePct != null) parts.push('서프라이즈 ' + (Number(lqe.surprisePct)>=0?'+':'') + lqe.surprisePct + '%');
+        if(lqe.surprisePct != null){
+          var spv = Number(lqe.surprisePct);
+          parts.push('서프라이즈 ' + (spv>=0?'+':'') + lqe.surprisePct + '%' + (Math.abs(spv) >= 100 ? ' · 일회성 영향' : ''));
+        }
         epsSub = parts.join(' · ');
       } else if(ex.trailingEps != null || ex.forwardEps != null){
         epsTitle = 'EPS (실적 → 선행)';
         epsTxt = ex.trailingEps != null ? ('$'+nf2.format(ex.trailingEps) + (ex.forwardEps != null ? ' → $'+nf2.format(ex.forwardEps) : '')) : ('선행 $'+nf2.format(ex.forwardEps));
       }
       if(hasAnnualEpsLoss){
-        epsSub = (epsSub ? epsSub + '<br>' : '') + '<span style="color:#DC2626;font-weight:700">적자 기업 (일회성 회계이익 주의)</span>';
+        epsSub = (epsSub ? epsSub + '<br>' : '') + '(일회성 회계이익 주의)';
       }
-      var qoqTxt = ex.qoqRevGrowth != null ? ((ex.qoqRevGrowth >= 0 ? '+' : '') + ex.qoqRevGrowth + '%') : '—';
 
       var rowM = antRowOf(sym, rsi);
       var model = antModel(sym, rowM);
-      var tgtPct = antTargetPct(f, curPx != null ? curPx : rowM.price);
-      var summaryMsg = '';
-      if(f.revGrowth != null && f.revGrowth >= 20 && f.opMargin != null && f.opMargin < 0){
-        summaryMsg = '매출은 크게 늘고 있지만 아직 영업적자 단계예요.';
-      } else if(f.health === 'strong'){
-        summaryMsg = '매출·이익이 성장하고 영업이익률도 흑자인 우량 체력이에요.';
-      } else if(f.growthOk === true && f.opMargin != null && f.opMargin < 0){
-        summaryMsg = '매출은 늘고 있으나 수익성(영업적자) 개선이 필요한 단계예요.';
-      } else if(f.growthOk === false && f.opMargin != null && f.opMargin > 0){
-        summaryMsg = '흑자는 유지 중이지만 최근 매출·이익 성장세가 둔화됐어요.';
-      } else if(f.health === 'check'){
-        summaryMsg = '성장률과 수익성이 다소 흔들려 실적 추이를 점검해야 해요.';
-      }
-
-      var h = '';
-      if(badgesHtml) h += '<div class="fund-row" style="margin-bottom:6px">'+badgesHtml+'</div>';
-      if(summaryMsg) h += '<div style="font-size:12px;color:var(--ink2);background:var(--card2);border-left:3px solid var(--acc);padding:7px 10px;border-radius:6px;margin-bottom:10px">'+esc(summaryMsg)+'</div>';
-      var pctTxt2 = function(v){ return v != null ? ((v >= 0 ? '+' : '') + nf1.format(v) + '%') : '—'; };
-      h += '<div class="ant3box">'
-        + '<div class="ant3cell"><span>체력</span><b>'+model.health+'</b></div>'
-        + '<div class="ant3cell"><span>타점</span><b>'+(model.entry==null?'—':model.entry)+'</b></div>'
-        + '<div class="ant3cell lab '+model.cls+'"><span>판정</span><b>'+model.icon+' '+esc(model.label)+'</b></div>'
-      + '</div>'
-      + '<div class="ant3why">'+esc(model.why)+'</div>'
-      + '<details class="ant3det"><summary>성장성 자세히</summary><div>매출 '+esc(revTxt)+' · 이익 '+esc(earnTxt)
-        + ' · 영업마진 '+esc(opTxt)+' · PEG '+(model.peg!=null?nf2.format(model.peg):'—')
-        + ' · 목표가 '+pctTxt2(tgtPct)+'</div></details>'
-      + '<details class="ant3det"><summary>타점 자세히</summary><div>RSI(14) '+(rowM.rsi!=null?rowM.rsi:'—')
-        + ' · RSI(2) '+(model.rsi2!=null?nf1.format(model.rsi2):'—')
-        + ' · %B '+(model.pb!=null?nf2.format(model.pb):'—')
-        + ' · 52주 '+(model.dd!=null?nf1.format(model.dd)+'%':'—')
-        + ' · 거래량 '+(model.vr!=null?nf2.format(model.vr)+'배':'—')
-        + ' · 실적 '+(model.earnD!=null?'D-'+model.earnD:'미확인')+'</div></details>';
-
       var fgAll = S.fearGauge || {};
       var techRow = (fgAll.holdings || []).concat(fgAll.sp500 || []).concat(fgAll.techs || []).find(function(x){ return x && x.sym === sym; }) || {};
-      var antIdx = fgAll.antmanIndex || {};
-      var paiRes = res && res.pai;
+      var rsiVal = rowM.rsi != null ? rowM.rsi : (techRow.rsi != null ? techRow.rsi : (rsi != null ? Number(rsi) : null));
+      var ma200Pct = techRow.ma200Pct != null ? Number(techRow.ma200Pct) : (rowM.ma200Pct != null ? Number(rowM.ma200Pct) : null);
+      var dd52 = model.dd != null ? Number(model.dd) : (techRow.dd52Pct != null ? Number(techRow.dd52Pct) : null);
       var lvInfo = levInfo(sym, S.quotes[sym] || {});
       var isLev2 = lvInfo && Math.abs(lvInfo.mult || 1) >= 2;
 
-      h += '<div class="fund-tbox" style="margin-bottom:10px">'
-        + '<div style="font-size:12px;font-weight:800;margin-bottom:6px">🧭 기술적 위치 & 시장 심리 요약</div>'
-        + '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:11.5px">'
-          + '<div style="background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px"><div style="font-size:10.5px;color:var(--ink3)">RSI(14)</div><b>'+(techRow.rsi != null ? techRow.rsi : (rsi || '—'))+'</b></div>'
-          + '<div style="background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px"><div style="font-size:10.5px;color:var(--ink3)">200일선 괴리율</div><b style="color:'+(techRow.ma200Pct < 0 ? '#2563EB' : (techRow.ma200Pct > 0 ? '#DC2626' : 'var(--ink)'))+'">'+(techRow.ma200Pct != null ? ((techRow.ma200Pct>=0?'+':'')+nf1.format(techRow.ma200Pct)+'%') : '—')+'</b></div>'
-          + '<div style="background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px"><div style="font-size:10.5px;color:var(--ink3)">거래량 · 시장심리</div><b>'+(paiRes && paiRes.volRatio != null ? nf2.format(paiRes.volRatio)+'x' : '—')+' / '+(antIdx.score != null ? Math.round(antIdx.score)+'점' : '—')+'</b></div>'
-        + '</div>'
-      + '</div>';
+      var isLossGrowth = (f.opMargin != null && f.opMargin < 0 && f.revGrowth != null && f.revGrowth >= 40);
+      var isHot = (rsiVal != null && Number(rsiVal) >= 70) || (model.entry != null && model.entry <= 30);
+      var belowMa = (ma200Pct != null && ma200Pct < 0);
 
-      if(hasAnnualEpsLoss || isLev2){
-        h += '<div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);border-radius:9px;padding:8px 10px;margin-bottom:10px;font-size:11.5px;color:#DC2626;line-height:1.45">'
-          + '<b>⚠️ 리스크 점검</b><br>'
-          + (hasAnnualEpsLoss ? '• 적자 기업: 비경상 회계이익으로 분기 EPS가 왜곡될 수 있어요.<br>' : '')
-          + (isLev2 ? '• ' + Math.abs(lvInfo.mult) + '배 레버리지: 일간 복리 효과(음의 복리)로 횡보·장기 보유 시 원금 손실 위험이 큽니다.' : '')
-        + '</div>';
+      /* ---- 1층: 3칸 (등급 단어 + 70 눈금 게이지) ---- */
+      var health = model.health;
+      var hWord = health >= 70 ? '우수' : (health >= 40 ? '보통' : '약함');
+      var hCol = health >= 70 ? '#059669' : (health >= 40 ? '#F59E0B' : '#DC2626');
+      var entry = model.entry;
+      var eWord = entry == null ? '' : (entry >= 70 ? '좋음' : (entry >= 30 ? '아쉬움' : '뜨거움'));
+      var eCol = entry == null ? '#94A3B8' : (entry >= 70 ? '#059669' : (entry >= 30 ? '#F59E0B' : '#DC2626'));
+      var gauge = function(score, col){
+        if(score == null) return '';
+        var w = Math.max(0, Math.min(100, Number(score)));
+        return '<div class="fgg" title="막대의 눈금이 70 자리예요"><i style="width:'+w+'%;background:'+col+'"></i><u></u></div>';
+      };
+
+      /* ---- 1층: 배지 최대 1개 ---- */
+      var badge = null;
+      if(isLev2){
+        badge = {cls:'lev', txt:'⚡ '+Math.abs(lvInfo.mult || 2)+'배 레버리지 — 장기 보유 주의'};
+      } else if(hasAnnualEpsLoss || isLoss){
+        if(f.opMargin != null && f.opMargin <= -100) badge = {cls:'warn', txt:'⚠️ 적자 폭 큼 — 체력 감점'};
+        else badge = {cls:'warn', txt:'⚠️ 적자 기업 — 체력 감점'};
+      } else if(isHot){
+        badge = {cls:'hot', txt:'🔥 과열 구간 — 타점 감점'};
+      } else if(health < 40 || model.cls === 'weak'){
+        badge = {cls:'warn', txt:'🚫 체력 부족'};
+      } else if(health >= 70 && entry != null && entry >= 70){
+        badge = {cls:'good', txt:'🌟 체력·타점 모두 70 위'};
+      } else if(health >= 70 && (entry == null || entry < 70)){
+        badge = {cls:'gem', txt:'💎 우량 체력 — 가격 자리 대기'};
       }
 
+      /* ---- 1층: 한 줄 결론 ---- */
+      var conclusion = '';
+      if(isLev2){
+        conclusion = '레버리지 상품이에요. 기초자산 흐름과 무관하게 횡보하면 손실이 커질 수 있어요.';
+      } else if(isLossGrowth){
+        conclusion = '매출은 빠르게 크고 있지만 아직 영업적자 폭이 커요. 추세가 돌아서는지 먼저 확인할 자리예요.';
+      } else if(isHot){
+        conclusion = (health >= 70 ? '회사는 튼튼하지만' : '지금은') + ' 가격이 뜨거워요. 식는 자리를 기다리는 편이 나아요.';
+      } else if(model.cls === 'good'){
+        conclusion = '회사는 튼튼하고 가격도 눌린 자리예요. 나눠 담기를 검토할 만해요.';
+      } else if(f.health === 'strong' || health >= 70){
+        conclusion = '매출·이익이 꾸준히 늘고 영업이익률도 높은 우량 기업이에요. ' + (belowMa ? '가격은 아직 200일선 아래로 눌려 있어요.' : '가격도 200일선 위에서 흐름을 타고 있어요.');
+      } else if(f.opMargin != null && f.opMargin < 0){
+        conclusion = '매출은 늘고 있지만 아직 영업적자 단계예요. 흑자 전환이 되는지 지켜봐야 해요.';
+      } else {
+        conclusion = '성장과 수익성이 엇갈려요. 실적 추이를 조금 더 지켜봐야 해요.';
+      }
+
+      /* ---- 보유 중 한 줄 ---- */
       var myPos = S.pos && S.pos[sym];
       var th = getThesis(sym);
       var holdDays = calcHoldDays(th.buyDate);
       var myRetHtml = '';
       if(myPos && myPos.q > 0 && myPos.a > 0 && curPx != null){
         var rPct = ((curPx - myPos.a) / myPos.a) * 100;
-        myRetHtml = ' · 내 평단 <b>$'+nf2.format(myPos.a)+'</b> (<b style="color:'+(rPct>=0?'#DC2626':'#2563EB')+'">'+(rPct>=0?'+':'')+nf1.format(rPct)+'%</b>)';
+        myRetHtml = '내 평단 <b>$'+nf2.format(myPos.a)+'</b> · <b style="color:'+(rPct>=0?'var(--up)':'var(--down)')+'">'+(rPct>=0?'+':'')+nf1.format(rPct)+'%</b>';
       }
-      h += '<div class="fund-tbox" style="margin-bottom:10px">'
-        + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">'
-          + '<b style="font-size:12px">📝 내 보유 & 장기투자 원칙 메모</b>'
-          + '<span style="font-size:10.5px;color:var(--acc);font-weight:700">'+(holdDays != null ? '보유 D+'+holdDays+'일' : '매수일 미입력')+'</span>'
-        + '</div>'
-        + (myRetHtml ? '<div style="font-size:11.5px;margin-bottom:6px">보유 '+myPos.q+'주'+myRetHtml+'</div>' : '')
+
+      /* ---- 2층: 왜 이렇게 봤나요 3근거 ---- */
+      var whyItems = [];
+      var maTxt = ma200Pct != null ? ((ma200Pct >= 0 ? '+' : '') + nf1.format(ma200Pct) + '%') : null;
+      var priceWhy = (ma200Pct == null)
+        ? '200일선 위치를 아직 확인하지 못했어요.'
+        : (ma200Pct < 0)
+          ? ('200일선 아래(' + maTxt + ')에 있어요. 떨어지는 흐름이 멈추는지가 먼저예요.' + (dd52 != null && dd52 <= -40 ? ' 52주 고점 대비로도 ' + nf1.format(dd52) + '% 내려와 있어요.' : ''))
+          : ('200일선 위(' + maTxt + ')에 있어요. 추세는 아직 살아 있어요.');
+      var heatWhy = (rsiVal == null)
+        ? '일봉 지표가 아직 없어요.'
+        : (Number(rsiVal) >= 70)
+          ? ('RSI가 ' + rsiVal + '로 과열 구간이에요. 추격 매수는 위험해요.')
+          : (Number(rsiVal) <= 35)
+            ? ('RSI가 ' + rsiVal + '로 과매도 근처까지 내려와 뜨거운 구간은 지났어요.')
+            : ('RSI ' + rsiVal + '로 과열도 과매도도 아닌 중립 구간이에요.');
+      if(isLossGrowth){
+        var gWhy = (f.revGrowth >= 100)
+          ? ('매출이 전년보다 ' + f.revGrowth + '% 늘었어요. 성장 속도만 보면 상위권이에요.')
+          : (f.revGrowth >= 20)
+            ? ('매출이 꾸준히 늘고 있어요(' + revTxt + ').')
+            : (f.revGrowth >= 0)
+              ? ('매출 성장은 완만한 편이에요(' + revTxt + ').')
+              : ('매출이 줄고 있어요(' + revTxt + ').');
+        var pWhy;
+        if(f.opMargin < -100) pWhy = '아직 영업적자 폭이 커서, 번 돈으로 버티는 힘이 약해요.';
+        else if(f.opMargin < 0) pWhy = '아직 영업적자예요. 흑자 전환이 되는지 지켜봐야 해요.';
+        else pWhy = '영업이익률 ' + opTxt + '로 번 돈으로 버티는 힘이 있어요.';
+        if(hasAnnualEpsLoss && f.opMargin < 0) pWhy += ' (2년 연속 적자 전망)';
+        whyItems.push(['성장', gWhy], ['수익성', pWhy], ['가격 위치', priceWhy]);
+      } else {
+        var hWhy;
+        if(isLev2 && f.revGrowth == null && f.opMargin == null){
+          hWhy = 'ETF라 기업 실적 지표는 없어요. 기초자산의 체력과 가격 위치를 함께 봐요.';
+        } else if(health >= 70){
+          if(f.earnGrowth != null){
+            hWhy = '매출 ' + revTxt + '·이익 ' + earnTxt + '로 꾸준히 늘고, 영업이익률도 ' + opTxt + '로 탄탄해요.';
+          } else {
+            hWhy = '매출 ' + revTxt + '로 늘고 영업이익률도 ' + opTxt + '로 탄탄해요.';
+          }
+        } else if(health >= 40){
+          hWhy = '회사 체력은 보통이에요. 매출 ' + revTxt + '·영업이익률 ' + opTxt + '를 함께 봐요.';
+        } else {
+          hWhy = '체력이 약한 편이에요. 매출·수익성이 모두 흔들려요.';
+        }
+        whyItems.push(['체력', hWhy], ['가격 위치', priceWhy], ['과열 여부', heatWhy]);
+      }
+
+      /* ---- 3층 ①: 상세 지표 ---- */
+      var opExtreme = (f.opMargin != null && f.opMargin < 0 && (Math.abs(f.opMargin) >= 100 || (hasAnnualEpsLoss && f.opMargin < -50)));
+      var opCellV = opExtreme ? '적자 폭 큼' : opTxt;
+      var opCellCol = opExtreme ? '#DC2626' : colBy(f.opMargin);
+      var opSub = opExtreme ? ('<div class="fsub">(' + f.opMargin + '%)</div>') : '';
+      var growthGrid = '<div class="fund-grid">'
+        + '<div class="fund-box"><div class="k">매출 성장률 (YoY)</div><div class="v" style="color:'+colBy(f.revGrowth)+'">'+revTxt+'</div></div>'
+        + '<div class="fund-box"><div class="k">전분기 매출상승률 (QoQ)'+(ex.qoqPeriod?' · '+esc(ex.qoqPeriod):'')+'</div><div class="v" style="color:'+colBy(ex.qoqRevGrowth)+'">'+qoqTxt+'</div></div>'
+        + '<div class="fund-box"><div class="k">이익 성장률 (YoY)</div><div class="v" style="color:'+colBy(f.earnGrowth)+'">'+earnTxt+'</div></div>'
+        + '<div class="fund-box"><div class="k">영업이익률</div><div class="v" style="color:'+opCellCol+'">'+opCellV+'</div>'+opSub+'</div>'
+        + '<div class="fund-box"><div class="k">'+peTitle+'</div><div class="v">'+peTxt+'</div>'+(peSub?'<div class="fsub">'+peSub+'</div>':'')+'</div>'
+        + '<div class="fund-box"><div class="k">'+epsTitle+'</div><div class="v" style="font-size:13.5px">'+epsTxt+'</div>'+(epsSub?'<div class="fsub">'+epsSub+'</div>':'')+'</div>'
+      + '</div>';
+
+      var invCells = [
+        ['EPS', f.trailingEps != null ? '$'+nf2.format(f.trailingEps) : (ex.trailingEps != null ? '$'+nf2.format(ex.trailingEps) : '—')],
+        ['P/E (최근 12개월)', f.trailingPE != null ? (f.trailingPE > 0 ? nf1.format(f.trailingPE)+'배' : 'N/A (적자)') : '—'],
+        ['ROE', f.returnOnEquity != null ? nf1.format(f.returnOnEquity)+'%' : '—'],
+        ['EV/EBITDA', f.enterpriseToEbitda != null ? nf1.format(f.enterpriseToEbitda)+'배' : '—'],
+        ['EV/Sales', f.enterpriseToRevenue != null ? nf1.format(f.enterpriseToRevenue)+'배' : '—'],
+        ['배당수익률', f.dividendYield != null ? nf2.format(f.dividendYield)+'%' : '—']
+      ];
+      var hasInv = invCells.some(function(c){ return c[1] !== '—'; });
+      var invHtml = '';
+      if(hasInv){
+        invHtml = '<div class="fsec-t">투자 지표 <span class="fsec-s">최근 12개월</span></div>'
+          + '<div class="fund-grid3">' + invCells.map(function(c){
+              return '<div class="fund-box"><div class="k">'+esc(c[0])+'</div><div class="v">'+esc(c[1])+'</div></div>';
+            }).join('') + '</div>'
+          + '<div class="fnote">최근 12개월 · Yahoo Finance 집계 기준이라 증권사 앱과 숫자가 조금 다를 수 있어요. 일회성 이익이 포함되면 P/E가 실제와 달라 보일 수 있어요.</div>';
+      }
+
+      var mktCap = ex.marketCap != null ? ex.marketCap : f.marketCap;
+      var shOut = ex.sharesOutstanding != null ? ex.sharesOutstanding : f.sharesOutstanding;
+      var annRev = (st && st.annualRevenue && st.annualRevenue.raw != null) ? st.annualRevenue.raw : null;
+      var entLine1 = [ex.sector, ex.industry].filter(function(x){ return x; }).join(' · ');
+      var entBits = [];
+      if(mktCap != null) entBits.push('시가총액 ' + bigNum(mktCap, true));
+      if(shOut != null) entBits.push('발행주식 ' + bigNum(shOut, false));
+      if(annRev != null) entBits.push('직전연도 매출 ' + bigNum(annRev, true));
+      var entHtml = '';
+      if(entLine1 || entBits.length){
+        entHtml = '<div class="fent">' + (entLine1 ? '<div>' + esc(entLine1) + '</div>' : '') + (entBits.length ? '<div>' + esc(entBits.join(' · ')) + '</div>' : '') + '</div>';
+      }
+
+      var q = (st && st.quarterly) || {};
+      var qKeys = ['OperatingRevenue','OperatingIncome','NetIncome','CurrentAssets','CurrentLiabilities','OperatingCashFlow','ChangesInCash'];
+      var qDates = [];
+      qKeys.forEach(function(k){
+        (q[k] || []).forEach(function(it){ if(it && it.date && qDates.indexOf(it.date) < 0) qDates.push(it.date); });
+      });
+      qDates.sort();
+      qDates = qDates.slice(-4);
+      var qMap = {};
+      qKeys.forEach(function(k){
+        var mm = {};
+        (q[k] || []).forEach(function(it){ if(it && it.date) mm[it.date] = it.raw; });
+        qMap[k] = mm;
+      });
+      var qhFormat = function(d){
+        var pp = String(d).split('-');
+        return pp.length >= 2 ? (pp[0].slice(2) + '.' + String(Number(pp[1])) + '월') : d;
+      };
+      var stmtHtml = '';
+      if(qDates.length){
+        var rowsDef = [
+          ['매출', 'OperatingRevenue'],
+          ['영업이익', 'OperatingIncome'],
+          ['순이익', 'NetIncome'],
+          ['유동자산', 'CurrentAssets'],
+          ['유동부채', 'CurrentLiabilities'],
+          ['영업현금흐름', 'OperatingCashFlow'],
+          ['순현금변동', 'ChangesInCash']
+        ];
+        var tbl = '<div class="fsec-t">최근 4분기 추이 <span class="fsec-s">단위: 달러</span></div>'
+          + '<table class="fund-tbl"><thead><tr><th></th>';
+        qDates.forEach(function(d){ tbl += '<th>'+esc(qhFormat(d))+'</th>'; });
+        tbl += '</tr></thead><tbody>';
+        rowsDef.forEach(function(rd){
+          tbl += '<tr><td>'+rd[0]+'</td>';
+          qDates.forEach(function(d, i){
+            var v = qMap[rd[1]][d];
+            var isLast = (i === qDates.length - 1);
+            tbl += '<td class="' + (isLast ? 'cur' : '') + '"' + (v != null && v < 0 ? ' style="color:#DC2626"' : '') + '>' + shortNum(v) + '</td>';
+          });
+          tbl += '</tr>';
+        });
+        tbl += '</tbody></table>';
+        stmtHtml = tbl;
+      } else {
+        stmtHtml = '<div class="fnote" style="margin-top:6px">이 종목은 최근 분기 재무 데이터가 제공되지 않아요(ETF 등).</div>';
+      }
+
+      var fwdLabel = isLoss ? '선행 PSR' : '선행 PER';
+      var fwdVal = isLoss
+        ? (ex.fwdPSR != null ? ex.fwdPSR + '배' : '—')
+        : (f.fwdPE != null ? f.fwdPE + '배' : '—');
+      var w52Hi = qInfo.w52High != null ? Number(qInfo.w52High) : null;
+      var w52Lo = qInfo.w52Low != null ? Number(qInfo.w52Low) : null;
+      var w52Txt = '—';
+      if(w52Hi != null && w52Lo != null && w52Hi > w52Lo && curPx != null){
+        var posPct = Math.max(0, Math.min(100, Math.round((curPx - w52Lo) / (w52Hi - w52Lo) * 100)));
+        w52Txt = (posPct <= 33 ? '낮은 편' : (posPct >= 67 ? '높은 편' : '중간')) + ' ' + posPct + '%';
+      }
+      var techCells = [
+        ['RSI(14)', rsiVal != null ? String(rsiVal) : '—'],
+        ['RSI(2)', model.rsi2 != null ? nf1.format(model.rsi2) : '—'],
+        ['볼린저 %B', model.pb != null ? nf2.format(model.pb) : '—'],
+        ['52주 고점 대비', dd52 != null ? (nf1.format(dd52) + '%') : '—'],
+        ['200일선 이격', maTxt != null ? maTxt : '—'],
+        ['거래량 배율', model.vr != null ? nf2.format(model.vr) + '배' : '—'],
+        [fwdLabel, fwdVal],
+        ['PEG', model.peg != null ? nf2.format(model.peg) : '—'],
+        ['52주 범위 위치', w52Txt]
+      ];
+      var techHtml = '<div class="fsec-t">기술 지표</div><div class="fund-grid3">' + techCells.map(function(c){
+        return '<div class="fund-box"><div class="k">'+esc(c[0])+'</div><div class="v">'+esc(c[1])+'</div></div>';
+      }).join('') + '</div>';
+
+      var detailNote;
+      if(opExtreme){
+        detailNote = '영업이익률은 적자 폭이 큰 구간이라 숫자 대신 구간으로 적었어요. 적자 폭이 줄어드는 분기가 나오는지 보세요.';
+      } else if(isLossGrowth || (f.opMargin != null && f.opMargin < 0)){
+        detailNote = '아직 영업적자 구간이에요. 적자 폭이 줄어드는 분기가 나오는지 보세요.';
+      } else if(isHot){
+        detailNote = 'RSI가 높은 과열 구간이에요. 가격이 식는 자리를 기다리는 편이 나아요.';
+      } else if(health >= 70){
+        detailNote = '체력이 우수한 편이에요. 가격 위치와 실적 일정을 함께 보세요. 매수 추천은 아니에요.';
+      } else {
+        detailNote = '지표는 참고용이에요. 매수 추천이 아니니 가격 위치와 실적 일정을 함께 보세요.';
+      }
+
+      var acc1 = '<details class="fund-acc"><summary><span class="sat">상세 지표<span class="sub">성장·수익성 · 밸류 · 재무 추이 · 기술</span></span><span class="cv">▾</span></summary>'
+        + '<div class="acc-b">'
+          + growthGrid + invHtml + entHtml + stmtHtml + techHtml
+          + '<div class="fnote" style="margin-top:8px">' + esc(detailNote) + '</div>'
+        + '</div></details>';
+
+      /* ---- 3층 ②: 컨센서스 ---- */
+      var recKey = String(f.recKey || '').toLowerCase();
+      var recWord = (recKey === 'strong_buy' || recKey === 'buy') ? '매수 우세'
+        : (recKey === 'hold' ? '중립' : ((recKey === 'sell' || recKey === 'underperform' || recKey === 'strong_sell') ? '매도 우세' : '—'));
+      var rangeWord = '—';
+      if(tMean != null && tMean > 0 && f.targetHigh != null && f.targetLow != null){
+        var rw = (f.targetHigh - f.targetLow) / tMean;
+        rangeWord = rw > 0.5 ? '넓은 편' : (rw >= 0.25 ? '보통' : '좁은 편');
+      }
+      var conCells = [
+        ['애널 목표가', tMean != null ? '$'+nf2.format(tMean) : '—'],
+        ['목표가 여력', upPct != null ? ((upPct>=0?'+':'')+nf1.format(upPct)+'%') : '—'],
+        ['의견 수', f.analysts != null ? f.analysts+'명' : '—'],
+        ['투자의견', recWord],
+        ['실적 발표', model.earnD != null ? 'D-'+model.earnD : '미확인'],
+        ['목표가 범위 폭', rangeWord]
+      ];
+      var conHtml = '<div class="fund-grid3">' + conCells.map(function(c){
+        return '<div class="fund-box"><div class="k">'+esc(c[0])+'</div><div class="v">'+esc(c[1])+'</div></div>';
+      }).join('') + '</div>';
+      if(cons.length){
+        conHtml += '<div class="fsec-t" style="margin-top:8px">월가 연간 컨센서스 <span class="fsec-s">매출 · EPS</span></div>'
+          + '<div style="display:grid;grid-template-columns:repeat('+cons.length+',minmax(0,1fr));gap:6px">';
+        cons.forEach(function(c){
+          var tag = c.period === '0y' ? '올해 ('+esc(c.year)+')' : '내년 ('+esc(c.year)+')';
+          var rg = c.revGrowth != null ? (' <span style="color:'+(c.revGrowth>=0?'#059669':'#DC2626')+'">('+(c.revGrowth>=0?'+':'')+c.revGrowth+'%)</span>') : '';
+          var eg = c.epsGrowth != null ? (' <span style="color:'+(c.epsGrowth>=0?'#059669':'#DC2626')+'">('+(c.epsGrowth>=0?'+':'')+c.epsGrowth+'%)</span>') : '';
+          conHtml += '<div style="background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:11px">'
+            + '<div style="font-weight:800;color:var(--acc);margin-bottom:2px">'+tag+'</div>'
+            + '<div>매출 <b>'+(c.revAvgFmt?('$'+esc(c.revAvgFmt)):'—')+'</b>'+rg+'</div>'
+            + '<div>EPS <b>'+(c.epsAvg!=null?('$'+nf2.format(c.epsAvg)):'—')+'</b>'+eg+'</div>'
+          + '</div>';
+        });
+        conHtml += '</div>';
+      }
+      var nq = ex.nextQuarter;
+      if(nq && (nq.epsAvg != null || nq.revAvg != null)){
+        var nqEps = nq.epsAvg != null ? ((nq.epsAvg < 0 ? '-$' : '$') + nf2.format(Math.abs(nq.epsAvg))) : '—';
+        var nqRev = nq.revAvgFmt ? ('$' + esc(nq.revAvgFmt)) : (nq.revAvg != null ? bigNum(nq.revAvg, true) : '—');
+        var nqBits = ['EPS ' + nqEps, '매출 ' + nqRev];
+        if(nq.revQoQ != null) nqBits.push('전분기 대비 ' + (nq.revQoQ>=0?'+':'') + nq.revQoQ + '%');
+        if(nq.analysts != null) nqBits.push('애널 ' + nq.analysts + '명');
+        conHtml += '<div class="fnext"><b>다음 분기 예측</b> ' + nqBits.join(' · ') + '</div>';
+      }
+      var pai = res && res.pai;
+      if(pai && pai.score != null){
+        var pBadgeTxt = String(pai.badge || '').replace(/^\S+\s+/, '');
+        var pBits = [nf1.format(pai.score) + '점'];
+        if(pBadgeTxt) pBits.push(pBadgeTxt);
+        if(pai.volRatio != null) pBits.push('거래량 ' + nf2.format(pai.volRatio) + '배');
+        conHtml += '<div class="fpai" title="' + esc(pai.guide || '') + '">📣 대중 관심도 ' + esc(pBits.join(' · ')) + '</div>';
+      }
+      var conNote = (isLoss && upPct != null && upPct >= 30)
+        ? '목표가 여력은 커 보이지만 적자 기업이라 애널마다 보는 값이 갈려요. 여력만 보고 담기엔 일러요.'
+        : '목표가와 의견은 참고용이에요. 실적 발표일과 함께 보세요.';
+      var acc2 = '<details class="fund-acc"><summary><span class="sat">컨센서스<span class="sub">애널 목표가 · 실적 일정 · 관심도</span></span><span class="cv">▾</span></summary>'
+        + '<div class="acc-b">' + conHtml + '<div class="fnote" style="margin-top:8px">' + esc(conNote) + '</div></div></details>';
+
+      /* ---- 3층 ③: 뉴스 (제목만 모았어요) ---- */
+      var news = (res && res.news) || [];
+      var newsHtml = '';
+      if(!news.length){
+        newsHtml = '<div class="empty" style="padding:12px">최신 영문/한국어 뉴스를 찾지 못했어요.</div>';
+      } else {
+        newsHtml = '<div class="fund-news-list">';
+        news.forEach(function(n){
+          newsHtml += '<div class="fund-news-it">'
+            + '<a href="'+esc(n.link||'#')+'" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:block">'
+              + '<div class="t">'+esc(n.title||'')+' ↗</div>'
+              + '<div class="m">'+esc(n.publisher||'')+(n.time?' · '+esc(n.time):'')+'</div>'
+            + '</a>'
+          + '</div>';
+        });
+        newsHtml += '</div>';
+      }
+      var acc3 = '<details class="fund-acc"><summary><span class="sat">뉴스 (제목만 모았어요)</span><span class="cv">▾</span></summary>'
+        + '<div class="acc-b">' + newsHtml + '</div></details>';
+
+      /* ---- 3층 ④: 내 메모 ---- */
+      var holdTag = (holdDays != null ? '보유 D+'+holdDays+'일' : '매수일 미입력');
+      var memoHtml = (myRetHtml ? '<div style="font-size:11.5px;margin-bottom:6px;color:var(--ink2)">' + (myPos && myPos.q > 0 ? '보유 '+myPos.q+'주 · ' : '') + myRetHtml + '</div>' : '')
         + '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px">'
           + '<input id="thBuyDate" type="date" value="'+esc(th.buyDate||'')+'" title="매수일" style="width:100%;min-width:0;padding:5px 6px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font-size:11px">'
           + '<input id="thTargetPx" type="number" inputmode="decimal" value="'+esc(th.targetPx||'')+'" placeholder="목표가($)" style="width:100%;min-width:0;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font-size:11px">'
@@ -3943,96 +4273,42 @@ function openStockDetail(sym, label, rsi){
         + '<div style="display:flex;gap:6px">'
           + '<input id="thReason" type="text" value="'+esc(th.reason||'')+'" placeholder="매수 당시 핵심 이유 (예: 양자컴퓨팅 1위 장기 투자)" style="flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font-size:11.5px">'
           + '<button type="button" id="thSaveBtn" style="border:none;background:var(--acc);color:#fff;border-radius:7px;padding:6px 11px;font-size:11.5px;font-weight:700;cursor:pointer">저장</button>'
-        + '</div>'
-      + '</div>';
-      h += '<div class="fund-grid">'
-        + '<div class="fund-box"><div class="k">매출 성장률 (YoY)</div><div class="v" style="color:'+(f.revGrowth>0?'#059669':(f.revGrowth<0?'#DC2626':'var(--ink)'))+'">'+revTxt+'</div></div>'
-        + '<div class="fund-box"><div class="k">전분기 매출상승률 (QoQ)'+(ex.qoqPeriod?' · '+esc(ex.qoqPeriod):'')+'</div><div class="v" style="color:'+(ex.qoqRevGrowth>0?'#059669':(ex.qoqRevGrowth<0?'#DC2626':'var(--ink)'))+'">'+qoqTxt+'</div></div>'
-        + '<div class="fund-box"><div class="k">이익 성장률 (YoY)</div><div class="v" style="color:'+(f.earnGrowth>0?'#059669':(f.earnGrowth<0?'#DC2626':'var(--ink)'))+'">'+earnTxt+'</div></div>'
-        + '<div class="fund-box"><div class="k">영업이익률</div><div class="v" style="color:'+(f.opMargin>0?'#059669':(f.opMargin<0?'#DC2626':'var(--ink)'))+'">'+opTxt+'</div></div>'
-        + '<div class="fund-box"><div class="k">'+peTitle+'</div><div class="v">'+peTxt+'</div>'+(peSub?'<div style="font-size:10.5px;color:var(--ink3);margin-top:2px">'+peSub+'</div>':'')+'</div>'
-        + '<div class="fund-box"><div class="k">'+epsTitle+'</div><div class="v" style="font-size:13.5px">'+epsTxt+'</div>'+(epsSub?'<div style="font-size:10.5px;color:var(--ink3);margin-top:2px">'+epsSub+'</div>':'')+'</div>'
-      + '</div>';
-
-      var cons = ex.annualConsensus || [];
-      if(cons.length){
-        h += '<div class="fund-tbox" style="margin-bottom:10px">'
-          + '<div style="font-size:12px;font-weight:800;margin-bottom:6px">📅 월가 연간 컨센서스 (매출 · EPS)</div>'
-          + '<div style="display:grid;grid-template-columns:repeat('+cons.length+',minmax(0,1fr));gap:8px">';
-        cons.forEach(function(c){
-          var tag = c.period === '0y' ? '올해 ('+esc(c.year)+')' : '내년 ('+esc(c.year)+')';
-          var rg = c.revGrowth != null ? (' <span style="color:'+(c.revGrowth>=0?'#059669':'#DC2626')+'">('+(c.revGrowth>=0?'+':'')+c.revGrowth+'%)</span>') : '';
-          var eg = c.epsGrowth != null ? (' <span style="color:'+(c.epsGrowth>=0?'#059669':'#DC2626')+'">('+(c.epsGrowth>=0?'+':'')+c.epsGrowth+'%)</span>') : '';
-          h += '<div style="background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:11.5px">'
-            + '<div style="font-weight:800;color:var(--acc);margin-bottom:3px">'+tag+'</div>'
-            + '<div>매출 <b>'+(c.revAvgFmt?('$'+esc(c.revAvgFmt)):'—')+'</b>'+rg+'</div>'
-            + '<div>EPS <b>'+(c.epsAvg!=null?('$'+nf2.format(c.epsAvg)):'—')+'</b>'+eg+'</div>'
-          + '</div>';
-        });
-        h += '</div></div>';
-      }
-
-      h += '<div class="fund-tbox">'
-        + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">'
-          + '<b style="font-size:12px">🎯 월가 애널리스트 목표주가 범위</b>'
-          + '<span style="font-size:11px;color:var(--ink3)">'+(f.analysts ? f.analysts+'명 참여' : '')+'</span>'
-        + '</div>'
-        + '<div style="display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:12.5px">'
-          + '<span style="color:var(--ink3)">최저 '+(f.targetLow!=null?'$'+nf2.format(f.targetLow):'—')+'</span>'
-          + '<b style="font-size:14px;color:var(--acc)">평균 '+(tMean!=null?'$'+nf2.format(tMean):'—')+' ('+upTxt+')</b>'
-          + '<span style="color:var(--ink3)">최고 '+(f.targetHigh!=null?'$'+nf2.format(f.targetHigh):'—')+'</span>'
-        + '</div>'
-      + '</div>';
-
-      var pai = res && res.pai;
-      if(pai && pai.score != null){
-        var pCol = pai.level === 'hot' ? '#EF4444' : (pai.level === 'warm' ? '#F59E0B' : (pai.level === 'cool' ? '#2563EB' : '#10B981'));
-        var pSub = [];
-        if(pai.volRatio != null) pSub.push('최근 거래량 평상시 대비 ' + nf2.format(pai.volRatio) + '배');
-        pSub.push('최신 뉴스 ' + (pai.newsCount || 0) + '건');
-        h += '<div class="fund-tbox" style="margin-top:8px">'
-          + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">'
-            + '<b style="font-size:12px">📣 대중 관심도 (PAI · 15분 캐시)</b>'
-            + '<span class="fear-hero-badge" style="background:'+pCol+';font-size:10.5px">'+esc(pai.badge)+'</span>'
-          + '</div>'
-          + '<div style="display:flex;align-items:baseline;gap:8px;margin-bottom:4px">'
-            + '<b style="font-family:var(--mono);font-size:16px;color:'+pCol+'">'+nf1.format(pai.score)+'점</b>'
-            + '<span style="font-size:11px;color:var(--ink3)">'+esc(pSub.join(' · '))+'</span>'
-          + '</div>'
-          + '<div class="fear-hero-bar" style="height:6px;margin-bottom:5px"><div class="fear-hero-bar-fill" style="width:'+Math.max(0,Math.min(100,pai.score))+'%;background:'+pCol+'"></div></div>'
-          + '<div style="font-size:11px;color:var(--ink2)">'+esc(pai.guide || '')+'</div>'
         + '</div>';
-      }
+      var acc4 = '<details class="fund-acc"><summary><span class="sat">내 메모<span class="sub">맨 아래에 뒀어요</span></span><span class="mem-tag">'+esc(holdTag)+'</span><span class="cv">▾</span></summary>'
+        + '<div class="acc-b">' + memoHtml + '</div></details>';
 
-      var news = (res && res.news) || [];
-      h += '<div style="font-size:12.5px;font-weight:800;margin-bottom:7px">📰 '+esc(sym)+' 최신 뉴스 3건</div>';
-      if(!news.length){
-        h += '<div class="empty" style="padding:12px">최신 영문/한국어 뉴스를 찾지 못했어요.</div>';
-      } else {
-        h += '<div class="fund-news-list">';
-        news.forEach(function(n){
-          h += '<div class="fund-news-it">'
-            + '<a href="'+esc(n.link||'#')+'" target="_blank" rel="noopener" style="text-decoration:none;color:inherit;display:block">'
-              + '<div class="t">'+esc(n.title||'')+' ↗</div>'
-              + '<div class="m">'+esc(n.publisher||'')+(n.time?' · '+esc(n.time):'')+'</div>'
-            + '</a>'
-            + (n.link ? '<div style="margin-top:4px;font-size:10.5px;color:var(--ink3);word-break:break-all;user-select:text;-webkit-user-select:text">'+esc(n.link)+'</div>' : '')
-          + '</div>';
-        });
-        h += '</div>';
-      }
+      /* ---- 조립 ---- */
       var alreadySim = getSimOps().some(function(x){ return x.sym === sym; });
       var simBlocked = (model.earnD != null && model.earnD <= 3);
       var heldNow = !!(S.pos && S.pos[sym]);
-      h += '<div style="display:flex;gap:6px;margin-top:12px">'
-        + '<button type="button" id="fundMSimBtn" class="pick-btn '+(alreadySim?'logged':'')+'"'
+
+      var h = '';
+      h += '<div class="ant3box">'
+        + '<div class="ant3cell"><span>체력</span><b>' + health + ' <em class="fgr">' + hWord + '</em></b>' + gauge(health, hCol) + '</div>'
+        + '<div class="ant3cell"><span>타점</span>' + (entry == null
+            ? '<b>—</b>'
+            : '<b>' + entry + ' <em class="fgr">' + eWord + '</em></b>' + gauge(entry, eCol)) + '</div>'
+        + '<div class="ant3cell lab ' + model.cls + '"><span>판정</span><b>' + model.icon + ' ' + esc(model.label) + '</b></div>'
+      + '</div>';
+      h += '<div class="fund-concl">' + esc(conclusion) + '</div>';
+      if(myRetHtml) h += '<div class="fund-mypos">' + myRetHtml + '</div>';
+      if(badge) h += '<div class="fund-badge1 ' + badge.cls + '">' + esc(badge.txt) + '</div>';
+      h += '<div class="fund-cta">'
+        + '<button type="button" id="fundMSimBtn" class="pick-btn ' + (alreadySim?'logged':'') + '"'
         + (simBlocked || alreadySim ? ' disabled aria-disabled="true"' : '')
         + ' style="flex:1;min-width:0;padding:11px;font-size:13px">'
         + (alreadySim ? '✅ 모의 계좌에 담김' : (simBlocked ? '실적 D-'+model.earnD+' · 진입 보류' : '🎯 모의 계좌 담기'))
         + '</button>'
         + (heldNow ? '' : '<button type="button" id="fundMAddBtn" class="pick-btn" style="flex:0 0 auto;width:auto;min-width:0;padding:11px 13px;font-size:12.5px">＋ 내 종목</button>')
       + '</div>';
+      h += '<div class="fund-why2"><div class="fund-why-h">왜 이렇게 봤나요</div>';
+      whyItems.forEach(function(it, i){
+        h += '<div class="fund-why-it"><span class="n">' + (i+1) + '</span><div><b>' + esc(it[0]) + '</b> ' + esc(it[1]) + '</div></div>';
+      });
+      h += '</div>';
+      h += '<div class="fund-accs">' + acc1 + acc2 + acc3 + acc4 + '</div>';
       body.innerHTML = h;
+
       var sBtn = document.getElementById('fundMSimBtn');
       if(sBtn && !alreadySim && !simBlocked){
         sBtn.addEventListener('click', function(){

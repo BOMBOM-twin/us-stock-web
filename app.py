@@ -4854,7 +4854,7 @@ def _ko_tx(text):
 
 def yahoo_fundamentals(sym, force=False):
     safe_sym = re.sub(r"[^A-Za-z0-9._-]", "_", sym)
-    cp = cache_path("fund", safe_sym)
+    cp = cache_path("fund2", safe_sym)
     now = time.time()
     if not force:
         cached = read_json(cp)
@@ -4897,6 +4897,19 @@ def yahoo_fundamentals(sym, force=False):
         if isinstance(v, dict):
             return num(v.get("raw"))
         return num(v)
+
+    t_eps = rawv(ks, "trailingEps")
+    t_pe = rawv(sd, "trailingPE")
+    if t_pe is None:
+        t_pe = rawv(ks, "trailingPE")
+    roe = rawv(fin, "returnOnEquity")
+    ev_ebitda = rawv(ks, "enterpriseToEbitda")
+    ev_rev = rawv(ks, "enterpriseToRevenue")
+    div_y = rawv(sd, "dividendYield")
+    mkt_cap = rawv(sd, "marketCap")
+    if mkt_cap is None:
+        mkt_cap = rawv(ks, "marketCap")
+    sh_out = rawv(ks, "sharesOutstanding")
 
     rev_g = rawv(fin, "revenueGrowth")
     earn_g = rawv(fin, "earningsGrowth")
@@ -4941,6 +4954,14 @@ def yahoo_fundamentals(sym, force=False):
         "recKey": rec_key,
         "growthOk": growth_ok,
         "health": health,
+        "trailingEps": rnd(t_eps, 2) if t_eps is not None else None,
+        "trailingPE": rnd(t_pe, 2) if t_pe is not None else None,
+        "returnOnEquity": rnd(roe * 100.0, 2) if roe is not None else None,
+        "enterpriseToEbitda": rnd(ev_ebitda, 2) if ev_ebitda is not None else None,
+        "enterpriseToRevenue": rnd(ev_rev, 2) if ev_rev is not None else None,
+        "dividendYield": rnd(div_y * 100.0, 2) if div_y is not None else None,
+        "marketCap": int(mkt_cap) if mkt_cap is not None else None,
+        "sharesOutstanding": int(sh_out) if sh_out is not None else None,
     }
     write_json(cp, {"at": now, "data": out})
     return out
@@ -5129,17 +5150,79 @@ def pai_route():
     return jsonify({"ok": True, "sym": sym, "pai": compute_pai(sym)})
 
 
+STMT_QUARTER_TYPES = [
+    "OperatingRevenue", "OperatingIncome", "NetIncome", "CurrentAssets", "CurrentLiabilities",
+    "TotalNonCurrentLiabilitiesNetMinorityInterest", "OperatingCashFlow", "ChangesInCash",
+]
+
+
+def yahoo_financial_statements(sym, force=False):
+    """Yahoo fundamentals-timeseries — 최근 4분기 실적·재무상태·현금흐름 + 직전연도 매출."""
+    safe_sym = re.sub(r"[^A-Za-z0-9._-]", "_", sym)
+    cp = cache_path("fstmt1", safe_sym)
+    now = time.time()
+    if not force:
+        cached = read_json(cp)
+        if cached and now - cached.get("at", 0) < FUND_TTL:
+            return cached.get("data")
+    empty = {"hasData": False, "quarterly": {}, "annualRevenue": None}
+    types = ["quarterly" + t for t in STMT_QUARTER_TYPES] + ["annualOperatingRevenue"]
+    try:
+        r = requests.get(
+            "https://query2.finance.yahoo.com/ws/fundamentals-timeseries/v1/finance/timeseries/" + requests.utils.quote(sym),
+            params={"symbol": sym, "type": ",".join(types),
+                    "period1": int(now) - 3 * 365 * 86400, "period2": int(now) + 86400},
+            headers=YAHOO_HEADERS,
+            timeout=7,
+        )
+        if r.status_code != 200:
+            return empty
+        j = r.json()
+    except Exception:
+        return empty
+    parsed = {}
+    for item in (((j.get("timeseries") or {}).get("result") or [])):
+        for t in ((item.get("meta") or {}).get("type") or []):
+            arr = item.get(t) or []
+            vals = []
+            for a in arr:
+                if not a:
+                    continue
+                rv = a.get("reportedValue") or {}
+                v = num(rv.get("raw"))
+                d = str(a.get("asOfDate") or "")
+                if v is None or not d:
+                    continue
+                vals.append({"date": d, "raw": v})
+            if vals:
+                vals.sort(key=lambda x: x["date"])
+                parsed[t] = vals
+    quarterly = {}
+    for t in STMT_QUARTER_TYPES:
+        vals = parsed.get("quarterly" + t) or []
+        if vals:
+            quarterly[t] = vals[-4:]
+    annual = parsed.get("annualOperatingRevenue") or []
+    annual_rev = annual[-1] if annual else None
+    has_data = any(quarterly.values())
+    out = {"hasData": has_data, "quarterly": quarterly if has_data else {}, "annualRevenue": annual_rev}
+    write_json(cp, {"at": now, "data": out})
+    return out
+
+
 @app.get("/api/stock_detail")
 def stock_detail_route():
     sym = (request.args.get("sym") or "").strip().upper()
     if not sym:
         return jsonify({"ok": False, "error": "missing sym"}), 400
-    with ThreadPoolExecutor(max_workers=4) as ex:
+    with ThreadPoolExecutor(max_workers=5) as ex:
         f_fund = ex.submit(yahoo_fundamentals, sym, False)
         f_extra = ex.submit(yahoo_stock_extra, sym, False)
+        f_stmt = ex.submit(yahoo_financial_statements, sym, False)
         f_news = ex.submit(yahoo_stock_news, sym, 3)
         fund = None
         extra = None
+        stmt = None
         news = []
         try:
             fund = f_fund.result(timeout=8)
@@ -5147,6 +5230,10 @@ def stock_detail_route():
             pass
         try:
             extra = f_extra.result(timeout=8)
+        except Exception:
+            pass
+        try:
+            stmt = f_stmt.result(timeout=8)
         except Exception:
             pass
         try:
@@ -5158,12 +5245,12 @@ def stock_detail_route():
             pai = compute_pai(sym, news=news)
         except Exception:
             pass
-    return jsonify({"ok": True, "sym": sym, "fund": fund, "extra": extra, "news": news, "pai": pai})
+    return jsonify({"ok": True, "sym": sym, "fund": fund, "extra": extra, "stmt": stmt, "news": news, "pai": pai})
 
 
 def yahoo_stock_extra(sym, force=False):
     safe_sym = re.sub(r"[^A-Za-z0-9._-]", "_", sym)
-    cp = cache_path("fext3", safe_sym)
+    cp = cache_path("fext4", safe_sym)
     now = time.time()
     if not force:
         cached = read_json(cp)
@@ -5177,7 +5264,7 @@ def yahoo_stock_extra(sym, force=False):
         url = "https://query1.finance.yahoo.com/v10/finance/quoteSummary/" + requests.utils.quote(sym)
         return requests.get(
             url,
-            params={"modules": "defaultKeyStatistics,incomeStatementHistoryQuarterly,earningsTrend,earnings,summaryDetail,price", "crumb": c.get("crumb") or ""},
+            params={"modules": "defaultKeyStatistics,incomeStatementHistoryQuarterly,earningsTrend,earnings,summaryDetail,price,assetProfile,earningsHistory,recommendationTrend", "crumb": c.get("crumb") or ""},
             headers=h,
             timeout=6,
         )
@@ -5272,6 +5359,53 @@ def yahoo_stock_extra(sym, force=False):
     elif ttm_psr is not None:
         fwd_psr = rnd(ttm_psr, 1)
 
+    ap = item.get("assetProfile") or {}
+    sector = (ap.get("sector") or "").strip()
+    industry = (ap.get("industry") or "").strip()
+    shares_out = rawv(ks, "sharesOutstanding")
+
+    eps_hist = []
+    for hq in (((item.get("earningsHistory") or {}).get("history") or []))[-4:]:
+        ea = rawv(hq, "epsActual")
+        ee0 = rawv(hq, "epsEstimate")
+        sp = rawv(hq, "surprisePercent")
+        qd = ((hq.get("quarter") or {}).get("fmt") or "")[:10]
+        if ea is None and ee0 is None:
+            continue
+        eps_hist.append({
+            "quarter": qd,
+            "epsActual": rnd(ea, 2) if ea is not None else None,
+            "epsEstimate": rnd(ee0, 2) if ee0 is not None else None,
+            "surprisePct": rnd(sp * 100.0, 2) if sp is not None else None,
+        })
+
+    next_q = None
+    last_q_rev = rawv(q_hist[0], "totalRevenue") if q_hist else None
+    for tr in ((item.get("earningsTrend") or {}).get("trend") or []):
+        if (tr.get("period") or "") != "0q":
+            continue
+        ee = tr.get("earningsEstimate") or {}
+        re_est = tr.get("revenueEstimate") or {}
+        nq_eps = rawv(ee, "avg")
+        nq_rev = rawv(re_est, "avg")
+        nq_an = rawv(ee, "numberOfAnalysts")
+        if nq_an is None:
+            nq_an = rawv(re_est, "numberOfAnalysts")
+        nq_qoq = None
+        if nq_rev is not None and last_q_rev not in (None, 0):
+            nq_qoq = rnd((nq_rev - last_q_rev) / abs(last_q_rev) * 100.0, 1)
+        rev_avg_obj = re_est.get("avg")
+        next_q = {
+            "period": "0q",
+            "endDate": tr.get("endDate") or "",
+            "epsAvg": rnd(nq_eps, 2) if nq_eps is not None else None,
+            "revAvg": nq_rev,
+            "revAvgFmt": rev_avg_obj.get("fmt") if isinstance(rev_avg_obj, dict) else None,
+            "revQoQ": nq_qoq,
+            "analysts": int(nq_an) if nq_an is not None else None,
+        }
+        break
+
     out = {
         "companyName": comp_name,
         "trailingEps": rnd(t_eps, 2) if t_eps is not None else None,
@@ -5281,6 +5415,12 @@ def yahoo_stock_extra(sym, force=False):
         "qoqRevGrowth": qoq_pct,
         "qoqPeriod": qoq_period,
         "annualConsensus": annual,
+        "sector": sector,
+        "industry": industry,
+        "sharesOutstanding": int(shares_out) if shares_out is not None else None,
+        "marketCap": int(mkt_cap) if mkt_cap is not None else None,
+        "epsHistory": eps_hist,
+        "nextQuarter": next_q,
     }
     write_json(cp, {"at": now, "data": out})
     return out
