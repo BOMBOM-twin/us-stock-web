@@ -1164,6 +1164,13 @@ body.chart-open{overflow:hidden}
 .fund-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:9999;display:flex;align-items:flex-end;justify-content:center}
 .fund-modal{width:100%;max-width:480px;max-height:85vh;overflow-y:auto;overflow-x:hidden;background:var(--card);border-radius:18px 18px 0 0;padding:16px 16px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.28)}
 .fund-mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+/* 1층 월봉 — 종목명·가격 바로 아래, 체력·타점·판정 위. 높이를 아껴 1화면 안에 둔다. */
+.fund-mchart{margin:0 0 6px}
+.fund-mchart .fmc-h{display:flex;align-items:center;gap:4px;margin-bottom:2px}
+.fund-mchart .fmc-tag{font-size:9px;font-weight:800;letter-spacing:.03em;color:var(--ink2);background:var(--card2);border:1px solid var(--line);border-radius:4px;padding:1px 4px;line-height:11px}
+.fund-mchart .fmc-sub{font-size:9px;font-weight:600;color:var(--ink3);letter-spacing:-.01em}
+.fund-mchart .fmc-pct{margin-left:auto;font-family:var(--mono);font-size:9.5px;font-weight:800;letter-spacing:-.02em}
+.fund-mchart svg{display:block;width:100%;height:38px}
 .fund-mclose{font-size:12px;font-weight:700;padding:5px 10px;border-radius:8px;background:var(--card2);color:var(--ink2)}
 .fund-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .fund-box{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 10px}
@@ -3816,6 +3823,59 @@ function closeStockDetail(){
   if(el) el.remove();
 }
 
+/* ---------------------------------------------------------------- 1층 월봉 차트
+   뮤즈 시안(f_01)처럼 종목명·가격 바로 아래에 컴팩트 캔들. 백엔드 /api/stock_detail
+   의 monthlyChart(1mo · 2y) 를 그대로 그리고, 값이 없으면 아무것도 넣지 않는다. */
+function monthlyChartHtml(mc){
+  var bars = (mc && mc.bars) || [];
+  if(bars.length < 3) return '';
+  var VW = 360, VH = 38, padT = 2.5, padB = 2.5, padX = 1;
+  var hi = -Infinity, lo = Infinity;
+  bars.forEach(function(b){
+    if(!b) return;
+    if(b.h != null && b.h > hi) hi = Number(b.h);
+    if(b.l != null && b.l < lo) lo = Number(b.l);
+  });
+  if(!(hi > lo)) return '';
+  var plotH = VH - padT - padB;
+  var yOf = function(v){ return padT + (hi - Number(v)) / (hi - lo) * plotH; };
+  var n = bars.length;
+  var slot = (VW - padX * 2) / n;
+  var bodyW = Math.max(2.4, Math.min(9, slot * 0.62));
+  var svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" preserveAspectRatio="none" role="img" aria-label="월봉 차트">';
+  var base = bars[0] && (bars[0].o != null ? bars[0].o : bars[0].c);
+  if(base != null){
+    svg += '<line x1="0" y1="' + yOf(base).toFixed(1) + '" x2="' + VW + '" y2="' + yOf(base).toFixed(1) + '" stroke="var(--line)" stroke-width="0.7" stroke-dasharray="2 3" vector-effect="non-scaling-stroke" opacity=".7"/>';
+  }
+  bars.forEach(function(b, i){
+    if(!b || b.c == null) return;
+    var c = Number(b.c), o = (b.o != null ? Number(b.o) : c);
+    var h = (b.h != null ? Number(b.h) : Math.max(o, c));
+    var l = (b.l != null ? Number(b.l) : Math.min(o, c));
+    var col = c > o ? 'var(--up)' : (c < o ? 'var(--down)' : 'var(--flat)');
+    var cx = (padX + slot * i + slot / 2).toFixed(1);
+    var yh = yOf(Math.max(o, c)), yl = yOf(Math.min(o, c));
+    svg += '<line x1="' + cx + '" y1="' + yOf(h).toFixed(1) + '" x2="' + cx + '" y2="' + yOf(l).toFixed(1) + '" stroke="' + col + '" stroke-width="0.9" vector-effect="non-scaling-stroke" opacity=".85"/>';
+    svg += '<rect class="cdl" x="' + (cx - bodyW / 2).toFixed(1) + '" y="' + yh.toFixed(1) + '" width="' + bodyW.toFixed(1) + '" height="' + Math.max(1, yl - yh).toFixed(1) + '" rx="0.6" fill="' + col + '"/>';
+  });
+  svg += '</svg>';
+  var pct = (mc.pct == null ? null : Number(mc.pct));
+  var spanLbl = '';
+  if(mc.from && mc.to){
+    var fy = parseInt(String(mc.from).slice(0, 4), 10), fm0 = parseInt(String(mc.from).slice(5, 7), 10);
+    var ty = parseInt(String(mc.to).slice(0, 4), 10), tm0 = parseInt(String(mc.to).slice(5, 7), 10);
+    var spanM = (ty * 12 + tm0) - (fy * 12 + fm0) + 1;
+    if(spanM > 0) spanLbl = (spanM % 12 === 0 ? (spanM / 12) + '년' : spanM + '개월') + ' ';
+  }
+  var pctTxt = (pct == null || !isFinite(pct)) ? ''
+    : '<span class="fmc-pct" style="color:' + (pct >= 0 ? 'var(--up)' : 'var(--down)') + '">' + spanLbl + (pct >= 0 ? '+' : '') + nf1.format(pct) + '%</span>';
+  var subTxt = (mc.from && mc.to) ? (mc.from + ' ~ ' + mc.to) : '최근 2년';
+  return '<div class="fund-mchart" id="fundMChart" title="월봉 · 최근 2년">'
+    + '<div class="fmc-h"><span class="fmc-tag">월봉</span><span class="fmc-sub">' + esc(subTxt) + '</span>' + pctTxt + '</div>'
+    + svg
+  + '</div>';
+}
+
 function openStockDetail(sym, label, rsi){
   closeStockDetail();
   var lq = liveQuote23(sym, null);
@@ -4283,6 +4343,7 @@ function openStockDetail(sym, label, rsi){
       var heldNow = !!(S.pos && S.pos[sym]);
 
       var h = '';
+      h += monthlyChartHtml(res && res.monthlyChart);
       h += '<div class="ant3box">'
         + '<div class="ant3cell"><span>체력</span><b>' + health + ' <em class="fgr">' + hWord + '</em></b>' + gauge(health, hCol) + '</div>'
         + '<div class="ant3cell"><span>타점</span>' + (entry == null

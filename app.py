@@ -5210,20 +5210,102 @@ def yahoo_financial_statements(sym, force=False):
     return out
 
 
+# ---------------------------------------------------------------- 종목 상세 1층 월봉
+# 카드 1층(종목명·가격 바로 아래)에 까는 월봉 캔들. 한 종목을 몇 번씩 다시 열어도
+# Yahoo 를 되부르지 않게 6시간 파일 캐시를 쓰고, 실패하면 빈 배열로 돌려준다.
+MONTHLY_CHART_TTL = 6 * 3600
+_MONTHLY_MEM = {}
+
+
+def yahoo_monthly_chart(sym, force=False):
+    """Yahoo chart v8 월봉(1mo · 2y) → {label, bars:[{t,m,o,h,l,c}], pct, from, to}"""
+    key = str(sym or "").strip().upper()
+    out = {"label": "월봉 · 2년", "interval": "1mo", "range": "2y", "bars": [], "pct": None, "from": None, "to": None}
+    if not key:
+        return out
+    safe_sym = re.sub(r"[^A-Za-z0-9._-]", "_", key)
+    cp = cache_path("mo2y", safe_sym)
+    now = time.time()
+    cached = read_json(cp)
+    if not force:
+        mem = _MONTHLY_MEM.get(key)
+        if mem and now - mem[0] < 600:
+            return mem[1]
+        if cached and now - cached.get("at", 0) < MONTHLY_CHART_TTL and isinstance(cached.get("data"), dict):
+            d = cached["data"]
+            _MONTHLY_MEM[key] = (now, d)
+            return d
+    try:
+        res = fetch_chart(key, interval="1mo", rng="2y")
+        ts = res.get("timestamp") or []
+        q0 = ((res.get("indicators") or {}).get("quote") or [{}])[0] or {}
+        opens = q0.get("open") or []
+        highs = q0.get("high") or []
+        lows = q0.get("low") or []
+        closes = q0.get("close") or []
+
+        def at(arr, i):
+            try:
+                return num(arr[i])
+            except Exception:
+                return None
+
+        off = (res.get("meta") or {}).get("gmtoffset")
+        off = -18000 if off is None else int(off)
+        bars = []
+        for i, t in enumerate(ts):
+            c = at(closes, i)
+            if c is None:
+                continue  # 휴장·결측 봉은 건너뛴다
+            o = at(opens, i)
+            o = c if o is None else o
+            h = at(highs, i)
+            h = max(o, c) if h is None else h
+            l = at(lows, i)
+            l = min(o, c) if l is None else l
+            # 달 표기는 미국 동부시간 기준(한국시간으로 넘기면 달이 밀린다)
+            dd = datetime.fromtimestamp(int(t) + off, timezone.utc)
+            bars.append({
+                "t": int(t),
+                "m": "%04d-%02d" % (dd.year, dd.month),
+                "o": rnd(o, 4), "h": rnd(h, 4), "l": rnd(l, 4), "c": rnd(c, 4),
+            })
+        if len(bars) > 25:
+            bars = bars[-25:]
+        if len(bars) >= 2:
+            first, last = bars[0], bars[-1]
+            base = first["o"] if first["o"] else first["c"]
+            if base:
+                out["pct"] = rnd((last["c"] - base) / base * 100.0, 2)
+            out["from"] = first["m"]
+            out["to"] = last["m"]
+        out["bars"] = bars
+        _MONTHLY_MEM[key] = (now, out)
+        write_json(cp, {"at": now, "data": out})
+        return out
+    except Exception:
+        # 부르지 못하면 마지막 정상값이라도 쓴다(없으면 빈 배열 → 모달은 차트 없이 뜬다)
+        if cached and isinstance(cached.get("data"), dict):
+            return cached["data"]
+        return out
+
+
 @app.get("/api/stock_detail")
 def stock_detail_route():
     sym = (request.args.get("sym") or "").strip().upper()
     if not sym:
         return jsonify({"ok": False, "error": "missing sym"}), 400
-    with ThreadPoolExecutor(max_workers=5) as ex:
+    with ThreadPoolExecutor(max_workers=6) as ex:
         f_fund = ex.submit(yahoo_fundamentals, sym, False)
         f_extra = ex.submit(yahoo_stock_extra, sym, False)
         f_stmt = ex.submit(yahoo_financial_statements, sym, False)
         f_news = ex.submit(yahoo_stock_news, sym, 3)
+        f_mo = ex.submit(yahoo_monthly_chart, sym, False)
         fund = None
         extra = None
         stmt = None
         news = []
+        monthly = None
         try:
             fund = f_fund.result(timeout=8)
         except Exception:
@@ -5240,12 +5322,18 @@ def stock_detail_route():
             news = f_news.result(timeout=8)
         except Exception:
             pass
+        try:
+            monthly = f_mo.result(timeout=8)
+        except Exception:
+            monthly = None
+        if not isinstance(monthly, dict) or not monthly.get("bars"):
+            monthly = {"label": "월봉 · 2년", "bars": []}
         pai = None
         try:
             pai = compute_pai(sym, news=news)
         except Exception:
             pass
-    return jsonify({"ok": True, "sym": sym, "fund": fund, "extra": extra, "stmt": stmt, "news": news, "pai": pai})
+    return jsonify({"ok": True, "sym": sym, "fund": fund, "extra": extra, "stmt": stmt, "news": news, "pai": pai, "monthlyChart": monthly})
 
 
 def yahoo_stock_extra(sym, force=False):
