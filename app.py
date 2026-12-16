@@ -15,6 +15,7 @@
 표준 라이브러리 + flask + requests 만 사용한다.
 """
 
+import bisect
 import hashlib
 import html
 import json
@@ -968,6 +969,18 @@ def fear_greed(force=False):
         if score is None:
             raise RuntimeError("score 없음")
         key, ko, en = fg_rating(score, fg.get("rating"))
+        # CNN 1년 일별 실제 이력(252포인트) — 30일 추이를 전일/전주/전월 보간이 아닌 실값으로 그린다.
+        hist = []
+        try:
+            for pt in ((j.get("fear_and_greed_historical") or {}).get("data") or []):
+                x = num(pt.get("x"))
+                y = num(pt.get("y"))
+                if x is None or y is None:
+                    continue
+                hist.append({"d": datetime.fromtimestamp(x / 1000.0, tz=timezone.utc).strftime("%Y-%m-%d"),
+                             "v": round(y, 1)})
+        except Exception:  # noqa: BLE001
+            hist = []
         data = {
             "score": round(score, 1),
             "rating": key,
@@ -979,6 +992,7 @@ def fear_greed(force=False):
             "prevWeek": rnd(num(fg.get("previous_1_week")), 1),
             "prevMonth": rnd(num(fg.get("previous_1_month")), 1),
             "prevYear": rnd(num(fg.get("previous_1_year")), 1),
+            "hist": hist,
             "source": "CNN Business",
             "url": "https://edition.cnn.com/markets/fear-and-greed",
             "stale": False,
@@ -3616,81 +3630,565 @@ def _classify_market_sentiment(fg_score, vix_val, idx_min_rsi, idx_max_rsi):
     }
 
 
-def _build_antman_sentiment(fg, vix_val, sp_ma200, force=False):
+# ---------------------------------------------------------------- Ant-enna 종합심리
+# 2026-12-16 「안 B′」 확정: 기본값은 4축 균형 — 심리(CNN) 35 · 추세(200일선) 25 ·
+# 가격(사상최고 낙폭) 20 · 신용(하이일드) 20. 사용자가 지표를 켜고 끄며 가중치를 직접
+# 조절할 수 있고, 총점은 프론트가 같은 components로 다시 계산한다(서버 score는 기본값 기준).
+# 축 점수는 0(극단 공포)~100(극단 탐욕) — 높을수록 시장이 편안하다는 뜻이다.
+ANTMAN_POOL = [
+    {"key": "cnn", "axis": "심리", "label": "CNN 공포·탐욕", "short": "CNN", "weight": 35, "default": True},
+    {"key": "ma200", "axis": "추세", "label": "200일선 이격", "short": "200일선", "weight": 25, "default": True},
+    {"key": "dd", "axis": "가격", "label": "사상최고 낙폭", "short": "낙폭", "weight": 20, "default": True},
+    {"key": "credit", "axis": "신용", "label": "하이일드 스프레드", "short": "신용", "weight": 20, "default": True},
+    {"key": "vix", "axis": "심리", "label": "VIX 환산", "short": "VIX", "weight": 0, "default": False},
+    {"key": "breadth", "axis": "참여", "label": "시장 폭 TOP100", "short": "시장 폭", "weight": 0, "default": False},
+    {"key": "rsi", "axis": "추세", "label": "주요지수 RSI", "short": "RSI", "weight": 0, "default": False},
+]
+ANTMAN_AXES = ["심리", "추세", "가격", "신용"]
+ANTMAN_DEFAULT_W = {p["key"]: p["weight"] for p in ANTMAN_POOL if p["default"]}
+# 낙폭 환산 앵커 — 0%는 '극단 탐욕'이 아니라 '세일 없음'(90)으로 둔다. 10년 낙폭 중앙값이 -2%라
+# 신고가 근처가 대부분이고, 0%→100으로 두면 정상 강세장 내내 지수가 탐욕 쪽으로 밀린다.
+ANTMAN_DD_ANCHORS = [(-50.0, 0.0), (-35.0, 5.0), (-30.0, 10.0), (-20.0, 22.0), (-10.0, 45.0), (0.0, 90.0)]
+# 하이일드 OAS 앵커 — 3년 분포가 아니라 장기 정상 수준(HY 4.0%p = 50점)에 맞춘 고정 구간.
+ANTMAN_HY_ANCHORS = [(3.0, 85.0), (4.0, 50.0), (5.5, 30.0), (7.0, 15.0), (9.0, 0.0)]
+# 시장 폭(200일선 위 비율) — 10~90%를 5~90점으로. 높을수록 참여가 넓다.
+ANTMAN_BREADTH_ANCHORS = [(10.0, 5.0), (30.0, 20.0), (50.0, 45.0), (70.0, 70.0), (90.0, 90.0)]
+ANTMAN_BAA_TO_HY = 4.0 / 2.13  # Baa10Y 장기 중앙값 2.13%p ≈ HY 4.0%p(50점) — 폴백 스케일
+ANTMAN_SP_TTL = 6 * 3600
+ANTMAN_CREDIT_TTL = 6 * 3600
+ANTMAN_FRED_TIMEOUT = 3          # FRED 가 막힌 환경에서 화면이 늦지 않게 짧게 끊는다
+ANTMAN_CREDIT_SEED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "antman_credit_seed.json")
+FRED_HY_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2"
+FRED_BAA_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAA10Y"
+# FRED 가 응답하지 않는 환경(배포 런타임 포함)에서도 신용 축을 '마지막 실제 값'으로 보여 주기 위한
+# 스냅샷. 실제 조회가 성공하면 파일 캐시가 항상 이보다 우선하고, 이 값은 날짜와 함께 '지연'으로 표기된다.
+# (2026-12-16 12:34 수집 · FRED BAMLH0A0HYM2 · 최근 60거래일)
+ANTMAN_CREDIT_SNAPSHOT = {
+    "source": "BAMLH0A0HYM2",
+    "sourceLabel": "FRED 하이일드 OAS",
+    "date": "2026-12-14",
+    "spread": 3.85,
+    "hyEquivalent": 3.85,
+    "percentile": 98,
+    "percentileSpan": "2023년~",
+    "series": "2026-09-22:2.68,2026-09-23:2.73,2026-09-24:2.8,2026-09-25:2.93,2026-09-28:3.02,2026-09-29:3.08,2026-09-30:3.12,2026-10-01:3.24,2026-10-02:3.1,2026-10-05:3.12,2026-10-06:3.03,2026-10-07:3.09,2026-10-08:3.15,2026-10-09:3.11,2026-10-12:3.11,2026-10-13:3.16,2026-10-14:3.25,2026-10-15:3.23,2026-10-16:3.31,2026-10-19:3.29,2026-10-20:3.33,2026-10-21:3.27,2026-10-22:3.4,2026-10-23:3.38,2026-10-26:3.3,2026-10-27:3.18,2026-10-28:3.14,2026-10-29:3.26,2026-10-30:3.44,2026-11-02:3.43,2026-11-03:3.4,2026-11-04:3.32,2026-11-05:3.48,2026-11-06:3.42,2026-11-09:3.34,2026-11-10:3.3,2026-11-11:3.3,2026-11-12:3.2,2026-11-13:3.23,2026-11-16:3.34,2026-11-17:3.43,2026-11-18:3.47,2026-11-19:3.52,2026-11-20:3.76,2026-11-23:3.63,2026-11-24:3.72,2026-11-25:3.77,2026-11-26:3.77,2026-11-27:3.68,2026-11-30:3.6,2026-12-01:3.51,2026-12-02:3.48,2026-12-03:3.48,2026-12-04:3.55,2026-12-07:3.63,2026-12-08:3.6,2026-12-09:3.65,2026-12-10:3.76,2026-12-11:3.8,2026-12-14:3.85",
+}
+
+# /app.py 는 요청마다 새로 뜨는 환경(Vercel)이 있어 파일 캐시가 안 남을 수 있다.
+# 같은 인스턴스가 살아 있는 동안은 프로세스 메모리 캐시로 재조회를 막는다.
+_MEM_CACHE = {}
+
+
+def _mem_get(key, ttl):
+    hit = _MEM_CACHE.get(key)
+    if hit and time.time() - hit[0] < ttl:
+        return hit[1]
+    return None
+
+
+def _mem_set(key, val):
+    _MEM_CACHE[key] = (time.time(), val)
+    return val
+
+
+def _anchor_score(v, anchors):
+    """앵커 구간 선형 보간(구간 밖은 끝값 고정). anchors 는 x 오름차순."""
+    v = num(v)
+    if v is None:
+        return None
+    if v <= anchors[0][0]:
+        return float(anchors[0][1])
+    if v >= anchors[-1][0]:
+        return float(anchors[-1][1])
+    for (x0, y0), (x1, y1) in zip(anchors, anchors[1:]):
+        if x0 <= v <= x1:
+            if x1 == x0:
+                return float(y1)
+            return y0 + (y1 - y0) * (v - x0) / (x1 - x0)
+    return float(anchors[-1][1])
+
+
+def _rsi_series(closes, period=14):
+    """Wilder RSI 전 구간 — 과거 날짜별 RSI 축 점수를 만들 때 쓴다."""
+    n = len(closes)
+    out = [None] * n
+    if n <= period:
+        return out
+    gain = 0.0
+    loss = 0.0
+    for i in range(1, period + 1):
+        d = closes[i] - closes[i - 1]
+        gain += max(d, 0.0)
+        loss += max(-d, 0.0)
+    ag = gain / period
+    al = loss / period
+    out[period] = 100.0 if al == 0 else 100.0 - 100.0 / (1.0 + ag / al)
+    for i in range(period + 1, n):
+        d = closes[i] - closes[i - 1]
+        ag = (ag * (period - 1) + max(d, 0.0)) / period
+        al = (al * (period - 1) + max(-d, 0.0)) / period
+        out[i] = 100.0 if al == 0 else 100.0 - 100.0 / (1.0 + ag / al)
+    return out
+
+
+def _last_on_or_before(pts, dates, day, max_back=7):
+    """dates 오름차순 목록에서 day 와 같거나 그 이전의 마지막 값(간격이 max_back일 초과면 None)."""
+    if not dates:
+        return None
+    i = bisect.bisect_right(dates, day) - 1
+    if i < 0:
+        return None
+    try:
+        gap = (datetime.strptime(day, "%Y-%m-%d") - datetime.strptime(dates[i], "%Y-%m-%d")).days
+        if gap > max_back:
+            return None
+    except Exception:  # noqa: BLE001
+        pass
+    return num(pts[i][1])
+
+
+def _antman_price_index(force=False):
+    """^GSPC 10년 일봉 → 사상최고·낙폭·200일선 이격(+ ^VIX 1년 일봉). 6시간 캐시.
+
+    Yahoo `range=max` 는 170행으로 다운샘플돼 사상최고 계산에 못 쓴다 → `range=10y`(2,512행).
+    """
+    if not force:
+        hit = _mem_get("antman_price", ANTMAN_SP_TTL)
+        if hit:
+            return hit
+    cp = cache_path("antman_sp", "main")
+    cached = read_json(cp)
+    now = time.time()
+    if not force and cached and now - cached.get("at", 0) < ANTMAN_SP_TTL:
+        d = cached.get("data") or {}
+        if d.get("ok"):
+            return _mem_set("antman_price", d)
+    try:
+        res = fetch_chart("^GSPC", interval="1d", rng="10y")
+        ts = res.get("timestamp") or []
+        cl = ((res.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
+        rows = []
+        for t, c in zip(ts, cl):
+            if t is None or c is None:
+                continue
+            rows.append([datetime.fromtimestamp(t, tz=ET_TZ).strftime("%Y-%m-%d"), round(float(c), 2)])
+        if len(rows) < 260:
+            raise RuntimeError("S&P 일봉 부족")
+        closes = [r[1] for r in rows]
+        cur = closes[-1]
+        ath_i = max(range(len(closes)), key=lambda i: closes[i])
+        ath = closes[ath_i]
+        ma200 = sum(closes[-200:]) / 200.0
+        hi52 = max(closes[-252:])
+        vix_rows = []
+        try:
+            vres = fetch_chart("^VIX", interval="1d", rng="1y")
+            vts = vres.get("timestamp") or []
+            vcl = ((vres.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
+            vix_rows = [
+                [datetime.fromtimestamp(t, tz=ET_TZ).strftime("%Y-%m-%d"), round(float(c), 2)]
+                for t, c in zip(vts, vcl) if t is not None and c is not None
+            ]
+        except Exception:  # noqa: BLE001
+            vix_rows = []
+        data = {
+            "ok": True,
+            "asOf": rows[-1][0],
+            "current": round(cur, 2),
+            "athPrice": round(ath, 2),
+            "athDate": rows[ath_i][0],
+            "athDdPct": round((cur - ath) / ath * 100.0, 2),
+            "dd52Pct": round((cur - hi52) / hi52 * 100.0, 2) if hi52 else None,
+            "ma200": round(ma200, 2),
+            "ma200Pct": round((cur - ma200) / ma200 * 100.0, 2) if ma200 else None,
+            "rows": rows,
+            "vixRows": vix_rows,
+        }
+        write_json(cp, {"at": now, "data": data})
+        return _mem_set("antman_price", data)
+    except Exception:  # noqa: BLE001
+        if cached and (cached.get("data") or {}).get("ok"):
+            d = dict(cached["data"])
+            d["stale"] = True
+            return _mem_set("antman_price", d)
+        return {"ok": False}
+
+
+def _fred_csv(url, timeout=8):
+    """FRED 무인증 CSV(observation_date,값) → [[날짜, 값]]."""
+    r = requests.get(url, headers={"User-Agent": UA, "Accept": "text/csv,*/*"}, timeout=timeout)
+    if r.status_code != 200:
+        raise RuntimeError("HTTP %d" % r.status_code)
+    rows = []
+    for line in (r.text or "").strip().splitlines()[1:]:
+        parts = line.split(",")
+        if len(parts) < 2:
+            continue
+        d = parts[0].strip()
+        v = parts[1].strip()
+        if not d or not v or v in (".", "NaN", "nan"):
+            continue
+        try:
+            rows.append([d, round(float(v), 3)])
+        except ValueError:
+            continue
+    if len(rows) < 30:
+        raise RuntimeError("행 부족")
+    return rows
+
+
+def _antman_credit_seed():
+    """FRED 가 막혀도 신용 축을 마지막 실제 값으로 보여 준다 — 동봉 JSON → 코드 내 스냅샷 순."""
+    d = read_json(ANTMAN_CREDIT_SEED) or {}
+    rows = [[r[0], num(r[1])] for r in (d.get("rows") or []) if r and len(r) > 1 and num(r[1]) is not None]
+    if not rows or num(d.get("spread")) is None:
+        d = ANTMAN_CREDIT_SNAPSHOT
+        rows = []
+        for part in str(d.get("series") or "").split(","):
+            if ":" not in part:
+                continue
+            k, v = part.split(":", 1)
+            try:
+                fv = float(v)
+            except (TypeError, ValueError):
+                continue
+            rows.append([k.strip(), round(fv, 3)])
+    if not rows or num(d.get("spread")) is None:
+        return None
+    return {
+        "ok": True,
+        "source": d.get("source") or "BAMLH0A0HYM2",
+        "sourceLabel": (d.get("sourceLabel") or "FRED 하이일드 OAS") + " · 저장값",
+        "date": d.get("date"),
+        "spread": num(d.get("spread")),
+        "hyEquivalent": num(d.get("hyEquivalent")) or num(d.get("spread")),
+        "percentile": d.get("percentile"),
+        "percentileSpan": d.get("percentileSpan"),
+        "fallback": bool(d.get("fallback")),
+        "stale": True,
+        "seed": True,
+        "rows": rows,
+    }
+
+
+def _antman_credit_index(force=False):
+    """신용 축 — FRED 하이일드 OAS(주) → BAA10Y(폴백) → 파일 캐시 → 코드 동봉 스냅샷. 6시간 캐시.
+
+    HY 시리즈는 최근 3년만 제공되므로 백분위는 보조 표기로만 쓰고, 점수는 고정 앵커로 낸다.
+    Baa 로 폴백하면 장기 중앙값 비율(4.0/2.13)로 HY 등가 수준을 만든 뒤 같은 앵커에 넣는다.
+    """
+    if not force:
+        hit = _mem_get("antman_credit", ANTMAN_CREDIT_TTL)
+        if hit:
+            return hit
+    cp = cache_path("antman_credit", "main")
+    cached = read_json(cp)
+    now = time.time()
+    if not force and cached and now - cached.get("at", 0) < ANTMAN_CREDIT_TTL:
+        d = cached.get("data") or {}
+        if d.get("ok"):
+            return _mem_set("antman_credit", d)
+    if not force and _mem_get("antman_credit_down", 1800):
+        # 방금 FRED 가 응답하지 않았다 — 30분은 다시 두드리지 않고 캐시/스냅샷으로 간다
+        if cached and (cached.get("data") or {}).get("ok"):
+            d = dict(cached["data"])
+            d["stale"] = True
+            return _mem_set("antman_credit", d)
+        seed = _antman_credit_seed()
+        if seed:
+            return _mem_set("antman_credit", seed)
+    err = None
+    for sid, url in (("BAMLH0A0HYM2", FRED_HY_URL), ("BAA10Y", FRED_BAA_URL)):
+        try:
+            rows = _fred_csv(url, timeout=ANTMAN_FRED_TIMEOUT)
+        except Exception as e:  # noqa: BLE001
+            err = "%s:%s" % (sid, type(e).__name__)
+            continue
+        is_baa = sid == "BAA10Y"
+        vals = [r[1] for r in rows]
+        last_d, last_v = rows[-1]
+        pct = int(round(100.0 * sum(1 for v in vals if v <= last_v) / len(vals)))
+        span = rows[0][0][:4] + "년~"
+        data = {
+            "ok": True,
+            "source": sid,
+            "sourceLabel": "FRED Baa–10Y(폴백)" if is_baa else "FRED 하이일드 OAS",
+            "date": last_d,
+            "spread": last_v,
+            "hyEquivalent": round(last_v * ANTMAN_BAA_TO_HY, 2) if is_baa else last_v,
+            "percentile": pct,
+            "percentileSpan": span,
+            "fallback": is_baa,
+            "stale": False,
+            "rows": rows,
+        }
+        write_json(cp, {"at": now, "data": data})
+        return _mem_set("antman_credit", data)
+    _mem_set("antman_credit_down", True)
+    if cached and (cached.get("data") or {}).get("ok"):
+        d = dict(cached["data"])
+        d["stale"] = True
+        return _mem_set("antman_credit", d)
+    seed = _antman_credit_seed()
+    if seed:
+        return _mem_set("antman_credit", seed)
+    return {"ok": False, "error": err or "FRED 응답 없음"}
+
+
+def _antman_cnn_hist(force=False):
+    """CNN 1년 일별 이력 — 구버전 캐시(hist 없음)면 한 번 새로 받아 채운다(30분 메모리 캐시)."""
+    if not force:
+        hit = _mem_get("antman_cnn_hist", 1800)
+        if hit:
+            return hit
+    hist = (fear_greed(force=force) or {}).get("hist") or []
+    if not hist:
+        hist = (fear_greed(force=True) or {}).get("hist") or []
+    if hist:
+        _mem_set("antman_cnn_hist", hist)
+    return hist
+
+
+def _josa(word):
+    """받침 유무로 은/는 — '신용는' 같은 문장이 나오지 않게."""
+    s = str(word or "")
+    if not s:
+        return "는"
+    c = ord(s[-1])
+    if c < 0xAC00 or c > 0xD7A3:
+        return "는"
+    return "은" if (c - 0xAC00) % 28 else "는"
+
+
+def _antman_label(sc):
+    sc = num(sc)
+    if sc is None:
+        return "—"
+    if sc <= 20:
+        return "극단 공포"
+    if sc <= 40:
+        return "공포"
+    if sc <= 60:
+        return "중립"
+    if sc <= 80:
+        return "탐욕"
+    return "극단 탐욕"
+
+
+def _antman_divergence(axes):
+    """축 괴리 한 줄 — '심리는 공포인데 신용은 평온' 같은, 이 지표에서 가장 값어치 있는 문장."""
+    have = {}
+    for k, v in (axes or {}).items():
+        sc = num((v or {}).get("score"))
+        if sc is not None:
+            have[k] = sc
+    if len(have) < 2:
+        return ""
+    lo_k = min(have, key=have.get)
+    hi_k = max(have, key=have.get)
+    lo, hi = have[lo_k], have[hi_k]
+    if hi - lo <= 12:
+        avg = sum(have.values()) / len(have)
+        return "네 축이 고르게 %s 쪽이에요" % _antman_label(avg)
+    if lo_k == "심리" and hi_k == "신용":
+        return "주식 심리는 %s인데 신용 시장은 %s이에요" % (_antman_label(lo), _antman_label(hi))
+    if lo_k == "신용" and hi_k == "심리":
+        return "주식 심리는 %s인데 신용 시장이 먼저 조여들고 있어요" % _antman_label(hi)
+    if lo_k in ("가격", "신용") and hi_k in ("가격", "신용"):
+        return "가격과 신용이 함께 %s이에요" % _antman_label(lo)
+    return "%s%s %s인데 %s%s %s이에요" % (
+        lo_k, _josa(lo_k), _antman_label(lo), hi_k, _josa(hi_k), _antman_label(hi))
+
+
+def _antman_history(price, credit, cnn_hist, limit=30):
+    """최근 30거래일 실제 일별 점수 — CNN 실제 이력 + ^GSPC 10년(200일선·사상최고) + FRED 신용.
+
+    예전에는 CNN 전일/전주/전월 3점을 선형 보간한 '근사'였다. 이제는 날짜별 실값이다.
+    각 날짜의 지표별 점수(m)를 함께 내려 프론트가 사용자 가중치로 총점을 다시 계산한다.
+    """
+    rows = (price or {}).get("rows") or []
+    if len(rows) < 260:
+        return []
+    dates = [r[0] for r in rows]
+    closes = [num(r[1]) for r in rows]
+    if any(c is None for c in closes):
+        return []
+    rsi_s = _rsi_series(closes, 14)
+    ath_prefix = []
+    run = -1e18
+    for c in closes:
+        if c > run:
+            run = c
+        ath_prefix.append(run)
+    cnn_pts = sorted([[d, num(v)] for d, v in
+                      [(p.get("d"), p.get("v")) for p in (cnn_hist or [])] if d and num(v) is not None])
+    cnn_dates = [p[0] for p in cnn_pts]
+    vix_pts = sorted([r for r in ((price or {}).get("vixRows") or []) if num(r[1]) is not None])
+    vix_dates = [r[0] for r in vix_pts]
+    cr_rows = (credit or {}).get("rows") or []
+    cr_dates = [r[0] for r in cr_rows]
+    factor = ANTMAN_BAA_TO_HY if (credit or {}).get("source") == "BAA10Y" else 1.0
+    start = max(200, len(rows) - limit)
+    out = []
+    for i in range(start, len(rows)):
+        day = {}
+        c = closes[i]
+        cnn_v = _last_on_or_before(cnn_pts, cnn_dates, dates[i], 5)
+        if cnn_v is not None:
+            day["cnn"] = round(max(0.0, min(100.0, cnn_v)), 1)
+        ma = sum(closes[i - 199: i + 1]) / 200.0
+        if ma:
+            day["ma200"] = round(max(0.0, min(100.0, ((c - ma) / ma * 100.0 + 15.0) / 30.0 * 100.0)), 1)
+        if ath_prefix[i]:
+            day["dd"] = round(_anchor_score((c - ath_prefix[i]) / ath_prefix[i] * 100.0, ANTMAN_DD_ANCHORS), 1)
+        vx = _last_on_or_before(vix_pts, vix_dates, dates[i], 5)
+        if vx is not None:
+            day["vix"] = round(max(0.0, min(100.0, (40.0 - vx) / 28.0 * 100.0)), 1)
+        cr = _last_on_or_before(cr_rows, cr_dates,
+                                (datetime.strptime(dates[i], "%Y-%m-%d") + timedelta(days=0)).strftime("%Y-%m-%d"), 7)
+        if cr is not None:
+            day["credit"] = round(_anchor_score(cr * factor, ANTMAN_HY_ANCHORS), 1)
+        if rsi_s[i] is not None:
+            day["rsi"] = round(max(0.0, min(100.0, (rsi_s[i] - 30.0) / 40.0 * 100.0)), 1)
+        s = 0.0
+        ws = 0.0
+        for k, w in ANTMAN_DEFAULT_W.items():
+            if k in day and w > 0:
+                s += day[k] * w
+                ws += w
+        out.append({"d": dates[i][5:], "m": day, "s": round(s / ws, 1) if ws else None})
+    return out
+
+
+def _build_antman_sentiment(fg, vix_val, sp_ma200, force=False, techs=None, sp500=None):
+    """Ant-enna 종합심리 — 4축 기본값 + 선택 지표 7종(components) + 실제 일별 이력."""
     fg_score = num((fg or {}).get("score"))
-    if fg_score is None or vix_val is None or sp_ma200 is None:
+    # 가격(야후 10년 일봉)과 신용(FRED)은 서로 독립 — 나란히 받아 첫 화면이 늦지 않게 한다
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        f_price = ex.submit(_antman_price_index, force)
+        f_credit = ex.submit(_antman_credit_index, force)
+        price = f_price.result()
+        credit = f_credit.result()
+    comps = {}
+
+    def add(key, raw, score, extra=None):
+        if score is None:
+            return
+        meta = next((p for p in ANTMAN_POOL if p["key"] == key), None)
+        if not meta:
+            return
+        item = {
+            "key": key,
+            "axis": meta["axis"],
+            "label": meta["label"],
+            "short": meta["short"],
+            "raw": rnd(num(raw), 2),
+            "score": rnd(max(0.0, min(100.0, score)), 1),
+            "weight": meta["weight"],
+            "default": meta["default"],
+        }
+        if extra:
+            item.update(extra)
+        comps[key] = item
+
+    if fg_score is not None:
+        add("cnn", fg_score, fg_score, {"unit": "", "rating": (fg or {}).get("ratingKo")})
+
+    gap = num(price.get("ma200Pct")) if price.get("ok") else num(sp_ma200)
+    if gap is not None:
+        add("ma200", gap, (gap + 15.0) / 30.0 * 100.0,
+            {"unit": "%", "ma200": price.get("ma200") if price.get("ok") else None})
+
+    if price.get("ok") and num(price.get("athDdPct")) is not None:
+        dd = num(price["athDdPct"])
+        add("dd", dd, _anchor_score(dd, ANTMAN_DD_ANCHORS),
+            {"unit": "%", "basis": "ATH", "athPrice": price.get("athPrice"),
+             "athDate": price.get("athDate"), "dd52Pct": price.get("dd52Pct")})
+
+    if credit.get("ok"):
+        add("credit", credit.get("spread"), _anchor_score(num(credit.get("hyEquivalent")), ANTMAN_HY_ANCHORS),
+            {"unit": "%p", "source": credit.get("source"), "sourceLabel": credit.get("sourceLabel"),
+             "date": credit.get("date"), "percentile": credit.get("percentile"),
+             "percentileSpan": credit.get("percentileSpan"), "fallback": bool(credit.get("fallback")),
+             "stale": bool(credit.get("stale")), "hyEquivalent": credit.get("hyEquivalent")})
+
+    if vix_val is not None:
+        add("vix", vix_val, (40.0 - vix_val) / 28.0 * 100.0, {"unit": ""})
+
+    pool = [t for t in ((techs or []) + (sp500 or [])) if t and not t.get("error") and num(t.get("ma200Pct")) is not None]
+    if len(pool) >= 30:
+        above = sum(1 for t in pool if num(t.get("ma200Pct")) > 0)
+        pct = 100.0 * above / len(pool)
+        add("breadth", pct, _anchor_score(pct, ANTMAN_BREADTH_ANCHORS),
+            {"unit": "%", "above": above, "count": len(pool)})
+
+    rs = [num(t.get("rsi")) for t in (techs or []) if num(t.get("rsi")) is not None]
+    if rs:
+        avg_rsi = sum(rs) / len(rs)
+        add("rsi", avg_rsi, (avg_rsi - 30.0) / 40.0 * 100.0, {"unit": "", "count": len(rs)})
+
+    def weighted(keys, weights):
+        s = 0.0
+        ws = 0.0
+        for k in keys:
+            w = weights.get(k, 0) or 0
+            if w <= 0 or k not in comps:
+                continue
+            s += comps[k]["score"] * w
+            ws += w
+        return (round(s / ws, 1) if ws else None), ws
+
+    default_keys = [p["key"] for p in ANTMAN_POOL if p["default"] and p["key"] in comps]
+    missing = [p["label"] for p in ANTMAN_POOL if p["default"] and p["key"] not in comps]
+    score, _ = weighted(default_keys, ANTMAN_DEFAULT_W)
+    ready = bool(score is not None and "cnn" in comps and ("ma200" in comps or "dd" in comps))
+    if not ready:
         return {
             "ready": False,
             "status": "일부 지표 누락으로 산출 대기",
-            "missing": [
-                k for k, v in (("CNN 공포·탐욕", fg_score), ("VIX", vix_val), ("S&P500 200일선", sp_ma200)) if v is None
-            ],
+            "missing": missing,
+            "components": comps,
+            "pool": [dict(p) for p in ANTMAN_POOL],
+            "defaultWeights": dict(ANTMAN_DEFAULT_W),
         }
-    cnn_s = round(max(0.0, min(100.0, fg_score)), 1)
-    vix_s = round(max(0.0, min(100.0, (40.0 - vix_val) / 28.0 * 100.0)), 1)
-    ma_s = round(max(0.0, min(100.0, (sp_ma200 + 15.0) / 30.0 * 100.0)), 1)
-    total = round(cnn_s * 0.40 + vix_s * 0.25 + ma_s * 0.35, 1)
 
-    history30 = []
-    try:
-        sp_res = fetch_chart("^GSPC", interval="1d", rng="1y")
-        vx_res = fetch_chart("^VIX", interval="1d", rng="1y")
-        sp_ts = sp_res.get("timestamp") or []
-        sp_cl = ((sp_res.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
-        vx_ts = vx_res.get("timestamp") or []
-        vx_cl = ((vx_res.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
-        sp_pts = [(t, float(c)) for t, c in zip(sp_ts, sp_cl) if t is not None and c is not None]
-        vx_pts = [(t, float(c)) for t, c in zip(vx_ts, vx_cl) if t is not None and c is not None]
-        if len(sp_pts) >= 210 and len(vx_pts) >= 30:
-            vx_map = {datetime.fromtimestamp(t, tz=ET_TZ).strftime("%m-%d"): c for t, c in vx_pts[-45:]}
-            fg_prev = num((fg or {}).get("prev")) or fg_score
-            fg_week = num((fg or {}).get("week")) or fg_prev
-            fg_month = num((fg or {}).get("month")) or fg_week
-            n = len(sp_pts)
-            start_i = max(200, n - 30)
-            span = max(1, (n - 1) - start_i)
-            for idx in range(start_i, n):
-                t_val, c_val = sp_pts[idx]
-                d_str = datetime.fromtimestamp(t_val, tz=ET_TZ).strftime("%m-%d")
-                ma200_d = sum(x[1] for x in sp_pts[idx - 199: idx + 1]) / 200.0
-                gap_d = (c_val - ma200_d) / ma200_d * 100.0 if ma200_d else 0.0
-                ma_d = max(0.0, min(100.0, (gap_d + 15.0) / 30.0 * 100.0))
-                vx_d_raw = vx_map.get(d_str)
-                if vx_d_raw is None:
-                    vx_d_raw = vx_pts[min(len(vx_pts) - 1, max(0, len(vx_pts) - (n - idx)))][1]
-                vix_d = max(0.0, min(100.0, (40.0 - vx_d_raw) / 28.0 * 100.0))
-                days_ago = (n - 1) - idx
-                if days_ago == 0:
-                    cnn_d = fg_score
-                elif days_ago == 1:
-                    cnn_d = fg_prev
-                elif days_ago <= 5:
-                    cnn_d = fg_prev + (fg_week - fg_prev) * ((days_ago - 1) / 4.0)
-                else:
-                    cnn_d = fg_week + (fg_month - fg_week) * min(1.0, (days_ago - 5) / max(1.0, span - 5))
-                cnn_d = max(0.0, min(100.0, cnn_d))
-                s_d = round(cnn_d * 0.40 + vix_d * 0.25 + ma_d * 0.35, 1)
-                history30.append({
-                    "d": d_str,
-                    "s": s_d,
-                    "c": round(cnn_d, 1),
-                    "v": round(vix_d, 1),
-                    "m": round(ma_d, 1),
-                })
-    except Exception:
-        history30 = []
+    axes = {}
+    for ax in ANTMAN_AXES:
+        keys = [k for k in default_keys if comps[k]["axis"] == ax]
+        sc, ws = weighted(keys, ANTMAN_DEFAULT_W)
+        axes[ax] = {"score": sc, "keys": keys}
+    if "breadth" in comps:
+        axes["참여"] = {"score": comps["breadth"]["score"], "keys": ["breadth"]}
 
-    delta1d = round(total - history30[-2]["s"], 1) if len(history30) >= 2 else None
+    cnn_hist = (fg or {}).get("hist") or _antman_cnn_hist(force=force)
+    hist = _antman_history(price, credit, cnn_hist, limit=30)
+    delta1d = None
+    if len(hist) >= 2 and hist[-2].get("s") is not None:
+        delta1d = round(score - hist[-2]["s"], 1)
+    elif len(hist) == 1 and hist[0].get("s") is not None:
+        delta1d = round(score - hist[0]["s"], 1)
+
     return {
         "ready": True,
-        "score": total,
+        "score": score,
         "delta1d": delta1d,
-        "components": {
-            "cnn": {"score": cnn_s, "weight": 40, "raw": round(fg_score, 1)},
-            "vix": {"score": vix_s, "weight": 25, "raw": round(vix_val, 2)},
-            "ma200": {"score": ma_s, "weight": 35, "raw": round(sp_ma200, 2)},
+        "components": comps,
+        "pool": [dict(p) for p in ANTMAN_POOL],
+        "defaultWeights": dict(ANTMAN_DEFAULT_W),
+        "axes": axes,
+        "divergence": _antman_divergence(axes),
+        "history30": hist,
+        "historyBasis": "실제 일별(CNN 이력·S&P 일봉·FRED)",
+        "missing": missing,
+        "basis": {
+            "asOf": price.get("asOf"),
+            "ath": {"price": price.get("athPrice"), "date": price.get("athDate"), "ddPct": price.get("athDdPct"),
+                    "dd52Pct": price.get("dd52Pct")},
+            "ma200": {"value": price.get("ma200"), "pct": price.get("ma200Pct")},
+            "credit": {"source": credit.get("source"), "sourceLabel": credit.get("sourceLabel"),
+                       "date": credit.get("date"), "stale": bool(credit.get("stale"))},
+            "cnnHistory": bool(cnn_hist),
         },
-        "history30": history30,
     }
 
 
@@ -3699,7 +4197,7 @@ def _build_fear_gauge(force=False, holdings_syms=None):
     cached = read_json(p)
     now = time.time()
     base_data = None
-    if not force and cached and now - cached.get("at", 0) < 600 and len((cached.get("data") or {}).get("sp500", [])) == len(SP500_BLUECHIPS) and all((t.get("upDays60") is not None) for t in (cached.get("data") or {}).get("techs", []) if not t.get("error")) and (cached.get("data") or {}).get("v") == 2:
+    if not force and cached and now - cached.get("at", 0) < 600 and len((cached.get("data") or {}).get("sp500", [])) == len(SP500_BLUECHIPS) and all((t.get("upDays60") is not None) for t in (cached.get("data") or {}).get("techs", []) if not t.get("error")) and (cached.get("data") or {}).get("v") == 3:
         base_data = cached.get("data")
 
     if not base_data:
@@ -3730,32 +4228,22 @@ def _build_fear_gauge(force=False, holdings_syms=None):
         sp_ma200 = num(sp.get("ma200Pct"))
         sp_dd = num(sp.get("dd52Pct"))
 
-        parts = []
-        if fg_score is not None:
-            parts.append((0.30, max(0.0, min(100.0, 100.0 - fg_score))))
-        if vix_val is not None:
-            parts.append((0.25, max(0.0, min(100.0, (vix_val - 12.0) / 28.0 * 100.0))))
-        if sp_rsi is not None:
-            parts.append((0.25, max(0.0, min(100.0, (70.0 - sp_rsi) / 40.0 * 100.0))))
-        if sp_ma200 is not None:
-            parts.append((0.20, max(0.0, min(100.0, (10.0 - sp_ma200) / 20.0 * 100.0))))
-
-        if parts:
-            wsum = sum(w for w, _ in parts)
-            fear_score = round(sum(w * v for w, v in parts) / wsum)
-        else:
-            fear_score = None
-
-        if fear_score is None:
+        # 2026-12-16: 방향이 반대이던 레거시 fearScore(100=공포) 계산을 없애고, 4축 종합심리
+        # (0 공포 ~ 100 탐욕) 한 체계로 통일했다. zone·5단계 밴드 폴백도 이 점수를 쓴다.
+        antman_index = _build_antman_sentiment(fg, vix_val, sp_ma200, force=force, techs=techs, sp500=sp500)
+        a_sc = num(antman_index.get("score"))
+        if a_sc is None:
             zone, guide = "확인 중", "지표를 불러오고 있어요."
-        elif fear_score >= 75:
+        elif a_sc <= 20:
             zone, guide = "극단적 공포", "대중이 크게 겁먹은 구간 · 장기 분할매수 적극 참고"
-        elif fear_score >= 55:
+        elif a_sc <= 40:
             zone, guide = "공포 · 눌림목", "공포 심리가 높아진 구간 · 분할매수 유리"
-        elif fear_score >= 40:
+        elif a_sc <= 60:
             zone, guide = "중립 · 관망", "과열도 공포도 아닌 구간 · 정해진 적립식 유지"
-        else:
+        elif a_sc <= 80:
             zone, guide = "탐욕 · 과열", "시장 낙관론 우세 · 추격매수 자제 및 현금 점검"
+        else:
+            zone, guide = "극단적 탐욕", "과열이 극단인 구간 · 비중 축소·현금 점검"
 
         idx_rsis = [x for x in (sp_rsi, ndx_rsi, sox_rsi) if x is not None]
         idx_min_rsi = min(idx_rsis) if idx_rsis else None
@@ -3787,13 +4275,10 @@ def _build_fear_gauge(force=False, holdings_syms=None):
             },
         ]
 
-        antman_index = _build_antman_sentiment(fg, vix_val, sp_ma200, force=force)
-
         base_data = {
             "ok": True,
-            "v": 2,
+            "v": 3,
             "at": int(now),
-            "fearScore": fear_score,
             "zone": zone,
             "guide": guide,
             "sentiment": sentiment,

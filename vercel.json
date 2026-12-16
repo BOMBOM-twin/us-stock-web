@@ -7,7 +7,13 @@
       "use": "@vercel/python",
       "config": {
         "maxDuration": 60,
-        "includeFiles": ["index.html", "news.json", "feargreed.json", "yt_ai_seed.json"]
+        "includeFiles": [
+          "index.html",
+          "news.json",
+          "feargreed.json",
+          "yt_ai_seed.json",
+          "antman_credit_seed.json"
+        ]
       }
     }
   ],
