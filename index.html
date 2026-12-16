@@ -4441,11 +4441,11 @@ function positions(){
     var q = S.quotes[sym] || {};
     var price = q.price!=null ? q.price : null;
     var lv = levInfo(sym, q);
-    /* 실시간 시세 = 실제 체결가 기준 (오전 10시까지는 직전 정규장 마감 시세·일일손익 유지) */
-    var extOn = !holdClose && (q.ext!=null && price!=null && Math.abs(q.ext - price) > 1e-9);
+    /* 실시간 시세 = 실제 체결가 기준 (오전 10시 애프터장까지는 전일 종가 기준을 유지해 일일손익이 초기화되지 않도록 함) */
+    var extOn = (q.ext!=null && price!=null && Math.abs(q.ext - price) > 1e-9);
     var extEst = false;
     var live = extOn ? q.ext : price;
-    /* 프리·데이장에서 시간외 체결가가 있으면 직전 정규장 종가(q.price)를 기준 종가로 사용 */
+    /* 프리·데이장에서만 직전 정규장 종가(q.price)로 기준 종가 전환; 애프터장(holdClose)은 전일 종가(q.prev) 유지 */
     var prev = ((isExtSess && (extOn || extEst)) && price!=null) ? price : (q.prev!=null ? q.prev : null);
     var dispPx = live!=null ? (Math.abs(live)>=1 ? Math.round(live*100)/100 : Math.round(live*10000)/10000) : null;
     if(dispPx != null){
@@ -4467,10 +4467,10 @@ function positions(){
     var costUsd = p.a * p.q;
     var costKrw = Math.round(costUsd * dispFx);
     var dayPL = (prev!=null && dispPx!=null) ? (dispPx-prev)*p.q : 0;
-    var extVal = (holdClose && q.ext!=null && p.q) ? q.ext * p.q : val;
+    var regVal = (price!=null && p.q) ? price * p.q : val;
     out.push({ sym:sym, name:(q.short||q.name||sym), q:p.q, a:p.a, price:price, prev:prev,
                ext:q.ext, extPct:q.extPct, extOn:extOn, extEst:extEst, holdClose:holdClose, live:dispPx, liveChg:liveChg, livePct:livePct,
-               val:val, valKrw:valKrw, extVal:extVal,
+               val:val, valKrw:valKrw, regVal:regVal,
                cost:costUsd, costKrw:costKrw,
                dayPL:dayPL,
                mult:lv.mult, base:lv.base, levSrc:lv.src, lev:lv.mult!==1 });
@@ -4479,17 +4479,17 @@ function positions(){
 }
 function totals(){
   var fx = S.fx || 0, dispFx = fx ? Math.round(fx*100)/100 : 0, list = positions();
-  var usd = 0, krw = 0, extUsd = 0, cost = 0, costKrw = 0, day = 0, prevUsd = 0, hasExt = false;
+  var usd = 0, krw = 0, regUsd = 0, cost = 0, costKrw = 0, day = 0, prevUsd = 0, hasExt = false;
   list.forEach(function(p){
-    usd += p.val; krw += (p.valKrw||0); extUsd += (p.extVal!=null ? p.extVal : p.val);
+    usd += p.val; krw += (p.valKrw||0); regUsd += (p.regVal!=null ? p.regVal : p.val);
     cost += p.cost; costKrw += (p.costKrw||0); day += p.dayPL;
     if(p.prev!=null && p.price!=null && p.q) prevUsd += p.prev * p.q;
     if(p.holdClose && p.ext!=null && p.price!=null && Math.abs(p.ext - p.price) > 1e-9) hasExt = true;
   });
-  var extKrw = Math.round(extUsd * dispFx);
-  var extDiffKrw = extKrw - krw;
-  var extDiffPct = usd>0 ? (extUsd - usd)/usd*100 : 0;
-  return { list:list, fx:dispFx, usd:usd, krw:krw, extKrw:extKrw, extDiffKrw:extDiffKrw, extDiffPct:extDiffPct, hasExt:hasExt,
+  var regKrw = Math.round(regUsd * dispFx);
+  var extDiffKrw = krw - regKrw;
+  var extDiffPct = regUsd>0 ? (usd - regUsd)/regUsd*100 : 0;
+  return { list:list, fx:dispFx, usd:usd, krw:krw, regKrw:regKrw, extDiffKrw:extDiffKrw, extDiffPct:extDiffPct, hasExt:hasExt,
            costKrw:costKrw, dayKrw:Math.round(day*dispFx),
            dayPct: prevUsd>0 ? day/prevUsd*100 : null,
            plKrw:krw - costKrw, plPct: cost>0 ? (usd-cost)/cost*100 : null };
@@ -4517,15 +4517,7 @@ function renderPositions(soft){
   }
   document.getElementById('totUsd').textContent = '$' + nf2.format(t.usd) + (t.fx? ' · 환율 ₩'+px(t.fx) : ' · 환율 —');
   var totExtEl = document.getElementById('totExt');
-  if(totExtEl){
-    if(t.hasExt && t.fx && t.extKrw > 0){
-      totExtEl.hidden = false;
-      totExtEl.innerHTML = '애프터 <b style="color:var(--ledger-ink)">'+wonKrw(t.extKrw)+'</b>'
-        + ' <span class="'+cls(t.extDiffKrw)+'" style="font-weight:700">('+(t.extDiffKrw>0?'+':'')+wonKrw(t.extDiffKrw)+' · '+pct(t.extDiffPct)+')</span>';
-    } else {
-      totExtEl.hidden = true;
-    }
-  }
+  if(totExtEl) totExtEl.hidden = true;
 
   var pl = '';
   if(t.dayKrw || t.plKrw){
@@ -4963,12 +4955,6 @@ function hrightHTML(p){
       + pct(p.livePct) + ' <em>('+sg+'$'+nf2.format(Math.abs(p.liveChg))+')</em></div>';
   }
   var extHTML = '';
-  if(p.holdClose && p.ext!=null && p.price!=null && Math.abs(p.ext - p.price) > 1e-9){
-    var extChg = p.ext - p.price, extPct = p.price ? extChg/p.price*100 : 0;
-    var esg = extChg>0 ? '+' : (extChg<0 ? '-' : '');
-    var ear = extChg>0 ? '▲' : (extChg<0 ? '▼' : '–');
-    extHTML = '<div class="hext">애프터 $'+px(p.ext)+' <span class="'+cls(extChg)+'">'+ear+' '+pct(extPct)+' ('+esg+'$'+nf2.format(Math.abs(extChg))+')</span></div>';
-  }
   /* 2단계 시안 — 전일 종가 · 원화 평가액을 한 줄로 합쳐 보유 행 106 → ~74px */
   var subParts = [];
   if(p.prev!=null) subParts.push(esc(T('prevClose'))+' <b>$'+px(p.prev)+'</b>');
