@@ -17,6 +17,8 @@
 
 import bisect
 import hashlib
+import csv
+import io
 import html
 import json
 import os
@@ -25,6 +27,7 @@ import shutil
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
@@ -3256,21 +3259,28 @@ def stock_logo():
         cands.append(base)
     safe = re.sub(r"[^A-Z0-9.\-]", "_", sym)
     path = os.path.join(CACHE_DIR, "logo_" + safe + ".png")
+    neg = os.path.join(CACHE_DIR, "logo_" + safe + ".neg")
     data = None
-    if os.path.isfile(path):
-        try:
+    try:
+        if os.path.isfile(path) and (time.time() - os.path.getmtime(path)) < LOGO_TTL:
             with open(path, "rb") as f:
                 data = f.read()
-        except OSError:
-            data = None
+    except OSError:
+        data = None
     if not data:
+        # 404 부정 캐시 — 없는 로고를 24시간 동안 다시 조회하지 않는다.
+        try:
+            if os.path.isfile(neg) and (time.time() - os.path.getmtime(neg)) < LOGO_NEG_TTL:
+                return jsonify(ok=False, error="logo"), 404
+        except OSError:
+            pass
         for tk in cands:
             for tmpl in (
                 "https://financialmodelingprep.com/image-stock/{}.png",
                 "https://assets.parqet.com/logos/symbol/{}?format=png",
             ):
                 try:
-                    raw = net_get(tmpl.format(quote(tk)), timeout=6)
+                    raw = net_get(tmpl.format(quote(tk)), timeout=3)
                     if raw and len(raw) > 100 and raw[:4] == b"\x89PNG":
                         data = raw
                         break
@@ -3279,6 +3289,12 @@ def stock_logo():
             if data:
                 break
         if not data:
+            ensure_cache_dir()
+            try:
+                with open(neg, "w", encoding="utf-8") as f:
+                    f.write(str(int(time.time())))
+            except OSError:
+                pass
             return jsonify(ok=False, error="logo"), 404
         ensure_cache_dir()
         try:
@@ -3286,8 +3302,13 @@ def stock_logo():
                 f.write(data)
         except OSError:
             pass
+        try:
+            if os.path.isfile(neg):
+                os.remove(neg)
+        except OSError:
+            pass
     resp = app.response_class(data, mimetype="image/png")
-    resp.headers["Cache-Control"] = "public, max-age=86400"
+    resp.headers["Cache-Control"] = "public, max-age=604800"
     return resp
 
 
@@ -3458,6 +3479,285 @@ SP500_BLUECHIPS = [
 ]
 
 
+# ---------------------------------------------------------------- 레이더 v2 구성종목
+# 나스닥 100 · 러셀 2000 상위 100 — 무료 공개 소스를 24시간 캐시하고, 실패하면 아래 폴백을 쓴다.
+LIST_TTL = 24 * 3600
+LOGO_TTL = 7 * 24 * 3600
+LOGO_NEG_TTL = 24 * 3600
+
+NDX_FALLBACK = [
+    ("AAPL", "Apple Inc."), ("MSFT", "Microsoft Corporation"), ("NVDA", "NVIDIA Corporation"),
+    ("AMZN", "Amazon.com, Inc."), ("MU", "Micron Technology, Inc."), ("META", "Meta Platforms, Inc."),
+    ("TSLA", "Tesla, Inc."), ("AMD", "Advanced Micro Devices, Inc."),
+    ("SPCX", "Space Exploration Technologies Corp."), ("AVGO", "Broadcom Inc."), ("WMT", "Walmart Inc."),
+    ("GOOGL", "Alphabet Inc."), ("GOOG", "Alphabet Inc."), ("CSCO", "Cisco Systems, Inc."),
+    ("COST", "Costco Wholesale Corporation"), ("PLTR", "Palantir Technologies Inc."),
+    ("PANW", "Palo Alto Networks, Inc."), ("INTC", "Intel Corporation"), ("AMGN", "Amgen Inc."),
+    ("NFLX", "Netflix, Inc."), ("CRWD", "CrowdStrike Holdings, Inc."),
+    ("TXN", "Texas Instruments Incorporated"), ("AMAT", "Applied Materials, Inc."), ("LIN", "Linde plc"),
+    ("LRCX", "Lam Research Corporation"), ("SHOP", "Shopify Inc."), ("GILD", "Gilead Sciences, Inc."),
+    ("PEP", "PepsiCo, Inc."), ("KLAC", "KLA Corporation"), ("TMUS", "T-Mobile US, Inc."),
+    ("ADI", "Analog Devices, Inc."), ("QCOM", "QUALCOMM Incorporated"), ("ISRG", "Intuitive Surgical, Inc."),
+    ("VRTX", "Vertex Pharmaceuticals Incorporated"), ("APP", "AppLovin Corporation"),
+    ("MRVL", "Marvell Technology, Inc."), ("FTNT", "Fortinet, Inc."), ("ASML", "ASML Holding N.V."),
+    ("ADP", "Automatic Data Processing, Inc."), ("SBUX", "Starbucks Corporation"),
+    ("STX", "Seagate Technology Holdings plc"), ("WDC", "Western Digital Corporation"),
+    ("BKNG", "Booking Holdings Inc."), ("MAR", "Marriott International, Inc."),
+    ("REGN", "Regeneron Pharmaceuticals, Inc."), ("SNDK", "Sandisk Corporation"),
+    ("CMCSA", "Comcast Corporation"), ("MRNA", "Moderna, Inc."), ("CSX", "CSX Corporation"),
+    ("CTAS", "Cintas Corporation"), ("CEG", "Constellation Energy Corporation"), ("SNPS", "Synopsys, Inc."),
+    ("MNST", "Monster Beverage Corporation"), ("CDNS", "Cadence Design Systems, Inc."),
+    ("MDLZ", "Mondelez International, Inc."), ("ADBE", "Adobe Inc."), ("ABNB", "Airbnb, Inc."),
+    ("INTU", "Intuit Inc."), ("MELI", "MercadoLibre, Inc."), ("ORLY", "O'Reilly Automotive, Inc."),
+    ("HON", "Honeywell International Inc."), ("DASH", "DoorDash, Inc."), ("ARM", "Arm Holdings plc"),
+    ("AEP", "American Electric Power Company, Inc."), ("MPWR", "Monolithic Power Systems, Inc."),
+    ("DDOG", "Datadog, Inc."), ("ROST", "Ross Stores, Inc."), ("NXPI", "NXP Semiconductors N.V."),
+    ("FAST", "Fastenal Company"), ("PDD", "PDD Holdings Inc."), ("PCAR", "PACCAR Inc"),
+    ("IDXX", "IDEXX Laboratories, Inc."), ("LITE", "Lumentum Holdings Inc."),
+    ("HONA", "Honeywell Aerospace Inc."), ("CCEP", "Coca-Cola Europacific Partners PLC"),
+    ("XEL", "Xcel Energy Inc."), ("FANG", "Diamondback Energy, Inc."), ("PYPL", "PayPal Holdings, Inc."),
+    ("ADSK", "Autodesk, Inc."), ("FER", "Ferrovial N.V."), ("EXC", "Exelon Corporation"),
+    ("ROP", "Roper Technologies, Inc."), ("KDP", "Keurig Dr Pepper Inc."), ("BKR", "Baker Hughes Company"),
+    ("TTWO", "Take-Two Interactive Software, Inc."), ("PAYX", "Paychex, Inc."),
+    ("TRI", "Thomson Reuters Corporation"), ("GEHC", "GE HealthCare Technologies Inc."),
+    ("RKLB", "Rocket Lab Corporation"), ("TER", "Teradyne, Inc."), ("ODFL", "Old Dominion Freight Line, Inc."),
+    ("ALAB", "Astera Labs, Inc."), ("AXON", "Axon Enterprise, Inc."), ("WDAY", "Workday, Inc."),
+    ("MCHP", "Microchip Technology Incorporated"), ("CPRT", "Copart, Inc."), ("DXCM", "DexCom, Inc."),
+    ("ALNY", "Alnylam Pharmaceuticals, Inc."), ("MSTR", "Strategy Inc"), ("NBIS", "Nebius Group N.V."),
+    ("CRWV", "CoreWeave, Inc."),
+]
+
+RUSSELL2000_FALLBACK = [
+    ("CTRE", "CARETRUST REIT"), ("TGTX", "TG THERAPEUTICS"), ("KRYS", "KRYSTAL BIOTECH"),
+    ("RHP", "RYMAN HOSPITALITY PROPERTIES REIT"), ("PRAX", "PRAXIS PRECISION MEDICINES"),
+    ("EAT", "BRINKER INTERNATIONAL INC"), ("ALKS", "ALKERMES"), ("PTGX", "PROTAGONIST THERAPEUTICS"),
+    ("SYRE", "SPYRE THERAPEUTICS INC"), ("HQY", "HEALTHEQUITY"), ("QLYS", "QUALYS"), ("RIG", "TRANSOCEAN"),
+    ("ANF", "ABERCROMBIE AND FITCH CLASS A"), ("COMP", "COMPASS INC CLASS A"),
+    ("ZETA", "ZETA GLOBAL HOLDINGS CLASS A"), ("SLAB", "SILICON LABORATORIES"),
+    ("RYTM", "RHYTHM PHARMACEUTICALS"), ("TXG", "10X GENOMICS CLASS A"), ("FCFS", "FIRSTCASH HOLDINGS INC"),
+    ("FSS", "FEDERAL SIGNAL CORP"), ("ONB", "OLD NATIONAL BANCORP"), ("TRNO", "TERRENO REALTY REIT"),
+    ("CYTK", "CYTOKINETICS"), ("HNGE", "HINGE HEALTH CLASS A"), ("PCVX", "VAXCYTE"),
+    ("CVLT", "COMMVAULT SYSTEMS"), ("IDCC", "INTERDIGITAL INC"), ("JXN", "JACKSON FINANCIAL CLASS A"),
+    ("ZWS", "ZURN ELKAY WATER SOLUTIONS CORP"), ("LNTH", "LANTHEUS HOLDINGS"), ("JBTM", "JBT MAREL"),
+    ("SM", "SM ENERGY"), ("TXNM", "TXNM ENERGY INC"), ("FLR", "FLUOR CORP"), ("MAC", "MACERICH REIT"),
+    ("GATX", "GATX"), ("EPRT", "ESSENTIAL PROPERTIES REALTY TRUST"), ("TEX", "TEREX"),
+    ("FTDR", "FRONTDOOR INC"), ("BOX", "BOX INC CLASS A"), ("HUT", "HUT CORP"), ("ORKA", "ORUKA THERAPEUTICS"),
+    ("CWST", "CASELLA WASTE SYSTEMS CLASS A"), ("CMC", "COMMERCIAL METALS"), ("SWX", "SOUTHWEST GAS HOLDINGS"),
+    ("SIGI", "SELECTIVE INSURANCE GROUP"), ("SUPN", "SUPERNUS"), ("ORA", "ORMAT TECH INC"),
+    ("BIP", "BROOKFIELD INFRASTRUCTURE PARTNERS"), ("VSXY", "VICTORIA S SECRET"), ("HAE", "HAEMONETICS CORP"),
+    ("OSCR", "OSCAR HEALTH CLASS A"), ("ESE", "ESCO TECHNOLOGIES"), ("RIOT", "RIOT PLATFORMS"),
+    ("MMED", "MINIMED INC"), ("VLY", "VALLEY NATIONAL"), ("GVA", "GRANITE CONSTRUCTION"),
+    ("MATX", "MATSON INC"), ("CGON", "CG ONCOLOGY"), ("OUT", "OUTFRONT MEDIA"), ("VRNS", "VARONIS SYSTEMS"),
+    ("LGND", "LIGAND PHARMACEUTICALS"), ("XMTR", "XOMETRY CLASS A"), ("SBRA", "SABRA HEALTH CARE REIT"),
+    ("PI", "IMPINJ"), ("SXT", "SENSIENT TECHNOLOGIES"), ("PBF", "PBF ENERGY CLASS A"),
+    ("TENB", "TENABLE HOLDINGS INC"), ("NPO", "ENPRO"), ("LIVN", "LIVANOVA PLC"),
+    ("LFST", "LIFESTANCE HEALTH GROUP"), ("SRRK", "SCHOLAR ROCK HOLDING"), ("ESNT", "ESSENT GROUP"),
+    ("UBSI", "UNITED BANKSHARES"), ("NJR", "NEW JERSEY RESOURCES CORP"), ("SKY", "CHAMPION HOMES INC"),
+    ("POR", "PORTLAND GENERAL ELECTRIC"), ("BCPC", "BALCHEM"), ("TVTX", "TRAVERE THERAPEUTICS"),
+    ("IBP", "INSTALLED BUILDING PRODUCTS"), ("VSEC", "VSE CORP"), ("OGS", "ONE GAS"), ("BCO", "BRINKS"),
+    ("MMSI", "MERIT MEDICAL SYSTEMS INC"), ("PECO", "PHILLIPS EDISON AND COMPANY"),
+    ("CVCO", "CAVCO INDUSTRIES"), ("GBCI", "GLACIER BANCORP INC"), ("MRCY", "MERCURY SYSTEMS INC"),
+    ("YOU", "CLEAR SECURE CLASS A"), ("PTCT", "PTC THERAPEUTICS"),
+    ("CON", "CONCENTRA GROUP HOLDINGS PARENT IN"), ("SSRM", "SSR MINING"), ("NE", "NOBLE CORPORATION PLC"),
+    ("KNSA", "KINIKSA PHARMACEUTICALS INTERNATIO"), ("PLXS", "PLEXUS CORP"), ("LQDA", "LIQUIDIA"),
+    ("RXO", "RXO INC"), ("HOMB", "HOME BANCSHARES INC"), ("KRG", "KITE REALTY GROUP TRUST REIT"),
+    ("MGY", "MAGNOLIA OIL GAS CORP CLASS A"),
+]
+
+
+def _parse_ndx_html(html):
+    """stockanalysis.com /list/nasdaq-100-stocks/ 표 → [(티커, 이름)] (가중치 순)."""
+    out, seen = [], set()
+    for tr in (html or "").split("<tr class=")[1:]:
+        tr = tr.split("</tr>")[0]
+        m = re.search(r'<a href="/stocks/[^"]*/">([A-Z][A-Z0-9.\-]*)</a>', tr)
+        if not m:
+            continue
+        sym = m.group(1)
+        if sym in seen:
+            continue
+        n = re.search(r'<td class="slw[^"]*">([^<]*)</td>', tr)
+        seen.add(sym)
+        out.append((sym, (n.group(1).strip() if n else sym)))
+    return out
+
+
+def _parse_iwm_csv(text):
+    """iShares IWM latest-holdings.csv → 주식(Equity) 비중 상위 100 [(티커, 이름)]."""
+    lines = (text or "").splitlines()
+    hi = None
+    for i, line in enumerate(lines):
+        if line.startswith("Ticker,"):
+            hi = i
+            break
+    if hi is None:
+        return []
+    rows = []
+    for row in csv.DictReader(io.StringIO("\n".join(lines[hi:]))):
+        tk = (row.get("Ticker") or "").strip().upper()
+        ac = (row.get("Asset Class") or "").strip()
+        nm = (row.get("Name") or "").strip()
+        if not tk or ac != "Equity":
+            continue
+        try:
+            w = float((row.get("Weight (%)") or "").strip())
+        except ValueError:
+            continue
+        rows.append((tk.replace(" ", "-"), nm, w))
+    rows.sort(key=lambda x: -x[2])
+    out, seen = [], set()
+    for tk, nm, _w in rows:
+        if tk in seen:
+            continue
+        seen.add(tk)
+        out.append((tk, nm))
+        if len(out) >= 100:
+            break
+    return out
+
+
+def _radar_list(kind, fallback):
+    """구성종목 목록 — 24시간 파일 캐시, 소스 실패 시 하드코딩 폴백(빈 탭 방지)."""
+    cp = cache_path("list", kind)
+    now = time.time()
+    cached = read_json(cp)
+    if cached and now - cached.get("at", 0) < LIST_TTL and len(cached.get("rows") or []) >= 90:
+        return [(r[0], r[1]) for r in cached["rows"] if r and r[0]], (cached.get("meta") or {})
+    url = {
+        "ndx": "https://stockanalysis.com/list/nasdaq-100-stocks/",
+        "russell2000": "https://www.ishares.com/us/products/239710/ishares-russell-2000-etf/latest-holdings.csv",
+    }[kind]
+    rows, meta = [], {}
+    try:
+        text = net_get(url, timeout=8).decode("utf-8", "replace")
+        if kind == "ndx":
+            rows = _parse_ndx_html(text)
+            meta = {"source": "stockanalysis.com", "asOf": ""}
+        else:
+            rows = _parse_iwm_csv(text)
+            m = re.search(r'Fund Holdings as of,"([^"]+)"', text)
+            meta = {"source": "iShares IWM", "asOf": (m.group(1) if m else "")}
+    except Exception:  # noqa: BLE001
+        rows = []
+    if len(rows) < 90:
+        if cached and len(cached.get("rows") or []) >= 90:
+            return [(r[0], r[1]) for r in cached["rows"] if r and r[0]], (cached.get("meta") or {})
+        return list(fallback), {"source": "fallback", "asOf": ""}
+    write_json(cp, {"at": now, "rows": [[s, n] for s, n in rows], "meta": meta})
+    return rows, meta
+
+
+SCREENER_KINDS = ("most_actives", "day_gainers", "small_cap_gainers", "day_losers")
+
+
+def _screener_candidates():
+    """Yahoo predefined screener 4종 → 보통주 후보 [(티커, 이름)] (10분 캐시)."""
+    cp = cache_path("screener", "cands")
+    now = time.time()
+    cached = read_json(cp)
+    if cached and now - cached.get("at", 0) < 600 and len(cached.get("rows") or []) >= 20:
+        return [(c[0], c[1]) for c in cached["rows"] if c and c[0]]
+    out, seen = [], set()
+    for kind in SCREENER_KINDS:
+        q = urllib.parse.urlencode({
+            "scrIds": kind, "count": (100 if kind == "most_actives" else 60), "start": 0,
+            "formatted": "false", "lang": "en-US", "region": "US",
+        })
+        try:
+            raw = net_get("https://query1.finance.yahoo.com/v1/finance/screener/predefined/saved?" + q, timeout=8)
+            d = json.loads(raw.decode("utf-8", "replace"))
+            quotes = (((d.get("finance") or {}).get("result") or [{}])[0].get("quotes") or [])
+        except Exception:  # noqa: BLE001
+            continue
+        for it in quotes:
+            if not isinstance(it, dict):
+                continue
+            sym = str(it.get("symbol") or "").strip().upper()
+            if not sym or sym in seen or "-" in sym or "." in sym or "^" in sym:
+                continue  # 우선주(ORCL-PD)·지수·해외 티커 제외
+            if str(it.get("quoteType") or "").upper() != "EQUITY":
+                continue  # 보통주만(ETF·펀드 제외)
+            seen.add(sym)
+            out.append((sym, str(it.get("shortName") or it.get("longName") or sym)))
+    if out:
+        write_json(cp, {"at": now, "rows": [[s, n] for s, n in out]})
+    return out
+
+
+def _volume_surge(universe):
+    """전일 대비 거래량 급등 TOP 100 — 272 우주 + 스크리너 후보, 10분 캐시.
+
+    정의: 최근 확정 거래일 거래량 ÷ 그 전 거래일 거래량(배수).
+    필터: 가격 $1 이상 · 직전일 거래량 10만주 이상 · 보통주. 1.5배 우선, 100개 미만이면 1.2배까지.
+    """
+    cp = cache_path("vol_surge", "main")
+    now = time.time()
+    cached = read_json(cp)
+    if cached and now - cached.get("at", 0) < 600 and cached.get("rows"):
+        return (cached.get("rows") or []), (cached.get("meta") or {})
+
+    cand = {}
+
+    def put(t):
+        if not t or t.get("error") or not t.get("sym"):
+            return
+        mul = num(t.get("volMul"))
+        prev_v = num(t.get("volPrev"))
+        px = num(t.get("price"))
+        if mul is None or prev_v is None or px is None:
+            return
+        if px < 1 or prev_v < 100000:
+            return
+        sym = str(t.get("sym"))
+        old = cand.get(sym)
+        if old is not None and old["mul"] >= mul:
+            return
+        cand[sym] = {
+            "sym": sym,
+            "label": t.get("label") or sym,
+            "mul": rnd(mul, 2),
+            "price": rnd(px, 2),
+            "pct": rnd(num(t.get("pct")), 2),
+            "vol": int(prev_v * mul),
+        }
+
+    for t in (universe or []):
+        put(t)
+    todo = [(s, n) for s, n in _screener_candidates() if s not in cand]
+    if todo:
+        with ThreadPoolExecutor(max_workers=12) as ex:
+            futs = {ex.submit(_fear_tech, s, n): s for s, n in todo}
+            for fut in futs:
+                try:
+                    put(fut.result())
+                except Exception:  # noqa: BLE001
+                    continue
+
+    items = list(cand.values())
+    strong = [x for x in items if x["mul"] >= 1.5]
+    floor = 1.5 if len(strong) >= 100 else 1.2
+    top = [x for x in items if x["mul"] >= floor]
+    top.sort(key=lambda x: -x["mul"])
+    top = top[:100]
+    for x in top:
+        x["event"] = bool(x["mul"] >= 20)  # 신규상장·이벤트 추정 이상치 — 숨기지 않고 표시
+    as_of = 0
+    for t in (universe or []):
+        v = num(t.get("volTs"))
+        if v and v > as_of:
+            as_of = v
+    meta = {
+        "basis": "직전 거래일 기준",
+        "asOf": int(as_of) if as_of else None,
+        "minMul": floor,
+        "pool": len(items),
+        "cands": len(cand),
+    }
+    if top:
+        write_json(cp, {"at": now, "rows": top, "meta": meta})
+    return top, meta
+
+
 def _calc_cycle_stats(closes):
     """최근 1년 일봉 종가 기준 연속 상승·하락 기간 평균 및 현재 경과일 계산."""
     if not closes or len(closes) < 2:
@@ -3501,15 +3801,46 @@ def _calc_cycle_stats(closes):
     }
 
 
+def _vol_surge_of(res, raw_vols):
+    """직전 확정 거래일 거래량 ÷ 그 전 거래일 거래량. (장중 미완성 봉은 제외)
+
+    Yahoo 일봉은 마지막 봉의 close 가 None 이어도 volume 은 채워 주므로(실측 2026-12-16),
+    종가 배열이 아니라 volume 배열에서 마지막 유효 두 개를 직접 읽는다.
+    미국 장중에는 마지막 봉이 부분 거래량이므로 쓰지 않는다.
+    """
+    vols = [num(v) for v in (raw_vols or [])]
+    idx = [i for i, v in enumerate(vols) if v and v > 0]
+    if len(idx) < 2:
+        return None
+    meta = res.get("meta") or {}
+    ct = (meta.get("currentTradingPeriod") or {}).get("regular") or {}
+    end = num(ct.get("end"))
+    start = num(ct.get("start"))
+    ts = res.get("timestamp") or []
+    try:
+        if (end and start and time.time() < end and idx[-1] < len(ts)
+                and (ts[idx[-1]] or 0) >= start):
+            idx = idx[:-1]
+    except Exception:  # noqa: BLE001
+        pass
+    if len(idx) < 2:
+        return None
+    last, prev = vols[idx[-1]], vols[idx[-2]]
+    if not prev or prev <= 0:
+        return None
+    ts_last = ts[idx[-1]] if idx[-1] < len(ts) else None
+    return last, prev, rnd(last / prev, 2), ts_last
+
+
 def _fear_tech(sym, label, force=False):
     safe_sym = re.sub(r"[^A-Za-z0-9._-]", "_", sym)
     cp = cache_path("fear_sym", safe_sym)
     now = time.time()
     if not force:
         cached = read_json(cp)
-        if cached and now - cached.get("at", 0) < 600:
+        if cached and now - cached.get("at", 0) < 840:
             d = cached.get("data")
-            if d and not d.get("error") and d.get("upDays60") is not None and d.get("v") == 2:
+            if d and not d.get("error") and d.get("upDays60") is not None and d.get("v") == 3:
                 out = dict(d)
                 if label:
                     out["label"] = label
@@ -3540,6 +3871,17 @@ def _fear_tech(sym, label, force=False):
     if not closes:
         return {"sym": sym, "label": label or sym, "error": True}
     cur = num(meta.get("regularMarketPrice")) or closes[-1]
+    # 2026-12-16: 전일 대비 등락률 + 직전 확정 거래일 거래량 배수(거래량 급등 탭)
+    last_raw_close = _q(raw_closes, len(raw_closes) - 1)
+    pct_day = None
+    try:
+        if last_raw_close is None and closes:
+            pct_day = rnd((cur - closes[-1]) / closes[-1] * 100.0, 2) if closes[-1] else None
+        elif len(closes) >= 2 and closes[-2]:
+            pct_day = rnd((closes[-1] - closes[-2]) / closes[-2] * 100.0, 2)
+    except Exception:  # noqa: BLE001
+        pct_day = None
+    vs = _vol_surge_of(res, raw_vols)
     rsi = _calc_rsi(closes, 14)
     cyc = _calc_cycle_stats(closes)
     sma50 = (sum(closes[-50:]) / 50.0) if len(closes) >= 50 else None
@@ -3589,7 +3931,12 @@ def _fear_tech(sym, label, force=False):
         "volRatio": vol_ratio,
         "ma200": rnd(sma200, 2) if sma200 else None,
         "aboveMa200": above_ma200,
-        "v": 2,
+        "pct": pct_day,
+        "volLast": vs[0] if vs else None,
+        "volPrev": vs[1] if vs else None,
+        "volMul": vs[2] if vs else None,
+        "volTs": vs[3] if vs else None,
+        "v": 3,
     }
     write_json(cp, {"at": now, "data": out})
     return out
@@ -4192,109 +4539,249 @@ def _build_antman_sentiment(fg, vix_val, sp_ma200, force=False, techs=None, sp50
     }
 
 
+GAUGE_TTL = 600
+GAUGE_SLICE = 40       # 한 요청에 새로 받는 확장 우주 종목 수 (10초 제한 안)
+GAUGE_SCR_SLICE = 60   # 한 요청에 새로 받는 스크리너 후보 수
+
+
+def _fetch_tech_batch(pairs, force=False):
+    """[(sym, label)] → {sym: tech}. 실패는 error 표시로 남겨 같은 요청에서 무한 재시도하지 않는다."""
+    out = {}
+    pairs = [p for p in (pairs or []) if p and p[0]]
+    if not pairs:
+        return out
+    with ThreadPoolExecutor(max_workers=12) as ex:
+        futs = {ex.submit(_fear_tech, sym, label, force): (sym, label) for sym, label in pairs}
+        for fut, (sym, label) in futs.items():
+            try:
+                out[sym] = fut.result()
+            except Exception:  # noqa: BLE001
+                out[sym] = {"sym": sym, "label": label or sym, "error": True}
+    return out
+
+
+def _gauge_map(d):
+    m = {}
+    for t in (d.get("sp500") or []) + (d.get("techs") or []):
+        if t and t.get("sym"):
+            m[t["sym"]] = t
+    for t in (d.get("_pool") or []):
+        if t and t.get("sym") and t["sym"] not in m:
+            m[t["sym"]] = t
+    return m
+
+
+def _gauge_sets(d):
+    """지금까지 받은 종목으로 6탭 목록을 엮는다. 아직 못 받은 종목은 빠진 채 나간다."""
+    ndx_rows, ndx_meta = _radar_list("ndx", NDX_FALLBACK)
+    rus_rows, rus_meta = _radar_list("russell2000", RUSSELL2000_FALLBACK)
+    uni = {s for s, _ in ndx_rows} | {s for s, _ in rus_rows}
+    m = _gauge_map(d)
+    d["extra"] = [t for t in (d.get("_pool") or [])
+                  if t and t.get("sym") in uni and not t.get("error")]
+    d["listOrder"] = {
+        "nasdaq100": [s for s, _ in ndx_rows],
+        "russell2000": [s for s, _ in rus_rows],
+    }
+    d["listsMeta"] = {
+        "nasdaq100": dict(ndx_meta or {}, count=len([1 for s, _ in ndx_rows if s in m and not m[s].get("error")]),
+                          total=len(ndx_rows)),
+        "russell2000": dict(rus_meta or {}, count=len([1 for s, _ in rus_rows if s in m and not m[s].get("error")]),
+                            total=len(rus_rows)),
+        "universe": len([1 for t in m.values() if not t.get("error")]),
+    }
+    return d
+
+
+def _gauge_advance(d, force=False):
+    """재검증 큐 → 확장 우주 → 스크리너 후보 → 거래량 급등 목록. 한 번에 한 조각만."""
+    ndx_rows, _ = _radar_list("ndx", NDX_FALLBACK)
+    rus_rows, _ = _radar_list("russell2000", RUSSELL2000_FALLBACK)
+    pool = list(d.get("_pool") or [])
+    by_sym = {t["sym"]: t for t in pool if t and t.get("sym")}
+    tried = set(by_sym.keys())
+    tried |= {t.get("sym") for t in (d.get("sp500") or []) if t and t.get("sym")}
+
+    # (0) 재검증 큐 — 오래된 항목을 슬라이스씩 새로 받는다(그동안 목록은 그대로 보인다)
+    rv = list(d.get("_rv") or [])
+    if rv:
+        batch = rv[:GAUGE_SLICE]
+        pairs = [(s, ((by_sym.get(s) or {}).get("label") or s)) for s in batch]
+        got = _fetch_tech_batch(pairs, force)
+        for s, t in got.items():
+            by_sym[s] = t
+        d["_pool"] = list(by_sym.values())
+        d["_rv"] = rv[len(batch):]
+        d["phase"] = "revalidate"
+        d["todo"] = len(d["_rv"]) + 1
+        return True
+
+    want = []
+    for s, n in list(ndx_rows) + list(rus_rows):
+        if s not in tried and s not in [w[0] for w in want]:
+            want.append((s, n))
+    if want:
+        got = _fetch_tech_batch(want[:GAUGE_SLICE], force)
+        for s, t in got.items():
+            by_sym[s] = t
+        d["_pool"] = list(by_sym.values())
+        d["phase"] = "universe"
+        d["todo"] = max(0, len(want) - len(got))
+        return True
+
+    if d.get("phase") != "done":
+        cands = _screener_candidates()
+        want2 = [(s, n) for s, n in cands if s not in tried]
+        if want2:
+            got = _fetch_tech_batch(want2[:GAUGE_SCR_SLICE], force)
+            for s, t in got.items():
+                by_sym[s] = t
+            d["_pool"] = list(by_sym.values())
+            d["phase"] = "screener"
+            d["todo"] = max(0, len(want2) - len(got))
+            return True
+        techs = [t for t in (list(by_sym.values()) + list(d.get("sp500") or [])) if t and not t.get("error")]
+        vs, vmeta = _volume_surge(techs)
+        d["volumeSurge"] = vs
+        d["volumeMeta"] = vmeta
+        d["phase"] = "done"
+        d["todo"] = 0
+        return True
+    return False
+
+
+def _gauge_core(force=False, prev=None):
+    """핵심 103종목(지수 3 + 시총 100) — 이것만으로 화면이 뜬다.
+
+    직전 캐시의 확장 목록(_pool)과 거래량 급등 목록을 이어받아,
+    다시 만드는 동안에도 6탭이 비지 않게 한다(값은 _rv 재검증 큐가 차례로 새로 받는다).
+    """
+    prev = prev or {}
+    prev_pool = [t for t in (prev.get("_pool") or []) if t and t.get("sym")]
+    rv = [t["sym"] for t in prev_pool]
+    fg = fear_greed()
+    vix = get_quote("^VIX")
+    idx_targets = [("^GSPC", "S&P 500"), ("^NDX", "나스닥 100"), ("^SOX", "반도체")]
+    results_map = _fetch_tech_batch(list(idx_targets) + list(SP500_BLUECHIPS), force)
+    techs = [results_map.get(sym) or {"sym": sym, "label": label, "error": True} for sym, label in idx_targets]
+    sp500 = [results_map.get(sym) or {"sym": sym, "label": label, "error": True} for sym, label in SP500_BLUECHIPS]
+
+    fg_score = num(fg.get("score"))
+    vix_val = num(vix.get("price"))
+    sp = next((t for t in techs if t.get("sym") == "^GSPC" and not t.get("error")), {})
+    ndx = next((t for t in techs if t.get("sym") == "^NDX" and not t.get("error")), {})
+    sox = next((t for t in techs if t.get("sym") == "^SOX" and not t.get("error")), {})
+    sp_rsi = num(sp.get("rsi"))
+    ndx_rsi = num(ndx.get("rsi"))
+    sox_rsi = num(sox.get("rsi"))
+    sp_ma200 = num(sp.get("ma200Pct"))
+    sp_dd = num(sp.get("dd52Pct"))
+
+    # 2026-12-16: 방향이 반대이던 레거시 fearScore(100=공포) 계산을 없애고, 4축 종합심리
+    # (0 공포 ~ 100 탐욕) 한 체계로 통일했다. zone·5단계 밴드 폴백도 이 점수를 쓴다.
+    antman_index = _build_antman_sentiment(fg, vix_val, sp_ma200, force=force, techs=techs, sp500=sp500)
+    a_sc = num(antman_index.get("score"))
+    if a_sc is None:
+        zone, guide = "확인 중", "지표를 불러오고 있어요."
+    elif a_sc <= 20:
+        zone, guide = "극단적 공포", "대중이 크게 겁먹은 구간 · 장기 분할매수 적극 참고"
+    elif a_sc <= 40:
+        zone, guide = "공포 · 눌림목", "공포 심리가 높아진 구간 · 분할매수 유리"
+    elif a_sc <= 60:
+        zone, guide = "중립 · 관망", "과열도 공포도 아닌 구간 · 정해진 적립식 유지"
+    elif a_sc <= 80:
+        zone, guide = "탐욕 · 과열", "시장 낙관론 우세 · 추격매수 자제 및 현금 점검"
+    else:
+        zone, guide = "극단적 탐욕", "과열이 극단인 구간 · 비중 축소·현금 점검"
+
+    idx_rsis = [x for x in (sp_rsi, ndx_rsi, sox_rsi) if x is not None]
+    idx_min_rsi = min(idx_rsis) if idx_rsis else None
+    idx_max_rsi = max(idx_rsis) if idx_rsis else None
+    sentiment = _classify_market_sentiment(fg_score, vix_val, idx_min_rsi, idx_max_rsi)
+
+    max_dd = min([x for x in (sp_dd, num(ndx.get("dd52Pct"))) if x is not None], default=None)
+    checks = [
+        {
+            "label": "CNN 공포·탐욕 25 이하",
+            "met": fg_score is not None and fg_score <= 25,
+            "val": f"{fg_score:.1f}" if fg_score is not None else "—",
+        },
+        {
+            "label": "VIX 공포지수 28 이상",
+            "met": vix_val is not None and vix_val >= 28,
+            "val": f"{vix_val:.2f}" if vix_val is not None else "—",
+        },
+        {
+            "label": "주요 지수 RSI 32 이하",
+            "met": idx_min_rsi is not None and idx_min_rsi <= 32,
+            "val": f"{idx_min_rsi:.1f}" if idx_min_rsi is not None else "—",
+        },
+        {
+            "label": "지수 고점 대비 -10% 이상 조정",
+            "met": max_dd is not None and max_dd <= -10,
+            "val": f"{max_dd:+.1f}%" if max_dd is not None else "—",
+        },
+    ]
+
+    return {
+        "ok": True,
+        "v": 6,
+        "at": int(time.time()),
+        "zone": zone,
+        "guide": guide,
+        "sentiment": sentiment,
+        "antmanIndex": antman_index,
+        "fg": fg,
+        "vix": {
+            "price": vix.get("price"),
+            "chg": vix.get("chg"),
+            "pct": vix.get("pct"),
+        },
+        "techs": techs,
+        "sp500": sp500,
+        "extra": [],
+        "listOrder": {},
+        "volumeSurge": (prev.get("volumeSurge") or []),
+        "volumeMeta": (prev.get("volumeMeta") or {}),
+        "listsMeta": {},
+        "_pool": prev_pool,
+        "_rv": rv,
+        "phase": ("revalidate" if rv else "core"),
+        "todo": (len(rv) + 1),
+        "checks": checks,
+    }
+
+
 def _build_fear_gauge(force=False, holdings_syms=None):
-    p = cache_path("fear_gauge", "main_v4")
+    p = cache_path("fear_gauge", "main_v7")
     cached = read_json(p)
     now = time.time()
     base_data = None
-    if not force and cached and now - cached.get("at", 0) < 600 and len((cached.get("data") or {}).get("sp500", [])) == len(SP500_BLUECHIPS) and all((t.get("upDays60") is not None) for t in (cached.get("data") or {}).get("techs", []) if not t.get("error")) and (cached.get("data") or {}).get("v") == 3:
-        base_data = cached.get("data")
+    at = now
+    _cd = (cached or {}).get("data") or {}
+    if (not force and cached and now - cached.get("at", 0) < GAUGE_TTL
+            and _cd.get("v") == 6
+            and len(_cd.get("sp500") or []) == len(SP500_BLUECHIPS)
+            and all((t.get("upDays60") is not None) for t in (_cd.get("techs") or []) if not t.get("error"))):
+        base_data = _cd
+        at = cached.get("at", now)
+    if base_data is None:
+        base_data = _gauge_core(force, (cached or {}).get("data") or {})
+        at = now
+        _gauge_sets(base_data)
+        write_json(p, {"at": at, "data": base_data})
 
-    if not base_data:
-        fg = fear_greed()
-        vix = get_quote("^VIX")
-        idx_targets = [("^GSPC", "S&P 500"), ("^NDX", "나스닥 100"), ("^SOX", "반도체")]
-        all_base = idx_targets + SP500_BLUECHIPS
-        results_map = {}
-        with ThreadPoolExecutor(max_workers=12) as ex:
-            futs = {ex.submit(_fear_tech, sym, label, force): (sym, label) for sym, label in all_base}
-            for fut, (sym, label) in futs.items():
-                try:
-                    results_map[sym] = fut.result()
-                except Exception:
-                    results_map[sym] = {"sym": sym, "label": label, "error": True}
+    if base_data.get("phase") != "done":
+        try:
+            if _gauge_advance(base_data, force):
+                _gauge_sets(base_data)
+                write_json(p, {"at": at, "data": base_data})
+        except Exception:  # noqa: BLE001
+            pass
 
-        techs = [results_map[sym] for sym, _ in idx_targets]
-        sp500 = [results_map[sym] for sym, _ in SP500_BLUECHIPS]
+    base_data["partial"] = base_data.get("phase") != "done"
 
-        fg_score = num(fg.get("score"))
-        vix_val = num(vix.get("price"))
-        sp = next((t for t in techs if t.get("sym") == "^GSPC" and not t.get("error")), {})
-        ndx = next((t for t in techs if t.get("sym") == "^NDX" and not t.get("error")), {})
-        sox = next((t for t in techs if t.get("sym") == "^SOX" and not t.get("error")), {})
-        sp_rsi = num(sp.get("rsi"))
-        ndx_rsi = num(ndx.get("rsi"))
-        sox_rsi = num(sox.get("rsi"))
-        sp_ma200 = num(sp.get("ma200Pct"))
-        sp_dd = num(sp.get("dd52Pct"))
-
-        # 2026-12-16: 방향이 반대이던 레거시 fearScore(100=공포) 계산을 없애고, 4축 종합심리
-        # (0 공포 ~ 100 탐욕) 한 체계로 통일했다. zone·5단계 밴드 폴백도 이 점수를 쓴다.
-        antman_index = _build_antman_sentiment(fg, vix_val, sp_ma200, force=force, techs=techs, sp500=sp500)
-        a_sc = num(antman_index.get("score"))
-        if a_sc is None:
-            zone, guide = "확인 중", "지표를 불러오고 있어요."
-        elif a_sc <= 20:
-            zone, guide = "극단적 공포", "대중이 크게 겁먹은 구간 · 장기 분할매수 적극 참고"
-        elif a_sc <= 40:
-            zone, guide = "공포 · 눌림목", "공포 심리가 높아진 구간 · 분할매수 유리"
-        elif a_sc <= 60:
-            zone, guide = "중립 · 관망", "과열도 공포도 아닌 구간 · 정해진 적립식 유지"
-        elif a_sc <= 80:
-            zone, guide = "탐욕 · 과열", "시장 낙관론 우세 · 추격매수 자제 및 현금 점검"
-        else:
-            zone, guide = "극단적 탐욕", "과열이 극단인 구간 · 비중 축소·현금 점검"
-
-        idx_rsis = [x for x in (sp_rsi, ndx_rsi, sox_rsi) if x is not None]
-        idx_min_rsi = min(idx_rsis) if idx_rsis else None
-        idx_max_rsi = max(idx_rsis) if idx_rsis else None
-        sentiment = _classify_market_sentiment(fg_score, vix_val, idx_min_rsi, idx_max_rsi)
-
-        min_rsi = min([x for x in (sp_rsi, ndx_rsi) if x is not None], default=None)
-        max_dd = min([x for x in (sp_dd, num(ndx.get("dd52Pct"))) if x is not None], default=None)
-        checks = [
-            {
-                "label": "CNN 공포·탐욕 25 이하",
-                "met": fg_score is not None and fg_score <= 25,
-                "val": f"{fg_score:.1f}" if fg_score is not None else "—",
-            },
-            {
-                "label": "VIX 공포지수 28 이상",
-                "met": vix_val is not None and vix_val >= 28,
-                "val": f"{vix_val:.2f}" if vix_val is not None else "—",
-            },
-            {
-                "label": "주요 지수 RSI 32 이하",
-                "met": idx_min_rsi is not None and idx_min_rsi <= 32,
-                "val": f"{idx_min_rsi:.1f}" if idx_min_rsi is not None else "—",
-            },
-            {
-                "label": "지수 고점 대비 -10% 이상 조정",
-                "met": max_dd is not None and max_dd <= -10,
-                "val": f"{max_dd:+.1f}%" if max_dd is not None else "—",
-            },
-        ]
-
-        base_data = {
-            "ok": True,
-            "v": 3,
-            "at": int(now),
-            "zone": zone,
-            "guide": guide,
-            "sentiment": sentiment,
-            "antmanIndex": antman_index,
-            "fg": fg,
-            "vix": {
-                "price": vix.get("price"),
-                "chg": vix.get("chg"),
-                "pct": vix.get("pct"),
-            },
-            "techs": techs,
-            "sp500": sp500,
-            "checks": checks,
-        }
-        write_json(p, {"at": now, "data": base_data})
-
+    # 내 보유 종목 (요청된 syms 기준, 10분 캐싱 개별 적용)
     clean_syms = []
     for s in (holdings_syms or []):
         s2 = re.sub(r"[^A-Za-z0-9.^=-]", "", str(s).strip().upper())
@@ -4302,25 +4789,19 @@ def _build_fear_gauge(force=False, holdings_syms=None):
             clean_syms.append(s2)
     clean_syms = clean_syms[:20]
 
-    sp_map = {t["sym"]: t for t in (base_data.get("sp500") or []) + (base_data.get("techs") or []) if t.get("sym")}
+    sp_map = _gauge_map(base_data)
     holdings = []
     missing = [s for s in clean_syms if s not in sp_map]
-    fetched_missing = {}
-    if missing:
-        with ThreadPoolExecutor(max_workers=min(8, len(missing))) as ex:
-            futs = {ex.submit(_fear_tech, sym, sym, force): sym for sym in missing}
-            for fut, sym in futs.items():
-                try:
-                    fetched_missing[sym] = fut.result()
-                except Exception:
-                    fetched_missing[sym] = {"sym": sym, "label": sym, "error": True}
+    fetched_missing = _fetch_tech_batch([(s, s) for s in missing], force) if missing else {}
     for sym in clean_syms:
         if sym in sp_map:
             holdings.append(sp_map[sym])
         else:
-            holdings.append(fetched_missing.get(sym, {"sym": sym, "label": sym, "error": True}))
+            holdings.append(fetched_missing.get(sym) or {"sym": sym, "label": sym, "error": True})
 
     out = dict(base_data)
+    out.pop("_pool", None)
+    out.pop("_rv", None)
     out["holdings"] = holdings
     return out
 
