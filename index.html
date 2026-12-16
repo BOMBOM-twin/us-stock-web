@@ -1631,6 +1631,10 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
   --amber:#B0741A; --ambersoft:rgba(176,116,26,.10); --amberline:rgba(176,116,26,.26);
   --fear1:#9E2436; --fear2:#DE5B22; --fear3:#A8861A; --fear4:#2F7B4E;
   --f1t:#9E2436; --f2t:#B4450F; --f3t:#7E6309; --f4t:#2C6E49;
+  --fear1ln:rgba(158,36,54,.42); --fear1gl:rgba(158,36,54,.30);
+  --fear2ln:rgba(222,91,34,.46); --fear2gl:rgba(222,91,34,.30);
+  --fear3ln:rgba(168,134,26,.50); --fear3gl:rgba(168,134,26,.32);
+  --fear4ln:rgba(47,123,78,.44); --fear4gl:rgba(47,123,78,.30);
   --tickdot:rgba(16,23,32,.30); --gridl:rgba(16,23,32,.07); --hoverline:rgba(16,23,32,.32);
   --shadow:0 6px 18px rgba(16,23,32,.07);
 }
@@ -1641,6 +1645,10 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
     --amber:#F2B65A; --ambersoft:rgba(242,182,90,.13); --amberline:rgba(242,182,90,.26);
     --fear1:#6E1F2C; --fear2:#C9561F; --fear3:#A8861A; --fear4:#2C6E49;
     --f1t:#F0929F; --f2t:#FF9F66; --f3t:#E5C158; --f4t:#5CC491;
+    --fear1ln:rgba(240,146,159,.46); --fear1gl:rgba(240,146,159,.32);
+    --fear2ln:rgba(255,159,102,.46); --fear2gl:rgba(255,159,102,.32);
+    --fear3ln:rgba(229,193,88,.48); --fear3gl:rgba(229,193,88,.32);
+    --fear4ln:rgba(92,196,145,.46); --fear4gl:rgba(92,196,145,.32);
     --tickdot:rgba(255,255,255,.45); --gridl:rgba(255,255,255,.055); --hoverline:rgba(255,255,255,.32);
     --shadow:0 8px 24px rgba(0,0,0,.26);
   }
@@ -1651,6 +1659,10 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
   --amber:#F2B65A; --ambersoft:rgba(242,182,90,.13); --amberline:rgba(242,182,90,.26);
   --fear1:#6E1F2C; --fear2:#C9561F; --fear3:#A8861A; --fear4:#2C6E49;
   --f1t:#F0929F; --f2t:#FF9F66; --f3t:#E5C158; --f4t:#5CC491;
+  --fear1ln:rgba(240,146,159,.46); --fear1gl:rgba(240,146,159,.32);
+  --fear2ln:rgba(255,159,102,.46); --fear2gl:rgba(255,159,102,.32);
+  --fear3ln:rgba(229,193,88,.48); --fear3gl:rgba(229,193,88,.32);
+  --fear4ln:rgba(92,196,145,.46); --fear4gl:rgba(92,196,145,.32);
   --tickdot:rgba(255,255,255,.45); --gridl:rgba(255,255,255,.055); --hoverline:rgba(255,255,255,.32);
   --shadow:0 8px 24px rgba(0,0,0,.26);
 }
@@ -1789,17 +1801,32 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
 .band3{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px 9px;box-shadow:var(--shadow)}
 .band3-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .band3-h b{font-size:12.5px;font-weight:800;letter-spacing:-.02em}
-.bstrip3{position:relative;display:flex;gap:3px;margin-top:9px;padding-top:14px}
+.bstrip3{position:relative;display:flex;margin-top:9px;padding-top:14px}
 .bstrip3>div{flex:0 0 auto;text-align:center;min-width:0}
-.bstrip3 i{display:block;height:7px;border-radius:3px;opacity:.45}
-.bstrip3>div.on i{opacity:1;box-shadow:0 0 10px currentColor}
+.bstrip3>div>i{display:block;height:7px;border-radius:3px;opacity:.45;margin-right:3px}
+.bstrip3>div:last-child>i{margin-right:0}
+.bstrip3>div.on>i{opacity:1;box-shadow:0 0 10px currentColor}
 .bstrip3 em{display:block;margin-top:4px;font-style:normal;font-size:8px;color:var(--ink3);line-height:1.2;letter-spacing:-.02em}
 .bstrip3 em small{display:block;font-size:7px;line-height:1.25;letter-spacing:-.04em;font-family:var(--mono);opacity:.85}
 .bstrip3>div.on em{color:var(--ink);font-weight:800}
-/* '지금 여기' 마커 — 실제 점수 % 위치에 정확히 붙는다 */
-.bstrip3 .bhere3{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;z-index:3}
-.bstrip3 .bhere3 b{font-size:7.5px;font-weight:800;letter-spacing:-.03em;color:var(--bg);background:var(--ink);border-radius:4px;padding:0 4px;line-height:1.55;white-space:nowrap}
-.bstrip3 .bhere3 u{display:block;width:0;height:0;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:4px solid var(--ink)}
+/* '지금 여기' 마커 — 바 위에 박히는 글로우 핀(헤어라인+도트)과 현재 구간 색 캡슐 라벨 */
+.bstrip3.c0{--fct:var(--f1t);--fln:var(--fear1ln);--fgl:var(--fear1gl)}
+.bstrip3.c1{--fct:var(--f2t);--fln:var(--fear2ln);--fgl:var(--fear2gl)}
+.bstrip3.c2{--fct:var(--f3t);--fln:var(--fear3ln);--fgl:var(--fear3gl)}
+.bstrip3.c3,.bstrip3.c4{--fct:var(--f4t);--fln:var(--fear4ln);--fgl:var(--fear4gl)}
+.bstrip3 .bpin{position:absolute;left:var(--here,50%);top:0;width:0;height:0;pointer-events:none;z-index:4}
+.bstrip3 .bpin::before{content:'';position:absolute;left:-.5px;top:12px;width:1px;height:20px;
+  background:linear-gradient(180deg,transparent 0,var(--fct) 28%,var(--fct) 80%,transparent 100%);opacity:.78}
+.bstrip3 .bpin i{position:absolute;left:0;top:24.5px;width:9px;height:9px;border-radius:50%;transform:translate(-50%,-50%);
+  background:var(--card);border:2px solid var(--fct);box-shadow:0 0 0 1.5px var(--card),0 0 9px 1px var(--fgl),0 0 15px var(--fgl)}
+.bstrip3 .bhere3{position:absolute;top:0;left:clamp(32px,var(--here,50%),calc(100% - 32px));transform:translateX(-50%);
+  display:inline-flex;align-items:center;gap:3.5px;height:15px;padding:0 6px 0 5px;border-radius:999px;
+  background:radial-gradient(130% 150% at 50% 0%,var(--fgl) 0%,transparent 72%),var(--card);
+  border:1px solid var(--fln);color:var(--fct);box-shadow:0 1px 7px var(--fgl),0 0 11px -3px var(--fgl);
+  font-size:8.5px;font-weight:800;letter-spacing:-.02em;line-height:1;white-space:nowrap;pointer-events:none;z-index:5}
+.bstrip3 .bhere3 i{flex:0 0 auto;display:block;width:5px;height:5px;border-radius:50%;background:var(--fct);box-shadow:0 0 5px var(--fct)}
+.bstrip3 .bhere3 b{font-weight:800}
+.bstrip3 .bhere3 b span{font-family:var(--mono);font-weight:800;letter-spacing:-.03em;margin-left:1px}
 .bdesc3{margin-top:6px;padding-top:6px;border-top:1px solid var(--line2);font-size:10.5px;color:var(--ink2);line-height:1.45;word-break:keep-all}
 .bdesc3 b{color:var(--ink);font-weight:800}
 
@@ -1983,7 +2010,7 @@ a.nl3{text-decoration:none}
 #panel-fear .a3row b{font-size:17px}
 #panel-fear .fear3{margin-top:2px}
 #panel-fear .band3{padding:6px 11px 5px}
-#panel-fear .bstrip3{padding-top:13px;margin-top:8px}
+#panel-fear .bstrip3{padding-top:21px;margin-top:8px}
 #panel-fear .bdesc3{margin-top:3px;padding-top:4px}
 #panel-fear .fear-tech-box{padding:7px 11px 5px}
 #panel-fear .card-meta-bar{font-size:8.5px;padding:1px 2px 0}
@@ -8804,8 +8831,9 @@ function renderFearGauge(){
   html += '<div class="sechead3"><h2>지금 어느 구간인가요</h2><div class="rule"></div><span class="badge3 warm">지금 여기</span></div>';
   html += '<div class="band3">'
     + '<div class="band3-h"><b>'+nf1.format(sc)+' · '+esc(ratingKo)+'</b><span class="badge3">CNN 5단계</span></div>'
-    + '<div class="bstrip3">'
-      + '<span class="bhere3" style="left:clamp(26px,'+herePct.toFixed(1)+'%,calc(100% - 26px))"><b>지금 여기</b><u></u></span>'
+    + '<div class="bstrip3 c'+cur+'" style="--here:'+herePct.toFixed(1)+'%">'
+      + '<span class="bpin" aria-hidden="true"><i></i></span>'
+      + '<span class="bhere3"><i></i><b>지금 <span>'+nf1.format(sc)+'</span></b></span>'
       + bands.map(function(b,i){
           return '<div class="'+(i===cur?'on':'')+'" style="flex:0 0 '+(b[1]-b[0])+'%">'
             + '<i style="background:'+b[2]+';color:'+b[2]+'"></i>'
