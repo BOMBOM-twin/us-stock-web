@@ -4787,17 +4787,8 @@ def _build_fear_gauge(force=False, holdings_syms=None):
         _gauge_sets(base_data)
         write_json(p, {"at": at, "data": base_data})
 
-    if base_data.get("phase") != "done":
-        try:
-            if _gauge_advance(base_data, force):
-                _gauge_sets(base_data)
-                write_json(p, {"at": at, "data": base_data})
-        except Exception:  # noqa: BLE001
-            pass
-
-    base_data["partial"] = base_data.get("phase") != "done"
-
-    # 내 보유 종목 (요청된 syms 기준, 10분 캐싱 개별 적용)
+    # 내 종목(요청된 syms)은 확장 유니버스 채우기(_gauge_advance)보다 먼저, 지금 값으로 즉시 만든다.
+    # _gauge_advance 가 오래 걸리거나 실패해도 내 종목 응답은 늘 빠짐없이 돌아가게.
     clean_syms = []
     for s in (holdings_syms or []):
         s2 = re.sub(r"[^A-Za-z0-9.^=-]", "", str(s).strip().upper())
@@ -4807,13 +4798,25 @@ def _build_fear_gauge(force=False, holdings_syms=None):
 
     sp_map = _gauge_map(base_data)
     holdings = []
-    missing = [s for s in clean_syms if s not in sp_map]
-    fetched_missing = _fetch_tech_batch([(s, s) for s in missing], force) if missing else {}
+    # sp500·풀에 있더라도 error 표시로 실패한 종목은 따로 다시 받는다
+    missing = [s for s in clean_syms if (s not in sp_map) or (sp_map.get(s) or {}).get("error")]
+    fetched_missing = _fetch_tech_batch([(s, "") for s in missing], force) if missing else {}
     for sym in clean_syms:
-        if sym in sp_map:
-            holdings.append(sp_map[sym])
+        t0 = sp_map.get(sym)
+        if t0 and not t0.get("error"):
+            holdings.append(t0)
         else:
             holdings.append(fetched_missing.get(sym) or {"sym": sym, "label": sym, "error": True})
+
+    if base_data.get("phase") != "done":
+        try:
+            if _gauge_advance(base_data, force):
+                _gauge_sets(base_data)
+                write_json(p, {"at": at, "data": base_data})
+        except Exception:  # noqa: BLE001
+            pass
+
+    base_data["partial"] = base_data.get("phase") != "done"
 
     out = dict(base_data)
     out.pop("_pool", None)

@@ -3747,7 +3747,7 @@ function addRadarWatch(sym){
   S.radarSearchQ = '';
   S.radarSearchRes = null;
   showSimToast(sym + ' 관심 종목에 추가했어요! RSI 분석을 불러옵니다.');
-  fetchFearGauge(true);
+  fetchFearGauge(false);   /* syms 목록이 바뀌었으니 일반 재요청으로 충분 — force 는 103종목 전체 재빌드라 쓰지 않는다 */
   renderOversoldRadar();
 }
 function delRadarWatch(sym){
@@ -4439,7 +4439,6 @@ function fetchLiveRadarQuotes(d){
 }
 
 function fetchFearGauge(force){
-  if(S.fearGaugeLoading) return;
   var allSyms = [];
   (S.order || []).concat(getRadarWatch()).forEach(function(s){
     if(s && allSyms.indexOf(s) < 0) allSyms.push(s);
@@ -4450,15 +4449,30 @@ function fetchFearGauge(force){
     fetchFundamentals(S.fearGauge);
     return;
   }
+  var quiet = !!S._fgQuiet;   /* 진행률 확인용 재요청 — 시세·펀더멘털을 다시 부르지 않는다 */
+  if(S.fearGaugeLoading){
+    /* 받는 중에 내 종목·관심 종목이 바뀌었으면(＋ 내 종목 등) 끝난 뒤 새 목록으로 다시 받는다 */
+    if(!quiet){
+      if(!S._fgPend || S._fgPend.key !== symsKey) S._fgPend = { key: symsKey, force: !!force };
+      else if(force) S._fgPend.force = true;
+    }
+    return;
+  }
   S.fearGaugeLoading = true;
   S.fearGaugeError = false;
   var qs = [];
   if(force) qs.push('force=1');
   if(symsKey) qs.push('syms=' + encodeURIComponent(symsKey));
+  var fgDone = function(){
+    S.fearGaugeLoading = false;
+    if(S._fgPend){
+      var pd = S._fgPend; S._fgPend = null;
+      try{ fetchFearGauge(pd.force); }catch(e){}
+    }
+  };
   fetch('api/fear_gauge' + (qs.length ? '?' + qs.join('&') : ''))
     .then(function(r){ return r.json(); })
     .then(function(d){
-      S.fearGaugeLoading = false;
       if(d && d.ok){
         S.fearGauge = d;
         S.fearGaugeError = false;
@@ -4466,21 +4480,24 @@ function fetchFearGauge(force){
         S.fearGaugeSyms = symsKey;
         renderFearGauge();
         renderOversoldRadar();
-        renderSimOps();
-        fetchLiveRadarQuotes(d);
-        fetchFundamentals(d);
-        fetchEarnings(false);
+        if(!quiet){
+          renderSimOps();
+          fetchLiveRadarQuotes(d);
+          fetchFundamentals(d);
+          fetchEarnings(false);
+        }
       } else {
         S.fearGaugeError = true;
         renderFearGauge();
         renderOversoldRadar();
       }
+      fgDone();
     })
     .catch(function(){
-      S.fearGaugeLoading = false;
       S.fearGaugeError = true;
       renderFearGauge();
       renderOversoldRadar();
+      fgDone();
     });
 }
 
@@ -10417,7 +10434,8 @@ S.r4open = null;
 /* ---------- 구성종목 색인 — 티커 하나를 6탭이 함께 쓴다 ---------- */
 function r4Index(){
   var d = S.fearGauge || {};
-  if(S._r4idx && S._r4idxSrc === d) return S._r4idx;
+  var ordKey = (S.order || []).join(',');
+  if(S._r4idx && S._r4idxSrc === d && S._r4idxOrd === ordKey) return S._r4idx;
   var idx = {};
   function rowOf(sym, label){
     var k = String(sym).toUpperCase();
@@ -10436,10 +10454,24 @@ function r4Index(){
     if((!r.label || r.label === r.sym) && t.label && t.label !== t.sym) r.label = t.label;
   }
   var mine = {};
-  (S.order || []).forEach(function(s){ mine[String(s).toUpperCase()] = 1; });
+  (S.order || []).forEach(function(s){ if(s) mine[String(s).toUpperCase()] = 1; });
+  var holdBy = {};
+  (d.holdings || []).forEach(function(t){ if(t && t.sym) holdBy[String(t.sym).toUpperCase()] = t; });
   (d.holdings || []).forEach(function(t){
     if(!t || !t.sym || !mine[String(t.sym).toUpperCase()]) return;
     var r = rowOf(t.sym, t.label); r.mine = true; merge(r, t);
+  });
+  /* 방금 추가했거나 응답에 빠진 보유 종목도 '내 종목'에서 사라지지 않게 S.order 기준으로 먼저 자리를 만든다 */
+  (S.order || []).forEach(function(s){
+    var k = String(s || '').toUpperCase();
+    if(!k) return;
+    var r0 = idx[k];
+    if(!r0){
+      var t0 = holdBy[k];
+      r0 = rowOf(s, (t0 && t0.label && t0.label !== s) ? t0.label : s);
+      if(t0) merge(r0, t0);
+    }
+    r0.mine = true;
   });
   (d.sp500 || []).forEach(function(t, i){ if(!t || !t.sym) return; var r = rowOf(t.sym, t.label); r.tags.cap = i + 1; merge(r, t); });
   /* 응답 절약(192KB 제한): 나스닥100·러셀2000은 종목 객체를 따로 보내지 않고
@@ -10455,7 +10487,7 @@ function r4Index(){
     if(r.pct == null && v.pct != null) r.pct = Number(v.pct);
     r.tags.vol = i + 1; r.mul = v.mul; r.vol = v.vol; r.event = !!v.event;
   });
-  S._r4idx = idx; S._r4idxSrc = d;
+  S._r4idx = idx; S._r4idxSrc = d; S._r4idxOrd = ordKey;
   return idx;
 }
 
@@ -10463,8 +10495,12 @@ function r4Index(){
 function r4Rows(tab){
   var idx = r4Index(), out = [], k, r;
   if(tab === 'mine'){
-    for(k in idx){ if(idx[k].mine) out.push(idx[k]); }
-    out.sort(function(a, b){ return r4SortVal(a) - r4SortVal(b); });
+    /* 내 종목은 사용자가 담은 순서 그대로 — RSI 가 늦게 오거나 바뀌어도 줄이 튀지 않는다 */
+    (S.order || []).forEach(function(s){
+      var r0 = idx[String(s).toUpperCase()];
+      if(r0 && r0.mine && out.indexOf(r0) < 0) out.push(r0);
+    });
+    for(k in idx){ if(idx[k].mine && out.indexOf(idx[k]) < 0) out.push(idx[k]); }
   } else if(tab === 'cap' || tab === 'ndx' || tab === 'russ'){
     for(k in idx){ if(idx[k].tags[tab]) out.push(idx[k]); }
     out.sort(function(a, b){ return a.tags[tab] - b.tags[tab]; });
@@ -10571,15 +10607,21 @@ function r4Line3(row){
   if(b) out += '<span class="rg3 ' + b.cls + '">' + b.t + '</span>';
   return out;
 }
-function r4RowHtml(row, tab){
-  var sym = row.sym;
+function r4RightHtml(sym, row){
   var lq = liveQuote23(sym, row.price);
   var showPx = (lq && lq.live != null) ? lq.live : (row.price != null ? row.price : null);
   var pv = (lq && lq.pct != null) ? lq.pct : null;
   if(row.pct != null && (pv == null || (Math.abs(pv) < 1e-9 && Math.abs(row.pct) > 1e-9))) pv = row.pct;
+  return '<b class="' + tickCls(sym).trim() + '">'
+    + (showPx != null ? '$' + nf2.format(showPx) : '—') + '</b>'
+    + '<span class="' + cls(pv) + '">' + (pv != null ? pct(pv) : '—') + '</span>';
+}
+function r4RowHtml(row, tab, sigOnly){
+  /* sigOnly: 시세 칸·펼침 표시를 뺀 '구조' 문자열 — 이게 그대로면 DOM 을 다시 그리지 않는다 */
+  var sym = row.sym;
   var m = antModel(sym, row);
   var rank = R4_RANKTAB[tab] ? (row.tags[tab] || '') : '';
-  var open = !!(S.r4open && String(S.r4open).toUpperCase() === String(sym).toUpperCase());
+  var open = !sigOnly && !!(S.r4open && String(S.r4open).toUpperCase() === String(sym).toUpperCase());
   var dd = 'data-pickdetail="1" data-sym="' + esc(sym) + '" data-label="' + esc(row.label)
     + '" data-rsi="' + (row.rsi != null ? row.rsi : '') + '"';
   var h = '<div class="rrow' + (open ? ' open' : '') + '" data-rad3="' + esc(sym) + '">'
@@ -10592,13 +10634,36 @@ function r4RowHtml(row, tab){
       + '<div class="rnm2">' + r4Line2(row, tab, m) + '</div>'
       + (S.r4metric ? '<div class="rline3">' + r4Line3(row) + '</div>' : '')
     + '</div>'
-    + '<div class="rright"><b class="' + tickCls(sym).trim() + '">'
-      + (showPx != null ? '$' + nf2.format(showPx) : '—') + '</b>'
-      + '<span class="' + cls(pv) + '">' + (pv != null ? pct(pv) : '—') + '</span></div>'
+    + '<div class="rright">' + (sigOnly ? '' : r4RightHtml(sym, row)) + '</div>'
     + '<span class="rchev">⌄</span>'
     + '<div class="aexp3"></div>'
   + '</div>';
   return h;
+}
+/* 목록 DOM 유지형 갱신 — 구조가 같으면 시세 칸만 바꾼다.
+   3초 시세 갱신마다 통째로 다시 그리면 펼친 행·<details>·누르는 중인 탭이 끊긴다. */
+function r4SyncRows(host, rows, tab){
+  if(!host) return false;
+  var sig = '', i;
+  for(i = 0; i < rows.length; i++) sig += r4RowHtml(rows[i], tab, true);
+  if(host._r4sig === sig && host.children.length === rows.length){
+    var same = true;
+    for(i = 0; i < rows.length; i++){
+      var el = host.children[i];
+      if(el.getAttribute('data-rad3') !== String(rows[i].sym)){ same = false; break; }
+      var rr = el.querySelector('.rright');
+      if(rr){
+        var rh = r4RightHtml(rows[i].sym, rows[i]);
+        if(rr._h !== rh){ rr.innerHTML = rh; rr._h = rh; }
+      }
+    }
+    if(same) return false;
+  }
+  var html = '';
+  for(i = 0; i < rows.length; i++) html += r4RowHtml(rows[i], tab);
+  host.innerHTML = html;
+  host._r4sig = sig;
+  return true;
 }
 
 /* ---------- 펼침 (기존 v3 상세 + 지표 게이지 2개) ---------- */
@@ -10858,18 +10923,20 @@ function r4Paint(){
   if(S.r4filt && R4_FILT_LAB[S.r4filt]) head += ' · ' + R4_FILT_LAB[S.r4filt];
   if(S.r4good) head += ' · 적기만';
   if(lh) lh.textContent = head;
-  if(lc) lc.textContent = (total ? (total + '개') : '') + (d.partial ? (total ? ' · 준비 중' : '준비 중') : '');
+  /* 내 종목은 첫 응답에 이미 다 차 있다(확장 유니버스 partial 과 무관) → '준비 중' 을 붙이지 않는다 */
+  var waitTxt = (tab === 'mine') ? '' : (d.partial ? (total ? ' · 준비 중' : '준비 중') : '');
+  if(lc) lc.textContent = (total ? (total + '개') : '') + waitTxt;
 
   if(!slice.length){
+    var filtered = !!(S.r4good || S.r4filt);
+    list._r4sig = '';
     list.innerHTML = '<div class="empty" style="padding:18px 12px">'
-      + (tab === 'mine' ? '「내 종목」에 담으면 여기에서 체력·타점을 점검해 드려요.'
-        : (tab === 'vol' && d.partial ? '거래량 급등 목록을 준비하고 있어요… 자동으로 채워집니다.'
-          : (S.r4good || S.r4filt ? '지금 조건에 맞는 종목이 없어요. 필터를 풀어 보세요.'
+      + (filtered ? '지금 조건에 맞는 종목이 없어요. 필터를 풀어 보세요.'
+        : (tab === 'mine' ? '「내 종목」에 담으면 여기에서 체력·타점을 점검해 드려요.'
+          : (tab === 'vol' && d.partial ? '거래량 급등 목록을 준비하고 있어요… 자동으로 채워집니다.'
             : '목록을 불러오는 중이에요…'))) + '</div>';
   } else {
-    var html = '';
-    for(var i = 0; i < slice.length; i++) html += r4RowHtml(slice[i], tab);
-    list.innerHTML = html;
+    r4SyncRows(list, slice, tab);
   }
 
   /* 더보기 */
@@ -10883,10 +10950,14 @@ function r4Paint(){
   }
   if(end) end.hidden = !(total && remain <= 0 && tab !== 'mine');
 
-  /* 펼쳐 둔 행 유지 */
+  /* 펼쳐 둔 행 유지 — 다시 그려졌을 때만 내용을 채운다(유지된 행의 <details> 는 건드리지 않는다) */
   if(S.r4open){
     var again = list.querySelector('.rrow[data-rad3="' + String(S.r4open).replace(/"/g, '') + '"]');
-    if(again){ again.classList.add('open'); r4Fill(again); }
+    if(again){
+      if(!again.classList.contains('open')) again.classList.add('open');
+      var box = again.querySelector('.aexp3');
+      if(box && !box.innerHTML) r4Fill(again);
+    }
     else S.r4open = null;
   }
   r4EnsureQuotes(slice.map(function(r){ return r.sym; }));
@@ -10937,15 +11008,17 @@ function r4Watch(){
   var n = document.getElementById('r4WatchN');
   if(n) n.textContent = list.length + '개';
   if(!list.length){
+    host._r4sig = '';
     host.innerHTML = '<div class="empty" style="padding:14px 12px">종목명이나 티커를 검색해 관심 목록에 담아 보세요.</div>';
     return;
   }
   var idx = r4Index();
-  host.innerHTML = list.map(function(s){
+  var wrows = list.map(function(s){
     var r = idx[String(s).toUpperCase()];
     if(!r) r = { sym:s, label:s, rsi:null, price:null, tags:{} };
-    return r4RowHtml(r, 'watch');
-  }).join('');
+    return r;
+  });
+  r4SyncRows(host, wrows, 'watch');
 }
 
 /* ---------- 화면 진입점 ---------- */
@@ -10983,7 +11056,9 @@ function r4ScheduleFill(delay){
     if(!g.partial) return;
     if(S.fearGaugeLoading){ r4ScheduleFill(1200); return; }
     S.fearGaugeAt = 0;
-    try{ fetchFearGauge(false); }catch(e){}
+    S._fgQuiet = true;   /* 진행률 확인 — 응답마다 시세 3덩어리·펀더멘털을 다시 부르지 않는다 */
+    try{ fetchFearGauge(false); }catch(e){ S._fgQuiet = false; }
+    S._fgQuiet = false;
     r4ScheduleFill(2000);
   }, delay || 1500);
 }
