@@ -2952,6 +2952,10 @@ function fetchMarket(manual){
     ? posSyms()
     : (IDX.map(function(i){return i.sym;}).concat(OIL.map(function(o){return o.sym;})).concat(['NQ=F','KRW=X','^TNX','BTC-USD']).join(','));
   if(S.fundOpen && S.fundOpen.sym && needSyms.indexOf(S.fundOpen.sym) < 0) needSyms += ',' + S.fundOpen.sym;
+  if(S.fundOpen && S.fundOpen.sym){
+    var foB = antLevBase(S.fundOpen.sym);
+    if(foB && needSyms.indexOf(foB) < 0) needSyms += ',' + foB;
+  }
   fetch('api/market?idx=0&syms=' + encodeURIComponent(needSyms))
     .then(function(r){ return r.json(); })
     .then(function(d2){
@@ -3956,6 +3960,17 @@ function refreshStockDetailLive(){
   var res = fo.res || {};
   /* 레버리지 ETF 는 자체 펀더멘털이 비어 있다 — 기초자산 것과 기초자산 현재가를 쓴다 */
   var fB = antLevBase(sym);
+  var baseExp = document.getElementById('fundBaseExpect');
+  if(baseExp && fB){
+    var blqB = liveQuote23(fB, null);
+    if(blqB && blqB.pct != null){
+      var lvB = levInfo(sym, (S.quotes && S.quotes[sym]) || {});
+      var soloB = ((lvB && lvB.mult < 0) ? '인버스 ' : '') + Math.abs((lvB && lvB.mult) || 2) + '배';
+      baseExp.textContent = ' · ' + fB + ' 오늘 ' + pct(blqB.pct) + ' → ' + soloB + ' 추정 ' + pct(blqB.pct * ((lvB && lvB.mult) || 2));
+    } else {
+      baseExp.textContent = '';
+    }
+  }
   var ownF = (S.fundamentals && S.fundamentals[sym]) || res.fund || {};
   var f = antFundHas(ownF) ? ownF : ((S.fundamentals && S.fundamentals[fB]) || res.fund || {});
   var upEl = document.getElementById('fundConUpside');
@@ -4586,7 +4601,7 @@ function openStockDetail(sym, label, rsi){
         var bq2 = (S.quotes && S.quotes[fundBase]) || {};
         var blq2 = liveQuote23(fundBase, bq2.price != null ? bq2.price : null);
         h += '<div style="font-size:11px;line-height:1.55;color:var(--ink3);margin:-2px 0 8px">' + esc(levWord) + ' · 체력·재무·목표가는 기초자산 ' + esc(fundBase) + ' 기준, 가격·RSI·월봉은 ' + esc(sym) + ' 자체예요.'
-          + (blq2.pct != null ? ' · ' + esc(fundBase) + ' 오늘 ' + pct(blq2.pct) + ' → ' + esc(levSolo) + ' 기대 ' + pct(blq2.pct * (lvInfo.mult || 2)) : '')
+          + '<span id="fundBaseExpect">' + (blq2.pct != null ? ' · ' + esc(fundBase) + ' 오늘 ' + pct(blq2.pct) + ' → ' + esc(levSolo) + ' 추정 ' + pct(blq2.pct * (lvInfo.mult || 2)) : '') + '</span>'
           + '</div>';
       }
       if(myRetHtml) h += '<div class="fund-mypos" id="fundMyRet">' + myRetHtml + '</div>';
@@ -4660,6 +4675,7 @@ function fetchLiveRadarQuotes(d){
   getSimOps().forEach(function(x){ if(x.sym && syms.indexOf(x.sym) < 0) syms.push(x.sym); });
   (d.holdings || []).forEach(function(t){ if(t.sym && syms.indexOf(t.sym) < 0) syms.push(t.sym); });
   (d.sp500 || []).forEach(function(t){ if(t.sym && syms.indexOf(t.sym) < 0) syms.push(t.sym); });
+  syms = withLevBases(syms);
   if(!syms.length) return;
   var chunks = [];
   for(var i = 0; i < syms.length; i += 35){
@@ -4783,10 +4799,14 @@ function liveQuote23(sym, fallbackPx){
   var q = S.quotes[sym] || {};
   var st = S.session && S.session.state;
   /* 장 시간표(KST): 10:00~18:00 데이 · 18:00~23:30 프리 · 23:30~06:00 본장 · 06:00~10:00 애프터마켓
-     - 데이·프리마켓(pre/day): 기준 종가 = 직전 정규장 종가(q.price), 메인 시세 = 실시간 체결가(q.ext||q.price)
+     - 데이마켓(day): 레버리지·인버스 ETF 는 자체 체결가(q.ext)가 있어도 무시하고
+       기초자산 실시간 등락 × 배율로 계산한다(extEst, 예: IONQ +0.63% → IONX +1.27%).
+       기초자산 시세가 없을 때만 q.ext || price 로 폴백한다.
+     - 데이·프리마켓(pre/day): 기준 종가 = 직전 정규장 종가(q.price)
      - 본장·애프터마켓(post):   메인 시세 = 정규장 종가·현재가(q.price), 등락률 = 전일 정규장 종가(q.prev) 대비
        → 06:00~10:00 애프터마켓은 메인을 정규장 마감 시세로 그대로 두고, 애프터 변동은 extChg/extPct 로 따로 표기 */
   var isPost = (st === 'post');
+  var isDay = (st === 'day');
   var isExtSess = (st === 'pre' || st === 'post' || st === 'day');
   var priceBaseSess = (st === 'pre' || st === 'day');
   var price = q.price != null ? q.price : (fallbackPx != null ? fallbackPx : null);
@@ -4794,10 +4814,21 @@ function liveQuote23(sym, fallbackPx){
   var extOn = (q.ext != null && q.price != null && Math.abs(q.ext - q.price) > 1e-9);
   var live = priceBaseSess ? (extOn ? q.ext : price) : price;
   var extEst = false;
-  if(priceBaseSess && !extOn && lv.mult !== 1 && lv.base && price != null){
+  if(isDay && lv.mult !== 1 && lv.base && price != null){
+    /* 데이마켓: 기초자산 시세가 있으면 ETF 자체 체결가(q.ext)를 무시하고 항상 기초자산 × 배율 */
+    var bqD = S.quotes[lv.base] || {};
+    var bPriceD = bqD.price != null ? bqD.price : null;
+    if(bPriceD){
+      var bExtOnD = (bqD.ext != null && Math.abs(bqD.ext - bPriceD) > 1e-9);
+      var bLiveD = bExtOnD ? bqD.ext : bPriceD;
+      live = price * (1 + ((bLiveD - bPriceD) / bPriceD) * lv.mult);
+      extEst = true;
+    }
+    /* 기초자산 시세가 아직 없으면 위 초기값(q.ext || price)을 그대로 폴백 */
+  } else if(priceBaseSess && !extOn && lv.mult !== 1 && lv.base && price != null){
     var bq = S.quotes[lv.base] || {};
     var bPrice = bq.price != null ? bq.price : null;
-    /* 이 추정은 데이·프리마켓(priceBaseSess)에서만 쓴다. 기준은 기초자산의 직전 정규장 종가(q.price). */
+    /* 프리마켓: ETF 자체 체결가가 아직 없을 때만 기초자산 등락 × 배율로 추정한다. */
     var bPrev = (bPrice != null) ? bPrice : (bq.prev != null ? bq.prev : null);
     var bExtOn = (bq.ext != null && bPrice != null && Math.abs(bq.ext - bPrice) > 1e-9);
     if(bExtOn && bPrev){
@@ -5075,7 +5106,7 @@ function fetchSimQuotes(){
     if(item.sym && need.indexOf(item.sym) < 0) need.push(item.sym);
   });
   if(!need.length) return;
-  fetch('api/market?syms=' + encodeURIComponent(need.join(',')))
+  fetch('api/market?syms=' + encodeURIComponent(withLevBases(need).join(',')))
     .then(function(r){ return r.json(); })
     .then(function(d){
       if(d && d.quotes){
@@ -5226,6 +5257,7 @@ function renderSimOps(){
     var curPx = lq.live;
     var diffPct = (curPx != null && item.entryPrice) ? ((curPx - item.entryPrice) / item.entryPrice * 100) : null;
     var dayPctHtml = lq.pct != null ? (' <span style="font-family:var(--mono);font-weight:700;color:'+(lq.pct>0?'var(--up)':(lq.pct<0?'var(--down)':'var(--flat)'))+'">('+(lq.pct>=0?'+':'')+nf2.format(lq.pct)+'%)</span>') : '';
+    var lqTag = liveTagOf(item.sym, lq);
     if(diffPct != null){
       validCnt++;
       sumRet += diffPct;
@@ -5265,7 +5297,7 @@ function renderSimOps(){
         + '</div>'
       + '</div>'
       + '<div class="pick-meta">'
-        + '<span>진입가 $'+(item.entryPrice!=null?nf2.format(item.entryPrice):'—')+' → 현재가 <b class="'+tickCls(item.sym).trim()+'" style="font-family:var(--mono)">'+(curPx!=null?'$'+nf2.format(curPx):'조회 중')+'</b>'+(lq.extSess && !lq.post && (lq.extOn||lq.extEst) ?' <small style="color:var(--ink3);font-weight:700">'+esc(sessionMarketLabel())+'</small>':'')+dayPctHtml+'</span>'
+        + '<span>진입가 $'+(item.entryPrice!=null?nf2.format(item.entryPrice):'—')+' → 현재가 <b class="'+tickCls(item.sym).trim()+'" style="font-family:var(--mono)">'+(curPx!=null?'$'+nf2.format(curPx):'조회 중')+'</b>'+(lqTag ?' <small style="color:var(--ink3);font-weight:700">'+esc(lqTag)+'</small>':'')+dayPctHtml+'</span>'
         + '<span>'+esc(item.atStr||'')+'</span>'
       + '</div>'
       + '<div class="sim-snap">'
@@ -5708,6 +5740,7 @@ function renderOversoldRadar(){
     var rank = capRankMap[t.sym];
     var lq = liveQuote23(t.sym, t.price);
     var showPx = lq.live != null ? lq.live : t.price;
+    var lqTag = liveTagOf(t.sym, lq);
     var pctHtml = lq.pct != null ? (' <span style="font-family:var(--mono);font-size:11px;font-weight:700;color:'+(lq.pct>0?'var(--up)':(lq.pct<0?'var(--down)':'var(--flat)'))+'">'+(lq.pct>=0?'+':'')+nf2.format(lq.pct)+'%</span>') : '';
     var fd = (S.fundamentals && S.fundamentals[t.sym]) || null;
     var fundRowHtml = '';
@@ -5733,7 +5766,7 @@ function renderOversoldRadar(){
           + (isMine ? '<span class="pick-mine">보유 중</span>' : '')
         + '</div>'
         + '<div class="pick-r">'
-          + '<span class="pick-px'+tickCls(t.sym)+'">'+(showPx!=null?'$'+nf2.format(showPx):'—')+(lq.extSess && !lq.post && (lq.extOn||lq.extEst) ?' <small style="font-size:10.5px;color:var(--ink3);font-weight:700">'+esc(sessionMarketLabel())+'</small>':'')+pctHtml+'</span>'
+          + '<span class="pick-px'+tickCls(t.sym)+'">'+(showPx!=null?'$'+nf2.format(showPx):'—')+(lqTag ?' <small style="font-size:10.5px;color:var(--ink3);font-weight:700">'+esc(lqTag)+'</small>':'')+pctHtml+'</span>'
           + '<span class="pick-rsi '+rsiCls+'">RSI '+t.rsi+' · '+rsiTag+'</span>'
         + '</div>'
       + '</div>'
@@ -6436,9 +6469,17 @@ function sessionMarketLabel(){
   if(st === 'day' || st === 'weekend') return '데이마켓';
   return '애프터·프리';
 }
+function liveTagOf(sym, lq){
+  if(!lq || !lq.extSess || lq.post) return '';
+  if(lq.extEst){
+    var lv = levInfo(sym, (S.quotes && S.quotes[sym]) || {});
+    return Math.abs((lv && lv.mult) || 2) + '배 추정';
+  }
+  return lq.extOn ? sessionMarketLabel() : '';
+}
 function hrightHTML(p){
   /* 애프터마켓(post) 메인은 정규장 마감가 그대로 — 라벨은 데이·프리마켓 실시간일 때만 붙인다 */
-  var extTag = (p.extSess && p.extOn && !p.post) ? esc(sessionMarketLabel()) : ((p.extEst && !p.post) ? esc(Math.abs(p.mult)+'배 추정') : '');
+  var extTag = (p.extEst && !p.post) ? esc(Math.abs(p.mult)+'배 추정') : ((p.extSess && p.extOn && !p.post) ? esc(sessionMarketLabel()) : '');
   /* 레버리지 ETF 는 기초자산 등락을 함께 알려 준다 — 2배 연동이 맞는지 눈으로 확인할 수 있게 */
   var baseTip = '';
   if(p.mult && p.mult!==1 && p.base){
@@ -10983,6 +11024,15 @@ function r4RightHtml(sym, row){
   if(lq && lq.post && lq.extOn && lq.extChg != null){
     var aUp = lq.extChg > 0, aDn = lq.extChg < 0;
     after = '<span class="r4after ' + cls(lq.extChg) + '">애프터 ' + (aUp ? '▲' : (aDn ? '▼' : '–')) + ' ' + pct(lq.extPct) + '</span>';
+  } else if(lq && lq.extEst && !lq.post){
+    var lvE = levInfo(sym, (S.quotes && S.quotes[sym]) || {});
+    var mE = Math.abs((lvE && lvE.mult) || 2);
+    var tipE = '';
+    if(lvE && lvE.base){
+      var blqE = liveQuote23(lvE.base, null);
+      if(blqE && blqE.pct != null) tipE = '기초자산 ' + lvE.base + ' 오늘 ' + pct(blqE.pct) + ' · ' + mE + '배 기대 ' + pct(blqE.pct * lvE.mult);
+    }
+    after = '<span class="r4after" title="' + esc(tipE) + '">' + esc(mE + '배 추정') + '</span>';
   }
   return '<b class="' + tickCls(sym).trim() + '">'
     + (showPx != null ? '$' + nf2.format(showPx) : '—') + '</b>'
@@ -11135,13 +11185,11 @@ function v3RadarExp(row){ return r4Exp(row); }
 function r4EnsureQuotes(syms){
   S._qPend = S._qPend || {};
   var now = Date.now(), need = [];
-  (syms || []).forEach(function(s){
-    if(!s) return;
-    if(S.quotes && S.quotes[s]) return;
-    if(S._qPend[s] && now - S._qPend[s] < 60000) return;
-    if(need.indexOf(s) < 0) need.push(s);
-  });
-  need = need.slice(0, 34);
+  need = withLevBases(syms || []).filter(function(s){
+    if(S.quotes && S.quotes[s]) return false;
+    if(S._qPend[s] && now - S._qPend[s] < 60000) return false;
+    return true;
+  }).slice(0, 34);
   if(!need.length) return;
   need.forEach(function(s){ S._qPend[s] = now; });
   fetch('api/market?idx=0&syms=' + encodeURIComponent(need.join(',')))
