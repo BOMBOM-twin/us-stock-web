@@ -1960,9 +1960,9 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
 .aw-row{display:flex;align-items:center;gap:5px;height:19px;min-width:0}
 .aw-row.off{opacity:.5}
 .aw-tog{flex:0 0 15px;width:15px;height:15px;border-radius:5px;border:1px solid var(--line);background:var(--card3);display:flex;align-items:center;justify-content:center;padding:0}
-.aw-tog i{display:block;font-style:normal;font-size:8.5px;line-height:1;font-weight:900;color:transparent}
+.aw-tog i{display:block;width:5px;height:5px;border-radius:50%;background:transparent}
 .aw-tog.on{background:var(--ink);border-color:var(--ink)}
-.aw-tog.on i{color:var(--bg)}
+.aw-tog.on i{background:var(--bg)}
 .aw-nm{flex:1 1 auto;min-width:0;font-size:9px;font-weight:750;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .aw-nm em{font-style:normal;font-size:7.5px;font-weight:700;color:var(--ink3);margin-left:3px}
 .aw-row input[type=range]{flex:0 0 74px;width:74px;height:14px;accent-color:var(--ink)}
@@ -3891,7 +3891,7 @@ function detailEarnClsOf(m){
   if(m && m.earnD != null) return (m.earnD <= 5 ? ' style="color:var(--amber);font-weight:800"' : '');
   return ' style="color:var(--amber);font-weight:600"';
 }
-/* A1: 배지도 리스트(r4Badge)와 같은 ANT_LAB[antModel().cls] 하나만 쓴다 — blade(🔪위험) 포함 */
+/* A1: 배지도 리스트(r4Badge)와 같은 ANT_LAB[antModel().cls] 하나만 쓴다 — blade(위험) 포함 */
 function detailBadgeOf(m){
   if(!m || !m.cls) return null;
   var l = ANT_LAB[m.cls];
@@ -3935,7 +3935,7 @@ function refreshStockDetailLive(){
   var vd = document.getElementById('fundVerdict');
   if(vd) vd.className = 'ant3cell lab ' + model.cls;
   var vv = document.getElementById('fundVerdictVal');
-  if(vv && ANT_LAB[model.cls]) vv.textContent = model.icon + ' ' + model.label;
+  if(vv && ANT_LAB[model.cls]) vv.textContent = model.label;
   var bh = document.getElementById('fundBadgeHost');
   if(bh){ var b = detailBadgeOf(model); bh.innerHTML = b ? '<div class="fund-badge1 ' + b.cls + '">' + esc(b.txt) + '</div>' : ''; }
   var ce = document.getElementById('fundConEarn');
@@ -3967,9 +3967,9 @@ function refreshStockDetailLive(){
   if(sBtn){
     var already = getSimOps().some(function(x){ return x.sym === sym; });
     var blocked = (model.earnD != null && model.earnD <= 3);
-    if(already){ sBtn.className = 'pick-btn logged'; sBtn.textContent = '✅ 모의 계좌에 담김'; sBtn.disabled = true; }
+    if(already){ sBtn.className = 'pick-btn logged'; sBtn.textContent = '모의 계좌에 담김'; sBtn.disabled = true; }
     else if(blocked){ sBtn.className = 'pick-btn'; sBtn.textContent = '실적 D-' + model.earnD + ' · 진입 보류'; sBtn.disabled = true; }
-    else { sBtn.className = 'pick-btn'; sBtn.textContent = '🎯 모의 계좌 담기'; sBtn.disabled = false; }
+    else { sBtn.className = 'pick-btn'; sBtn.textContent = '모의 계좌 담기'; sBtn.disabled = false; }
   }
 }
 function fundLivePoke(){
@@ -4202,7 +4202,7 @@ function openStockDetail(sym, label, rsi){
       var eCol = detailEntryCol(entry);
       var gauge = antGaugeHtml;
 
-      /* ---- 1층: 배지 — 리스트 r4Badge 와 같은 ANT_LAB[antModel().cls] 하나로 정한다 (🔪위험 blade 포함) ---- */
+      /* ---- 1층: 배지 — 리스트 r4Badge 와 같은 ANT_LAB[antModel().cls] 하나로 정한다 (위험 blade 포함) ---- */
       var badge = detailBadgeOf(model);
 
       /* ---- 1층: 한 줄 결론 ---- */
@@ -4476,7 +4476,7 @@ function openStockDetail(sym, label, rsi){
         var pBits = [nf1.format(pai.score) + '점'];
         if(pBadgeTxt) pBits.push(pBadgeTxt);
         if(pai.volRatio != null) pBits.push('거래량 ' + nf2.format(pai.volRatio) + '배');
-        conHtml += '<div class="fpai" title="' + esc(pai.guide || '') + '">📣 대중 관심도 ' + esc(pBits.join(' · ')) + '</div>';
+        conHtml += '<div class="fpai" title="' + esc(pai.guide || '') + '">대중 관심도 ' + esc(pBits.join(' · ')) + '</div>';
       }
       var conNote = (isLoss && upPct != null && upPct >= 30)
         ? '목표가 여력은 커 보이지만 적자 기업이라 애널마다 보는 값이 갈려요. 여력만 보고 담기엔 일러요.'
@@ -4529,7 +4529,7 @@ function openStockDetail(sym, label, rsi){
       h += '<div class="ant3box">'
         + '<div class="ant3cell"><span>체력</span><b id="fundHealthVal">' + health + ' <em class="fgr">' + hWord + '</em></b><div id="fundHealthBar">' + gauge(health, hCol) + '</div></div>'
         + '<div class="ant3cell"><span>타점</span><b id="fundEntryVal">' + (entry == null ? '—' : entry + ' <em class="fgr">' + eWord + '</em>') + '</b><div id="fundEntryBar">' + (entry == null ? '' : gauge(entry, eCol)) + '</div></div>'
-        + '<div class="ant3cell lab ' + model.cls + '" id="fundVerdict"><span>판정</span><b id="fundVerdictVal">' + model.icon + ' ' + esc(model.label) + '</b></div>'
+        + '<div class="ant3cell lab ' + model.cls + '" id="fundVerdict"><span>판정</span><b id="fundVerdictVal">' + esc(model.label) + '</b></div>'
       + '</div>';
       h += '<div class="fund-concl">' + esc(conclusion) + '</div>';
       if(myRetHtml) h += '<div class="fund-mypos" id="fundMyRet">' + myRetHtml + '</div>';
@@ -4538,7 +4538,7 @@ function openStockDetail(sym, label, rsi){
         + '<button type="button" id="fundMSimBtn" class="pick-btn ' + (alreadySim?'logged':'') + '"'
         + (simBlocked || alreadySim ? ' disabled aria-disabled="true"' : '')
         + ' style="flex:1;min-width:0;padding:11px;font-size:13px">'
-        + (alreadySim ? '✅ 모의 계좌에 담김' : (simBlocked ? '실적 D-'+model.earnD+' · 진입 보류' : '🎯 모의 계좌 담기'))
+        + (alreadySim ? '모의 계좌에 담김' : (simBlocked ? '실적 D-'+model.earnD+' · 진입 보류' : '모의 계좌 담기'))
         + '</button>'
         + (heldNow ? '' : '<button type="button" id="fundMAddBtn" class="pick-btn" style="flex:0 0 auto;width:auto;min-width:0;padding:11px 13px;font-size:12.5px">＋ 내 종목</button>')
       + '</div>';
@@ -4560,14 +4560,14 @@ function openStockDetail(sym, label, rsi){
         sBtn.addEventListener('click', function(){
           logSimEntry(sym, dispName || sym, curPx, rsi ? Number(rsi) : null);
           sBtn.className = 'pick-btn logged';
-          sBtn.textContent = '✅ 모의 계좌에 담김!';
+          sBtn.textContent = '모의 계좌에 담김!';
         });
       }
       var addBtn = document.getElementById('fundMAddBtn');
       if(addBtn){
         addBtn.addEventListener('click', function(){
           if(!S.pos[sym]){ setPos(sym, 0, 0); S.order.push(sym); saveOrder(); }
-          addBtn.textContent = '✅ 추가됨';
+          addBtn.textContent = '추가됨';
           addBtn.disabled = true;
           renderPositions();
           fetchMarket();
@@ -4585,7 +4585,7 @@ function openStockDetail(sym, label, rsi){
             reason: (document.getElementById('thReason')||{}).value || ''
           });
           renderPositions();
-          thBtn.textContent = '저장됨 ✓';
+          thBtn.textContent = '저장됨';
           setTimeout(function(){ if(thBtn) thBtn.textContent = '저장'; }, 1500);
         });
       }
@@ -4792,13 +4792,13 @@ function openPrincipleCheck(onConfirm, titleTxt){
   bg.id = 'principleModalBg';
   bg.className = 'fund-modal-bg';
   bg.innerHTML = '<div class="fund-modal" style="max-width:400px">'
-    + '<div class="fund-mhead"><b style="font-size:15px">🧭 나의 투자 원칙 체크리스트</b><button type="button" class="fund-mclose" id="prClose">닫기</button></div>'
+    + '<div class="fund-mhead"><b style="font-size:15px">나의 투자 원칙 체크리스트</b><button type="button" class="fund-mclose" id="prClose">닫기</button></div>'
     + '<div style="font-size:12px;color:var(--ink2);margin-bottom:10px">'+(titleTxt ? esc(titleTxt) : '매수·기록 전 아래 3가지 원칙을 잠깐 점검해 보세요!')+'</div>'
     + SIM_PRINCIPLES.map(function(txt){
         return '<label style="display:flex;gap:8px;align-items:center;padding:8px 10px;background:var(--card2);border-radius:8px;margin-bottom:6px;font-size:12.5px;cursor:pointer"><input type="checkbox" class="pr-chk" data-prlabel="'+esc(txt)+'" checked> '+esc(txt)+'</label>';
       }).join('')
     + '<div style="margin-bottom:12px">'
-      + '<div style="font-size:11px;font-weight:700;color:var(--ink2);margin-bottom:4px">📝 매수 메모 (선택 — 왜 이 가격에 사는지)</div>'
+      + '<div style="font-size:11px;font-weight:700;color:var(--ink2);margin-bottom:4px">매수 메모 (선택 — 왜 이 가격에 사는지)</div>'
       + '<input id="prMemo" type="text" maxlength="160" autocomplete="off" placeholder="예: 공포 구간 분할 1차, 실적 앞두고 저가 매수" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:12px">'
     + '</div>'
     + '<div style="display:flex;gap:8px">'
@@ -5153,8 +5153,8 @@ function renderSimOps(){
       + '<div class="sa-lb">모의 계좌 총 평가금액</div>'
       + '<div class="sa-big" style="color:var(--ink)">$0<small>달러</small></div>'
       + '<div class="sa-sub">매수금액 $0.00 · 종목 0개 · 승률 —</div>'
-      + '<div style="margin-top:9px;font-size:11px;line-height:1.55;color:var(--ink2);word-break:keep-all">아직 담긴 종목이 없어요. <b>Ant-enna 탭 › Ant-enna</b>에서 종목을 고르고 <b>[🎯 모의 계좌 담기]</b>를 누르면 이 계좌에 평단가·수량·승률로 정리돼요.</div>'
-      + '<button type="button" class="tool3" data-goradar="1" style="margin-top:8px"><span>🎯 Ant-enna 종목 레이더 열기</span><span class="tool3-x">열기 ▸</span></button>'
+      + '<div style="margin-top:9px;font-size:11px;line-height:1.55;color:var(--ink2);word-break:keep-all">아직 담긴 종목이 없어요. <b>Ant-enna 탭 › Ant-enna</b>에서 종목을 고르고 <b>[모의 계좌 담기]</b>를 누르면 이 계좌에 평단가·수량·승률로 정리돼요.</div>'
+      + '<button type="button" class="tool3" data-goradar="1" style="margin-top:8px"><span>Ant-enna 종목 레이더 열기</span><span class="tool3-x">열기 ▸</span></button>'
       + tkRow
     + '</div>';
     return;
@@ -5215,7 +5215,7 @@ function renderSimOps(){
         + '<div class="sim-snap-cell" style="border-top:2px solid '+fgCol+'"><div class="sim-snap-k">공포·탐욕 지수</div><div class="sim-snap-sub">(개미 체감 온도)</div><div class="sim-snap-row"><div class="sim-snap-v" style="color:'+fgCol+'">'+fgTxt+'</div>'+(fgTag?'<span class="sim-snap-tag" style="color:'+fgCol+'">'+fgTag+'</span>':'')+'</div></div>'
         + '<div class="sim-snap-cell" style="border-top:2px solid '+vixCol+'"><div class="sim-snap-k">VIX 지수</div><div class="sim-snap-sub">(시장 심박수)</div><div class="sim-snap-row"><div class="sim-snap-v" style="color:'+vixCol+'">'+vixTxt+'</div>'+(vixTag?'<span class="sim-snap-tag" style="color:'+vixCol+'">'+vixTag+'</span>':'')+'</div></div>'
       + '</div>'
-      + '<div class="sim-open-hint">📌 매수 시점 종목카드 보기 ›</div>'
+      + '<div class="sim-open-hint">매수 시점 종목카드 보기 ›</div>'
     + '</div>';
   });
 
@@ -5236,7 +5236,7 @@ function renderSimOps(){
       : '단기 등락은 자연스러운 과정이에요. D+7일, D+30일 뒤 전황이 어떻게 바뀌는지 계속 복기해 보세요!');
   var labAgg = {}, labKeys = [];
   list.forEach(function(it){
-    var lab = (it.lblCls && ANT_LAB[it.lblCls]) ? (ANT_LAB[it.lblCls].icon + ' ' + ANT_LAB[it.lblCls].label) : '기록 이전';
+    var lab = (it.lblCls && ANT_LAB[it.lblCls]) ? (ANT_LAB[it.lblCls].label) : '기록 이전';
     if(!labAgg[lab]){ labAgg[lab] = { n:0, w:0, s:0 }; labKeys.push(lab); }
     var cur0 = liveQuote23(it.sym, pxMap[it.sym]).live;
     var d0 = (cur0 != null && it.entryPrice) ? (cur0 - it.entryPrice) / it.entryPrice * 100 : null;
@@ -5248,9 +5248,9 @@ function renderSimOps(){
     if(a.n < 10) return '<div class="sim-lab"><span>'+esc(lab)+'</span><b>표본 부족 ('+a.n+'건)</b></div>';
     return '<div class="sim-lab"><span>'+esc(lab)+'</span><b>'+Math.round(a.w/a.n*100)+'% · '+(a.s/a.n>=0?'+':'')+nf1.format(a.s/a.n)+'%</b></div>';
   }).join('') + '</div>' : '';
-  var guideHtml = '<div class="sim-feedback">분할 3단 · 1차 1/3 즉시 → −5% 2차 → −10% 3차. 🔪 칼날 라벨은 2·3차를 넣지 않아요. 청산은 RSI(14) 60 위 또는 5일선 회복 시 절반, 애널 목표가 도달 시 전량이에요.</div>';
+  var guideHtml = '<div class="sim-feedback">분할 3단 · 1차 1/3 즉시 → −5% 2차 → −10% 3차. 위험 라벨은 2·3차를 넣지 않아요. 청산은 RSI(14) 60 위 또는 5일선 회복 시 절반, 애널 목표가 도달 시 전량이에요.</div>';
   var levWarnHtml = heldLev2x.length
-    ? '<div class="sim-feedback" style="margin-top:6px;border-left-color:#EF4444;background:rgba(239,68,68,.08);color:var(--ink)">⚠️ <b>보유 레버리지 주의 ('+esc(heldLev2x.join(', '))+')</b>: 레버리지 상품은 일간 복리 효과(음의 복리)로 장기 보유 시 원금 손실 위험이 커요. 보유 5거래일·비중 20% 상한을 지켜 주세요.</div>'
+    ? '<div class="sim-feedback" style="margin-top:6px;border-left-color:#EF4444;background:rgba(239,68,68,.08);color:var(--ink)"><b>보유 레버리지 주의 ('+esc(heldLev2x.join(', '))+')</b>: 레버리지 상품은 일간 복리 효과(음의 복리)로 장기 보유 시 원금 손실 위험이 커요. 보유 5거래일·비중 20% 상한을 지켜 주세요.</div>'
     : '';
 
   var acc = simAccount();
@@ -5288,9 +5288,9 @@ function renderSimOps(){
   }).join('');
 
   var snapHtml = '<details class="snapbox">'
-    + '<summary><span>🎯 진입 기록 · 스냅샷 복기 (' + list.length + '건)</span><em>열기 ▾</em></summary>'
+    + '<summary><span>진입 기록 · 스냅샷 복기 (' + list.length + '건)</span><em>열기 ▾</em></summary>'
     + '<div class="snapbox-body">'
-      + '<div class="sim-feedback" style="margin-top:7px">💡 ' + fbMsg + '</div>'
+      + '<div class="sim-feedback" style="margin-top:7px">' + fbMsg + '</div>'
       + guideHtml
       + levWarnHtml
       + labHtml
@@ -5351,7 +5351,7 @@ function simSnapHtml(ss, ctx){
   var na = legacy ? '당시 미기록' : '미확인';
   var h = '';
   h += '<div class="ss-badge' + (isLive ? ' live' : '') + '">'
-    + (isLive ? ('🟢 현재 실시간 종목카드 · ' + simSnapDT(Date.now())) : ('📌 매수 시점 스냅샷 · ' + simSnapDT(ss.ts)))
+    + (isLive ? ('현재 실시간 종목카드 · ' + simSnapDT(Date.now())) : ('매수 시점 스냅샷 · ' + simSnapDT(ss.ts)))
     + '</div>';
   h += '<div class="ss-cmp">'
     + '<span>진입 <b>$' + (entryPx != null ? nf2.format(entryPx) : '—') + '</b></span>'
@@ -5367,7 +5367,7 @@ function simSnapHtml(ss, ctx){
   if(isLive && S.fx > 0) meta.push('현재 환율 ₩' + px(S.fx));
   if(meta.length) h += '<div class="ss-meta">' + meta.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('') + '</div>';
 
-  var verdictTxt = ss.verdict ? ((ss.icon ? ss.icon + ' ' : '') + ss.verdict) : null;
+  var verdictTxt = ss.verdict ? ss.verdict : null;
   h += '<div class="ant3box">'
     + '<div class="ant3cell"><span>체력</span>' + (ss.health != null ? '<b>' + esc(String(ss.health)) + '</b>' : '<b class="ss-na-v">' + na + '</b>') + '</div>'
     + '<div class="ant3cell"><span>타점</span>' + (ss.entry != null ? '<b>' + esc(String(ss.entry)) + '</b>' : '<b class="ss-na-v">' + na + '</b>') + '</div>'
@@ -5380,7 +5380,7 @@ function simSnapHtml(ss, ctx){
     var onN = 0, unkN = 0;
     g4.forEach(function(g){ if(g.on === true) onN++; else if(g.on == null) unkN++; });
     var gateSummary = (unkN === g4.length) ? na : ('발동 ' + onN + '/' + g4.length + (unkN ? ' · 미기록 ' + unkN : ''));
-    h += '<div class="ss-sec"><span>🔪 칼날 게이트 4조건</span><span class="ss-sec-h">' + gateSummary + '</span></div>';
+    h += '<div class="ss-sec"><span>위험 게이트 4조건</span><span class="ss-sec-h">' + gateSummary + '</span></div>';
     h += '<div class="ss-gate">' + g4.map(function(g){
       var st = g.on === true ? 'on' : (g.on === false ? 'off' : 'unk');
       var mark = g.on === true ? '발동' : (g.on === false ? '정상' : '미기록');
@@ -5402,7 +5402,7 @@ function simSnapHtml(ss, ctx){
   var pbV = m.pb != null ? nf2.format(m.pb) : null;
   var vrV = m.volRatio != null ? (nf2.format(m.volRatio) + '배') : null;
   var earnV = m.earnD != null ? ('D-' + m.earnD) : null;
-  h += '<div class="ss-sec"><span>📊 매수 당시 지표</span><span class="ss-sec-h">' + (isLive ? '오늘 기준' : '저장 시점 고정') + '</span></div>';
+  h += '<div class="ss-sec"><span>매수 당시 지표</span><span class="ss-sec-h">' + (isLive ? '오늘 기준' : '저장 시점 고정') + '</span></div>';
   h += '<div class="ss-grid">'
     + sCell('RSI(14)', rsiV, (m.rsi != null && Number(m.rsi) >= 70) ? 'var(--up)' : null)
     + sCell('공포·탐욕 지수', fgV)
@@ -5433,16 +5433,16 @@ function simSnapHtml(ss, ctx){
     h += '<div class="ss-na" style="margin:2px 0 6px">성장성 · 타점 상세 수치 · ' + na + '</div>';
   }
 
-  h += '<div class="ss-sec"><span>🧭 내가 체크한 매수 원칙</span></div>';
+  h += '<div class="ss-sec"><span>내가 체크한 매수 원칙</span></div>';
   var pr = Array.isArray(ss.principles) ? ss.principles : null;
   if(pr && pr.length){
     h += '<div class="ss-pr">' + pr.map(function(p){
-      return '<div class="ss-pr-it ' + (p.on ? 'on' : 'off') + '"><span class="m">' + (p.on ? '✓' : '✗') + '</span><span>' + esc(p.label || '') + '</span></div>';
+      return '<div class="ss-pr-it ' + (p.on ? 'on' : 'off') + '"><span class="m">' + (p.on ? 'O' : 'X') + '</span><span>' + esc(p.label || '') + '</span></div>';
     }).join('') + '</div>';
   } else {
     h += '<div class="ss-na">' + na + ' — 매수 원칙 체크 저장 전에 담은 기록이에요.</div>';
   }
-  if(ss.memo) h += '<div class="ss-memo">📝 ' + esc(ss.memo) + '</div>';
+  if(ss.memo) h += '<div class="ss-memo">' + esc(ss.memo) + '</div>';
   return h;
 }
 function closeSimSnapshotModal(){
@@ -5516,7 +5516,7 @@ function openSimSnapshotModal(opts){
       viewSs.legacy = false;
     }
     bodyEl.innerHTML = simSnapHtml(viewSs, { live: liveMode, entryPx: it.entryPrice, curPx: curPx });
-    if(tgEl) tgEl.textContent = liveMode ? '📌 매수 시점 스냅샷으로 돌아가기' : '현재 실시간 종목카드 보기';
+    if(tgEl) tgEl.textContent = liveMode ? '매수 시점 스냅샷으로 돌아가기' : '현재 실시간 종목카드 보기';
   }
   bg.addEventListener('click', function(e){
     var t = e.target;
@@ -5568,7 +5568,7 @@ function renderOversoldRadar(){
   // 1. 상단 - 오늘의 개미 심리
   html += '<div class="radar-hero '+esc(lvl)+'">'
     + '<div class="radar-badge-row">'
-      + '<span class="radar-badge">'+esc(sent.badge || '☀️ 평온한 순항 구간')+'</span>'
+      + '<span class="radar-badge">'+esc(String(sent.badge || '평온한 순항 구간').replace(/^\S+\s+/, ''))+'</span>'
       + '<span class="radar-subtag">오늘의 개미 심리</span>'
     + '</div>'
     + '<div class="radar-advice">'+esc(adviceMap[lvl] || adviceMap.calm)+'</div>'
@@ -5594,12 +5594,12 @@ function renderOversoldRadar(){
 
   if(S.radarTip && tips[S.radarTip]){
     var tp = tips[S.radarTip];
-    html += '<div class="radar-tip"><b>💡 '+esc(tp.title)+'</b>'+esc(tp.body).replace(/\n/g,'<br>')+'</div>';
+    html += '<div class="radar-tip"><b>'+esc(tp.title)+'</b>'+esc(tp.body).replace(/\n/g,'<br>')+'</div>';
   }
 
   // 2. 중단 - 시장 비 오는 날 카운터 (지수 사이클)
   html += '<div class="rain-box">'
-    + '<div class="rain-title">☔ 시장 비 오는 날 카운터<span>최근 1년 일봉 사이클</span></div>';
+    + '<div class="rain-title">시장 비 오는 날 카운터<span>최근 1년 일봉 사이클</span></div>';
   [sp, ndx].forEach(function(ix){
     if(!ix || !ix.sym) return;
     var isDown = ix.streakDir === 'down';
@@ -5618,10 +5618,10 @@ function renderOversoldRadar(){
     var u60Pct = tot60 ? Math.round(u60 / tot60 * 100) : 0;
     var d60Pct = tot60 ? (100 - u60Pct) : 0;
     html += '<div class="rain-item">'
-      + '<div class="rain-top"><span>'+esc(ix.label)+'</span><span style="font-family:var(--mono);color:'+(isDown?'var(--down)':'var(--up)')+'">'+(isDown?'☔ 하락 ':'☀️ 상승 ')+cur+'일째</span></div>'
+      + '<div class="rain-top"><span>'+esc(ix.label)+'</span><span style="font-family:var(--mono);color:'+(isDown?'var(--down)':'var(--up)')+'">'+(isDown?'하락 ':'상승 ')+cur+'일째</span></div>'
       + '<div class="rain-bar"><div class="rain-fill '+(isDown?'down':'up')+'" style="width:'+ratio+'%"></div></div>'
       + '<div class="rain-msg">'+sentence+'</div>'
-      + (tot60 ? '<div class="rain-msg" style="margin-top:4px;font-size:11px;color:var(--ink3)">최근 60거래일: <b style="color:var(--up)">☀️ 상승 '+u60+'일 ('+u60Pct+'%)</b> · <b style="color:var(--down)">☔ 하락 '+d60+'일 ('+d60Pct+'%)</b></div>' : '')
+      + (tot60 ? '<div class="rain-msg" style="margin-top:4px;font-size:11px;color:var(--ink3)">최근 60거래일: <b style="color:var(--up)">상승 '+u60+'일 ('+u60Pct+'%)</b> · <b style="color:var(--down)">하락 '+d60+'일 ('+d60Pct+'%)</b></div>' : '')
     + '</div>';
   });
   html += '</div>';
@@ -5638,7 +5638,7 @@ function renderOversoldRadar(){
 
   function buildPickCard(t, isMine){
     var rsiCls = t.rsi <= 32 ? 'sale' : (t.rsi <= 40 ? 'watch' : (t.rsi >= 70 ? 'hot' : 'mid'));
-    var rsiTag = t.rsi <= 32 ? '🔥 바겐세일' : (t.rsi <= 40 ? '🛒 줍줍 관심' : (t.rsi >= 70 ? '⚠️ 과열' : '🌤️ 보통'));
+    var rsiTag = t.rsi <= 32 ? '바겐세일' : (t.rsi <= 40 ? '줍줍 관심' : (t.rsi >= 70 ? '과열' : '보통'));
     var stTxt = t.streakDir === 'down'
       ? ('연속 '+t.streakDays+'일 하락 / 평균 '+(t.avgDownDays||'—')+'일')
       : ('연속 '+t.streakDays+'일 상승 / 평균 '+(t.avgUpDays||'—')+'일');
@@ -5655,15 +5655,15 @@ function renderOversoldRadar(){
     var fundRowHtml = '';
     if(fd){
       var fbs = [];
-      if(fd.growthOk === true) fbs.push('<span class="fund-b ok">🟢 성장 중</span>');
-      else if(fd.growthOk === false) fbs.push('<span class="fund-b warn">🔴 역성장</span>');
+      if(fd.growthOk === true) fbs.push('<span class="fund-b ok">성장 중</span>');
+      else if(fd.growthOk === false) fbs.push('<span class="fund-b warn">역성장</span>');
       if(fd.targetMean != null && showPx){
         var upP = (fd.targetMean - showPx) / showPx * 100;
         if(upP > 0) fbs.push('<span class="fund-b target">목표가 대비 +'+nf0.format(upP)+'% 여력</span>');
         else fbs.push('<span class="fund-b warn">목표가 대비 '+nf0.format(upP)+'%</span>');
       }
-      if(fd.health === 'strong') fbs.push('<span class="fund-b gem">💎 우량 체력</span>');
-      else if(fd.health === 'check') fbs.push('<span class="fund-b warn">⚠️ 체력 점검</span>');
+      if(fd.health === 'strong') fbs.push('<span class="fund-b gem">우량 체력</span>');
+      else if(fd.health === 'check') fbs.push('<span class="fund-b warn">체력 점검</span>');
       if(fbs.length) fundRowHtml = '<div class="fund-row">'+fbs.join('')+'</div>';
     }
     return '<div class="pick-card" data-pickdetail="1" data-sym="'+esc(t.sym)+'" data-label="'+esc(t.label||t.sym)+'" data-rsi="'+(t.rsi!=null?t.rsi:'')+'">'
@@ -5682,7 +5682,7 @@ function renderOversoldRadar(){
       + fundRowHtml
       + '<div class="pick-meta"><span>'+esc(stTxt)+'</span><span>'+esc(ddTxt)+ma200Html+'</span></div>'
       + '<button type="button" class="pick-btn '+(isLogged?'logged':'')+'" data-simlog="1" data-sym="'+esc(t.sym)+'" data-label="'+esc(t.label||t.sym)+'" data-px="'+(showPx!=null?showPx:'')+'" data-rsi="'+(t.rsi!=null?t.rsi:'')+'" data-dd="'+(t.dd52Pct!=null?t.dd52Pct:'')+'">'
-        + (isLogged ? '✅ 모의 계좌에 담김 (추가 담기)' : '🎯 모의 계좌 담기')
+        + (isLogged ? '모의 계좌에 담김 (추가 담기)' : '모의 계좌 담기')
       + '</button>'
     + '</div>';
   }
@@ -5702,7 +5702,7 @@ function renderOversoldRadar(){
     setTimeout(function(){ fetchFearGauge(false); }, 50);
   }
 
-  html += '<div class="sechead"><h2>💼 내 보유 종목</h2><div class="rule"></div><span class="hint">'+myPicks.length+'개 · RSI 낮은 순</span></div>';
+  html += '<div class="sechead"><h2>내 보유 종목</h2><div class="rule"></div><span class="hint">'+myPicks.length+'개 · RSI 낮은 순</span></div>';
   if(!myPicks.length){
     html += '<div class="empty" style="padding:14px 12px;margin-bottom:10px">'
       + ((S.order && S.order.length) ? '보유 종목(' + esc(S.order.join(', ')) + ') 지표를 불러오는 중이에요…' : '「내 종목」에 종목을 추가하면 여기에서 체력·타점을 따로 점검해 드려요.')
@@ -5722,7 +5722,7 @@ function renderOversoldRadar(){
   var watchPicks = watchSyms.map(function(s){ return watchMap[s]; }).filter(Boolean)
     .sort(function(a,b){ return a.rsi - b.rsi; });
 
-  html += '<div class="sechead"><h2>🔍 미국주식 전체 검색 · 관심 종목</h2><div class="rule"></div><span class="hint">'+watchPicks.length+'개 추가됨</span></div>'
+  html += '<div class="sechead"><h2>미국주식 전체 검색 · 관심 종목</h2><div class="rule"></div><span class="hint">'+watchPicks.length+'개 추가됨</span></div>'
     + '<div class="search" style="margin-bottom:8px">'
       + '<div class="sbox">'
         + '<input id="radarQ" value="'+esc(S.radarSearchQ||'')+'" placeholder="종목명 또는 티커 (예: 팔란티어, PLTR, 리게티)" autocomplete="off" autocapitalize="characters">'
@@ -5753,15 +5753,15 @@ function renderOversoldRadar(){
     return true;
   });
 
-  html += '<div class="sechead"><h2>🏆 미국주식 시총 TOP 100</h2><div class="rule"></div><span class="hint">RSI 낮은 순 '+marketPicks.length+'/'+marketAll.length+'개</span></div>'
+  html += '<div class="sechead"><h2>미국주식 시총 TOP 100</h2><div class="rule"></div><span class="hint">RSI 낮은 순 '+marketPicks.length+'/'+marketAll.length+'개</span></div>'
     + '<div class="fear-chips">'
-      + '<button type="button" class="fear-chip '+(strongOnly?'on':'')+'" data-rstrong="1" style="'+(strongOnly?'background:#0284C7;border-color:#0284C7;color:#fff':'')+'">💎 펀더멘털 우량</button>'
+      + '<button type="button" class="fear-chip '+(strongOnly?'on':'')+'" data-rstrong="1" style="'+(strongOnly?'background:#0284C7;border-color:#0284C7;color:#fff':'')+'">펀더멘털 우량</button>'
       + '<button type="button" class="fear-chip '+(rFilt==='all'?'on':'')+'" data-rfilt="all">전체 '+marketAll.length+'</button>'
-      + '<button type="button" class="fear-chip '+(rFilt==='rsi30'?'on':'')+'" data-rfilt="rsi30">🔥 RSI≤30 극과매도</button>'
-      + '<button type="button" class="fear-chip '+(rFilt==='below200'?'on':'')+'" data-rfilt="below200">📉 200일선 하회</button>'
-      + '<button type="button" class="fear-chip '+(rFilt==='drop15'?'on':'')+'" data-rfilt="drop15">⚡ 고점대비 -15%↓</button>'
-      + '<button type="button" class="fear-chip '+(rFilt==='down'?'on':'')+'" data-rfilt="down">☔ 연속하락 ≥2일</button>'
-      + '<button type="button" class="fear-chip '+(rFilt==='watch'?'on':'')+'" data-rfilt="watch">🛒 관심 ≤42</button>'
+      + '<button type="button" class="fear-chip '+(rFilt==='rsi30'?'on':'')+'" data-rfilt="rsi30">RSI≤30 극과매도</button>'
+      + '<button type="button" class="fear-chip '+(rFilt==='below200'?'on':'')+'" data-rfilt="below200">200일선 하회</button>'
+      + '<button type="button" class="fear-chip '+(rFilt==='drop15'?'on':'')+'" data-rfilt="drop15">고점대비 -15%↓</button>'
+      + '<button type="button" class="fear-chip '+(rFilt==='down'?'on':'')+'" data-rfilt="down">연속하락 ≥2일</button>'
+      + '<button type="button" class="fear-chip '+(rFilt==='watch'?'on':'')+'" data-rfilt="watch">관심 ≤42</button>'
     + '</div>'
     + '<div class="pick-list">';
   if(!marketPicks.length){
@@ -9942,7 +9942,7 @@ function v3AntmanCard(ai){
     if(on && cfg.on.cnn && p.k === 'vix') dup = 'CNN 안에 VIX가 이미 포함되어 변동성이 중복 반영될 수 있어요';
     if(on && cfg.on.cnn && p.k === 'rsi') dup = 'CNN 안에 주가 모멘텀·강도가 이미 들어 있어 추세가 겹칠 수 있어요';
     return '<div class="aw-row' + (on ? '' : ' off') + '">'
-      + '<button type="button" class="aw-tog' + (on ? ' on' : '') + '" data-awt="' + p.k + '" aria-pressed="' + (on ? 'true' : 'false') + '"><i>✓</i></button>'
+      + '<button type="button" class="aw-tog' + (on ? ' on' : '') + '" data-awt="' + p.k + '" aria-pressed="' + (on ? 'true' : 'false') + '"><i></i></button>'
       + '<span class="aw-nm">' + esc(p.nm) + '<em>' + esc(antmanTag(p, c)) + '</em></span>'
       + '<input type="range" min="0" max="100" step="5" value="' + (on ? wv : 0) + '" data-aw="' + p.k + '"' + (on ? '' : ' disabled') + '>'
       + '<b data-awn="' + p.k + '">' + (on ? Math.round(M.w[p.k] || 0) + '%' : (c && c.raw != null ? esc(antmanRawText(c)) : '—')) + '</b>'
@@ -9956,7 +9956,7 @@ function v3AntmanCard(ai){
       + '<button type="button" class="antman-wbtn" data-aw-reset="1">기본값</button></div>'
     + '</div>' : '';
   return '<div class="antman3" id="antmanCard"><div class="a3h"><span class="a3t">Ant-enna 종합심리</span>'
-    + '<button type="button" class="antman-wbtn" data-aw-toggle="1">⚙️ 가중치</button>'
+    + '<button type="button" class="antman-wbtn" data-aw-toggle="1">가중치</button>'
     + '<span class="fbadge3 b' + v3bandIdx(M.score) + '" data-a4badge>' + esc(clsInfo.label) + '</span></div>'
     + '<div class="a3row"><b style="color:' + clsInfo.color + '" data-a4total>' + nf1.format(M.score) + '</b>'
     + '<span style="font-size:10px;color:var(--ink3)">점</span>'
@@ -9973,7 +9973,7 @@ function renderFearGauge(){
   var d = S.fearGauge;
   if(!d){
     host.innerHTML = S.fearGaugeError
-      ? '<div class="empty" style="padding:24px 12px;color:#EF4444">⚠️ 공포·기술 지표를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>'
+      ? '<div class="empty" style="padding:24px 12px;color:#EF4444">공포·기술 지표를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</div>'
       : '<div class="empty" style="padding:24px 12px">공포 지표와 1년 일봉 사이클을 분석하고 있어요…</div>';
     return;
   }
@@ -10033,12 +10033,12 @@ function renderFearGauge(){
     + '</table></div>';
 
   html += '<button type="button" class="tool3" data-goradar="1">'
-    + '<span>🎯 Ant-enna · TOP '+((d.sp500||[]).length||100)+' 종목 레이더</span><span class="tool3-x">열기 ▸</span></button>';
+    + '<span>Ant-enna · TOP '+((d.sp500||[]).length||100)+' 종목 레이더</span><span class="tool3-x">열기 ▸</span></button>';
 
   var cks = d.checks || [];
   var metN = cks.filter(function(c){ return !!c.met; }).length;
   html += '<details class="fear-check-box fchk">'
-    + '<summary class="fchk-sum"><span>📌 장기투자 분할매수 조건</span><b>'+metN+'/'+cks.length+' 충족</b><em>▾</em></summary>'
+    + '<summary class="fchk-sum"><span>장기투자 분할매수 조건</span><b>'+metN+'/'+cks.length+' 충족</b><em>▾</em></summary>'
     + '<div class="fchk-body">'
     + cks.map(function(c){
         return '<div class="fear-check-item"><div class="fear-check-l">'
@@ -10061,11 +10061,11 @@ function renderFearGauge(){
 /* ---------- Ant-enna Radar — 2단 모델 (1차 기업 체력 × 2차 매수 타점) ---------- */
 var ANT_LAB = {
   /* 2026-12-16(레이더 v2): 초보자 용어 — 자리→적기 / 칼날→위험 / 관찰→배지 없음 / 미달→체력 부족 / 레버→레버리지 */
-  good:  { label:'적기', short:'적기', icon:'🌟', badge:'🌟 적기' },
-  watch: { label:'지켜보기',       short:'관찰', icon:'👀', badge:'' },
-  blade: { label:'위험', short:'위험', icon:'🔪', badge:'🔪 위험' },
-  weak:  { label:'체력 부족', short:'미달', icon:'🚫', badge:'🚫 체력 부족' },
-  lev:   { label:'레버리지',       short:'레버', icon:'⚡', badge:'⚡ 레버리지' }
+  good:  { label:'적기', short:'적기', icon:'', badge:'적기' },
+  watch: { label:'지켜보기',       short:'관찰', icon:'', badge:'' },
+  blade: { label:'위험', short:'위험', icon:'', badge:'위험' },
+  weak:  { label:'체력 부족', short:'미달', icon:'', badge:'체력 부족' },
+  lev:   { label:'레버리지',       short:'레버', icon:'', badge:'레버리지' }
 };
 function antNum(v){ return (v == null || v === '' || isNaN(Number(v))) ? null : Number(v); }
 function antFund(sym){ return (S.fundamentals && S.fundamentals[sym]) || {}; }
@@ -10260,7 +10260,7 @@ function v3RadarExp(row){
   return '<div class="ar3num">'
       + '<div><span>체력</span><b>'+m.health+'</b></div>'
       + '<div><span>타점</span><b>'+(m.entry==null?'—':m.entry)+'</b></div>'
-      + '<div class="lab '+m.cls+'"><span>판정</span><b>'+m.icon+' '+m.label+'</b></div>'
+      + '<div class="lab '+m.cls+'"><span>판정</span><b>'+m.label+'</b></div>'
     + '</div>'
     + '<div class="ar3why">'+esc(m.why)+'</div>'
     + '<details class="ar3det"><summary>성장성 자세히</summary><div>'+esc(grow)+'</div></details>'
@@ -10272,8 +10272,8 @@ function v3RadarExp(row){
       + '<div class="rl3"><span>52주 저가 '+(low!=null?'$'+nf2.format(low):'—')+'</span><span>고가 '+(high!=null?'$'+nf2.format(high):'—')+'</span></div></div>'
     + '<p class="anote3"><b>'+rv.toFixed(1)+'</b> — '+txt+'</p>'
     + '<div class="abtns3">'
-      + '<button type="button" class="s" data-pickopen="1" data-sym="'+esc(sym)+'" data-label="'+esc(row.label)+'" data-rsi="'+rv+'">📄 상세</button>'
-      + '<button type="button" class="p" data-simlog="1" data-sym="'+esc(sym)+'" data-label="'+esc(row.label)+'" data-px="'+(pxNow != null ? pxNow : '')+'" data-rsi="'+rv+'" data-dd="'+(row.dd52 != null ? row.dd52 : '')+'">'+(m.blade>=2?'⚠️ 칼날 — 모의 계좌만':'🎯 모의 계좌')+'</button>'
+      + '<button type="button" class="s" data-pickopen="1" data-sym="'+esc(sym)+'" data-label="'+esc(row.label)+'" data-rsi="'+rv+'">상세</button>'
+      + '<button type="button" class="p" data-simlog="1" data-sym="'+esc(sym)+'" data-label="'+esc(row.label)+'" data-px="'+(pxNow != null ? pxNow : '')+'" data-rsi="'+rv+'" data-dd="'+(row.dd52 != null ? row.dd52 : '')+'">'+(m.blade>=2?'위험 — 모의 계좌만':'모의 계좌')+'</button>'
       + '<button type="button" class="s" data-rchart3="'+esc(sym)+'">차트 크게 보기</button>'
       + (v3IsWatch(sym) ? '<button type="button" class="s" data-rdel="'+esc(sym)+'">관심 빼기</button>' : '')
     + '</div>';
@@ -10337,13 +10337,13 @@ function renderOversoldRadar(){
   }[sent.level || 'calm'] || 'RSI가 낮은 종목부터 살펴보세요.';
 
   var html = '<div class="radnote3">'+esc(advice)+'</div>'
-    + '<div class="radnote3" style="font-size:10px;color:var(--ink3);margin-top:-2px">🌟 자리 = 체력 70+ · 타점 70+ / 🔪 칼날 = 200일선·RSI(2)·거래량·실적 중 2개 이상 / 숫자는 체력/타점</div>'
+    + '<div class="radnote3" style="font-size:10px;color:var(--ink3);margin-top:-2px">적기 = 체력 70+ · 타점 70+ / 위험 = 200일선·RSI(2)·거래량·실적 중 2개 이상 / 숫자는 체력/타점</div>'
     + '<div class="chips3">'
       + '<button type="button" class="chip3'+(filt==='all'?' on':'')+'" data-r3="all">RSI 낮은 순 '+rows.length+'</button>'
       + '<button type="button" class="chip3'+(filt==='mine'?' on':'')+'" data-r3="mine">내 종목 '+mineN+'</button>'
-      + '<button type="button" class="chip3'+(filt==='rsi30'?' on':'')+'" data-r3="rsi30">🔥 RSI≤30 '+rsi30N+'</button>'
+      + '<button type="button" class="chip3'+(filt==='rsi30'?' on':'')+'" data-r3="rsi30">RSI≤30 '+rsi30N+'</button>'
       + '<button type="button" class="chip3'+(filt==='top'?' on':'')+'" data-r3="top">시총 TOP100 · '+topN+'곳</button>'
-      + '<button type="button" class="chip3'+(filt==='good'?' on':'')+'" data-r3="good">🌟 자리 '+goodN+'</button>'
+      + '<button type="button" class="chip3'+(filt==='good'?' on':'')+'" data-r3="good">적기 '+goodN+'</button>'
     + '</div>'
     + '<div class="ac3">';
   if(!shown.length){
@@ -10358,9 +10358,9 @@ function renderOversoldRadar(){
   var ndx = (d.techs || []).filter(function(t){ return t.sym === '^NDX'; })[0];
   var cyc = [sp, ndx].filter(Boolean).map(function(ix){
     var isDown = ix.streakDir === 'down';
-    return esc(ix.label) + ' ' + (isDown ? '☔ 하락 ' : '☀️ 상승 ') + (ix.streakDays || 0) + '일째';
+    return esc(ix.label) + ' ' + (isDown ? '하락 ' : '상승 ') + (ix.streakDays || 0) + '일째';
   }).join(' · ');
-  html += '<details class="rain3"><summary><span>☔ 시장 비 오는 날 카운터</span><span>'+cyc+' ▾</span></summary>'
+  html += '<details class="rain3"><summary><span>시장 비 오는 날 카운터</span><span>'+cyc+' ▾</span></summary>'
     + '<div style="margin-top:6px;font-size:10px;color:var(--ink2);line-height:1.5">'
     + [sp, ndx].filter(Boolean).map(function(ix){
         var isDown = ix.streakDir === 'down';
@@ -10966,7 +10966,7 @@ function r4Exp(row){
   var h = '<div class="ar3num">'
       + '<div><span>체력</span><b>' + m.health + '</b></div>'
       + '<div><span>타점</span><b>' + (m.entry == null ? '—' : m.entry) + '</b></div>'
-      + '<div class="lab ' + m.cls + '"><span>판정</span><b>' + m.icon + ' ' + esc(m.label) + '</b></div>'
+      + '<div class="lab ' + m.cls + '"><span>판정</span><b>' + esc(m.label) + '</b></div>'
     + '</div>'
     + '<div class="ar3why">' + esc(m.why) + '</div>'
     + '<details class="ar3det"><summary>성장성 자세히</summary><div>' + esc(grow) + '</div></details>'
@@ -10981,8 +10981,8 @@ function r4Exp(row){
     + (S.r4metric ? r4Gauges(row) + '<p class="r4note">일봉 지표 참고용 · 매수 추천 아님</p>' : '')
     + '<p class="anote3"><b>' + (rv != null ? rv.toFixed(1) : '—') + '</b> — ' + txt + '</p>'
     + '<div class="abtns3">'
-      + '<button type="button" class="s" data-pickopen="1" data-sym="' + esc(sym) + '" data-label="' + esc(row.label) + '" data-rsi="' + (rv != null ? rv : '') + '">📄 상세</button>'
-      + '<button type="button" class="p" data-simlog="1" data-sym="' + esc(sym) + '" data-label="' + esc(row.label) + '" data-px="' + (pxNow != null ? pxNow : '') + '" data-rsi="' + (rv != null ? rv : '') + '" data-dd="' + (row.dd52Pct != null ? row.dd52Pct : '') + '">' + (m.blade >= 2 ? '⚠️ 위험 — 모의 계좌만' : '🎯 모의 계좌') + '</button>'
+      + '<button type="button" class="s" data-pickopen="1" data-sym="' + esc(sym) + '" data-label="' + esc(row.label) + '" data-rsi="' + (rv != null ? rv : '') + '">상세</button>'
+      + '<button type="button" class="p" data-simlog="1" data-sym="' + esc(sym) + '" data-label="' + esc(row.label) + '" data-px="' + (pxNow != null ? pxNow : '') + '" data-rsi="' + (rv != null ? rv : '') + '" data-dd="' + (row.dd52Pct != null ? row.dd52Pct : '') + '">' + (m.blade >= 2 ? '위험 — 모의 계좌만' : '모의 계좌') + '</button>'
       + '<button type="button" class="s" data-rchart3="' + esc(sym) + '">차트 크게 보기</button>'
       + (v3IsWatch(sym) ? '<button type="button" class="s" data-rdel="' + esc(sym) + '">관심 빼기</button>' : '')
     + '</div>';
@@ -11071,8 +11071,8 @@ function r4Chrome(){
     + '<div class="r4adv" id="r4Adv"></div>'
     + '<button type="button" class="r4ic" id="r4HotBtn" data-rhot="1" hidden>과매도 ↓</button>'
     + '<button type="button" class="r4ic q" data-rhelp="1" aria-label="용어 도움말">?</button>'
-    + '<button type="button" class="r4ic" id="r4GoodBtn" data-rgood="1">🌟 적기</button>'
-    + '<button type="button" class="r4ic" id="r4MetricBtn" data-rmetric="1">⚙ 지표</button>'
+    + '<button type="button" class="r4ic" id="r4GoodBtn" data-rgood="1">적기</button>'
+    + '<button type="button" class="r4ic" id="r4MetricBtn" data-rmetric="1">지표</button>'
     + '</div>';
   var mh = '<div class="r4mrow" id="r4MetricRow" hidden>';
   R4_SORTS.forEach(function(s){ mh += '<button type="button" class="r4chip" data-rsort="' + s[0] + '">' + esc(s[1]) + '</button>'; });
@@ -11118,7 +11118,7 @@ function r4Head(){
       for(var k0 in idx0){ if(idx0[k0].rsi != null && antModel(idx0[k0].sym, idx0[k0]).cls === 'good') n0++; }
       S._r4goodN = n0; S._r4goodK = fk;
     }
-    gb.textContent = '🌟 적기 ' + (S._r4goodN || 0);
+    gb.textContent = '적기 ' + (S._r4goodN || 0);
     gb.classList.toggle('on', !!S.r4good);
   }
   var mb = document.getElementById('r4MetricBtn');
@@ -11232,7 +11232,7 @@ var R4_FILT_LAB = { rsi30:'과매도(RSI 30 이하)', band:'볼린저밴드 하�
 function r4Tail(){
   var host = document.getElementById('r4Tail');
   if(!host) return;
-  host.innerHTML = '<details class="rain3" id="r4Rain"><summary><span>☔ 시장 비 오는 날 카운터</span><span id="r4RainSum"></span></summary>'
+  host.innerHTML = '<details class="rain3" id="r4Rain"><summary><span>시장 비 오는 날 카운터</span><span id="r4RainSum"></span></summary>'
     + '<div id="r4RainBody" style="margin-top:6px;font-size:10px;color:var(--ink2);line-height:1.5"></div></details>'
     + '<div class="sechead3"><h2>관심 종목</h2><div class="rule"></div><span class="badge3" id="r4WatchN"></span></div>'
     + '<div class="search" style="margin-bottom:8px"><div class="sbox">'
@@ -11250,7 +11250,7 @@ function r4Rain(){
   var sum = document.getElementById('r4RainSum'), body = document.getElementById('r4RainBody');
   if(!sum || !body) return;
   sum.textContent = pairs.map(function(ix){
-    return esc(ix.label) + ' ' + (ix.streakDir === 'down' ? '☔ 하락 ' : '☀️ 상승 ') + (ix.streakDays || 0) + '일째';
+    return esc(ix.label) + ' ' + (ix.streakDir === 'down' ? '하락 ' : '상승 ') + (ix.streakDays || 0) + '일째';
   }).join(' · ') + ' ▾';
   body.innerHTML = pairs.map(function(ix){
     var isDown = ix.streakDir === 'down';
@@ -11348,14 +11348,14 @@ function openRadarHelp(){
     + '<h4>한 줄에 뭐가 보이나요</h4>'
     + '<p><b>체력</b> = 회사가 튼튼한지(성장성·이익·재무) 점수.<br><b>타점</b> = 지금 가격이 싼 편인지(RSI·볼린저밴드·낙폭) 점수. 둘 다 0~100이고 높을수록 좋아요.</p>'
     + '<h4>배지</h4>'
-    + '<p><b>🌟 적기</b> 체력 70 이상 + 타점 70 이상<br>'
-    + '<b>🔪 위험</b> 200일선 아래 · RSI(2) 5 이하 · 거래량 2배 · 실적 임박 중 2개 이상<br>'
-    + '<b>🚫 체력 부족</b> 회사 체력 점수가 40 미만<br>'
-    + '<b>⚡ 레버리지</b> 2배짜리 상품 — 기초자산 체력을 참고하세요<br>'
-    + '아무 배지도 없으면 <b>👀 지켜보기</b>예요.</p>'
+    + '<p><b>적기</b> 체력 70 이상 + 타점 70 이상<br>'
+    + '<b>위험</b> 200일선 아래 · RSI(2) 5 이하 · 거래량 2배 · 실적 임박 중 2개 이상<br>'
+    + '<b>체력 부족</b> 회사 체력 점수가 40 미만<br>'
+    + '<b>레버리지</b> 2배짜리 상품 — 기초자산 체력을 참고하세요<br>'
+    + '아무 배지도 없으면 <b>지켜보기</b>예요.</p>'
     + '<h4>RSI 숫자</h4>'
     + '<p>최근 14일 오른 힘과 내린 힘을 0~100으로 나타낸 온도계예요. <b>30 이하면 과매도(세일)</b>, <b>70 이상이면 과열</b>로 봅니다.</p>'
-    + '<h4>⚙ 지표를 켜면</h4>'
+    + '<h4>지표를 켜면</h4>'
     + '<p><b>200일선 이격</b> 1년 평균 가격보다 얼마나 높은지/낮은지, <b>볼린저밴드 %B</b>는 20일 평균 ±2σ 밴드 안에서 지금 가격이 어디인지예요. 0 아래면 밴드 맨 아래를 벗어난 상태, 1 위면 위쪽을 돌파한 상태입니다.</p>'
     + '<h4>탭</h4>'
     + '<p>내 종목 / 시총 100 / 나스닥 100 / 러셀 2000(작은 회사 상위 100) / 과매도(RSI) / 거래량 급등. 거래량 급등은 <b>직전에 끝난 거래일</b> 거래량을 그 전 거래일과 비교한 배수예요.</p>'
