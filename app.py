@@ -327,12 +327,26 @@ def daily_closes(syms, ttl=_DAILY_TTL):
                         out[sym] = closes
         except Exception:  # noqa: BLE001
             out = {}
+        if not out:
+            # 배치(v7 spark)가 401 등으로 막히면 종목별 v8 일봉으로 한 번 더 시도한다.
+            for s1 in syms:
+                try:
+                    res = fetch_chart(s1, interval="1d", rng="5d")
+                    cs = ((((res.get("indicators") or {}).get("quote") or [{}])[0]) or {}).get("close") or []
+                    cs = [num(c) for c in cs if num(c) is not None]
+                    if len(cs) >= 2:
+                        out[s1] = cs
+                except Exception:  # noqa: BLE001
+                    continue
         if out:
             write_json(p, {"at": now, "k": key, "d": out})
             _DC_MEM[key] = (now, out)
             return out
         if cached and cached.get("k") == key:
+            _DC_MEM[key] = (now, cached.get("d") or {})
             return cached.get("d") or {}
+        # 실패는 짧게만 기억한다 — 매 요청마다 8종을 다시 두드리지 않게
+        _DC_MEM[key] = (now - max(0, ttl - 20), {})
         return {}
 
 
