@@ -3335,15 +3335,21 @@ function ddayOf(dateStr){
 }
 function earnBadge(sym){
   var e = S.earn[sym];
+  var viaBase = null;
+  if(!e || !e.date){
+    /* 레버리지 ETF 는 자체 실적이 없다 — 기초자산 실적 발표일이 곧 이 종목의 이벤트 */
+    viaBase = (typeof antLevBase === 'function') ? antLevBase(sym) : null;
+    if(viaBase) e = S.earn[viaBase];
+  }
   if(!e || !e.date) return '';
   var d = ddayOf(e.date);
   if(d==null || d<0) return '';
   var md = e.date.slice(5,7).replace(/^0/,'')+'/'+e.date.slice(8,10);
   // 야후 날짜는 회사가 확정하기 전 '예상'인 경우가 많아 ~ 로 구분한다
-  return '<span class="tag earn">실적 '+(d===0? 'D-DAY' : 'D-'+d)+' ('+(e.est? '~':'')+md+')</span>';
+  return '<span class="tag earn"'+(viaBase? ' title="기초자산 '+esc(viaBase)+' 실적 발표일"' : '')+'>실적 '+(d===0? 'D-DAY' : 'D-'+d)+' ('+(e.est? '~':'')+md+')</span>';
 }
 function fetchEarnings(force){
-  var syms = S.order.filter(function(s){ return !!S.pos[s]; });
+  var syms = withLevBases(S.order.filter(function(s){ return !!S.pos[s]; }));
   /* 칼날 게이트의 '실적 D-5' 판정을 위해 레이더 RSI 상위 후보도 함께 본다 (최대 16종목) */
   var fg0 = S.fearGauge || {};
   var cand = (fg0.sp500 || []).filter(function(t){ return t && t.sym && t.rsi != null && syms.indexOf(t.sym) < 0; });
@@ -3818,6 +3824,8 @@ function fetchFundamentals(d){
   var syms = [];
   (d.holdings || []).forEach(function(t){ if(t.sym && !S.fundamentals[t.sym] && syms.indexOf(t.sym) < 0) syms.push(t.sym); });
   (d.sp500 || []).forEach(function(t){ if(t.sym && !S.fundamentals[t.sym] && syms.indexOf(t.sym) < 0) syms.push(t.sym); });
+  /* 레버리지 ETF 만 들고 있어도 체력이 나오도록 기초자산 펀더멘털을 같이 받는다 */
+  syms = withLevBases(syms).filter(function(s){ return !S.fundamentals[s]; });
   if(!syms.length) return;
   var chunks = [];
   for(var i = 0; i < syms.length; i += 25){
@@ -3946,11 +3954,15 @@ function refreshStockDetailLive(){
     ce.style.fontWeight = amber ? '800' : '';
   }
   var res = fo.res || {};
-  var f = res.fund || (S.fundamentals && S.fundamentals[sym]) || {};
+  /* 레버리지 ETF 는 자체 펀더멘털이 비어 있다 — 기초자산 것과 기초자산 현재가를 쓴다 */
+  var fB = antLevBase(sym);
+  var ownF = (S.fundamentals && S.fundamentals[sym]) || res.fund || {};
+  var f = antFundHas(ownF) ? ownF : ((S.fundamentals && S.fundamentals[fB]) || res.fund || {});
   var upEl = document.getElementById('fundConUpside');
   if(upEl){
-    if(f.targetMean != null && dq.live){
-      var up = (f.targetMean - dq.live) / dq.live * 100;
+    var refPxL = fB ? levBasePx(sym, dq.live) : dq.live;
+    if(f.targetMean != null && refPxL){
+      var up = (f.targetMean - refPxL) / refPxL * 100;
       upEl.textContent = (up >= 0 ? '+' : '') + nf1.format(up) + '%';
       upEl.style.color = up > 0 ? 'var(--up)' : (up < 0 ? 'var(--down)' : '');
     } else { upEl.textContent = '—'; upEl.style.color = ''; }
@@ -4055,6 +4067,13 @@ function monthlyChartHtml(mc){
   + '</div>';
 }
 
+/* 레버리지 ETF 상세: 목표가·목표가 여력은 기초자산 현재가와 비교해야 뜻이 맞는다 */
+function levBasePx(sym, ownPx){
+  var b = antLevBase(sym);
+  if(!b) return ownPx;
+  var dq = detailQuoteOf(b, antRowOf(b, null));
+  return dq.live != null ? dq.live : ownPx;
+}
 function openStockDetail(sym, label, rsi){
   closeStockDetail();
   /* A1: 리스트와 같은 행(r4Index — 확장 유니버스 포함)을 그대로 쓴다 */
@@ -4087,26 +4106,41 @@ function openStockDetail(sym, label, rsi){
   /* A3: 확장 유니버스(러셀2000 등) 종목도 시트를 열 때 실적일을 온디맨드로 조회 */
   detailEarnEnsure(sym);
 
-  fetch('api/stock_detail?sym=' + encodeURIComponent(sym))
-    .then(function(r){ return r.json(); })
-    .then(function(res){
+  /* 레버리지·인버스 ETF 는 자체 재무가 비어 있다 — 기초자산 상세를 같이 받아 그 값을 이어받는다 */
+  var fundBase = antLevBase(sym);
+  var pMain = fetch('api/stock_detail?sym=' + encodeURIComponent(sym))
+    .then(function(r){ return r.json(); });
+  var pBase = fundBase
+    ? fetch('api/stock_detail?sym=' + encodeURIComponent(fundBase)).then(function(r){ return r.json(); }).catch(function(){ return null; })
+    : Promise.resolve(null);
+  Promise.all([pMain, pBase])
+    .then(function(pair){
+      var res = pair[0], bres = pair[1];
       var body = document.getElementById('fundMBody');
       if(!body) return;
       if(S.fundOpen && S.fundOpen.sym === sym) S.fundOpen.res = res;
       var dqNow = detailQuoteOf(sym, antRowOf(sym, rsi));
       curPx = dqNow.live;
-      var f = (res && res.fund) || (S.fundamentals && S.fundamentals[sym]) || {};
       if(res && res.fund){
         if(!S.fundamentals) S.fundamentals = {};
         S.fundamentals[sym] = res.fund;
-        /* A1: 시트가 받은 펀더멘털을 리스트도 즉시 같은 값으로 다시 판정 — 체력·타점·배지 100% 일치 */
-        try{ r4Paint(); }catch(e){}
       }
-      var ex = (res && res.extra) || {};
-      var st = (res && res.stmt) || {};
+      /* 기초자산 상세 — ETF 자체 값이 비어 있을 때만 쓴다 */
+      var useBase = !!(fundBase && bres && (bres.fund || bres.extra || bres.stmt));
+      if(useBase && bres.fund){
+        if(!S.fundamentals) S.fundamentals = {};
+        if(!antFundHas(S.fundamentals[fundBase])) S.fundamentals[fundBase] = bres.fund;
+      }
+      /* A1: 시트가 받은 펀더멘털을 리스트도 즉시 같은 값으로 다시 판정 — 체력·타점·배지 100% 일치 */
+      if(res && res.fund){ try{ r4Paint(); }catch(e){} }
+      var f = (res && antFundHas(res.fund)) ? res.fund
+            : (useBase && antFundHas(bres.fund)) ? bres.fund
+            : (S.fundamentals && S.fundamentals[fundBase]) || (res && res.fund) || {};
+      var ex = (useBase && bres.extra) ? bres.extra : ((res && res.extra) || {});
+      var st = (useBase && bres.stmt) ? bres.stmt : ((res && res.stmt) || {});
       /* A4: 기준일 — 재무·밸류(목표가·의견) / 추정(다음분기·연간) / 기술 지표(레이더) */
-      var fundAt = (res && res.fundAt) || '';
-      var extraAt = (res && res.extraAt) || '';
+      var fundAt = (useBase && bres.fundAt) ? bres.fundAt : ((res && res.fundAt) || '');
+      var extraAt = (useBase && bres.extraAt) ? bres.extraAt : ((res && res.extraAt) || '');
       var earnAsOf = (res && res.earnAsOf) || '';
       var radarAt = fmtMdHm(S.fearGauge && S.fearGauge.at);
       var nameEl = document.getElementById('fundMName');
@@ -4154,7 +4188,9 @@ function openStockDetail(sym, label, rsi){
       }
 
       var tMean = f.targetMean;
-      var upPct = (tMean != null && curPx) ? ((tMean - curPx) / curPx * 100) : null;
+      /* 기초자산 목표가는 기초자산 현재가와 비교해야 여력이 뜻이 맞는다 */
+      var refPx = fundBase ? levBasePx(sym, curPx) : curPx;
+      var upPct = (tMean != null && refPx) ? ((tMean - refPx) / refPx * 100) : null;
 
       var cons = ex.annualConsensus || [];
       var hasAnnualEpsLoss = cons.some(function(c){ return c && c.epsAvg != null && Number(c.epsAvg) < 0; });
@@ -4248,7 +4284,11 @@ function openStockDetail(sym, label, rsi){
           : (Number(rsiVal) <= 35)
             ? ('RSI가 ' + rsiVal + '로 과매도 근처까지 내려와 뜨거운 구간은 지났어요.')
             : ('RSI ' + rsiVal + '로 과열도 과매도도 아닌 중립 구간이에요.');
-      if(isLossGrowth){
+      if(isLev2 && fundBase && (f.revGrowth != null || f.opMargin != null)){
+        /* 레버리지 ETF: 회사 실적이 없는 상품이라 '체력은 기초자산 기준'을 먼저 말한다 */
+        whyItems.push(['체력', '2배 레버리지 ETF라 회사 실적은 없어요. 체력은 기초자산 ' + fundBase + ' 기준(매출 ' + revTxt + '·영업이익률 ' + opTxt + ')이고, 가격 위치·RSI는 ' + sym + ' 자체 시세예요.'],
+                      ['가격 위치', priceWhy], ['과열 여부', heatWhy]);
+      } else if(isLossGrowth){
         var gWhy = (f.revGrowth >= 100)
           ? ('매출이 전년보다 ' + f.revGrowth + '% 늘었어요. 성장 속도만 보면 상위권이에요.')
           : (f.revGrowth >= 20)
@@ -4264,7 +4304,9 @@ function openStockDetail(sym, label, rsi){
         whyItems.push(['성장', gWhy], ['수익성', pWhy], ['가격 위치', priceWhy]);
       } else {
         var hWhy;
-        if(isLev2 && f.revGrowth == null && f.opMargin == null){
+        if(isLev2 && fundBase && (f.revGrowth != null || f.opMargin != null)){
+          hWhy = '2배 레버리지 ETF라 회사 실적은 없어요. 체력은 기초자산 ' + fundBase + ' 기준(매출 ' + revTxt + '·영업이익률 ' + opTxt + ')이고, 가격 위치·RSI는 ' + sym + ' 자체 시세예요.';
+        } else if(isLev2 && f.revGrowth == null && f.opMargin == null){
           hWhy = 'ETF라 기업 실적 지표는 없어요. 기초자산의 체력과 가격 위치를 함께 봐요.';
         } else if(health >= 70){
           if(f.earnGrowth != null){
@@ -4316,6 +4358,7 @@ function openStockDetail(sym, label, rsi){
       var shOut = ex.sharesOutstanding != null ? ex.sharesOutstanding : f.sharesOutstanding;
       var annRev = (st && st.annualRevenue && st.annualRevenue.raw != null) ? st.annualRevenue.raw : null;
       var entLine1 = [ex.sector, ex.industry].filter(function(x){ return x; }).join(' · ');
+      if(fundBase) entLine1 = '기초자산 ' + fundBase + (entLine1 ? ' · ' + entLine1 : '');
       var entBits = [];
       if(mktCap != null) entBits.push('시가총액 ' + bigNum(mktCap, true));
       if(shOut != null) entBits.push('발행주식 ' + bigNum(shOut, false));
@@ -4354,7 +4397,7 @@ function openStockDetail(sym, label, rsi){
           ['영업현금흐름', 'OperatingCashFlow'],
           ['순현금변동', 'ChangesInCash']
         ];
-        var tbl = '<div class="fsec-t">최근 4분기 추이 <span class="fsec-s">단위: 달러</span></div>'
+        var tbl = '<div class="fsec-t">최근 4분기 추이 <span class="fsec-s">단위: 달러'+(fundBase ? ' · 기초자산 '+esc(fundBase) : '')+'</span></div>'
           + '<table class="fund-tbl"><thead><tr><th></th>';
         qDates.forEach(function(d){ tbl += '<th>'+esc(qhFormat(d))+'</th>'; });
         tbl += '</tr></thead><tbody>';
@@ -4413,6 +4456,7 @@ function openStockDetail(sym, label, rsi){
       }
 
       var basis1 = '<div class="fnote" id="fundBasis1" style="margin:0 0 7px">기준일 · 재무·밸류 <b>Yahoo Finance '+esc(fundAt || '—')+'</b> 조회값'
+        + (fundBase ? ' · 재무·밸류는 기초자산 <b>'+esc(fundBase)+'</b> 기준' : '')
         + (radarAt ? ' · 기술 지표 레이더 '+esc(radarAt) : '') + '</div>';
       var acc1 = '<details class="fund-acc"><summary><span class="sat">상세 지표<span class="sub">성장·수익성 · 밸류 · 재무 추이 · 기술</span></span><span class="cv">▾</span></summary>'
         + '<div class="acc-b">'
@@ -4432,8 +4476,8 @@ function openStockDetail(sym, label, rsi){
       /* A4: 투자의견 인원(의견 N명)과 다음분기 추정 인원(다음분기 N명) 라벨을 분리 */
       var upStyle = upPct != null ? (' style="color:'+(upPct>0?'var(--up)':(upPct<0?'var(--down)':'var(--ink)'))+'"') : '';
       var conCells = [
-        ['애널 목표가', tMean != null ? '$'+nf2.format(tMean) : '—', '', ''],
-        ['목표가 여력', upPct != null ? ((upPct>=0?'+':'')+nf1.format(upPct)+'%') : '—', upStyle, 'fundConUpside'],
+        [fundBase ? '기초자산 목표가' : '애널 목표가', tMean != null ? '$'+nf2.format(tMean) : '—', '', ''],
+        [fundBase ? '기초자산 여력' : '목표가 여력', upPct != null ? ((upPct>=0?'+':'')+nf1.format(upPct)+'%') : '—', upStyle, 'fundConUpside'],
         ['목표가 의견', f.analysts != null ? '의견 '+f.analysts+'명' : '—', '', ''],
         ['투자의견', recWord, '', ''],
         ['실적 발표', detailEarnTxtOf(model), detailEarnClsOf(model), 'fundConEarn'],
@@ -4444,7 +4488,8 @@ function openStockDetail(sym, label, rsi){
       }).join('') + '</div>'
         + '<div class="fnote" id="fundConsBasis" style="margin-top:6px">목표가·투자의견 기준 <b>Yahoo Finance '+esc(fundAt || '—')+'</b>'
         + (extraAt ? ' · 다음분기·연간 추정 기준 <b>'+esc(extraAt)+'</b>' : '')
-        + (earnAsOf ? ' · 실적일 확인 '+esc(earnAsOf) : '') + '</div>';
+        + (earnAsOf ? ' · 실적일 확인 '+esc(earnAsOf) : '')
+        + (fundBase ? ' · 기초자산 <b>'+esc(fundBase)+'</b> 목표가·실적일 기준' : '') + '</div>';
       if(cons.length){
         conHtml += '<div class="fsec-t" style="margin-top:8px">월가 연간 컨센서스 <span class="fsec-s">매출 · EPS'+(extraAt?' · 기준 '+esc(extraAt):'')+'</span></div>'
           + '<div style="display:grid;grid-template-columns:repeat('+cons.length+',minmax(0,1fr));gap:6px">';
@@ -4532,6 +4577,13 @@ function openStockDetail(sym, label, rsi){
         + '<div class="ant3cell lab ' + model.cls + '" id="fundVerdict"><span>판정</span><b id="fundVerdictVal">' + esc(model.label) + '</b></div>'
       + '</div>';
       h += '<div class="fund-concl">' + esc(conclusion) + '</div>';
+      if(isLev2 && fundBase){
+        var bq2 = (S.quotes && S.quotes[fundBase]) || {};
+        var blq2 = liveQuote23(fundBase, bq2.price != null ? bq2.price : null);
+        h += '<div style="font-size:11px;line-height:1.55;color:var(--ink3);margin:-2px 0 8px">2배 레버리지 ETF · 체력·재무·목표가는 기초자산 ' + esc(fundBase) + ' 기준, 가격·RSI·월봉은 ' + esc(sym) + ' 자체예요.'
+          + (blq2.pct != null ? ' · ' + esc(fundBase) + ' 오늘 ' + pct(blq2.pct) + ' → 2배 기대 ' + pct(blq2.pct * Math.abs(lvInfo.mult || 2)) : '')
+          + '</div>';
+      }
       if(myRetHtml) h += '<div class="fund-mypos" id="fundMyRet">' + myRetHtml + '</div>';
       h += '<div id="fundBadgeHost">' + (badge ? '<div class="fund-badge1 ' + badge.cls + '">' + esc(badge.txt) + '</div>' : '') + '</div>';
       h += '<div class="fund-cta">'
@@ -4740,7 +4792,8 @@ function liveQuote23(sym, fallbackPx){
   if(priceBaseSess && !extOn && lv.mult !== 1 && lv.base && price != null){
     var bq = S.quotes[lv.base] || {};
     var bPrice = bq.price != null ? bq.price : null;
-    var bPrev = priceBaseSess ? (bPrice != null ? bPrice : (bq.prev != null ? bq.prev : bPrice)) : (bq.prev != null ? bq.prev : bPrice);
+    /* 이 추정은 데이·프리마켓(priceBaseSess)에서만 쓴다. 기준은 기초자산의 직전 정규장 종가(q.price). */
+    var bPrev = (bPrice != null) ? bPrice : (bq.prev != null ? bq.prev : null);
     var bExtOn = (bq.ext != null && bPrice != null && Math.abs(bq.ext - bPrice) > 1e-9);
     if(bExtOn && bPrev){
       live = price * (1 + ((bq.ext - bPrev) / bPrev) * lv.mult);
@@ -5784,7 +5837,6 @@ function positions(){
                                  → 오늘 손익·총자산을 정규장 종가 기준으로 유지하고, 애프터 변동(extChg/extPctC)은 아래 보조 줄에 따로 표기 */
   var isPost = (st === 'post');
   var isExtSess = (st === 'pre' || st === 'post' || st === 'day');
-  var priceBaseSess = (st === 'pre' || st === 'day');
   var out = [];
   S.order.forEach(function(sym){
     var p = S.pos[sym] || {q:0,a:0};
@@ -5792,11 +5844,12 @@ function positions(){
     var price = q.price!=null ? q.price : null;
     var lv = levInfo(sym, q);
     var extOn = (q.ext!=null && price!=null && Math.abs(q.ext - price) > 1e-9);
-    var extEst = false;
-    var live = priceBaseSess ? (q.ext!=null ? q.ext : price) : price;
-    /* 데이·프리마켓만 직전 정규장 종가(q.price) 기준. 본장·애프터마켓(post)은 전일 정규장 종가(q.prev) 기준 */
-    var prev = priceBaseSess ? (price!=null ? price : (q.prev!=null ? q.prev : null))
-                             : (q.prev!=null ? q.prev : price);
+    /* 카드·레이더·상세가 같은 시세 규칙을 쓰도록 liveQuote23 하나로 모은다.
+       데이·프리마켓에서 레버리지 ETF 자체 체결가가 아직 없으면 기초자산 등락 × 배율로 추정한다(extEst). */
+    var lqP = liveQuote23(sym, price);
+    var extEst = !!lqP.extEst;
+    var live = lqP.live;
+    var prev = lqP.prev;
     var dispPx = live!=null ? (Math.abs(live)>=1 ? Math.round(live*100)/100 : Math.round(live*10000)/10000) : null;
     if(dispPx != null){
       S._lastDispPx = S._lastDispPx || {};
@@ -5810,7 +5863,8 @@ function positions(){
       S._lastDispPx[sym] = dispPx;
     }
     var liveChg = (dispPx!=null && prev!=null) ? dispPx - prev : null;
-    var livePct = (liveChg!=null && prev) ? liveChg/prev*100 : null;
+    /* 등락률은 표시가(반올림) 대신 원값으로 — 레이더·상세 시트와 같은 숫자가 되게 한다 */
+    var livePct = (lqP.pct != null) ? lqP.pct : ((liveChg!=null && prev) ? liveChg/prev*100 : null);
     var dispFx = fx ? Math.round(fx*100)/100 : 0;
     var val = (dispPx!=null && p.q) ? dispPx*p.q : 0;
     var valKrw = Math.round(val * dispFx);
@@ -6266,9 +6320,18 @@ function soloRow(p, gap, fx){
   var pc = (need/cur - 1)*100;
   var sub = fmt(T('holdNow'), {p:px(cur), q:p.q.toLocaleString('ko-KR')});
   if(p.mult && p.mult!==1){
-    var bp = p.mult>0 ? pc/p.mult : -pc/Math.abs(p.mult);
-    if(p.mult<0 && bp < -100) sub += ' · ' + fmt(T('soloBaseZero'), {b:p.base});
-    else sub += ' · ' + fmt(T('soloBase'), {b:p.base, d:(bp>0?'+':'-'), n:nf1.format(Math.abs(bp))});
+    /* 단순 배수와 일간 복리를 함께 적는다 — 카드의 '평단까지' 줄(beHTML)과 같은 기준 */
+    var kk = Math.abs(p.mult);
+    var comp = (Math.pow(1+pc/100, 1/kk)-1)*100;
+    if(p.mult<0){
+      var bp = -pc/kk;
+      if(bp < -100) sub += ' · ' + fmt(T('soloBaseZero'), {b:p.base});
+      else sub += ' · ' + fmt(T('soloBase'), {b:p.base, d:'-', n:nf1.format(Math.abs(bp))})
+                + ' ' + fmt(T('beCompNote'), {n:'-'+nf1.format(Math.abs(comp))});
+    } else {
+      sub += ' · ' + fmt(T('soloBase'), {b:p.base, d:'+', n:nf1.format(pc/kk)})
+           + ' ' + fmt(T('beCompNote'), {n:'+'+nf1.format(comp)});
+    }
   }
   return calcRow(lbl, T('rowTagSolo'), '$'+px(need), sub, pct(pc), pc>100);
 }
@@ -6371,8 +6434,14 @@ function sessionMarketLabel(){
 function hrightHTML(p){
   /* 애프터마켓(post) 메인은 정규장 마감가 그대로 — 라벨은 데이·프리마켓 실시간일 때만 붙인다 */
   var extTag = (p.extSess && p.extOn && !p.post) ? esc(sessionMarketLabel()) : ((p.extEst && !p.post) ? esc(Math.abs(p.mult)+'배 추정') : '');
+  /* 레버리지 ETF 는 기초자산 등락을 함께 알려 준다 — 2배 연동이 맞는지 눈으로 확인할 수 있게 */
+  var baseTip = '';
+  if(p.mult && p.mult!==1 && p.base){
+    var blq = liveQuote23(p.base, null);
+    if(blq && blq.pct != null) baseTip = '기초자산 ' + p.base + ' 오늘 ' + pct(blq.pct) + ' · ' + Math.abs(p.mult) + '배 기대 ' + pct(blq.pct*p.mult);
+  }
   var pxHTML = p.live!=null
-    ? '<div class="hpx'+tickCls(p.sym)+'">$'+px(p.live)+(extTag? '<small>'+extTag+'</small>' : '')+'</div>'
+    ? '<div class="hpx'+tickCls(p.sym)+'"'+(baseTip? ' title="'+esc(baseTip)+'"' : '')+'>$'+px(p.live)+(extTag? '<small>'+extTag+'</small>' : '')+'</div>'
     : '<div class="hpx" style="color:var(--ink3)">—</div>';
   var chgHTML = '';
   if(p.liveChg!=null && p.prev){
@@ -6436,10 +6505,17 @@ function renderHoldings(t, soft){
         var nPl = plHTML(pj);
         if(plLine.innerHTML !== nPl) plLine.innerHTML = nPl;
       }
+      /* 첫 렌더에 시세가 아직 없어 '평단까지·기초자산' 줄이 통째로 빠진 카드가 있다.
+         시세가 도착하면 그 자리에 새로 넣고, 이미 있으면 겹치지 않게 통째로 교체한다. */
+      var nBe = beHTML(pj);
       var beLine = cj.querySelector('.hbe');
-      if(beLine){
-        var nBe = beHTML(pj);
-        if(beLine.innerHTML !== nBe) beLine.innerHTML = nBe;
+      if(!beLine){
+        if(nBe){
+          var hcolBe = cj.querySelector('.hcol');
+          if(hcolBe) hcolBe.insertAdjacentHTML('beforeend', nBe);
+        }
+      } else if(nBe && beLine.innerHTML !== nBe){
+        beLine.outerHTML = nBe;
       }
     }
     if(j===t.list.length) return;
@@ -10068,13 +10144,52 @@ var ANT_LAB = {
   lev:   { label:'레버리지',       short:'레버', icon:'', badge:'레버리지' }
 };
 function antNum(v){ return (v == null || v === '' || isNaN(Number(v))) ? null : Number(v); }
-function antFund(sym){ return (S.fundamentals && S.fundamentals[sym]) || {}; }
+function antFundReal(sym){ return (S.fundamentals && S.fundamentals[sym]) || {}; }
+/* 펀더멘털이 실제로 채워졌는지 — 레버리지 ETF 는 전부 null 로 온다 */
+function antFundHas(f){
+  return !!(f && (f.revGrowth != null || f.earnGrowth != null || f.opMargin != null
+    || f.fwdPE != null || f.trailingPE != null || f.targetMean != null || f.analysts != null));
+}
+/* 레버리지·인버스 ETF 의 기초자산 — |배율| ≥ 2 이고 기초자산이 따로 있을 때만 */
+function antLevBase(sym){
+  try{
+    var k = String(sym || '').toUpperCase();
+    var lv = levInfo(k, (S.quotes && S.quotes[k]) || {});
+    var b = lv && lv.base ? String(lv.base).toUpperCase() : '';
+    return (b && b !== k && Math.abs(lv.mult || 1) >= 2) ? b : null;
+  }catch(e){ return null; }
+}
+/* ETF 자체 펀더멘털이 비어 있으면 기초자산 것을 쓴다 — 체력·목표가·컨센서스가 IONQ 와 같아진다 */
+function antFundVia(sym){
+  var own = antFundReal(sym);
+  if(antFundHas(own)) return { fund:own, base:null };
+  var b = antLevBase(sym);
+  var bf = b ? antFundReal(b) : null;
+  if(bf && antFundHas(bf)) return { fund:bf, base:b };
+  return { fund:own, base:null };
+}
+function antFund(sym){ return antFundVia(sym).fund; }
+/* 목록·레이더·상세가 같은 기초자산을 보게 하는 묶음 헬퍼 — 기준가·펀더멘털 요청에 함께 쓴다 */
+function withLevBases(list){
+  var out = [];
+  (list || []).forEach(function(s){ if(s && out.indexOf(s) < 0) out.push(s); });
+  (list || []).forEach(function(s){
+    var b = s ? antLevBase(s) : null;
+    if(b && out.indexOf(b) < 0) out.push(b);
+  });
+  return out;
+}
 function antEarnD(sym){
   var e = (S.earn || {})[sym];
+  if(!e || !e.date){
+    var b = antLevBase(sym);
+    if(b) e = (S.earn || {})[b];
+  }
   if(!e || !e.date) return null;
   var d = ddayOf(e.date);
   return (d == null || d < 0) ? null : d;
 }
+
 function antLev(sym){
   try {
     var lv = levInfo(sym, (S.quotes && S.quotes[sym]) || {});
@@ -10132,11 +10247,12 @@ function antEntry(row){
 /* 라벨 4단계 (레버리지는 별도 배지) */
 function antModel(sym, row){
   row = row || {};
-  var f = antFund(sym);
-  var eCache = (S.earn || {})[sym];
+  var fv = antFundVia(sym);
+  var f = fv.fund, fundBase = fv.base;
+  var eCache = (S.earn || {})[sym] || (fundBase ? (S.earn || {})[fundBase] : null);
   var key = sym + '|' + [row.rsi, row.rsi2, row.pb, row.dd52Pct, row.volRatio, row.aboveMa200,
                           f.revGrowth, f.earnGrowth, f.opMargin, f.fwdPE, f.recKey, f.health, f.analysts].join(',')
-          + '|e:' + ((eCache && eCache.date) || '');
+          + '|b:' + (fundBase || '') + '|e:' + ((eCache && eCache.date) || '');
   S._ant = S._ant || {};
   var hit = S._ant[sym];
   if(hit && hit.k === key) return hit.m;
@@ -10151,18 +10267,22 @@ function antModel(sym, row){
   else if(h.score >= 70 && e.score != null && e.score >= 70) cls = 'good';
   if(h.missing >= 2 && cls === 'good') cls = 'watch';
   var why = [];
-  if(lev) why.push('레버리지 상품 — 기초자산 체력 참고, 보유 5거래일·비중 20% 상한');
+  if(lev){
+    why.push(fundBase
+      ? ('레버리지 상품 — 체력·실적은 기초자산 ' + fundBase + ' 기준, 보유 5거래일·비중 20% 상한')
+      : '레버리지 상품 — 기초자산 체력 참고, 보유 5거래일·비중 20% 상한');
+  }
   else why.push(h.score >= 70 ? '체력 우수' : (h.score >= 40 ? '체력 보통' : '체력 약함'));
   if(e.gate.length){ why.push('경고 · ' + e.gate.join(' · ')); }
   else {
     if(e.below === true) why.push('200일선 아래'); else if(e.below === false) why.push('200일선 위');
     if(e.rsi2 != null) why.push('RSI(2) ' + nf1.format(e.rsi2));
   }
-  if(h.missing >= 2) why.push('판정 불가(결측 ' + h.missing + ')');
+  if(h.missing >= 2 && !fundBase) why.push('판정 불가(결측 ' + h.missing + ')');
   var m = { sym:sym, health:h.score, missing:h.missing, entry:e.score, cls:cls,
             label:ANT_LAB[cls].label, short:ANT_LAB[cls].short, icon:ANT_LAB[cls].icon,
             why:why.join(' · '), gate:e.gate, blade:e.blade, lev:lev, peg:h.peg,
-            rsi2:e.rsi2, pb:e.pb, dd:e.dd, vr:e.vr, earnD:e.earnD, fund:f };
+            rsi2:e.rsi2, pb:e.pb, dd:e.dd, vr:e.vr, earnD:e.earnD, fund:f, fundBase:fundBase };
   S._ant[sym] = { k:key, m:m };
   return m;
 }
@@ -10243,7 +10363,8 @@ function v3RadarExp(row){
   if(high != null && low != null && high > low && pxNow != null) pct52 = Math.max(0, Math.min(100, (pxNow-low)/(high-low)*100));
   var tgt = antTargetPct(f, pxNow != null ? pxNow : row.price);
   var pctS = function(v){ return v != null ? ((v >= 0 ? '+' : '') + nf1.format(v) + '%') : '—'; };
-  var grow = '매출 ' + pctS(antNum(f.revGrowth)) + ' · 이익 ' + pctS(antNum(f.earnGrowth))
+  var grow = (m.fundBase ? '기초자산 ' + m.fundBase + ' · ' : '')
+    + '매출 ' + pctS(antNum(f.revGrowth)) + ' · 이익 ' + pctS(antNum(f.earnGrowth))
     + ' · 마진 ' + (f.opMargin != null ? f.opMargin + '%' : '—')
     + ' · PEG ' + (m.peg != null ? nf2.format(m.peg) : '—')
     + ' · 목표가 ' + pctS(tgt);
@@ -10252,7 +10373,7 @@ function v3RadarExp(row){
     + ' · %B ' + (m.pb != null ? nf2.format(m.pb) : '—')
     + ' · 52주 ' + (m.dd != null ? nf1.format(m.dd) + '%' : '—')
     + ' · 거래량 ' + (m.vr != null ? nf2.format(m.vr) + '배' : '—')
-    + ' · 실적 ' + (m.earnD != null ? 'D-' + m.earnD : '미확인(주의)');
+    + ' · 실적 ' + (m.earnD != null ? 'D-' + m.earnD + (m.fundBase ? ' (기초 ' + m.fundBase + ')' : '') : '미확인(주의)');
   var txt = rv <= 30
     ? 'RSI가 과매도 구간이에요. 체력과 200일선을 함께 보고 분할 1차 자리인지 판단해 보세요.'
     : (rv <= 45 ? '과매도까지 조금 남았어요. 타점이 70 위로 올라오는지 지켜보면 좋아요.'
@@ -10823,7 +10944,7 @@ function r4Line2(row, tab, m){
   }
   var meta = '';
   if(row.rsi != null && m && m.health != null && (m.missing || 0) < 3){
-    meta = '체력 ' + m.health + ' · 타점 ' + (m.entry == null ? '—' : m.entry);
+    meta = (m.fundBase ? '기초 체력 ' : '체력 ') + m.health + ' · 타점 ' + (m.entry == null ? '—' : m.entry);
   } else if(tab === 'vol' && row.vol){
     meta = '전일 ' + r4VolTxt(row.vol) + '주';
   }
@@ -10947,7 +11068,8 @@ function r4Exp(row){
   if(high != null && low != null && high > low && pxNow != null) pct52 = Math.max(0, Math.min(100, (pxNow - low) / (high - low) * 100));
   var tgt = antTargetPct(f, pxNow != null ? pxNow : row.price);
   var pctS = function(v){ return v != null ? ((v >= 0 ? '+' : '') + nf1.format(v) + '%') : '—'; };
-  var grow = '매출 ' + pctS(antNum(f.revGrowth)) + ' · 이익 ' + pctS(antNum(f.earnGrowth))
+  var grow = (m.fundBase ? '기초자산 ' + m.fundBase + ' · ' : '')
+    + '매출 ' + pctS(antNum(f.revGrowth)) + ' · 이익 ' + pctS(antNum(f.earnGrowth))
     + ' · 마진 ' + (f.opMargin != null ? f.opMargin + '%' : '—')
     + ' · PEG ' + (m.peg != null ? nf2.format(m.peg) : '—')
     + ' · 목표가 ' + pctS(tgt);
@@ -10956,7 +11078,7 @@ function r4Exp(row){
     + ' · %B ' + (m.pb != null ? nf2.format(m.pb) : '—')
     + ' · 52주 ' + (m.dd != null ? nf1.format(m.dd) + '%' : '—')
     + ' · 거래량 ' + (m.vr != null ? nf2.format(m.vr) + '배' : (row.mul != null ? nf2.format(row.mul) + '배' : '—'))
-    + ' · 실적 ' + (m.earnD != null ? 'D-' + m.earnD : '미확인(주의)');
+    + ' · 실적 ' + (m.earnD != null ? 'D-' + m.earnD + (m.fundBase ? ' (기초 ' + m.fundBase + ')' : '') : '미확인(주의)');
   var txt = (rv == null)
     ? '일봉 지표가 아직 없어요. 잠시 뒤 다시 열어 주세요.'
     : (rv <= 30
@@ -11032,7 +11154,7 @@ function r4EnsureFund(syms){
     if(S._fPend[s] && now - S._fPend[s] < 600000) return;
     if(need.indexOf(s) < 0) need.push(s);
   });
-  need = need.slice(0, 25);
+  need = withLevBases(need).filter(function(s){ return !S.fundamentals[s]; }).slice(0, 25);
   if(!need.length) return;
   need.forEach(function(s){ S._fPend[s] = now; });
   fetch('api/fundamentals?syms=' + encodeURIComponent(need.join(',')))
