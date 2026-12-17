@@ -25,6 +25,7 @@ import os
 import re
 import shutil
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -129,6 +130,10 @@ MACRO_DEFS = [
     {"sym": "BTC-USD", "name": "비트코인", "short": "BTC", "unit": "usd", "sub": "BTC/USD"},
 ]
 MACRO_SYMS = [d["sym"] for d in MACRO_DEFS]
+
+# 전일 종가를 일봉 종가로 직접 검증할 지수 심볼(`^`). 야후 meta 의 등락률·전일종가가
+# 전전 거래일 기준으로 오는 경우가 있어(2026-12-17 ^GSPC -0.15% vs 실제 +1.17%) 일봉을 본다.
+INDEX_DAILY_SYMS = [s for s in (INDEX_SYMS + MACRO_SYMS) if s.startswith("^")]
 
 POPULAR = ["NVDA", "TSLA", "AAPL", "MSFT", "META", "AMZN", "GOOGL", "PLTR", "AMD", "AVGO", "IONQ", "QQQ", "SPY"]
 
@@ -278,6 +283,86 @@ def yahoo_prev_pct(meta, price=None):
     return None, None, None
 
 
+# 지수 일봉 종가 배치 캐시 — /api/market 한 번에 요청 한 번(v7 spark)으로 8종을 다 받는다.
+_DC_MEM = {}
+_DC_LOCK = threading.Lock()
+_DAILY_TTL = 60
+
+
+def daily_closes(syms, ttl=_DAILY_TTL):
+    """{심볼: [최근 일봉 종가…]} — `^` 지수 전용. 60초 메모·파일 캐시."""
+    syms = [s for s in (syms or []) if s]
+    if not syms:
+        return {}
+    key = ",".join(sorted(syms))
+    now = time.time()
+    mem = _DC_MEM.get(key)
+    if mem and now - mem[0] < ttl:
+        return mem[1]
+    with _DC_LOCK:
+        mem = _DC_MEM.get(key)
+        now = time.time()
+        if mem and now - mem[0] < ttl:
+            return mem[1]
+        p = cache_path("dc", "index")
+        cached = read_json(p)
+        if cached and cached.get("k") == key and now - cached.get("at", 0) < ttl:
+            _DC_MEM[key] = (now, cached.get("d") or {})
+            return _DC_MEM[key][1]
+        out = {}
+        try:
+            r = requests.get(
+                "https://query1.finance.yahoo.com/v7/finance/spark",
+                params={"symbols": key, "range": "5d", "interval": "1d"},
+                headers=YAHOO_HEADERS,
+                timeout=6,
+            )
+            if r.status_code == 200:
+                for item in (((r.json() or {}).get("spark") or {}).get("result") or []):
+                    sym = item.get("symbol")
+                    resp = (item.get("response") or [{}])[0] or {}
+                    closes = ((((resp.get("indicators") or {}).get("quote") or [{}])[0]) or {}).get("close") or []
+                    closes = [num(c) for c in closes if num(c) is not None]
+                    if sym and len(closes) >= 2:
+                        out[sym] = closes
+        except Exception:  # noqa: BLE001
+            out = {}
+        if out:
+            write_json(p, {"at": now, "k": key, "d": out})
+            _DC_MEM[key] = (now, out)
+            return out
+        if cached and cached.get("k") == key:
+            return cached.get("d") or {}
+        return {}
+
+
+def prev_from_daily(closes, price):
+    """일봉 종가 배열에서 전일 종가 — 마지막 봉이 현재가와 같은 값이면 그 직전 봉.
+
+    2026-12-17 ^GSPC: closes = [… 6,893.46(12/15), 6,974.08(12/16)] · price 6,974.08
+    → 전일 6,893.46, 등락률 +1.17% (야후 meta 는 -0.15% 로 오고 있었다).
+    """
+    cs = [c for c in (closes or []) if c is not None]
+    if price is None or len(cs) < 2:
+        return None
+    tol = max(abs(price) * 1e-6, 1e-6)
+    if abs(cs[-1] - price) <= tol:
+        return cs[-2]
+    if len(cs) >= 3 and abs(cs[-2] - price) <= tol:
+        return cs[-3]
+    return None
+
+
+def index_prev(sym, price):
+    """`^` 지수의 전일 종가 — 일봉 종가가 있으면 그것을, 없으면 None(다른 규칙으로 폴백)."""
+    if not sym or not str(sym).startswith("^"):
+        return None
+    try:
+        return prev_from_daily((daily_closes(INDEX_DAILY_SYMS) or {}).get(sym), price)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 # ---------------------------------------------------------------- 시세
 def fetch_chart(sym, interval="5m", rng="1d"):
     """Yahoo chart v8 한 종목."""
@@ -337,6 +422,12 @@ def quote_of(sym):
     # 전일 종가·등락률은 yahoo_prev_pct 한 곳에서만 뽑는다 — 지수·VIX 는 meta.previousClose 가
     # 전전 거래일 값으로 와서 그대로 쓰면 등락률 부호가 뒤집힌다(2026-12-17 확인).
     prev, pct, prev_basis = yahoo_prev_pct(meta, price)
+    # 2026-12-17: 지수는 야후 meta 가 전전 거래일 종가 기준으로 계산돼 와서 등락률 부호가 뒤집혔다
+    # (^GSPC -0.15% · 실제 +1.17%). 일봉 종가로 만든 전일 종가를 최우선으로 쓴다.
+    dp = index_prev(sym, price)
+    if dp:
+        prev, prev_basis = dp, "dailyClose"
+        pct = (price - prev) / prev * 100.0 if price is not None else None
     chg = None
     if price is not None and prev:
         chg = price - prev
@@ -392,7 +483,7 @@ def quote_of(sym):
     return out
 
 
-QUOTE_CACHE_V = 2   # 2026-12-17: 전일종가/등락률 계산을 바꿔 예전 캐시(q)는 버린다
+QUOTE_CACHE_V = 3   # 2026-12-17: 지수 전일종가를 일봉 종가 기준으로 바꿔 예전 캐시(q)는 버린다
 
 
 def get_quote(sym):
@@ -1770,6 +1861,10 @@ def chart_bars(sym, tf):
     prev = None
     if tf in ("1m", "3m", "5m", "15m", "60m", "120m", "240m"):
         prev, _pct0, _basis0 = yahoo_prev_pct(meta, price)
+        # 지수는 일봉 종가(closes[-2]) 기준 — quote_of 와 같은 규칙
+        dp0 = index_prev(sym, price)
+        if dp0:
+            prev = dp0
     if prev is None and len(bars) >= 2:
         prev = bars[-2][4]
     pct = None
@@ -4681,6 +4776,24 @@ def _fetch_tech_batch(pairs, force=False):
     return out
 
 
+def _merge_tech(by_sym, got):
+    """새로 받은 기술 지표를 풀에 합친다.
+
+    2026-12-17: 재검증·확장 조각에서 한 종목이 잠깐 실패하면 error 객체로 덮여
+    목록에서 사라졌다(개수·적기 개수가 흔들린 원인). 직전 정상값이 있으면 stale 로
+    남겨 두고 다음 조각에서 다시 받는다.
+    """
+    for s, t in (got or {}).items():
+        old = by_sym.get(s)
+        if t.get("error") and old and not old.get("error"):
+            keep = dict(old)
+            keep["stale"] = True
+            by_sym[s] = keep
+        else:
+            by_sym[s] = t
+    return by_sym
+
+
 def _gauge_map(d):
     m = {}
     for t in (d.get("sp500") or []) + (d.get("techs") or []):
@@ -4729,8 +4842,7 @@ def _gauge_advance(d, force=False):
         batch = rv[:GAUGE_SLICE]
         pairs = [(s, ((by_sym.get(s) or {}).get("label") or s)) for s in batch]
         got = _fetch_tech_batch(pairs, force)
-        for s, t in got.items():
-            by_sym[s] = t
+        _merge_tech(by_sym, got)
         d["_pool"] = list(by_sym.values())
         d["_rv"] = rv[len(batch):]
         d["phase"] = "revalidate"
@@ -4743,8 +4855,7 @@ def _gauge_advance(d, force=False):
             want.append((s, n))
     if want:
         got = _fetch_tech_batch(want[:GAUGE_SLICE], force)
-        for s, t in got.items():
-            by_sym[s] = t
+        _merge_tech(by_sym, got)
         d["_pool"] = list(by_sym.values())
         d["phase"] = "universe"
         d["todo"] = max(0, len(want) - len(got))
@@ -4755,8 +4866,7 @@ def _gauge_advance(d, force=False):
         want2 = [(s, n) for s, n in cands if s not in tried]
         if want2:
             got = _fetch_tech_batch(want2[:GAUGE_SCR_SLICE], force)
-            for s, t in got.items():
-                by_sym[s] = t
+            _merge_tech(by_sym, got)
             d["_pool"] = list(by_sym.values())
             d["phase"] = "screener"
             d["todo"] = max(0, len(want2) - len(got))
@@ -4784,8 +4894,24 @@ def _gauge_core(force=False, prev=None):
     vix = get_quote("^VIX")
     idx_targets = [("^GSPC", "S&P 500"), ("^NDX", "나스닥 100"), ("^SOX", "반도체")]
     results_map = _fetch_tech_batch(list(idx_targets) + list(SP500_BLUECHIPS), force)
-    techs = [results_map.get(sym) or {"sym": sym, "label": label, "error": True} for sym, label in idx_targets]
-    sp500 = [results_map.get(sym) or {"sym": sym, "label": label, "error": True} for sym, label in SP500_BLUECHIPS]
+    # 2026-12-17: 새로 받다가 실패한 종목은 직전 정상값(스냅샷)으로 채운다 — 캐시를 다시 만들 때마다
+    # 목록 개수·적기 개수가 몇 개씩 줄었다 늘었다 하던 원인이라 화면 숫자를 고정한다.
+    prev_map = {t.get("sym"): t for t in (prev.get("sp500") or []) + (prev.get("techs") or [])
+                if t and t.get("sym") and not t.get("error")}
+
+    def _tech_row(sym, label):
+        got = results_map.get(sym)
+        if got and not got.get("error"):
+            return got
+        old0 = prev_map.get(sym)
+        if old0:
+            keep = dict(old0)
+            keep["stale"] = True
+            return keep
+        return got or {"sym": sym, "label": label, "error": True}
+
+    techs = [_tech_row(sym, label) for sym, label in idx_targets]
+    sp500 = [_tech_row(sym, label) for sym, label in SP500_BLUECHIPS]
 
     fg_score = num(fg.get("score"))
     vix_val = num(vix.get("price"))

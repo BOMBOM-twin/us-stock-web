@@ -11296,7 +11296,7 @@ function r4Index(){
 }
 
 /* ---------- 탭별 목록 ---------- */
-function r4Rows(tab){
+function r4Rows(tab, skipGood){
   var idx = r4Index(), out = [], k, r;
   if(tab === 'mine'){
     /* 내 종목은 사용자가 담은 순서 그대로 — RSI 가 늦게 오거나 바뀌어도 줄이 튀지 않는다 */
@@ -11343,7 +11343,7 @@ function r4Rows(tab){
       return true;
     });
   }
-  if(S.r4good){
+  if(S.r4good && !skipGood){
     out = out.filter(function(x){ return antModel(x.sym, x).cls === 'good'; });
   }
   return out;
@@ -11689,14 +11689,14 @@ function r4Head(){
   if(adv) adv.textContent = r4Advice();
   var gb = document.getElementById('r4GoodBtn');
   if(gb){
-    var idx0 = r4Index();
-    var fk = String((S.fearGauge && S.fearGauge.at) || 0) + '|' + (S.fundamentals ? Object.keys(S.fundamentals).length : 0);
-    if(S._r4goodK !== fk){
-      var n0 = 0;
-      for(var k0 in idx0){ if(idx0[k0].rsi != null && antModel(idx0[k0].sym, idx0[k0]).cls === 'good') n0++; }
-      S._r4goodN = n0; S._r4goodK = fk;
+    /* 2026-12-17: 예전에는 캐시 키(at + 펀더멘털 개수)가 그대로면 다시 세지 않아 숫자가 낡았고,
+       탭과 무관하게 전체 종목을 세서 목록과 어긋났다 → 지금 탭 목록(적기 필터 전)으로 매번 센다. */
+    var rowsAll = r4Rows(S.r4tab, true), n0 = 0;
+    for(var i0 = 0; i0 < rowsAll.length; i0++){
+      var r0 = rowsAll[i0];
+      if(r0.rsi != null && antModel(r0.sym, r0).cls === 'good') n0++;
     }
-    gb.textContent = '적기 ' + (S._r4goodN || 0);
+    gb.textContent = '적기 ' + n0;
     gb.classList.toggle('on', !!S.r4good);
   }
   var mb = document.getElementById('r4MetricBtn');
@@ -11748,9 +11748,10 @@ function r4Paint(){
   if(S.r4filt && R4_FILT_LAB[S.r4filt]) head += ' · ' + R4_FILT_LAB[S.r4filt];
   if(S.r4good) head += ' · 적기만';
   if(lh) lh.textContent = head;
-  /* 내 종목은 첫 응답에 이미 다 차 있다(확장 유니버스 partial 과 무관) → '준비 중' 을 붙이지 않는다 */
-  var waitTxt = (tab === 'mine') ? '' : (d.partial ? (total ? ' · 준비 중' : '준비 중') : '');
-  if(lc) lc.textContent = (total ? (total + '개') : '') + waitTxt;
+  /* 2026-12-17: 캐시·스냅샷으로 목록이 이미 차 있으면 '준비 중' 을 붙이지 않는다.
+     부분 응답(partial)마다 개수가 흔들리고 '261개 · 준비 중' 이 계속 남던 원인이라,
+     목록이 비었을 때만 아래 빈 상태 문구가 대신한다. */
+  if(lc) lc.textContent = total ? (total + '개') : '';
 
   /* 펼친 행 안에서 열어 둔 <details> 인덱스 — 목록이 다시 그려져도 이어서 연다 */
   var detOpen = [];
@@ -11829,8 +11830,10 @@ function r4Rain(){
   var pairs = [sp, ndx].filter(Boolean);
   var sum = document.getElementById('r4RainSum'), body = document.getElementById('r4RainBody');
   if(!sum || !body) return;
+  /* 2026-12-17: textContent 에 esc() 결과를 넣으면 'S&P 500' 이 'S&amp;P 500' 으로 그대로 보인다.
+     textContent 는 원문 그대로 넣고 엔터티만 한 번 풀어 준다. */
   sum.textContent = pairs.map(function(ix){
-    return esc(ix.label) + ' ' + (ix.streakDir === 'down' ? '하락 ' : '상승 ') + (ix.streakDays || 0) + '일째';
+    return decEnt(ix.label) + ' ' + (ix.streakDir === 'down' ? '하락 ' : '상승 ') + (ix.streakDays || 0) + '일째';
   }).join(' · ') + ' ▾';
   body.innerHTML = pairs.map(function(ix){
     var isDown = ix.streakDir === 'down';
