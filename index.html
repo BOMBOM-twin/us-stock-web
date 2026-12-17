@@ -4224,6 +4224,11 @@ function openStockDetail(sym, label, rsi){
       var dd52 = model.dd != null ? Number(model.dd) : (rowM.dd52Pct != null ? Number(rowM.dd52Pct) : null);
       var lvInfo = levInfo(sym, S.quotes[sym] || {});
       var isLev2 = lvInfo && Math.abs(lvInfo.mult || 1) >= 2;
+      /* 2배 롱과 인버스는 같은 문구를 쓰면 안 된다 */
+      var levWord = (lvInfo && lvInfo.mult < 0)
+        ? ('인버스 ' + Math.abs(lvInfo.mult) + '배 ETF')
+        : (Math.abs((lvInfo && lvInfo.mult) || 2) + '배 레버리지 ETF');
+      var levSolo = (lvInfo && lvInfo.mult < 0 ? '인버스 ' : '') + Math.abs((lvInfo && lvInfo.mult) || 2) + '배';
 
       var isLossGrowth = (f.opMargin != null && f.opMargin < 0 && f.revGrowth != null && f.revGrowth >= 40);
       var isHot = (rsiVal != null && Number(rsiVal) >= 70) || (model.entry != null && model.entry <= 30);
@@ -4286,7 +4291,7 @@ function openStockDetail(sym, label, rsi){
             : ('RSI ' + rsiVal + '로 과열도 과매도도 아닌 중립 구간이에요.');
       if(isLev2 && fundBase && (f.revGrowth != null || f.opMargin != null)){
         /* 레버리지 ETF: 회사 실적이 없는 상품이라 '체력은 기초자산 기준'을 먼저 말한다 */
-        whyItems.push(['체력', '2배 레버리지 ETF라 회사 실적은 없어요. 체력은 기초자산 ' + fundBase + ' 기준(매출 ' + revTxt + '·영업이익률 ' + opTxt + ')이고, 가격 위치·RSI는 ' + sym + ' 자체 시세예요.'],
+        whyItems.push(['체력', levWord + '라 회사 실적은 없어요. 체력은 기초자산 ' + fundBase + ' 기준(매출 ' + revTxt + '·영업이익률 ' + opTxt + ')이고, 가격 위치·RSI는 ' + sym + ' 자체 시세예요.'],
                       ['가격 위치', priceWhy], ['과열 여부', heatWhy]);
       } else if(isLossGrowth){
         var gWhy = (f.revGrowth >= 100)
@@ -4305,7 +4310,7 @@ function openStockDetail(sym, label, rsi){
       } else {
         var hWhy;
         if(isLev2 && fundBase && (f.revGrowth != null || f.opMargin != null)){
-          hWhy = '2배 레버리지 ETF라 회사 실적은 없어요. 체력은 기초자산 ' + fundBase + ' 기준(매출 ' + revTxt + '·영업이익률 ' + opTxt + ')이고, 가격 위치·RSI는 ' + sym + ' 자체 시세예요.';
+          hWhy = levWord + '라 회사 실적은 없어요. 체력은 기초자산 ' + fundBase + ' 기준(매출 ' + revTxt + '·영업이익률 ' + opTxt + ')이고, 가격 위치·RSI는 ' + sym + ' 자체 시세예요.';
         } else if(isLev2 && f.revGrowth == null && f.opMargin == null){
           hWhy = 'ETF라 기업 실적 지표는 없어요. 기초자산의 체력과 가격 위치를 함께 봐요.';
         } else if(health >= 70){
@@ -4580,8 +4585,8 @@ function openStockDetail(sym, label, rsi){
       if(isLev2 && fundBase){
         var bq2 = (S.quotes && S.quotes[fundBase]) || {};
         var blq2 = liveQuote23(fundBase, bq2.price != null ? bq2.price : null);
-        h += '<div style="font-size:11px;line-height:1.55;color:var(--ink3);margin:-2px 0 8px">2배 레버리지 ETF · 체력·재무·목표가는 기초자산 ' + esc(fundBase) + ' 기준, 가격·RSI·월봉은 ' + esc(sym) + ' 자체예요.'
-          + (blq2.pct != null ? ' · ' + esc(fundBase) + ' 오늘 ' + pct(blq2.pct) + ' → 2배 기대 ' + pct(blq2.pct * Math.abs(lvInfo.mult || 2)) : '')
+        h += '<div style="font-size:11px;line-height:1.55;color:var(--ink3);margin:-2px 0 8px">' + esc(levWord) + ' · 체력·재무·목표가는 기초자산 ' + esc(fundBase) + ' 기준, 가격·RSI·월봉은 ' + esc(sym) + ' 자체예요.'
+          + (blq2.pct != null ? ' · ' + esc(fundBase) + ' 오늘 ' + pct(blq2.pct) + ' → ' + esc(levSolo) + ' 기대 ' + pct(blq2.pct * (lvInfo.mult || 2)) : '')
           + '</div>';
       }
       if(myRetHtml) h += '<div class="fund-mypos" id="fundMyRet">' + myRetHtml + '</div>';
