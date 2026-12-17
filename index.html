@@ -11934,7 +11934,7 @@ renderIndices = function(){
     if(!expanded) ixRowsRender(rowsEl, defs.rest);
     return;
   }
-  host.innerHTML = (expanded ? defs.all : defs.top).map(v3idxCard).join('');
+  host.innerHTML = (expanded ? defs.top.concat(defs.rest) : defs.top).map(v3idxCard).join('');
   ixRowsRender(rowsEl, expanded ? [] : defs.rest);
   if(moreBtn){
     var lbl = moreBtn.querySelector('span');
