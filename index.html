@@ -2212,7 +2212,7 @@ a.nl3{text-decoration:none}
 .rline3{display:flex;align-items:center;gap:4px;margin-top:3px;min-width:0;white-space:nowrap;overflow:hidden;line-height:1.2}
 .rg3{font-family:var(--mono);font-size:10px;font-weight:800;padding:1px 5px;border-radius:5px;
   background:var(--card3);color:var(--ink2)}
-.rg3.down{background:var(--ambersoft);color:var(--amber)}
+.rg3.down{background:var(--downsoft);color:var(--down)}   /* 2026-12-17: 음수는 파랑(빨강=상승/파랑=하락) */
 .rg3.band{background:var(--downsoft);color:var(--down)}
 .rg3.hot{background:var(--upsoft);color:var(--up)}
 .rright{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:0 0 auto;min-width:52px}
@@ -2482,7 +2482,7 @@ a.nl3{text-decoration:none}
 #panel-fear .rg3{background:none;padding:0;color:var(--ink3);font-weight:700}
 #panel-fear .rg3.band{background:none;color:var(--down)}
 #panel-fear .rg3.hot{background:none;color:var(--up)}
-#panel-fear .rg3.down{background:none;color:var(--ink3)}
+#panel-fear .rg3.down{background:none;color:var(--down)}
 #panel-fear .badge3.warm{background:var(--card2);border:0;color:var(--ink3)}
 #panel-fear .tool3-x{color:var(--ink3)}
 #panel-fear .fg-h a{color:var(--ink3)}
@@ -2916,7 +2916,18 @@ var S = { quotes:{}, session:null, fx:null, asOf:null, auto:true, tab:'idx', ski
 var nf0 = new Intl.NumberFormat('ko-KR');
 var nf2 = new Intl.NumberFormat('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2});
 var nf1 = new Intl.NumberFormat('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
-function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+/* 외부 텍스트(Yahoo·네이버·X 등)에 &amp; 같은 엔터티가 섞여 오면 화면에 그대로 노출된다.
+   2026-12-17: esc 전에 한 번 디코드해 'S&amp;P' → 'S&P' 로 보이게 한다. */
+function decEnt(s){
+  return String(s==null?'':s)
+    .replace(/&#x([0-9a-fA-F]+);/g, function(_,h){ var n=parseInt(h,16); return isFinite(n)?String.fromCharCode(n):_; })
+    .replace(/&#(\d+);/g, function(_,d){ var n=parseInt(d,10); return isFinite(n)?String.fromCharCode(n):_; })
+    .replace(/&nbsp;/g,' ')
+    .replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'")
+    .replace(/&lt;/g,'<').replace(/&gt;/g,'>')
+    .replace(/&amp;/g,'&');
+}
+function esc(s){ return decEnt(s).replace(/[&<>"']/g,function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function abs(v){ return v==null?'—':(v<0?'-':'')+nf2.format(Math.abs(v)); }
 function pct(v){ return v==null?'—':(v>0?'+':'')+nf2.format(v)+'%'; }
@@ -3754,7 +3765,8 @@ function _fearRowHTML(t, showSym){
   var stDir = t.streakDir === 'up' ? 'up' : (t.streakDir === 'down' ? 'down' : '');
   var stTxt = t.streakDays ? ((t.streakDir === 'up' ? '↑' : (t.streakDir === 'down' ? '↓' : '')) + t.streakDays + '일째') : '—';
   var ddTxt = t.dd52Pct != null ? t.dd52Pct+'%' : '—';
-  var ddCol = t.dd52Pct != null && t.dd52Pct <= -10 ? 'color:var(--ink);font-weight:700' : '';
+  /* 2026-12-17: 고점대비 음수는 검정이 아니라 파랑(--down) — 빨강=상승/파랑=하락 규칙 */
+  var ddCol = t.dd52Pct != null ? (t.dd52Pct < 0 ? 'color:var(--down);font-weight:700' : '') : '';
   var labelHtml = esc(t.label || t.sym) + (showSym && t.label && t.label !== t.sym ? ' <span style="font-size:10.5px;color:var(--ink3);font-weight:600">'+esc(t.sym)+'</span>' : '');
   return '<tr>'
     + '<td class="name">'+labelHtml+'</td>'
@@ -4001,11 +4013,15 @@ function antmanPatch(cfg){
   if(pn) pn.textContent = antmanPresetName(cfg);
 }
 function classifyAntmanScore(sc){
-  if(sc <= 20) return { label:'극단적 공포', color:'var(--ink)', guide:'0~20 극단적 공포 · 대중 투매 구간 (장기 분할매수 적극 참고)' };
-  if(sc <= 40) return { label:'공포', color:'var(--ink)', guide:'21~40 공포 · 투자 심리 위축 구간 (분할매수 유리)' };
-  if(sc <= 60) return { label:'중립', color:'var(--ink3)', guide:'41~60 중립 · 과열도 공포도 아닌 균형 구간' };
-  if(sc <= 80) return { label:'탐욕', color:(sc >= 70 ? 'var(--up)' : 'var(--ink2)'), guide:'61~80 탐욕 · 낙관론 우세 (추격 매수 자제)' };
-  return { label:'극단적 탐욕', color:'var(--up)', guide:'81~100 극단적 탐욕 · 과열 경계 (현금 비중 점검)' };
+  /* 2026-12-17: CNN 공식 5단계 경계(25/45/55/75)로 통일 — 화면마다 구간 이름이 달라지지 않게 */
+  var s = (sc == null) ? null : Number(sc);
+  if(s == null) return { label:'산출 대기', color:'var(--ink3)', guide:'지표를 불러오고 있어요' };
+  /* 색은 기존 규칙 그대로(공포는 기본 글자색) — 공포·탐욕 게이지는 빨강/파랑 규칙의 예외 */
+  if(s < 25) return { label:'극단적 공포', color:'var(--ink)', guide:'0~25 극단적 공포 · 대중 투매 구간 (장기 분할매수 적극 참고)' };
+  if(s < 45) return { label:'공포', color:'var(--ink)', guide:'25~45 공포 · 투자 심리 위축 구간 (분할매수 유리)' };
+  if(s < 55) return { label:'중립', color:'var(--ink3)', guide:'45~55 중립 · 과열도 공포도 아닌 균형 구간' };
+  if(s < 75) return { label:'탐욕', color:(s >= 70 ? 'var(--up)' : 'var(--ink2)'), guide:'55~75 탐욕 · 낙관론 우세 (추격 매수 자제)' };
+  return { label:'극단적 탐욕', color:'var(--up)', guide:'75~100 극단적 탐욕 · 과열 경계 (현금 비중 점검)' };
 }
 function getRadarWatch(){
   try {
@@ -4138,6 +4154,22 @@ function detailQuoteOf(sym, row){
   if(pv != null && Math.abs(pv) < 1e-9) pv = 0;
   return { live: live, pct: pv, lq: lq };
 }
+/* 2026-12-17: 시트 헤더 가격이 '종가'인지 '데이·프리마켓' 체결가인지 화면에 적어 준다.
+   (데이마켓 체결가는 직전 정규장 종가와 다르다 — CRM $157.40 vs 종가 $156.77 같은 혼동 방지) */
+function detailSessTag(lq){
+  if(!lq || !lq.extSess || lq.post) return '';
+  if(lq.extEst){
+    return ' <span class="fsess" style="font-size:9.5px;font-weight:800;color:var(--acc);border:1px solid var(--acc);border-radius:5px;padding:1px 4px;vertical-align:middle">추정</span>';
+  }
+  if(!lq.extOn) return '';
+  return ' <span class="fsess" style="font-size:9.5px;font-weight:800;color:var(--acc);border:1px solid var(--acc);border-radius:5px;padding:1px 4px;vertical-align:middle">'
+    + esc(sessionMarketLabel()) + '</span>';
+}
+function detailPctTitle(lq){
+  if(!lq || !lq.extSess) return '전일 정규장 종가 대비';
+  if(lq.post) return '전일 정규장 종가 대비(정규장 마감가)';
+  return (lq.extOn ? sessionMarketLabel() + ' 체결가 · ' : '') + '전일 정규장 종가 대비';
+}
 /* 애프터마켓 보조 줄 (06:00~10:00) — 정규장 마감가(q.price) 대비 q.ext 변동분 */
 function detailAfterHtml(lq){
   if(!lq || !lq.post || !lq.extOn || lq.extChg == null || lq.ext == null) return '';
@@ -4147,8 +4179,24 @@ function detailAfterHtml(lq){
   return '애프터 <b>$' + px(lq.ext) + '</b> <span style="color:' + col + ';font-weight:800">' + ar + ' ' + pct(pc)
     + ' <span>(' + (chg > 0 ? '+$' : (chg < 0 ? '-$' : '$')) + nf2.format(Math.abs(chg)) + ')</span></span>';
 }
+function antEarnDate(sym){
+  var e = (S.earn || {})[sym];
+  if(!e || !e.date){
+    var b = antLevBase(sym);
+    if(b) e = (S.earn || {})[b];
+  }
+  return (e && e.date) ? e : null;
+}
 function detailEarnTxtOf(m){
-  if(m && m.earnD != null) return (m.earnD === 0 ? 'D-DAY' : 'D-' + m.earnD);
+  /* 2026-12-17: D-day 만 적으면 어느 날짜를 본 값인지 알 수 없다 — 날짜(+추정)를 함께 적는다 */
+  if(m && m.earnD != null){
+    var e = m.sym ? antEarnDate(m.sym) : null;
+    var tail = '';
+    if(e && e.date){
+      tail = ' · ' + e.date.slice(5).replace('-', '/') + (e.est ? ' 추정' : '');
+    }
+    return (m.earnD === 0 ? 'D-DAY' : 'D-' + m.earnD) + tail;
+  }
   return '미확인(주의)';
 }
 function detailEarnClsOf(m){
@@ -4173,8 +4221,11 @@ function refreshStockDetailLive(){
   var model = antModel(sym, row);
   var pxEl = document.getElementById('fundMPx');
   if(pxEl) pxEl.textContent = dq.live != null ? '$' + nf2.format(dq.live) : '';
+  var ssEl = document.getElementById('fundMSess');
+  if(ssEl) ssEl.innerHTML = detailSessTag(dq.lq);
   var pcEl = document.getElementById('fundMPct');
   if(pcEl){
+    pcEl.title = detailPctTitle(dq.lq);
     if(dq.pct != null){
       pcEl.textContent = pct(dq.pct);
       pcEl.style.color = dq.pct > 0 ? 'var(--up)' : (dq.pct < 0 ? 'var(--down)' : 'var(--flat)');
@@ -4358,7 +4409,8 @@ function openStockDetail(sym, label, rsi){
     + '<div class="fund-mhead">'
       + '<div style="min-width:0"><b style="font-size:16px">'+esc(sym)+'</b> <span id="fundMName" style="font-size:12.5px;color:var(--ink3)">'+esc(initName)+'</span>'
       + ' <span id="fundMPx" style="font-family:var(--mono);font-size:13px;font-weight:700;margin-left:6px">'+(curPx != null ? '$'+nf2.format(curPx) : '')+'</span>'
-      + ' <span id="fundMPct" style="font-family:var(--mono);font-size:12px;font-weight:800;color:'+pctCol+'">'+(pctNow != null ? pct(pctNow) : '')+'</span>'
+      + '<span id="fundMSess">'+detailSessTag(dq0.lq)+'</span>'
+      + ' <span id="fundMPct" title="'+esc(detailPctTitle(dq0.lq))+'" style="font-family:var(--mono);font-size:12px;font-weight:800;color:'+pctCol+'">'+(pctNow != null ? pct(pctNow) : '')+'</span>'
       + '<div id="fundMAfter" class="hafter">'+detailAfterHtml(dq0.lq)+'</div>'
       + '</div>'
       + '<button type="button" class="fund-mclose" id="fundMClose">닫기</button>'
@@ -4412,7 +4464,7 @@ function openStockDetail(sym, label, rsi){
       var radarAt = fmtMdHm(S.fearGauge && S.fearGauge.at);
       var nameEl = document.getElementById('fundMName');
       var dispName = initName || ex.companyName || '';
-      if(nameEl && dispName && dispName !== sym) nameEl.textContent = dispName;
+      if(nameEl && dispName && dispName !== sym) nameEl.textContent = decEnt(dispName);
 
       var revTxt = f.revGrowth != null ? ((f.revGrowth >= 0 ? '+' : '') + f.revGrowth + '%') : '—';
       var earnTxt = f.earnGrowth != null ? ((f.earnGrowth >= 0 ? '+' : '') + f.earnGrowth + '%') : '—';
@@ -4710,8 +4762,16 @@ function openStockDetail(sym, label, rsi){
         ['PEG', model.peg != null ? nf2.format(model.peg) : '—'],
         ['52주 범위 위치', w52Txt]
       ];
+      /* 2026-12-17: 기술 지표도 빨강=상승 / 파랑=하락 규칙 — 음수가 검정으로 남지 않게 */
+      var techCol = function(v){
+        var s = String(v == null ? '' : v).trim();
+        if(!s || s === '—') return '';
+        if(/^[-−]/.test(s)) return ' style="color:var(--down)"';
+        if(/^\+/.test(s)) return ' style="color:var(--up)"';
+        return '';
+      };
       var techHtml = '<div class="fsec-t">기술 지표' + (radarAt ? ' <span class="fsec-s">기준 '+esc(radarAt)+'</span>' : '') + '</div><div class="fund-grid3">' + techCells.map(function(c){
-        return '<div class="fund-box"><div class="k">'+esc(c[0])+'</div><div class="v">'+esc(c[1])+'</div></div>';
+        return '<div class="fund-box"><div class="k">'+esc(c[0])+'</div><div class="v"'+techCol(c[1])+'>'+esc(c[1])+'</div></div>';
       }).join('') + '</div>';
 
       var detailNote;
@@ -4738,8 +4798,16 @@ function openStockDetail(sym, label, rsi){
 
       /* ---- 3층 ②: 컨센서스 ---- */
       var recKey = String(f.recKey || '').toLowerCase();
+      /* 2026-12-17: Yahoo 가 recommendationKey 를 비우고 평균 의견만 주는 종목은 평균으로 환산한다.
+         둘 다 없으면 '—' 대신 원천에 없다는 사실을 적는다(Glacier Bancorp 사례). */
+      if(!recKey && f.recMean != null){
+        var rm = Number(f.recMean);
+        recKey = rm <= 1.5 ? 'strong_buy' : (rm <= 2.5 ? 'buy' : (rm <= 3.5 ? 'hold' : (rm <= 4.5 ? 'underperform' : 'sell')));
+      }
       var recWord = (recKey === 'strong_buy' || recKey === 'buy') ? '매수 우세'
-        : (recKey === 'hold' ? '중립' : ((recKey === 'sell' || recKey === 'underperform' || recKey === 'strong_sell') ? '매도 우세' : '—'));
+        : (recKey === 'hold' ? '중립'
+        : ((recKey === 'sell' || recKey === 'underperform' || recKey === 'strong_sell') ? '매도 우세'
+        : (f.analysts != null ? '원천 미제공' : '—')));
       var rangeWord = '—';
       if(tMean != null && tMean > 0 && f.targetHigh != null && f.targetLow != null){
         var rw = (f.targetHigh - f.targetLow) / tMean;
@@ -5749,8 +5817,8 @@ function simSnapHtml(ss, ctx){
     + sCell('RSI(14)', rsiV, (m.rsi != null && Number(m.rsi) >= 70) ? 'var(--up)' : null)
     + sCell('공포·탐욕 지수', fgV)
     + sCell('VIX', vixV)
-    + sCell('200일선 이격', maV, (m.ma200Pct != null && Number(m.ma200Pct) < 0) ? '#2563EB' : '#EF4444')
-    + sCell('52주 고점 대비', ddV)
+    + sCell('200일선 이격', maV, (m.ma200Pct != null && Number(m.ma200Pct) < 0) ? 'var(--down)' : 'var(--up)')
+    + sCell('52주 고점 대비', ddV, (m.dd52Pct != null && Number(m.dd52Pct) < 0) ? 'var(--down)' : ((m.dd52Pct != null) ? 'var(--up)' : null))
     + sCell('RSI(2)', rsi2V)
     + sCell('%B', pbV)
     + sCell('거래량 배수', vrV)
@@ -5986,7 +6054,7 @@ function renderOversoldRadar(){
       : ('연속 '+t.streakDays+'일 상승 / 평균 '+(t.avgUpDays||'—')+'일');
     var ddTxt = t.dd52Pct != null ? ('52주 고점 대비 '+t.dd52Pct+'%') : '';
     var ma200Html = t.ma200Pct != null
-      ? (' <span style="margin-left:6px;font-weight:700;color:'+(t.ma200Pct<0?'#2563EB':'#EF4444')+'">200일선 '+(t.ma200Pct>=0?'+':'')+nf1.format(t.ma200Pct)+'%</span>')
+      ? (' <span style="margin-left:6px;font-weight:700;color:'+(t.ma200Pct<0?'var(--down)':'var(--up)')+'">200일선 '+(t.ma200Pct>=0?'+':'')+nf1.format(t.ma200Pct)+'%</span>')
       : '';
     var isLogged = !!simSet[t.sym];
     var rank = capRankMap[t.sym];
@@ -7922,7 +7990,7 @@ function setFanKind(kind, quiet){
 
 function decodeHtml(s){
   if(!s) return '';
-  return String(s).replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+  return decEnt(s);
 }
 function renderReddit(){
   var host = document.getElementById('redditList');
@@ -9840,7 +9908,15 @@ function v3arcPath(cx,cy,r,a0,a1){
   var p0 = v3pt(cx,cy,r,a0), p1 = v3pt(cx,cy,r,a1);
   return 'M'+p0[0].toFixed(2)+' '+p0[1].toFixed(2)+' A'+r+' '+r+' 0 0 1 '+p1[0].toFixed(2)+' '+p1[1].toFixed(2);
 }
-function v3bandIdx(v){ return v < 25 ? 1 : (v < 50 ? 2 : (v < 75 ? 3 : 4)); }
+/* 2026-12-17: 게이지 배지·5단계 밴드·종합심리 구간이 서로 다른 경계(25/50/75 vs 25/45/55/75 vs 20/40/60/80)를
+   쓰고 있어 같은 점수가 화면마다 다른 이름으로 보였다. CNN 공식 5단계로 하나만 쓴다. */
+var FG_BANDS = [[0,25,'극단 공포','b1'],[25,45,'공포','b2'],[45,55,'중립','b3'],[55,75,'탐욕','b4'],[75,100.01,'극단 탐욕','b4']];
+function fgBandIdx(v){
+  var s = Math.max(0, Math.min(100, Number(v) || 0)), i = 0;
+  for(var k = 0; k < FG_BANDS.length; k++){ if(s >= FG_BANDS[k][0]) i = k; }
+  return i;
+}
+function v3bandIdx(v){ return Number(FG_BANDS[fgBandIdx(v)][3].slice(1)); }
 function v3bandTxt(v){ return 'var(--f'+v3bandIdx(v)+'t)'; }
 function v3gauge(score){
   var cx = 150, cy = 100, r = 76, w = 13;
@@ -10292,7 +10368,7 @@ function v3AntmanCard(ai){
       + '<span>' + ax + '</span>'
       + '<span class="a4b"><i style="width:' + (sc == null ? 0 : Math.max(2, Math.min(100, sc))) + '%;background:' + antmanColor(sc) + '"></i></span>'
       + '<b>' + (sc == null ? '—' : nf1.format(sc)) + '</b>'
-      + '<small>' + esc(rawTxt) + '</small>'
+      + '<small' + (/^[-−]/.test(rawTxt) ? ' style="color:var(--down)"' : (/^\+/.test(rawTxt) ? ' style="color:var(--up)"' : '')) + '>' + esc(rawTxt) + '</small>'
       + '</div>';
   });
   var chips = ANTMAN_PRESETS.map(function(p){
@@ -10355,7 +10431,7 @@ function renderFearGauge(){
      '지금 여기' 위치가 실제 점수와 어긋났다. 칸 폭을 실제 점수 폭(25/20/10/20/25%)에 비례시키고
      마커를 점수 % 위치에 그대로 붙여, 표시 위치와 점수가 언제나 일치하게 한다. */
   var bands = [[0,25,'var(--fear1)','극단 공포'], [25,45,'var(--fear2)','공포'], [45,55,'var(--fear3)','중립'],
-               [55,75,'var(--fear4)','탐욕'], [75,100,'var(--fear4)','극단 탐욕']];
+               [55,75,'var(--fear4)','탐욕'], [75,100,'var(--fear4)','극단 탐욕']];  /* FG_BANDS 와 같은 경계 */
   var cur = 0;
   bands.forEach(function(b,i){ if(sc >= b[0]) cur = i; });
   var herePct = Math.max(0, Math.min(100, Number(sc) || 0));
@@ -10368,6 +10444,14 @@ function renderFearGauge(){
   ][cur];
   var ratingKo = (d.fg && d.fg.ratingKo) || (S.fg && S.fg.ratingKo) || ['극단적 공포','공포','중립','탐욕','극단적 탐욕'][cur];
 
+  /* 2026-12-17: CNN 공탐지수와 4축 종합심리는 서로 다른 값이다 — 같은 화면에서 헷갈리지 않게 안내를 붙인다 */
+  var antScoreN = (d.antmanIndex && d.antmanIndex.score != null) ? Number(d.antmanIndex.score) : null;
+  var bandNote = '';
+  if(antScoreN != null && Math.abs(antScoreN - sc) >= 1){
+    bandNote = '<div class="bnote3" style="font-size:10.5px;color:var(--ink3);line-height:1.5;margin-top:5px">'
+      + '위 <b>Ant-enna 종합심리 ' + nf1.format(antScoreN) + '</b>는 CNN ' + nf1.format(sc)
+      + '에 추세(200일선)·가격(사상최고 낙폭)·신용(하이일드)을 가중한 값이에요. 아래 5단계는 <b>CNN 공탐지수</b> 기준입니다.</div>';
+  }
   var html = '';
   /* 맨 위칸 — Ant-enna 종합심리 */
   html += '<div class="sechead3"><h2>Ant-enna 종합심리</h2><div class="rule"></div><span class="badge3">가중 합산</span></div>';
@@ -10377,7 +10461,7 @@ function renderFearGauge(){
 
   html += '<div class="sechead3"><h2>지금 어느 구간인가요</h2><div class="rule"></div><span class="badge3 warm">지금 여기</span></div>';
   html += '<div class="band3">'
-    + '<div class="band3-h"><b>'+nf1.format(sc)+' · '+esc(ratingKo)+'</b><span class="badge3">CNN 5단계</span></div>'
+    + '<div class="band3-h"><b>'+nf1.format(sc)+' · '+esc(ratingKo)+'</b><span class="badge3">CNN 공탐지수 5단계</span></div>'
     + '<div class="bstrip3 c'+cur+'" style="--here:'+herePct.toFixed(1)+'%">'
       + '<span class="bpin" aria-hidden="true"><i></i></span>'
       + '<span class="bhere3"><i></i><b>지금 <span>'+nf1.format(sc)+'</span></b></span>'
@@ -10388,6 +10472,7 @@ function renderFearGauge(){
         }).join('')
     + '</div>'
     + '<div class="bdesc3">'+desc+'</div>'
+    + bandNote
     + '</div>';
 
   html += '<div class="sechead3"><h2>주요 지수 RSI · 사이클</h2><div class="rule"></div><span class="badge3">1년 일봉</span></div>';
@@ -10538,6 +10623,11 @@ function antModel(sym, row){
   row = row || {};
   var fv = antFundVia(sym);
   var f = fv.fund, fundBase = fv.base;
+  /* 2026-12-17: 새로고침 도중 펀더멘털이 잠깐 비면 직전에 받은 값으로 판정한다 —
+     체력·타점이 빈칸이거나 다른 숫자로 깜빡이지 않게(부분 교체 금지). */
+  S._antFundKeep = S._antFundKeep || {};
+  if(antFundHas(f)) S._antFundKeep[sym] = f;
+  else if(S._antFundKeep[sym]) f = S._antFundKeep[sym];
   var eCache = (S.earn || {})[sym] || (fundBase ? (S.earn || {})[fundBase] : null);
   var key = sym + '|' + [row.rsi, row.rsi2, row.pb, row.dd52Pct, row.volRatio, row.aboveMa200,
                           f.revGrowth, f.earnGrowth, f.opMargin, f.fwdPE, f.recKey, f.health, f.analysts].join(',')
@@ -10632,7 +10722,7 @@ function v3RadarRow(row){
     + '<div class="ar3top">'
       + '<div class="tile3" '+dd+' role="button" tabindex="0" aria-label="'+esc(sym)+' 상세 카드 열기">'+esc(String(sym).replace(/[^A-Za-z0-9]/g,'').slice(0,4))+'</div>'
       + '<div class="ar3nm" '+dd+' role="button" tabindex="0" aria-label="'+esc(row.label)+' 상세 카드 열기"><b>'+esc(row.label)+(row.mine?' <span style="font-size:8.5px;color:var(--amber);font-weight:800">보유</span>':'')+'</b>'
-        + '<span title="체력 '+m.health+' · 타점 '+(m.entry==null?'—':m.entry)+' · RSI '+rv.toFixed(1)+'">'+esc(sym)+' · <i class="lb3 '+m.cls+'" title="'+esc(m.label)+'">'+m.short+'</i> · '+m.health+'/'+(m.entry==null?'—':m.entry)+'</span></div>'
+        + '<span title="체력 '+m.health+' · 타점 '+(m.entry==null?'—':m.entry)+' · RSI '+rv.toFixed(1)+'">'+esc(sym)+' · <i class="lb3 '+m.cls+'" title="'+esc(m.label)+'">'+m.short+'</i> · '+((m.missing||0)>=3?'—':m.health)+'/'+(((m.missing||0)>=3||m.entry==null)?'—':m.entry)+'</span></div>'
       + '<span class="rsi3 '+rcls+'">RSI '+rv.toFixed(1)+'</span>'
       + '<div class="ar3px"><b'+(showPx!=null?' class="'+tickCls(sym).trim()+'"':'')+'>'+(showPx != null ? '$'+nf2.format(showPx) : '—')+'</b>'
         + '<span class="'+cls(pctV)+'">'+(pctV != null ? pct(pctV) : '—')+'</span></div>'
@@ -11232,8 +11322,11 @@ function r4Line2(row, tab, m){
     pill = r4RsiPill(row.rsi);
   }
   var meta = '';
-  if(row.rsi != null && m && m.health != null && (m.missing || 0) < 3){
-    meta = (m.fundBase ? '기초 체력 ' : '체력 ') + m.health + ' · 타점 ' + (m.entry == null ? '—' : m.entry);
+  if(row.rsi != null && m){
+    /* 결측이 많아 판정이 안 되는 줄은 빈칸이 아니라 '—' 로 보여 준다(2026-12-17) */
+    var ok2 = (m.missing || 0) < 3;
+    meta = (m.fundBase ? '기초 체력 ' : '체력 ') + (ok2 && m.health != null ? m.health : '—')
+      + ' · 타점 ' + (ok2 && m.entry != null ? m.entry : '—');
   } else if(tab === 'vol' && row.vol){
     meta = '전일 ' + r4VolTxt(row.vol) + '주';
   }
@@ -11276,6 +11369,9 @@ function r4RightHtml(sym, row){
       if(blqE && blqE.pct != null) tipE = '기초자산 ' + lvE.base + ' 오늘 ' + pct(blqE.pct) + ' · ' + mE + '배 기대 ' + pct(blqE.pct * lvE.mult);
     }
     after = '<span class="r4after" title="' + esc(tipE) + '">' + esc(mE + '배 추정') + '</span>';
+  } else if(lq && lq.extSess && !lq.post && lq.extOn){
+    /* 2026-12-17: 데이·프리마켓 체결가는 직전 정규장 종가와 다르다 — 어느 값인지 행에 적는다 */
+    after = '<span class="r4after" title="' + esc(detailPctTitle(lq)) + '">' + esc(sessionMarketLabel()) + '</span>';
   }
   return '<b class="' + tickCls(sym).trim() + '">'
     + (showPx != null ? '$' + nf2.format(showPx) : '—') + '</b>'
@@ -11336,7 +11432,7 @@ function r4Gauges(row){
   var h = '';
   if(row.ma200Pct != null){
     var p = Math.max(-40, Math.min(40, row.ma200Pct));
-    h += '<div class="r4g"><div class="t"><span>200일선 이격</span><b>' + (row.ma200Pct >= 0 ? '+' : '')
+    h += '<div class="r4g"><div class="t"><span>200일선 이격</span><b style="color:' + (row.ma200Pct < 0 ? 'var(--down)' : 'var(--up)') + '">' + (row.ma200Pct >= 0 ? '+' : '')
       + nf1.format(row.ma200Pct) + '% ' + (row.ma200Pct < 0 ? '· 1년 평균보다 낮아요' : '· 1년 평균보다 높아요') + '</b></div>'
       + '<div class="r4gb mab"><i style="left:' + Math.max(2, Math.min(98, (p + 40) / 80 * 100)).toFixed(1) + '%"></i></div>'
       + '<div class="r4gl"><span>-40%</span><span>0</span><span>+40%</span></div></div>';
@@ -11640,7 +11736,9 @@ function r4Paint(){
     else S.r4open = null;
   }
   r4EnsureQuotes(slice.map(function(r){ return r.sym; }));
-  r4EnsureFund(slice.slice(0, 25).map(function(r){ return r.sym; }));
+  /* 2026-12-17: 앞 25개만 받아서 '더보기' 뒤쪽 종목(Alphabet·KDP 등)은 체력·타점이 계속 비어 있었다.
+     화면에 올라온 행 전체를 큐에 넣고, r4EnsureFund 가 25개씩 이어서 받는다. */
+  r4EnsureFund(slice.map(function(r){ return r.sym; }));
   r4ScheduleFill();
 }
 

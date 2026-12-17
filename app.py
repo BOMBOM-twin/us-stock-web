@@ -228,6 +228,56 @@ def rnd(v, n=4):
     return None if v is None else round(v, n)
 
 
+def yahoo_prev_pct(meta, price=None):
+    """(전일 종가, 등락률 %) — 출처 우선순위를 지켜 뽑는다.
+
+    2026-12-17 확인: ^GSPC·^DJI·^RUT·^VIX 는 장 마감 뒤 meta.previousClose 가
+    '전전 거래일' 종가로 오는 경우가 있다(^GSPC previousClose 6,984.58 = 12/14 종가,
+    실제 전일 12/15 종가 6,893.46). 그 값으로 계산하면 종가는 맞는데 등락률 부호가
+    반대로 뒤집힌다(-0.15% vs 원천 +1.17%). 그래서
+      ① 야후가 직접 계산한 regularMarketChangePercent  (가장 정확)
+      ② 같은 값이 없을 때 fulldayPrice == price 이면 fulldayChange 역산
+      ③ previousClose / chartPreviousClose
+    순으로 쓴다. prevBasis 로 어느 값을 썼는지 돌려준다.
+    """
+    meta = meta or {}
+    price = num(meta.get("regularMarketPrice")) if price is None else price
+    if price is None:
+        return None, None, None
+
+    def implied(rate):
+        if rate is None:
+            return None
+        d = 1.0 + rate / 100.0
+        if d <= 0.01:
+            return None
+        return price / d
+
+    pct_rate = num(meta.get("regularMarketChangePercent"))
+    if pct_rate is not None and abs(pct_rate) > 5000:
+        pct_rate = None
+
+    # ① 등락폭(달러)이 정확히 오면 그걸로 전일 종가를 만든다 — 등락률은 소수 2자리로
+    #    반올림돼 있어 역산하면 전일 종가가 몇 센트씩 어긋난다(^GSPC 6,893.43 vs 6,893.46).
+    fc = num(meta.get("fulldayChange"))
+    fp = num(meta.get("fulldayPrice"))
+    if fc is not None and fp is not None and abs(fp - price) < 1e-6 and price - fc > 0:
+        prev = price - fc
+        pct = fc / prev * 100.0
+        if pct_rate is None or abs(pct - pct_rate) < 0.05:
+            return prev, (pct_rate if pct_rate is not None else pct), "fulldayChange"
+
+    if pct_rate is not None:
+        prev = implied(pct_rate)
+        if prev:
+            return prev, pct_rate, "regularMarketChangePercent"
+
+    prev = num(meta.get("previousClose")) or num(meta.get("chartPreviousClose"))
+    if prev:
+        return prev, (price - prev) / prev * 100.0, "previousClose"
+    return None, None, None
+
+
 # ---------------------------------------------------------------- 시세
 def fetch_chart(sym, interval="5m", rng="1d"):
     """Yahoo chart v8 한 종목."""
@@ -284,12 +334,12 @@ def quote_of(sym):
     res = fetch_chart(sym)
     meta = res.get("meta") or {}
     price = num(meta.get("regularMarketPrice"))
-    prev = num(meta.get("previousClose")) or num(meta.get("chartPreviousClose"))
+    # 전일 종가·등락률은 yahoo_prev_pct 한 곳에서만 뽑는다 — 지수·VIX 는 meta.previousClose 가
+    # 전전 거래일 값으로 와서 그대로 쓰면 등락률 부호가 뒤집힌다(2026-12-17 확인).
+    prev, pct, prev_basis = yahoo_prev_pct(meta, price)
     chg = None
-    pct = None
     if price is not None and prev:
         chg = price - prev
-        pct = chg / prev * 100.0
     spark = spark_of(res, meta)
     # VIX 등 분봉이 아예 비어 오는 심볼: 일봉으로 대체하고 전일 종가도 보정
     if not spark:
@@ -315,10 +365,11 @@ def quote_of(sym):
             ext_pct = num(meta.get("fulldayChangePercent"))
     out = {
         "sym": sym,
-        "name": meta.get("longName") or meta.get("shortName") or sym,
-        "short": meta.get("shortName") or sym,
+        "name": unescape(meta.get("longName") or meta.get("shortName") or sym),
+        "short": unescape(meta.get("shortName") or sym),
         "cur": meta.get("currency"),
         "type": meta.get("instrumentType"),
+        "prevBasis": prev_basis,
         "price": rnd(price, 4),
         "prev": rnd(prev, 4),
         "chg": rnd(chg, 4),
@@ -341,16 +392,21 @@ def quote_of(sym):
     return out
 
 
+QUOTE_CACHE_V = 2   # 2026-12-17: 전일종가/등락률 계산을 바꿔 예전 캐시(q)는 버린다
+
+
 def get_quote(sym):
     """짧은 캐시 + 실패 시 마지막 정상값."""
     p = cache_path("q", sym)
     cached = read_json(p)
     now = time.time()
+    if cached and cached.get("v") != QUOTE_CACHE_V:
+        cached = None
     if cached and now - cached.get("at", 0) < 3:
         return cached.get("q") or {}
     try:
         q = quote_of(sym)
-        write_json(p, {"at": now, "q": q})
+        write_json(p, {"at": now, "v": QUOTE_CACHE_V, "q": q})
         return q
     except Exception:
         if cached and cached.get("q"):
@@ -1709,12 +1765,11 @@ def chart_bars(sym, tf):
             ma200_ref = chart_ma200(sym)
         except Exception:
             ma200_ref = None
-    # 전일 종가: 분봉은 meta 의 previousClose(어제 정규장 종가),
-    # 일·주·월봉은 직전 봉 종가를 쓴다(meta 의 chartPreviousClose 는 기간 시작 전 값).
+    # 전일 종가: 분봉은 quote_of 와 같은 규칙(yahoo_prev_pct)으로 뽑는다 — meta.previousClose 를
+    # 그대로 쓰면 지수·VIX 에서 등락률 부호가 뒤집혔다. 일·주·월봉은 직전 봉 종가.
+    prev = None
     if tf in ("1m", "3m", "5m", "15m", "60m", "120m", "240m"):
-        prev = num(meta.get("previousClose"))
-    else:
-        prev = None
+        prev, _pct0, _basis0 = yahoo_prev_pct(meta, price)
     if prev is None and len(bars) >= 2:
         prev = bars[-2][4]
     pct = None
@@ -2956,6 +3011,8 @@ def _cached_snapshot():
     snap_syms = list(dict.fromkeys(list(INDEX_SYMS) + list(MACRO_SYMS) + ["NQ=F", "CL=F", "BZ=F"] + list(POPULAR[:6])))
     for sym in snap_syms:
         cached = read_json(cache_path("q", sym))
+        if cached and cached.get("v") != QUOTE_CACHE_V:
+            cached = None    # 예전 계산식으로 만든 캐시는 첫 스냅샷에 쓰지 않는다
         q = (cached or {}).get("q")
         if not q or q.get("error"):
             continue
@@ -4718,13 +4775,14 @@ def _gauge_core(force=False, prev=None):
     a_sc = num(antman_index.get("score"))
     if a_sc is None:
         zone, guide = "확인 중", "지표를 불러오고 있어요."
-    elif a_sc <= 20:
+    # 2026-12-17: CNN 공식 5단계 경계(25/45/55/75)로 통일 — 게이지·밴드·4축이 같은 이름을 쓰게
+    elif a_sc < 25:
         zone, guide = "극단적 공포", "대중이 크게 겁먹은 구간 · 장기 분할매수 적극 참고"
-    elif a_sc <= 40:
+    elif a_sc < 45:
         zone, guide = "공포 · 눌림목", "공포 심리가 높아진 구간 · 분할매수 유리"
-    elif a_sc <= 60:
+    elif a_sc < 55:
         zone, guide = "중립 · 관망", "과열도 공포도 아닌 구간 · 정해진 적립식 유지"
-    elif a_sc <= 80:
+    elif a_sc < 75:
         zone, guide = "탐욕 · 과열", "시장 낙관론 우세 · 추격매수 자제 및 현금 점검"
     else:
         zone, guide = "극단적 탐욕", "과열이 극단인 구간 · 비중 축소·현금 점검"
@@ -4945,7 +5003,23 @@ def yahoo_fundamentals(sym, force=False):
     t_high = rawv(fin, "targetHighPrice")
     t_low = rawv(fin, "targetLowPrice")
     analysts = rawv(fin, "numberOfAnalystOpinions")
-    rec_key = fin.get("recommendationKey") or ""
+    rec_key = (fin.get("recommendationKey") or "").strip()
+    # 2026-12-17: 일부 종목(GBCI 등)은 recommendationKey 가 'none' 으로 오고 평균 의견만 있다.
+    # 그때 '—' 로 비우지 않도록 recommendationMean(1=적극매수~5=매도)을 함께 내려 준다.
+    rec_mean = rawv(fin, "recommendationMean")
+    if (not rec_key or rec_key.lower() == "none") and rec_mean is not None:
+        if rec_mean <= 1.5:
+            rec_key = "strong_buy"
+        elif rec_mean <= 2.5:
+            rec_key = "buy"
+        elif rec_mean <= 3.5:
+            rec_key = "hold"
+        elif rec_mean <= 4.5:
+            rec_key = "underperform"
+        else:
+            rec_key = "sell"
+    if rec_key and rec_key.lower() == "none":
+        rec_key = ""
 
     rev_pct = rnd(rev_g * 100.0, 1) if rev_g is not None else None
     earn_pct = rnd(earn_g * 100.0, 1) if earn_g is not None else None
@@ -4974,6 +5048,7 @@ def yahoo_fundamentals(sym, force=False):
         "targetLow": rnd(t_low, 2) if t_low is not None else None,
         "analysts": int(analysts) if analysts is not None else None,
         "recKey": rec_key,
+        "recMean": rnd(rec_mean, 2) if rec_mean is not None else None,
         "growthOk": growth_ok,
         "health": health,
         "trailingEps": rnd(t_eps, 2) if t_eps is not None else None,
