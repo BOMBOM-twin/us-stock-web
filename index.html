@@ -4540,6 +4540,7 @@ function liveQuote23(sym, fallbackPx){
   var q = S.quotes[sym] || {};
   var st = S.session && S.session.state;
   var isExtSess = (st === 'pre' || st === 'post' || st === 'day');
+  var priceBaseSess = (st === 'pre' || st === 'day');
   var price = q.price != null ? q.price : (fallbackPx != null ? fallbackPx : null);
   var lv = levInfo(sym, q);
   var extOn = (q.ext != null && q.price != null && Math.abs(q.ext - q.price) > 1e-9);
@@ -4548,14 +4549,14 @@ function liveQuote23(sym, fallbackPx){
   if(!extOn && lv.mult !== 1 && lv.base && price != null){
     var bq = S.quotes[lv.base] || {};
     var bPrice = bq.price != null ? bq.price : null;
-    var bPrev = (isExtSess && bPrice != null) ? bPrice : (bq.prev != null ? bq.prev : bPrice);
+    var bPrev = priceBaseSess ? (bPrice != null ? bPrice : (bq.prev != null ? bq.prev : bPrice)) : (bq.prev != null ? bq.prev : bPrice);
     var bExtOn = (bq.ext != null && bPrice != null && Math.abs(bq.ext - bPrice) > 1e-9);
     if(bExtOn && bPrev){
       live = price * (1 + ((bq.ext - bPrev) / bPrev) * lv.mult);
       extEst = true;
     }
   }
-  var prev = (isExtSess && q.price != null) ? q.price : (q.prev != null ? q.prev : q.price);
+  var prev = priceBaseSess ? (q.price != null ? q.price : (q.prev != null ? q.prev : q.price)) : (q.prev != null ? q.prev : q.price);
   var pct = (live != null && prev) ? ((live - prev) / prev * 100) : null;
   return { live: live, prev: prev, pct: pct, extOn: extOn, extEst: extEst, extSess: isExtSess };
 }
@@ -5580,10 +5581,13 @@ function renderOversoldRadar(){
 function positions(){
   var fx = S.fx || 0;
   var st = S.session && S.session.state;
-  /* 장 시간표(KST): 10:00~18:00 데이마켓 · 18:00~23:30 프리마켓 · 23:30~06:00 본장 · 06:00~10:00 애프터마켓
-     시간외(day·pre·post): 기준 종가 prev = q.price(직전/당일 정규장 종가), 현재가 live = q.ext || q.price
-     본장(regular):        기준 종가 prev = q.prev(전일 정규장 종가),      현재가 live = q.price */
+  /* 장 시간표(KST): 10:00~18:00 데이마켓 · 18:00~23:30 프리마켓 · 23:30~06:00 본장 · 06:00~10:00 이어지는 애프터마켓
+     데이마켓(day)·프리마켓(pre): 기준 종가 prev = q.price(직전 정규장 종가), 현재가 live = q.ext || q.price
+     본장(regular):              기준 종가 prev = q.prev(전거래일 정규장 종가), 현재가 live = q.price
+     애프터마켓(post):           기준 종가 prev = q.prev(전거래일 정규장 종가), 현재가 live = q.ext || q.price
+     → 06:00~10:00 이어지는 애프터장은 전일 정규장 일일손익에 이어서 지속 연동 (q.prev 없으면 q.price 폴백) */
   var isExtSess = (st === 'pre' || st === 'post' || st === 'day');
+  var priceBaseSess = (st === 'pre' || st === 'day');
   var out = [];
   S.order.forEach(function(sym){
     var p = S.pos[sym] || {q:0,a:0};
@@ -5593,7 +5597,10 @@ function positions(){
     var extOn = (q.ext!=null && price!=null && Math.abs(q.ext - price) > 1e-9);
     var extEst = false;
     var live = isExtSess ? (q.ext!=null ? q.ext : price) : price;
-    var prev = (isExtSess && price!=null) ? price : (q.prev!=null ? q.prev : null);
+    /* 데이·프리마켓만 직전 정규장 종가(q.price) 기준. 본장·이어지는 애프터장(post)은 전거래일 종가(q.prev) 기준
+       (q.prev가 없으면 q.price로 폴백 — q.prev==q.price면 어느 쪽이어도 동일) */
+    var prev = priceBaseSess ? (price!=null ? price : (q.prev!=null ? q.prev : null))
+                             : (q.prev!=null ? q.prev : price);
     var dispPx = live!=null ? (Math.abs(live)>=1 ? Math.round(live*100)/100 : Math.round(live*10000)/10000) : null;
     if(dispPx != null){
       S._lastDispPx = S._lastDispPx || {};
