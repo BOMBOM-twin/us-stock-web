@@ -3881,7 +3881,7 @@ function detailAfterHtml(lq){
   var ar = chg > 0 ? '▲' : (chg < 0 ? '▼' : '–');
   var col = chg > 0 ? 'var(--up)' : (chg < 0 ? 'var(--down)' : 'var(--flat)');
   return '애프터 <b>$' + px(lq.ext) + '</b> <span style="color:' + col + ';font-weight:800">' + ar + ' ' + pct(pc)
-    + ' <span>(' + (chg > 0 ? '+' : (chg < 0 ? '-$' : '$')) + nf2.format(Math.abs(chg)) + ')</span></span>';
+    + ' <span>(' + (chg > 0 ? '+$' : (chg < 0 ? '-$' : '$')) + nf2.format(Math.abs(chg)) + ')</span></span>';
 }
 function detailEarnTxtOf(m){
   if(m && m.earnD != null) return (m.earnD === 0 ? 'D-DAY' : 'D-' + m.earnD);
