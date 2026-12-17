@@ -1888,7 +1888,7 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
 #panel-fear > .fanseg button{padding:5px 6px;font-size:12.5px}
 
 /* 모의 계좌 — 실제 계좌와 같은 결의 요약 카드 + 종목 리스트 */
-.simacct{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:11px 12px 10px;box-shadow:var(--shadow)}
+.simacct{background:var(--card);border:0;border-radius:16px;padding:11px 12px 10px;box-shadow:var(--shadow)}
 .simacct .sa-lb{font-size:11px;font-weight:750;color:var(--ink3);letter-spacing:-.01em}
 .simacct .sa-big{display:flex;align-items:baseline;gap:3px;font-family:var(--mono);font-size:27px;font-weight:700;letter-spacing:-.045em;line-height:1.12;margin-top:1px}
 .simacct .sa-big small{font-family:var(--sans);font-size:12.5px;font-weight:800;letter-spacing:-.02em}
@@ -1899,14 +1899,15 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
 .simacct .sa-pl b{font-family:var(--mono);font-size:14.5px;font-weight:700;letter-spacing:-.03em;white-space:nowrap}
 .simacct .sa-pl b .pl-pc{font-family:var(--sans);font-size:9.5px;font-weight:650;opacity:.75}
 .simacct .sa-kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px;padding-top:7px;border-top:1px solid var(--line2)}
-.simacct .sa-kpi>div{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:5px 7px;min-width:0}
+.simacct .sa-kpi>div{background:var(--card2);border:0;border-radius:10px;padding:5px 7px;min-width:0}
 .simacct .sa-kpi .k{font-size:8.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .simacct .sa-kpi .v{font-family:var(--mono);font-size:11.5px;font-weight:750;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .simacct .sa-ticket{display:flex;align-items:center;gap:4px;margin-top:7px}
 .simacct .sa-ticket>span{font-size:9px;color:var(--ink3);font-weight:700;white-space:nowrap;margin-right:2px}
-.simacct .sa-ticket button{font-size:9px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--ink2)}
-.simacct .sa-ticket button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-:root[data-theme="light"] .simacct .sa-ticket button.on{background:#101720;color:#fff}
+.simacct .sa-ticket button{font-size:9px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--card2);border:0;color:var(--ink3)}
+/* 2026-12-17: 선택 칩이 다크에서 순백(#fff)으로 떠 눈부셨다 — 1안 세그먼트 톤(차콜/오프화이트)으로 은은하게 */
+.simacct .sa-ticket button.on{background:var(--card3);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+:root[data-theme="light"] .simacct .sa-ticket button.on{background:#101720;color:#fff;box-shadow:none}
 .simlist{margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;box-shadow:var(--shadow)}
 .simrow{padding:8px 11px;border-bottom:1px solid var(--line2);min-width:0}
 .simrow:last-child{border-bottom:0}
@@ -2486,6 +2487,19 @@ a.nl3{text-decoration:none}
 #panel-fear .badge3.warm{background:var(--card2);border:0;color:var(--ink3)}
 #panel-fear .tool3-x{color:var(--ink3)}
 #panel-fear .fg-h a{color:var(--ink3)}
+/* 2026-12-17: 종합심리 탭의 CNN 공포·탐욕 — 아크 게이지 + 5단계 밴드를 한 카드에(가운데 정렬) */
+#panel-fear .band3.fgband{border:0;padding:6px 12px 6px}
+#panel-fear .fgband .fgb-h{display:flex;align-items:center;justify-content:center;gap:14px}
+#panel-fear .fgband .fgb-g{flex:0 0 auto;display:flex;justify-content:center}
+#panel-fear .fgband .fgb-g svg{width:104px;height:auto}
+#panel-fear .fgband .fgb-s{flex:0 1 auto;min-width:0;max-width:212px}
+#panel-fear .fgband .fgb-s .top{display:flex;align-items:baseline;gap:7px}
+#panel-fear .fgband .fgb-s b{font-family:var(--mono);font-size:26px;font-weight:800;letter-spacing:-.045em;line-height:1.02}
+#panel-fear .fgband .fgb-s em{display:block;font-style:normal;margin-top:3px;font-size:9.5px;font-weight:600;
+  color:var(--ink3);white-space:normal;word-break:keep-all;line-height:1.35;letter-spacing:-.01em}
+#panel-fear .fgband .fbadge3{font-size:9.5px;padding:2px 8px;border-radius:999px}
+#panel-fear .fgband .bdesc3{font-size:9.5px;line-height:1.3;margin-top:4px;padding-top:4px}
+#panel-fear .fgband .bnote3{font-size:9.5px;line-height:1.3;margin-top:3px}
 /* 첫 방문 자동 편성 배너 — 1안 무채색 */
 .seedbar3{background:var(--card2);border:0!important;border-radius:12px;box-shadow:none}
 .seedbar3 .t{color:var(--ink);font-weight:800}
@@ -2638,14 +2652,15 @@ a.nl3{text-decoration:none}
         <div class="callist" id="calList" hidden></div>
       </div>
 
+      <!-- 2026-12-17: 시장 심리를 맨 위로 — 명언바·미국 일정바 바로 아래, 주요 지수 위 -->
+      <div class="sechead3"><h2>시장 심리</h2><div class="rule"></div><span class="badge3">CNN 공포·탐욕</span></div>
+      <div class="fear3" id="fgCard"><div id="fgBody"><div class="empty" style="padding:12px 4px">불러오는 중…</div></div></div>
+
       <div class="sechead3"><h2>주요 지수</h2><div class="rule"></div><span class="badge3">전일 종가 기준</span></div>
       <div class="grid6" id="ixGrid"></div>
       <div class="ixrows" id="ixRows"></div>
       <button type="button" class="ixmore" id="ixMoreBtn" data-ixmore="1" aria-expanded="false"><span>지수 6종 전체 보기</span><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
       <div class="srcline" id="idxMetaBar"><span>출처 <b>Yahoo Finance</b> · 카드별 지연 표기</span><span><b id="idxMetaState">정규장</b> <span id="idxMetaAt">--:--:--</span></span></div>
-
-      <div class="sechead3"><h2>시장 심리</h2><div class="rule"></div><span class="badge3">CNN 공포·탐욕</span></div>
-      <div class="fear3" id="fgCard"><div id="fgBody"><div class="empty" style="padding:12px 4px">불러오는 중…</div></div></div>
 
       <div class="sechead3"><h2>변동성 · 선물</h2><div class="rule"></div><span class="badge3">약 10분 지연</span></div>
       <div class="grid2" id="volGrid"></div>
@@ -5017,6 +5032,43 @@ function fetchLiveRadarQuotes(d){
   });
 }
 
+/* 2026-12-17 · Ant-enna 탭 즉시 뜨기 — 마지막 응답을 브라우저에 남겨 두고,
+   탭을 열면 그 값으로 한 프레임에 그리고 새 값은 뒤에서 받아 덮어쓴다.
+   화면에 나오는 체력·타점은 전부 채워진 값이라 빈칸이 생기지 않는다. */
+var FG_SNAP_KEY = 'usv1.fgSnap';
+function saveFgSnap(d){
+  try{
+    if(!d || !d.ok) return;
+    var now = Date.now();
+    /* partial(확장 목록 채우는 중)은 첫 응답과 60초마다만, complete 는 항상 남긴다 */
+    if(d.partial && S._fgSnapAt && now - S._fgSnapAt < 60000) return;
+    var txt = JSON.stringify({at: now, partial: !!d.partial, d: d});
+    if(txt.length > 420000) return;
+    localStorage.setItem(FG_SNAP_KEY, txt);
+    S._fgSnapAt = now;
+  }catch(e){}
+}
+function loadFgSnap(){
+  try{
+    var raw = localStorage.getItem(FG_SNAP_KEY);
+    if(!raw) return null;
+    var pack = JSON.parse(raw);
+    if(!pack || !pack.d || !pack.d.ok) return null;
+    if(Date.now() - (pack.at || 0) > 12 * 3600 * 1000) return null;
+    return pack;
+  }catch(e){ return null; }
+}
+function restoreFgSnap(){
+  var pack = loadFgSnap();
+  if(!pack) return false;
+  S.fearGauge = pack.d;
+  S.fearGaugeAt = 0;      /* 저장값으로 즉시 그린 뒤, 새 값은 곧바로 새로 받는다 */
+  S.fearGaugeSyms = '';
+  S.fearGaugeError = false;
+  /* 여기서 그리지는 않는다 — 탭을 열 때(setAntSub→renderFearGauge) 바로 그 값으로 그려진다 */
+  return true;
+}
+
 function fetchFearGauge(force){
   var allSyms = [];
   (S.order || []).concat(getRadarWatch()).forEach(function(s){
@@ -5057,6 +5109,7 @@ function fetchFearGauge(force){
         S.fearGaugeError = false;
         S.fearGaugeAt = Date.now();
         S.fearGaugeSyms = symsKey;
+        saveFgSnap(d);
         renderFearGauge();
         renderOversoldRadar();
         if(!quiet){
@@ -9694,6 +9747,7 @@ renderFanTabs();
 paintFanKind();
 showTab(S.tab);
 fetchMarket();
+setTimeout(function(){ try{ fetchFearGauge(false); }catch(e){} }, 1200);   /* 미리 받아 두면 Ant-enna 탭이 빨리 뜨다 */
 setTimeout(function(){
   fetchFearGreed(false);
   fetchCalendar(false);
@@ -10448,20 +10502,30 @@ function renderFearGauge(){
   var antScoreN = (d.antmanIndex && d.antmanIndex.score != null) ? Number(d.antmanIndex.score) : null;
   var bandNote = '';
   if(antScoreN != null && Math.abs(antScoreN - sc) >= 1){
-    bandNote = '<div class="bnote3" style="font-size:10.5px;color:var(--ink3);line-height:1.5;margin-top:5px">'
-      + '위 <b>Ant-enna 종합심리 ' + nf1.format(antScoreN) + '</b>는 CNN ' + nf1.format(sc)
-      + '에 추세(200일선)·가격(사상최고 낙폭)·신용(하이일드)을 가중한 값이에요. 아래 5단계는 <b>CNN 공탐지수</b> 기준입니다.</div>';
+    bandNote = '<div class="bnote3" style="color:var(--ink3);word-break:keep-all">'
+      + '위 <b>종합심리 ' + nf1.format(antScoreN) + '</b>는 CNN ' + nf1.format(sc)
+      + '에 추세·가격·신용을 가중한 값 · 아래 5단계는 <b>CNN 공탐지수</b> 기준</div>';
   }
   var html = '';
   /* 맨 위칸 — Ant-enna 종합심리 */
   html += '<div class="sechead3"><h2>Ant-enna 종합심리</h2><div class="rule"></div><span class="badge3">가중 합산</span></div>';
   html += v3AntmanCard(d.antmanIndex);
 
-  html += '<div class="fear3" style="margin-top:6px">' + v3FearInner() + '</div>';
-
-  html += '<div class="sechead3"><h2>지금 어느 구간인가요</h2><div class="rule"></div><span class="badge3 warm">지금 여기</span></div>';
-  html += '<div class="band3">'
-    + '<div class="band3-h"><b>'+nf1.format(sc)+' · '+esc(ratingKo)+'</b><span class="badge3">CNN 공탐지수 5단계</span></div>'
+  /* CNN 공포·탐욕 — 아크 게이지와 5단계 밴드를 한 칸에 합쳤다(제목 있는 한 카드, 가운데 정렬).
+     390×820 한 화면에 그대로 들어오게 하려고 예전의 두 카드(게이지·구간)를 하나로 묶은 것. */
+  var histTxt = [['전일', d.fg && d.fg.prevClose], ['1주', d.fg && d.fg.prevWeek],
+                 ['1개월', d.fg && d.fg.prevMonth], ['1년', d.fg && d.fg.prevYear]]
+    .map(function(r){ return r[0] + ' ' + (r[1] == null ? '—' : nf1.format(r[1])); }).join(' · ');
+  html += '<div class="sechead3"><h2>CNN 공포·탐욕 지수</h2><div class="rule"></div><span class="badge3 warm">지금 여기</span></div>';
+  html += '<div class="band3 fgband">'
+    + '<div class="fgb-h">'
+      + '<div class="fgb-g">' + fgArcSVG(sc, 108) + '</div>'
+      + '<div class="fgb-s">'
+        + '<div class="top"><b>' + nf1.format(sc) + '</b>'
+        + '<span class="fbadge3 b' + v3bandIdx(sc) + '">' + esc(ratingKo) + '</span></div>'
+        + '<em>0 공포 → 100 탐욕 · ' + histTxt + '</em>'
+      + '</div>'
+    + '</div>'
     + '<div class="bstrip3 c'+cur+'" style="--here:'+herePct.toFixed(1)+'%">'
       + '<span class="bpin" aria-hidden="true"><i></i></span>'
       + '<span class="bhere3"><i></i><b>지금 <span>'+nf1.format(sc)+'</span></b></span>'
@@ -11967,17 +12031,25 @@ setTimeout(renderCompoundSim, 300);
    ========================================================================== */
 
 /* ---------- 시장 심리 — 콤팩트 아크 게이지 ---------- */
-function fgArcSVG(sc){
+/* 2026-12-17: <stop stop-color="var(--fear1)"> 처럼 프레젠테이션 속성에 CSS 변수를 쓰면
+   Chrome 이 값을 해석하지 못해 그라데이션이 통째로 회색으로 죽었다(사진의 노란 원).
+   stop 은 style="stop-color:var(--fear1)" 로 넣어야 해석된다.
+   또 #fgArcG 처럼 id 를 고정하면 지수 탭과 종합심리 탭에 같이 생길 때 한쪽이 숨은
+   서브트리의 defs 를 가리켜 색이 빠지므로, 그릴 때마다 고유 id 를 붙인다. */
+var _fgArcSeq = 0;
+function fgArcSVG(sc, px){
   var v = Math.max(0, Math.min(100, Number(sc) || 0));
   var a = (-90 + v * 1.8).toFixed(1);
-  return '<svg viewBox="0 0 100 56" width="76" height="43" role="img" aria-label="공포·탐욕 '
+  var w = px || 76;
+  var gid = 'fgArcG' + (++_fgArcSeq);
+  return '<svg viewBox="0 0 100 56" width="' + w + '" height="' + Math.round(w * 0.56) + '" role="img" aria-label="공포·탐욕 '
     + nf1.format(v) + ' · 0 공포 100 탐욕">'
-    + '<defs><linearGradient id="fgArcG" x1="0" y1="0" x2="1" y2="0">'
-    + '<stop offset="0" stop-color="var(--fear1)"/><stop offset=".38" stop-color="var(--fear2)"/>'
-    + '<stop offset=".63" stop-color="var(--fear3)"/><stop offset="1" stop-color="var(--fear4)"/>'
+    + '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="0">'
+    + '<stop offset="0" style="stop-color:var(--fear1)"/><stop offset=".38" style="stop-color:var(--fear2)"/>'
+    + '<stop offset=".63" style="stop-color:var(--fear3)"/><stop offset="1" style="stop-color:var(--fear4)"/>'
     + '</linearGradient></defs>'
     + '<path d="M8 50 A42 42 0 0 1 92 50" fill="none" stroke="var(--fg-track)" stroke-width="9" stroke-linecap="round"/>'
-    + '<path d="M8 50 A42 42 0 0 1 92 50" fill="none" stroke="url(#fgArcG)" stroke-width="9" stroke-linecap="round"/>'
+    + '<path d="M8 50 A42 42 0 0 1 92 50" fill="none" stroke="url(#' + gid + ')" stroke-width="9" stroke-linecap="round"/>'
     + '<g transform="rotate(' + a + ' 50 50)"><path d="M50 50 L50 22" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/></g>'
     + '<circle cx="50" cy="50" r="3.2" fill="var(--ink)"/></svg>';
 }
@@ -12114,6 +12186,12 @@ document.addEventListener('click', function(e){
     return;
   }
 }, false);
+
+/* 2026-12-17 · Ant-enna 탭 즉시 뜨기 — 1안 패치(FG_BANDS·fgArcSVG·v3FearInner)가 다 올라온
+   맨 마지막에 저장값을 깐다(그 전에 깔면 FG_BANDS 가 없어 첫 렌더가 깨진다). */
+try{
+  if(restoreFgSnap() && S.tab === 'fear') setAntSub(S.antSub || 'mind');
+}catch(e){}
 
 })();
 </script>

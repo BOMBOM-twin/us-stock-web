@@ -4095,7 +4095,9 @@ ANTMAN_BREADTH_ANCHORS = [(10.0, 5.0), (30.0, 20.0), (50.0, 45.0), (70.0, 70.0),
 ANTMAN_BAA_TO_HY = 4.0 / 2.13  # Baa10Y 장기 중앙값 2.13%p ≈ HY 4.0%p(50점) — 폴백 스케일
 ANTMAN_SP_TTL = 6 * 3600
 ANTMAN_CREDIT_TTL = 6 * 3600
-ANTMAN_FRED_TIMEOUT = 3          # FRED 가 막힌 환경에서 화면이 늦지 않게 짧게 끊는다
+ANTMAN_FRED_TIMEOUT = 1.5        # FRED 가 막힌 환경에서 화면이 늦지 않게 짧게 끊는다
+ANTMAN_FRED_RETRY = 600          # FRED 가 죽어 있을 때 다시 두드리기까지(초) — 그동안은 저장값으로 뜬다
+ANTMAN_FRED_DOWN_TTL = 1800      # "FRED 무응답" 표시를 파일로 남겨 두는 시간(콜드 인스턴스도 같이 본다)
 ANTMAN_CREDIT_SEED = os.path.join(os.path.dirname(os.path.abspath(__file__)), "antman_credit_seed.json")
 FRED_HY_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2"
 FRED_BAA_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAA10Y"
@@ -4310,11 +4312,46 @@ def _antman_credit_seed():
     }
 
 
+def _fred_down_path():
+    return cache_path("antman_credit", "down")
+
+
+def _fred_down_fresh():
+    """FRED 가 최근에 응답하지 않았는지 — 파일로 남겨 서버리스 콜드 인스턴스도 같이 본다."""
+    d = read_json(_fred_down_path()) or {}
+    return (time.time() - (d.get("at") or 0)) < ANTMAN_FRED_DOWN_TTL
+
+
+def _antman_credit_fallback(cached, err=None):
+    """FRED 를 못 쓸 때의 값 — 마지막 실제 값(캐시) → 동봉 저장값 순.
+
+    결과를 10분짜리 스냅샷으로 파일 캐시에 남겨, 다른 프로세스·콜드 인스턴스가 같은
+    시간(요청마다 1.5초)을 다시 기다리지 않게 한다. 화면에는 stale 로 표시된다.
+    """
+    cdata = (cached or {}).get("data") or {}
+    if cdata.get("ok"):
+        d = dict(cdata)
+    else:
+        d = dict(_antman_credit_seed() or {"ok": False, "error": err or "FRED 응답 없음"})
+    d["stale"] = True
+    d["snapshot"] = True
+    if d.get("ok"):
+        write_json(cache_path("antman_credit", "main"), {"at": time.time(), "data": d})
+    return d
+
+
 def _antman_credit_index(force=False):
     """신용 축 — FRED 하이일드 OAS(주) → BAA10Y(폴백) → 파일 캐시 → 코드 동봉 스냅샷. 6시간 캐시.
 
     HY 시리즈는 최근 3년만 제공되므로 백분위는 보조 표기로만 쓰고, 점수는 고정 앵커로 낸다.
     Baa 로 폴백하면 장기 중앙값 비율(4.0/2.13)로 HY 등가 수준을 만든 뒤 같은 앵커에 넣는다.
+
+    2026-12-17: FRED 가 이 환경에서 8초 넘게 걸리는데 타임아웃이 3초여서, FRED 가 막힌
+    곳에서는 빌드마다 3초×2=6초를 그냥 버렸다(Ant-enna 탭 첫 로딩 9초의 대부분).
+    지금은
+      · 1.5초만 기다리고, 첫 요청이 타임아웃이면 Baa 재시도도 건너뛴다
+      · 무응답 사실을 파일에 남겨 30분은 다시 두드리지 않는다
+      · 그동안 쓸 저장값을 10분짜리 스냅샷 캐시로 남겨 다음 빌드는 즉시 끝난다
     """
     if not force:
         hit = _mem_get("antman_credit", ANTMAN_CREDIT_TTL)
@@ -4323,25 +4360,22 @@ def _antman_credit_index(force=False):
     cp = cache_path("antman_credit", "main")
     cached = read_json(cp)
     now = time.time()
-    if not force and cached and now - cached.get("at", 0) < ANTMAN_CREDIT_TTL:
-        d = cached.get("data") or {}
-        if d.get("ok"):
-            return _mem_set("antman_credit", d)
-    if not force and _mem_get("antman_credit_down", 1800):
-        # 방금 FRED 가 응답하지 않았다 — 30분은 다시 두드리지 않고 캐시/스냅샷으로 간다
-        if cached and (cached.get("data") or {}).get("ok"):
-            d = dict(cached["data"])
-            d["stale"] = True
-            return _mem_set("antman_credit", d)
-        seed = _antman_credit_seed()
-        if seed:
-            return _mem_set("antman_credit", seed)
+    cdata = (cached or {}).get("data") or {}
+    # 실제 FRED 값은 6시간, 저장값·스냅샷은 10분만 믿고 그 뒤 조용히 한 번 더 시도한다
+    ttl = ANTMAN_FRED_RETRY if cdata.get("snapshot") else ANTMAN_CREDIT_TTL
+    if not force and cached and now - cached.get("at", 0) < ttl and cdata.get("ok"):
+        return _mem_set("antman_credit", cdata)
+    if not force and (_mem_get("antman_credit_down", ANTMAN_FRED_DOWN_TTL) or _fred_down_fresh()):
+        # 방금 FRED 가 응답하지 않았다 — 30분은 다시 두드리지 않고 캐시/저장값으로 간다
+        return _mem_set("antman_credit", _antman_credit_fallback(cached))
     err = None
     for sid, url in (("BAMLH0A0HYM2", FRED_HY_URL), ("BAA10Y", FRED_BAA_URL)):
         try:
             rows = _fred_csv(url, timeout=ANTMAN_FRED_TIMEOUT)
         except Exception as e:  # noqa: BLE001
             err = "%s:%s" % (sid, type(e).__name__)
+            if "Timeout" in type(e).__name__:
+                break        # 느린 건 회선 문제 — Baa 를 한 번 더 기다릴 이유가 없다
             continue
         is_baa = sid == "BAA10Y"
         vals = [r[1] for r in rows]
@@ -4362,16 +4396,11 @@ def _antman_credit_index(force=False):
             "rows": rows,
         }
         write_json(cp, {"at": now, "data": data})
+        write_json(_fred_down_path(), {"at": 0})   # 살아났으니 무응답 표시를 지운다
         return _mem_set("antman_credit", data)
     _mem_set("antman_credit_down", True)
-    if cached and (cached.get("data") or {}).get("ok"):
-        d = dict(cached["data"])
-        d["stale"] = True
-        return _mem_set("antman_credit", d)
-    seed = _antman_credit_seed()
-    if seed:
-        return _mem_set("antman_credit", seed)
-    return {"ok": False, "error": err or "FRED 응답 없음"}
+    write_json(_fred_down_path(), {"at": now})
+    return _mem_set("antman_credit", _antman_credit_fallback(cached, err))
 
 
 def _antman_cnn_hist(force=False):
