@@ -1105,6 +1105,21 @@ def yahoo_earnings(sym):
     return None
 
 
+def _kst_mdhm(ts):
+    """unix 시각 → KST 'MM/DD HH:MM' (기준일 표기용)."""
+    try:
+        return datetime.fromtimestamp(float(ts), KST).strftime("%m/%d %H:%M")
+    except Exception:
+        return ""
+
+
+def _cache_at_str(kind, key):
+    """파일 캐시의 수집 시각(at) → KST 'MM/DD HH:MM' (없으면 None)."""
+    safe = re.sub(r"[^A-Za-z0-9._-]", "_", key)
+    c = read_json(cache_path(kind, safe)) or {}
+    return _kst_mdhm(c.get("at")) if c.get("at") else None
+
+
 def earnings_for(syms, force=False):
     """종목별 다음 실적일(확인된 종목만). 파일 캐시 6시간."""
     now = time.time()
@@ -1114,7 +1129,9 @@ def earnings_for(syms, force=False):
         cached = read_json(p)
         if cached and not force and now - cached.get("at", 0) < EARN_TTL:
             if cached.get("d"):
-                items[sym] = cached["d"]
+                it = dict(cached["d"])
+                it["checkedAt"] = _kst_mdhm(cached.get("at"))
+                items[sym] = it
             continue
         try:
             got = yahoo_earnings(sym)
@@ -1123,7 +1140,9 @@ def earnings_for(syms, force=False):
             # 통신 실패는 캐시하지 않는다 — 다음 호출에 다시 시도
             got = None
         if got:
-            items[sym] = got
+            it = dict(got)
+            it["checkedAt"] = _kst_mdhm(now)
+            items[sym] = it
     if items:
         sources.append({"key": "yahoo", "name": "Yahoo Finance calendarEvents", "state": "ok"})
     return {
@@ -5336,7 +5355,10 @@ def stock_detail_route():
             pai = compute_pai(sym, news=news)
         except Exception:
             pass
-    return jsonify({"ok": True, "sym": sym, "fund": fund, "extra": extra, "stmt": stmt, "news": news, "pai": pai, "monthlyChart": monthly})
+    return jsonify({"ok": True, "sym": sym, "fund": fund, "extra": extra, "stmt": stmt, "news": news, "pai": pai, "monthlyChart": monthly,
+                    "fundAt": _cache_at_str("fund2", sym),
+                    "extraAt": _cache_at_str("fext4", sym),
+                    "earnAsOf": _cache_at_str("earn", sym)})
 
 
 def yahoo_stock_extra(sym, force=False):
