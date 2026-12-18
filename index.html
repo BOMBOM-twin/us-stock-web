@@ -2626,6 +2626,49 @@ a.nl3{text-decoration:none}
 .lm-body li{margin:0 0 4px}
 .lm-body .lm-note{margin-top:10px;font-size:10.5px;color:var(--ink3)}
 .lm-close{min-height:40px;padding:0 12px;border-radius:9px;background:var(--card2);color:var(--ink2);font-size:12px;font-weight:700;font-family:inherit}
+
+/* ===== 2026-12-19 종목 체력·타점 내 가중치 ===== */
+.sw-accrow{position:relative;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sw-accrow>details{width:100%;min-width:0;border:0!important}
+.sw-accrow>details>summary{padding-right:102px}
+.sw-openbtn{position:absolute;right:0;top:2px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--card2);color:var(--ink);font-size:11px;font-weight:800;white-space:nowrap;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center}
+.sw-openbtn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sw-act{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 6px}
+.sw-chip{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--ambersoft);color:var(--amber);white-space:nowrap}
+.sw-rule{font-size:10px;font-weight:700;color:var(--ink3)}
+.sw-dim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10050;animation:pgFade .16s ease}
+.sw-sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;overflow-x:hidden;z-index:10051;background:var(--card);border-radius:22px 22px 0 0;border-top:1px solid var(--line2);box-shadow:0 -10px 40px rgba(0,0,0,.5);padding:8px 16px calc(14px + env(safe-area-inset-bottom));animation:pgUp .22s cubic-bezier(.22,.8,.3,1)}
+.sw-grab{width:38px;height:4px;border-radius:999px;background:var(--line2);margin:2px auto 8px}
+.sw-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.sw-head b{font-size:15px;font-weight:800}
+.sw-x{width:40px;height:40px;margin:-6px -8px -6px 0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--ink3);font-size:14px}
+.sw-prev{font-size:12px;font-weight:800;color:var(--ink);background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:8px;line-height:1.4;word-break:keep-all}
+.sw-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.sw-chips .aw-preset{font-size:11.5px;font-weight:800;padding:0 11px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);line-height:1;display:inline-flex;align-items:center}
+.sw-chips .aw-preset.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sw-editbtn{width:100%;min-height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 4px;font-size:12.5px;font-weight:800;color:var(--ink);border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:2px}
+.sw-editbtn span{font-size:10px;color:var(--ink3);transition:transform .15s}
+.sw-editbtn[aria-expanded="true"] span{transform:rotate(180deg)}
+.sw-edit{padding:4px 0 2px}
+.sw-sec{display:flex;align-items:baseline;gap:6px;margin:8px 0 2px}
+.sw-sec b{font-size:12px;font-weight:800;color:var(--ink)}
+.sw-sec span{font-size:10px;font-weight:600;color:var(--ink3)}
+.sw-row{display:flex;align-items:center;gap:7px;min-height:40px;min-width:0}
+.sw-row.off .sw-nm,.sw-row.off input{opacity:.45}
+.sw-tog{flex:0 0 40px;width:40px;height:40px;margin-left:-9px;border:0;background:transparent;padding:11px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.sw-tog i{display:block;width:18px;height:18px;border-radius:6px;border:1.5px solid var(--line2);background:var(--card3,var(--card2));position:relative;box-sizing:border-box}
+.sw-tog.on i{background:var(--ink);border-color:var(--ink)}
+.sw-tog.on i::after{content:"";position:absolute;left:4px;top:1px;width:5px;height:9px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg);box-sizing:border-box}
+.sw-nm{flex:1 1 96px;min-width:0;font-size:11px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw-row input[type=range]{flex:1 1 40%;min-width:44px;height:36px;accent-color:var(--ink);margin:0}
+.sw-row>b{flex:0 0 34px;text-align:right;font-family:var(--mono);font-size:10.5px;font-weight:800;color:var(--ink);white-space:nowrap}
+.sw-warn{font-size:10.5px;font-weight:700;color:var(--amber);line-height:1.4;margin:6px 0 0;word-break:keep-all}
+.sw-msg{font-size:10.5px;font-weight:700;color:var(--amber);margin:4px 0 0;line-height:1.4}
+.sw-sum{font-size:11px;font-weight:800;color:var(--ink2);margin:8px 0 6px}
+.sw-btns{display:flex;gap:8px}
+.sw-bt{flex:1 1 0;min-height:44px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);font-size:13px;font-weight:800;font-family:inherit}
+.sw-bt.p{flex:1.7 1 0;background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.sw-note{font-size:10px;line-height:1.45;color:var(--ink3);margin:8px 0 0;word-break:keep-all}
 </style>
 </head>
 <body>
@@ -4307,6 +4350,7 @@ function closeStockDetail(){
   S._pgIdx = -1; S._pgCats = null;
   S.fundOpen = null;
   S._fmState = null;
+  try{ swCloseSheet(); }catch(e){}
 }
 
 function fmtMdHm(tsSec){
@@ -4411,7 +4455,7 @@ function refreshStockDetailLive(){
   }
   var afEl = document.getElementById('fundMAfter');
   if(afEl) afEl.innerHTML = detailAfterHtml(dq.lq);
-  var health = model.health, entry = model.entry;
+  var health = model.dh, entry = model.de;
   var hWord = health >= 70 ? '우수' : (health >= 40 ? '보통' : '약함');
   var hCol = detailScoreCol(health);
   var eWord = entry == null ? '' : (entry >= 70 ? '좋음' : (entry >= 30 ? '아쉬움' : '뜨거움'));
@@ -4491,6 +4535,7 @@ function refreshStockDetailLive(){
     else if(blocked){ sBtn.className = 'pick-btn'; sBtn.textContent = '실적 D-' + model.earnD + ' · 진입 보류'; sBtn.disabled = true; }
     else { sBtn.className = 'pick-btn'; sBtn.textContent = '모의 계좌 담기'; sBtn.disabled = false; }
   }
+  swSyncDetail(model);
 }
 function fundLivePoke(){
   try{ if(S.fundOpen) refreshStockDetailLive(); }catch(e){}
@@ -4949,6 +4994,11 @@ function openStockDetail(sym, label, rsi){
       var entry = model.entry;
       var eWord = entry == null ? '' : (entry >= 70 ? '좋음' : (entry >= 30 ? '아쉬움' : '뜨거움'));
       var eCol = detailEntryCol(entry);
+      var dHealth = model.dh, dEntry = model.de;
+      var dhWord = dHealth >= 70 ? '우수' : (dHealth >= 40 ? '보통' : '약함');
+      var dhCol = detailScoreCol(dHealth);
+      var deWord = dEntry == null ? '' : (dEntry >= 70 ? '좋음' : (dEntry >= 30 ? '아쉬움' : '뜨거움'));
+      var deCol = detailEntryCol(dEntry);
       var gauge = antGaugeHtml;
 
       var badge = detailBadgeOf(model);
@@ -5329,22 +5379,15 @@ function openStockDetail(sym, label, rsi){
       }catch(e){}
       var riskHtmlD = riskListD.length ? '<div class="fund-risk" id="fundRiskLine">' + riskListD.map(function(r){ return '<span class="rk ' + r.k + '" title="' + esc(r.tip) + '">' + esc(r.txt) + '</span>'; }).join('') + '</div>' : '';
 
-      var partLine = function(arr){
-        return (arr || []).slice().sort(function(a, b){ return b[1] - a[1]; }).map(function(x){ return esc(x[0]) + ' ' + x[1]; }).join(' · ');
-      };
-      var scoreAcc = '<details class="fund-acc" id="fundScoreAcc" style="border-bottom:1px solid var(--line)"><summary><span class="sat">체력·타점 점수 구성<span class="sub">항목별 배점·득점</span></span><span class="cv">▾</span></summary>'
-        + '<div class="acc-b"><div class="fnote">체력 ' + health + (model.hCapRaw ? ' (상한 전 ' + model.hCapRaw + ')' : '') + ' = ' + partLine(model.hParts) + '</div>'
-        + '<div class="fnote" style="margin-top:2px">타점 ' + (entry == null ? '—' : entry) + ' = ' + partLine(model.eParts) + '</div>'
-        + (model.hCapRaw ? '<div class="fnote" style="margin-top:3px">영업적자 상한 50점 적용 — 영업적자 기업은 체력 50점이 상한이에요.</div>' : '')
-        + ((model.fin || (model.cov != null && model.cov < 100)) ? '<div class="fnote" style="margin-top:3px">' + (model.fin ? '금융업은 재무 15% 빼고 85% 기준으로 환산' : '자료 ' + model.cov + '% — 남은 비중으로 100점 환산') + '</div>' : '')
-        + '</div></details>';
+      var scoreAcc = swScoreAccHtml(model);
 
       var h = '';
       h += fundChartHtml(res && res.monthlyChart, sym);
       h += maShortHtml;
+      h += '<div id="fundWAct">' + swActInner(model) + '</div>';
       h += '<div class="ant3box">'
-        + '<div class="ant3cell"><span>체력</span><b id="fundHealthVal">' + health + ' <em class="fgr">' + hWord + '</em></b><div id="fundHealthBar">' + gauge(health, hCol) + '</div></div>'
-        + '<div class="ant3cell"><span>타점</span><b id="fundEntryVal">' + (entry == null ? '—' : entry + ' <em class="fgr">' + eWord + '</em>') + '</b><div id="fundEntryBar">' + (entry == null ? '' : gauge(entry, eCol)) + '</div></div>'
+        + '<div class="ant3cell"><span>체력</span><b id="fundHealthVal">' + dHealth + ' <em class="fgr">' + dhWord + '</em></b><div id="fundHealthBar">' + gauge(dHealth, dhCol) + '</div></div>'
+        + '<div class="ant3cell"><span>타점</span><b id="fundEntryVal">' + (dEntry == null ? '—' : dEntry + ' <em class="fgr">' + deWord + '</em>') + '</b><div id="fundEntryBar">' + (dEntry == null ? '' : gauge(dEntry, deCol)) + '</div></div>'
         + '<div class="ant3cell lab ' + model.cls + '" id="fundVerdict"><span>판정</span><b id="fundVerdictVal">' + esc(antVerdictText(model)) + '</b></div>'
       + '</div>';
       h += scoreAcc;
@@ -10199,7 +10242,11 @@ document.addEventListener('click', function(e){
       order: S.order || [],
       pos: S.pos || {},
       simOps: getSimOps(),
-      thesis: getThesisMap()
+      thesis: getThesisMap(),
+      antmanCfg: getAntmanCfg(),
+      radarWatch: getRadarWatch(),
+      theme: (LS.get('theme') || ''),
+      stockWeights: swClone(getStockWeights())
     };
     var blob = new Blob([JSON.stringify(exportData, null, 2)], {type: 'application/json'});
     var url = URL.createObjectURL(blob);
@@ -10236,6 +10283,10 @@ document.addEventListener('change', function(e){
         if(data.thesis && typeof data.thesis === 'object') {
           try { localStorage.setItem('usv1.thesis', JSON.stringify(data.thesis)); } catch(err){}
         }
+        if(data.antmanCfg && typeof data.antmanCfg === 'object') saveAntmanCfg(data.antmanCfg);
+        if(Array.isArray(data.radarWatch)) saveRadarWatch(data.radarWatch);
+        if(data.theme === 'dark' || data.theme === 'light'){ LS.set('theme', data.theme); applyTheme(data.theme); }
+        if(data.stockWeights && typeof data.stockWeights === 'object') saveStockWeights(data.stockWeights);
         renderPositions();
         renderSimOps();
         fetchFearGauge(true);
@@ -11104,37 +11155,50 @@ function antLev(sym){
     return !!(lv && Math.abs(lv.mult || 1) >= 2);
   } catch(e){ return false; }
 }
-function antHealth(f){
+function antHealth(f, wm){
+  wm = wm || SW_BAL.health;
   var items = [], missN = [], peg = null;
   var isFin = String(f.sector || '').trim().toLowerCase() === 'financial services';
-  function put(w, v, nm, sh){ if(v == null){ if(nm) missN.push(nm); return; } items.push([w, Math.max(0, Math.min(100, v)), sh || nm || '']); }
+  function put(w, v, nm, sh){
+    w = Math.max(0, Number(w) || 0);
+    if(w <= 0) return;
+    if(v == null){ if(nm) missN.push(nm); return; }
+    items.push([w, Math.max(0, Math.min(100, v)), sh || nm || '']);
+  }
   var rev = antNum(f.revGrowth), earn = antNum(f.earnGrowth), op = antNum(f.opMargin),
       pe = antNum(f.fwdPE), rec = f.recKey || '', roe = antNum(f.returnOnEquity),
       dq = antNum(f.debtToEquity), cr = antNum(f.currentRatio);
-  put(20, rev == null ? null : (rev >= 20 ? 100 : rev >= 10 ? 80 : rev >= 0 ? 55 : 20), '매출 성장률', '매출');
-  put(15, earn == null ? null : (earn >= 20 ? 100 : earn >= 0 ? 70 : 25), '이익 성장률', '이익');
-  put(15, op == null ? null : (op >= 25 ? 100 : op >= 10 ? 75 : op >= 0 ? 50 : 20), '영업이익률', '영업이익률');
-  if(pe == null){
-    missN.push('밸류(PEG)');
-  } else {
-    if(pe > 0) peg = antNum(f.pegRatio);
-    if(peg != null && peg <= 0) peg = null;
-    if(peg != null) peg = Math.round(peg * 100) / 100;
-    items.push([20, peg == null ? 30 : (peg <= 1.0 ? 100 : peg <= 1.5 ? 85 : peg <= 2.0 ? 70 : peg <= 3.0 ? 50 : 30), '밸류']);
+  put(wm.rev, rev == null ? null : (rev >= 20 ? 100 : rev >= 10 ? 80 : rev >= 0 ? 55 : 20), '매출 성장률', '매출');
+  put(wm.earn, earn == null ? null : (earn >= 20 ? 100 : earn >= 0 ? 70 : 25), '이익 성장률', '이익');
+  put(wm.op, op == null ? null : (op >= 25 ? 100 : op >= 10 ? 75 : op >= 0 ? 50 : 20), '영업이익률', '영업이익률');
+  var pw = Math.max(0, Number(wm.peg) || 0);
+  if(pw > 0){
+    if(pe == null){
+      missN.push('밸류(PEG)');
+    } else {
+      if(pe > 0) peg = antNum(f.pegRatio);
+      if(peg != null && peg <= 0) peg = null;
+      if(peg != null) peg = Math.round(peg * 100) / 100;
+      items.push([pw, peg == null ? 30 : (peg <= 1.0 ? 100 : peg <= 1.5 ? 85 : peg <= 2.0 ? 70 : peg <= 3.0 ? 50 : 30), '밸류']);
+    }
   }
-  put(10, roe == null ? null : (roe >= 20 ? 100 : roe >= 10 ? 80 : roe >= 5 ? 60 : roe >= 0 ? 40 : 20), '자본효율(ROE)', 'ROE');
-  if(!isFin){
+  put(wm.roe, roe == null ? null : (roe >= 20 ? 100 : roe >= 10 ? 80 : roe >= 5 ? 60 : roe >= 0 ? 40 : 20), '자본효율(ROE)', 'ROE');
+  var fw = Math.max(0, Number(wm.fin) || 0);
+  if(!isFin && fw > 0){
     var fin = null;
     if(dq == null) missN.push('부채비율');
     if(cr == null) missN.push('유동비율');
     if(dq != null && cr != null) fin = (dq <= 50 && cr >= 1.5) ? 100 : (dq <= 100 && cr >= 1.0) ? 70 : (dq <= 200 && cr >= 0.8) ? 40 : 20;
-    put(15, fin, null, '재무');
+    put(fw, fin, null, '재무');
   }
-  var recS = { strong_buy:100, buy:80, hold:50, sell:20, underperform:20, strong_sell:10 }[rec];
-  var an = null;
-  if(recS == null && f.analysts == null){ missN.push('애널 의견'); }
-  else { an = (recS == null) ? 50 : recS; if(f.analysts != null && f.analysts < 3) an = Math.max(0, an - 10); }
-  put(5, an, null, '의견');
+  var aw = Math.max(0, Number(wm.an) || 0);
+  if(aw > 0){
+    var recS = { strong_buy:100, buy:80, hold:50, sell:20, underperform:20, strong_sell:10 }[rec];
+    var an = null;
+    if(recS == null && f.analysts == null){ missN.push('애널 의견'); }
+    else { an = (recS == null) ? 50 : recS; if(f.analysts != null && f.analysts < 3) an = Math.max(0, an - 10); }
+    put(aw, an, null, '의견');
+  }
   var ws = 0, sm = 0;
   items.forEach(function(it){ ws += it[0]; sm += it[0] * it[1]; });
   var hscore = ws ? Math.round(sm / ws) : 50;
@@ -11147,11 +11211,16 @@ function antHealth(f){
     for(var pi = 1; pi < parts.length; pi++){ if(parts[pi][1] > parts[bi][1]) bi = pi; }
     parts[bi][1] += hscore - pSum;
   }
+  var tot = 0;
+  ['rev','earn','op','peg','roe','an'].forEach(function(k){ tot += Math.max(0, Number(wm[k]) || 0); });
+  if(!isFin) tot += fw;
   return { score: hscore, capRaw: hcapRaw, missing: missN.length, missN: missN,
-           cov: Math.round(ws / (isFin ? 85 : 100) * 100), peg: peg, fin: isFin, parts: parts };
+           cov: Math.round(ws / Math.max(1, tot) * 100), peg: peg, fin: isFin, parts: parts };
 }
-function antEntry(ctx){
+
+function antEntry(ctx, wm){
   ctx = ctx || {};
+  wm = wm || SW_BAL.entry;
   var rsi = antNum(ctx.rsi), rsi2 = antNum(ctx.rsi2), pb = antNum(ctx.pb),
       dd = antNum(ctx.dd52Pct), vr = antNum(ctx.volRatio), pct = antNum(ctx.pct),
       ma200 = antNum(ctx.ma200Pct), ma50 = antNum(ctx.ma50Pct), sl = antNum(ctx.slope20);
@@ -11164,14 +11233,14 @@ function antEntry(ctx){
   var volDown = (vr != null && vr >= 2 && pct != null && pct < 0);
   var earn5 = (earnD != null && earnD <= 5);
   var items = [];
-  function put(w, v, sh){ if(v != null) items.push([w, Math.max(0, Math.min(1, v)), sh]); }
-  put(25, rsi == null ? null : (rsi <= 40 ? 1 : (rsi <= 50 ? 0.7 : (rsi <= 60 ? 0.4 : 0.1))), 'RSI');
-  put(10, rsi2 == null ? null : (rsi2 <= 5 ? 1 : (rsi2 <= 15 ? 0.7 : (rsi2 <= 30 ? 0.4 : 0.1))), 'RSI(2)');
-  put(15, pb == null ? null : (pb < 0 ? 1 : (pb < 0.2 ? 0.7 : (pb < 0.5 ? 0.3 : 0))), '볼린저');
-  put(20, dd == null ? null : (dd <= -60 ? 0.5 : (dd <= -45 ? 0.75 : (dd <= -25 ? 1 : (dd <= -15 ? 0.5 : 0.2)))), '52주 고점');
-  put(10, vr == null ? null : ((pct != null && pct < 0 && vr >= 2) ? 0.4
+  function put(w, v, sh){ w = Math.max(0, Number(w) || 0); if(w <= 0) return; if(v != null) items.push([w, Math.max(0, Math.min(1, v)), sh]); }
+  put(wm.rsi, rsi == null ? null : (rsi <= 40 ? 1 : (rsi <= 50 ? 0.7 : (rsi <= 60 ? 0.4 : 0.1))), 'RSI');
+  put(wm.rsi2, rsi2 == null ? null : (rsi2 <= 5 ? 1 : (rsi2 <= 15 ? 0.7 : (rsi2 <= 30 ? 0.4 : 0.1))), 'RSI(2)');
+  put(wm.pb, pb == null ? null : (pb < 0 ? 1 : (pb < 0.2 ? 0.7 : (pb < 0.5 ? 0.3 : 0))), '볼린저');
+  put(wm.dd, dd == null ? null : (dd <= -60 ? 0.5 : (dd <= -45 ? 0.75 : (dd <= -25 ? 1 : (dd <= -15 ? 0.5 : 0.2)))), '52주 고점');
+  put(wm.vol, vr == null ? null : ((pct != null && pct < 0 && vr >= 2) ? 0.4
         : ((vr >= 1.5 && vr <= 2.5) ? 1 : (vr > 3 ? 0.2 : (vr >= 1 ? 0.6 : 0.4)))), '거래량');
-  put(20, ma200 == null ? null : (ma200 >= 0 ? (ma200 <= 10 ? 1 : (ma200 <= 20 ? 0.7 : 0.4))
+  put(wm.ma200, ma200 == null ? null : (ma200 >= 0 ? (ma200 <= 10 ? 1 : (ma200 <= 20 ? 0.7 : 0.4))
         : (ma200 >= -5 ? 0.5 : (ma200 >= -10 ? 0.3 : 0.2))), '200일선');
   var ws = 0, sm = 0;
   items.forEach(function(it){ ws += it[0]; sm += it[0] * it[1]; });
@@ -11198,7 +11267,8 @@ function antEntry(ctx){
            trendN:trendN, trendBreak:trendBreak, tb2:(ctx.tb2 === true), volDown:volDown, earn5:earn5,
            rsi2:rsi2, pb:pb, dd:dd, vr:vr, earnD:earnD, ma200:ma200, ma50:ma50, slope:sl };
 }
-function antModel(sym, row){
+
+function antModel(sym, row, wset){
   row = row || {};
   var fv = antFundVia(sym);
   var f = fv.fund, fundBase = fv.base;
@@ -11206,19 +11276,25 @@ function antModel(sym, row){
   if(antFundHas(f)) S._antFundKeep[sym] = f;
   else if(S._antFundKeep[sym]) f = S._antFundKeep[sym];
   var eCache = (S.earn || {})[sym] || (fundBase ? (S.earn || {})[fundBase] : null);
+  var wcur = wset || getStockWeights();
+  var wact = wset ? !swIsDefault(wset) : _swAct;
   var key = sym + '|' + [row.rsi, row.rsi2, row.pb, row.dd52Pct, row.volRatio, row.aboveMa200, row.ma200Pct,
                           row.ma50Pct, row.slope20, row.pct, row.tb2,
                           f.revGrowth, f.earnGrowth, f.opMargin, f.fwdPE, f.pegRatio, f.recKey, f.health, f.analysts,
                           f.returnOnEquity, f.debtToEquity, f.currentRatio, f.sector].join(',')
-          + '|b:' + (fundBase || '') + '|e:' + ((eCache && eCache.date) || '');
+          + '|b:' + (fundBase || '') + '|e:' + ((eCache && eCache.date) || '')
+          + '|w:' + (wact ? swSig(wcur) : 'd');
   S._ant = S._ant || {};
   var hit = S._ant[sym];
   if(hit && hit.k === key) return hit.m;
   var lev = antLev(sym);
   var h = antHealth(f);
-  var e = antEntry({ sym:sym, rsi:row.rsi, rsi2:row.rsi2, pb:row.pb, dd52Pct:row.dd52Pct,
-                     volRatio:row.volRatio, aboveMa200:row.aboveMa200, ma200Pct:row.ma200Pct,
-                     ma50Pct:row.ma50Pct, slope20:row.slope20, pct:row.pct, tb2:row.tb2 });
+  var ectx = { sym:sym, rsi:row.rsi, rsi2:row.rsi2, pb:row.pb, dd52Pct:row.dd52Pct,
+               volRatio:row.volRatio, aboveMa200:row.aboveMa200, ma200Pct:row.ma200Pct,
+               ma50Pct:row.ma50Pct, slope20:row.slope20, pct:row.pct, tb2:row.tb2 };
+  var e = antEntry(ectx);
+  var hm = wact ? antHealth(f, wcur.health) : h;
+  var em = wact ? antEntry(ectx, wcur.entry) : e;
   var cls = 'watch';
   if(lev) cls = 'lev';
   else if(h.score < 40) cls = 'weak';
@@ -11242,11 +11318,13 @@ function antModel(sym, row){
             label:ANT_LAB[cls].label, short:ANT_LAB[cls].short, icon:ANT_LAB[cls].icon,
             why:why.join(' · '), gate:e.gate, blade:e.blade, lev:lev, peg:h.peg,
             rsi2:e.rsi2, pb:e.pb, dd:e.dd, vr:e.vr, earnD:e.earnD, fund:f, fundBase:fundBase, ma200Pct:antNum(row.ma200Pct),
-            cov:h.cov, missN:h.missN, hParts:h.parts, eParts:e.parts, hCapRaw:h.capRaw, trendN:e.trendN, trendBreak:e.trendBreak, tb2:e.tb2, fin:h.fin, volDown:e.volDown,
-            earn5:e.earn5, below:e.below, ma50Pct:antNum(row.ma50Pct), slope20:antNum(row.slope20) };
+            cov:h.cov, missN:h.missN, hParts:hm.parts, eParts:em.parts, hCapRaw:hm.capRaw, trendN:e.trendN, trendBreak:e.trendBreak, tb2:e.tb2, fin:h.fin, volDown:e.volDown,
+            earn5:e.earn5, below:e.below, ma50Pct:antNum(row.ma50Pct), slope20:antNum(row.slope20),
+            dh:hm.score, de:em.score, wact:wact, wname:wact ? swName(wcur) : '' };
   S._ant[sym] = { k:key, m:m };
   return m;
 }
+
 function antRowOf(sym, rsi){
   var k = String(sym).toUpperCase();
   try{
@@ -11304,7 +11382,7 @@ function v3RadarRow(row){
     + '<div class="ar3top">'
       + '<div class="tile3" '+dd+' role="button" tabindex="0" aria-label="'+esc(sym)+' 상세 카드 열기">'+esc(String(sym).replace(/[^A-Za-z0-9]/g,'').slice(0,4))+'</div>'
       + '<div class="ar3nm" '+dd+' role="button" tabindex="0" aria-label="'+esc(row.label)+' 상세 카드 열기"><b>'+esc(row.label)+(row.mine?' <span style="font-size:8.5px;color:var(--amber);font-weight:800">보유</span>':'')+'</b>'
-        + '<span title="체력 '+m.health+' · 타점 '+(m.entry==null?'—':m.entry)+' · RSI '+rv.toFixed(1)+'">'+esc(sym)+' · <i class="lb3 '+m.cls+'" title="'+esc(m.label)+'">'+m.short+'</i> · '+ ((m.cov||0)<50?'—':m.health)+'/'+(((m.cov||0)<50||m.entry==null)?'—':m.entry)+'</span></div>'
+        + '<span title="체력 '+m.dh+' · 타점 '+(m.de==null?'—':m.de)+' · RSI '+rv.toFixed(1)+'">'+esc(sym)+' · <i class="lb3 '+m.cls+'" title="'+esc(m.label)+'">'+m.short+'</i> · '+ ((m.cov||0)<50?'—':m.dh)+'/'+(((m.cov||0)<50||m.de==null)?'—':m.de)+'</span></div>'
       + '<span class="rsi3 '+rcls+'">RSI '+rv.toFixed(1)+'</span>'
       + '<div class="ar3px"><b'+(showPx!=null?' class="'+tickCls(sym).trim()+'"':'')+'>'+(showPx != null ? '$'+nf2.format(showPx) : '—')+'</b>'
         + '<span class="'+cls(pctV)+'">'+(pctV != null ? pct(pctV) : '—')+'</span></div>'
@@ -11340,8 +11418,8 @@ function v3RadarExp(row){
     : (rv <= 45 ? '과매도까지 조금 남았어요. 타점이 60 위로 올라오는지 지켜보면 좋아요.'
       : (rv >= 70 ? '과열 구간이에요. 추격 매수보다 비중 점검 자리로 보세요.' : '중립 구간이에요. 타점 60 위로 올라오는 날을 기다려 보세요.'));
   return '<div class="ar3num">'
-      + '<div><span>체력</span><b>'+m.health+'</b></div>'
-      + '<div><span>타점</span><b>'+(m.entry==null?'—':m.entry)+'</b></div>'
+      + '<div><span>체력</span><b>'+m.dh+'</b></div>'
+      + '<div><span>타점</span><b>'+(m.de==null?'—':m.de)+'</b></div>'
       + '<div class="lab '+m.cls+'"><span>판정</span><b>'+esc(antVerdictText(m))+'</b></div>'
     + '</div>'
     + '<div class="ar3why">'+esc(m.why)+'</div>'
@@ -11823,8 +11901,8 @@ function r4Line2(row, tab, m){
       meta = antBasisShort(m);
       tailOversold = (m.rsi2 != null && Number(m.rsi2) <= 5);
     } else {
-      meta = (m.fundBase ? '기초 체력 ' : '체력 ') + (ok2 && m.health != null ? m.health : '—')
-        + ' · 타점 ' + (ok2 && m.entry != null ? m.entry : '—');
+      meta = (m.fundBase ? '기초 체력 ' : '체력 ') + (ok2 && m.dh != null ? m.dh : '—')
+        + ' · 타점 ' + (ok2 && m.de != null ? m.de : '—');
     }
   } else if(tab === 'vol' && row.vol){
     meta = '전일 ' + r4VolTxt(row.vol) + '주';
@@ -11974,8 +12052,8 @@ function r4Exp(row){
       : (rv <= 45 ? '과매도까지 조금 남았어요. 타점이 60 위로 올라오는지 지켜보면 좋아요.'
         : (rv >= 70 ? '과열 구간이에요. 추격 매수보다 비중 점검 자리로 보세요.' : '중립 구간이에요. 타점 60 위로 올라오는 날을 기다려 보세요.')));
   var h = '<div class="ar3num">'
-      + '<div><span>체력</span><b>' + m.health + '</b></div>'
-      + '<div><span>타점</span><b>' + (m.entry == null ? '—' : m.entry) + '</b></div>'
+      + '<div><span>체력</span><b>' + m.dh + '</b></div>'
+      + '<div><span>타점</span><b>' + (m.de == null ? '—' : m.de) + '</b></div>'
       + '<div class="lab ' + m.cls + '"><span>판정</span><b>' + esc(antVerdictText(m)) + '</b></div>'
     + '</div>'
     + '<div class="ar3why"><b>판정 근거</b> ' + esc(antBasisDetail(m, row)) + '</div>'
@@ -12675,6 +12753,284 @@ document.addEventListener('click', function(e){
 try{
   if(restoreFgSnap() && S.tab === 'fear') setAntSub(S.antSub || 'mind');
 }catch(e){}
+
+/* ===== 2026-12-19 종목 체력·타점 내 가중치 ===== */
+var SW_POOL = {
+  health: [['rev','매출 성장률'],['earn','이익 성장률'],['op','영업이익률'],['peg','밸류(PEG)'],['roe','자본효율(ROE)'],['fin','재무 건전성'],['an','애널 의견']],
+  entry: [['rsi','RSI(14)'],['rsi2','RSI(2)'],['pb','볼린저 %B'],['dd','52주 고점 대비'],['vol','거래량'],['ma200','200일선 이격']]
+};
+var SW_PRESETS = [
+  { k:'balance', nm:'균형(기본)', h:{rev:20,earn:15,op:15,peg:20,roe:10,fin:15,an:5}, e:{rsi:25,rsi2:10,pb:15,dd:20,vol:10,ma200:20} },
+  { k:'value', nm:'가치투자', h:{peg:30,op:20,roe:15,fin:15,rev:10,earn:5,an:5}, e:{dd:25,ma200:25,rsi:20,pb:20,rsi2:5,vol:5} },
+  { k:'growth', nm:'성장투자', h:{rev:30,earn:25,op:15,roe:15,peg:10,fin:5,an:0}, e:{rsi:25,rsi2:15,pb:15,ma200:20,dd:15,vol:10} },
+  { k:'defense', nm:'방어형', h:{fin:30,op:20,roe:20,earn:10,peg:10,rev:5,an:5}, e:{ma200:30,rsi:20,pb:20,dd:10,vol:10,rsi2:10} }
+];
+var SW_BAL = { health: SW_PRESETS[0].h, entry: SW_PRESETS[0].e };
+function swDefault(){ return { preset:'balance', health:Object.assign({}, SW_BAL.health), entry:Object.assign({}, SW_BAL.entry) }; }
+function swClone(w){ var o = { preset:(w && w.preset) || 'custom', health:{}, entry:{} };
+  SW_POOL.health.forEach(function(x){ o.health[x[0]] = Number(w && w.health ? w.health[x[0]] : 0) || 0; });
+  SW_POOL.entry.forEach(function(x){ o.entry[x[0]] = Number(w && w.entry ? w.entry[x[0]] : 0) || 0; });
+  return o; }
+function swShares(w, grp){
+  var sum = 0, out = {};
+  SW_POOL[grp].forEach(function(x){ var v = Math.max(0, Number(w[grp][x[0]]) || 0); if(v > 0) sum += v; });
+  SW_POOL[grp].forEach(function(x){ var v = Math.max(0, Number(w[grp][x[0]]) || 0); out[x[0]] = (v > 0 && sum > 0) ? v / sum * 100 : 0; });
+  return out;
+}
+function swSameBal(w, grp){
+  var a = swShares(w, grp), b = swShares(SW_BAL, grp);
+  for(var i = 0; i < SW_POOL[grp].length; i++){ var k = SW_POOL[grp][i][0]; if(Math.abs(a[k] - b[k]) > 0.01) return false; }
+  return true;
+}
+function swIsDefault(w){ if(!w) return true; if(w.preset === 'balance') return true; return swSameBal(w, 'health') && swSameBal(w, 'entry'); }
+function swName(w){
+  if(!w || swIsDefault(w)) return '';
+  var p = SW_PRESETS.filter(function(x){ return x.k === w.preset; })[0];
+  return p ? p.nm : '직접 설정';
+}
+function swSig(w){
+  if(!w) return 'd';
+  var a = [];
+  SW_POOL.health.forEach(function(x){ a.push(+(w.health[x[0]]) || 0); });
+  SW_POOL.entry.forEach(function(x){ a.push(+(w.entry[x[0]]) || 0); });
+  return w.preset + a.join(',');
+}
+var _swRaw = null, _swObj = null, _swAct = false;
+function swNorm(o){
+  if(!o || typeof o !== 'object' || !o.health || !o.entry) return null;
+  var w = { preset:String(o.preset || 'custom'), health:{}, entry:{} }, on;
+  on = 0; SW_POOL.health.forEach(function(x){ var v = Number(o.health[x[0]]); v = (isFinite(v) && v > 0) ? Math.min(100, v) : 0; w.health[x[0]] = v; if(v > 0) on++; }); if(on < 3) return null;
+  on = 0; SW_POOL.entry.forEach(function(x){ var v = Number(o.entry[x[0]]); v = (isFinite(v) && v > 0) ? Math.min(100, v) : 0; w.entry[x[0]] = v; if(v > 0) on++; }); if(on < 3) return null;
+  if(['balance','value','growth','defense','custom'].indexOf(w.preset) < 0) w.preset = 'custom';
+  return w;
+}
+function getStockWeights(){
+  var raw = null; try{ raw = localStorage.getItem('usv1.stockWeights'); }catch(e){}
+  if(_swObj && raw === _swRaw) return _swObj;
+  var o = null; try{ o = raw ? JSON.parse(raw) : null; }catch(e){}
+  _swRaw = raw; _swObj = swNorm(o) || swDefault(); _swAct = !swIsDefault(_swObj);
+  return _swObj;
+}
+function saveStockWeights(w){
+  var c = swClone(w); c.preset = String((w && w.preset) || 'custom');
+  var raw = JSON.stringify(c);
+  try{ localStorage.setItem('usv1.stockWeights', raw); }catch(e){}
+  _swRaw = raw; _swObj = c; _swAct = !swIsDefault(c);
+  S._ant = {};
+}
+function swAccBody(model){
+  var partLine = function(arr){
+    return (arr || []).slice().sort(function(a, b){ return b[1] - a[1]; }).map(function(x){ return esc(x[0]) + ' ' + x[1]; }).join(' · ');
+  };
+  return '<div class="fnote">체력 ' + model.dh + (model.hCapRaw ? ' (상한 전 ' + model.hCapRaw + ')' : '') + ' = ' + partLine(model.hParts) + '</div>'
+    + '<div class="fnote" style="margin-top:2px">타점 ' + (model.de == null ? '—' : model.de) + ' = ' + partLine(model.eParts) + '</div>'
+    + (model.hCapRaw ? '<div class="fnote" style="margin-top:3px">영업적자 상한 50점 적용 — 영업적자 기업은 체력 50점이 상한이에요.</div>' : '')
+    + ((model.fin || (model.cov != null && model.cov < 100)) ? '<div class="fnote" style="margin-top:3px">' + (model.fin ? '금융업은 재무 15% 빼고 85% 기준으로 환산' : '자료 ' + model.cov + '% — 남은 비중으로 100점 환산') + '</div>' : '');
+}
+function swActInner(model){
+  if(!model || !model.wact) return '';
+  return '<div class="sw-act"><span class="sw-chip">내 가중치 · ' + esc(model.wname || '직접 설정') + '</span><span class="sw-rule">판정은 기본 가중치 기준</span></div>';
+}
+function swScoreAccHtml(model){
+  return '<div class="sw-accrow"><details class="fund-acc" id="fundScoreAcc" style="border-top:0"><summary><span class="sat">체력·타점 점수 구성<span class="sub">항목별 배점·득점</span></span><span class="cv">▾</span></summary>'
+    + '<div class="acc-b" id="fundScoreBody">' + swAccBody(model) + '</div></details>'
+    + '<button type="button" class="sw-openbtn' + (model.wact ? ' on' : '') + '" id="swOpenBtn" data-sw-open="1" aria-label="내 가중치 설정">⚙ 내 가중치</button></div>';
+}
+function swSyncDetail(model){
+  var wa = document.getElementById('fundWAct');
+  if(wa) wa.innerHTML = swActInner(model);
+  var ob = document.getElementById('swOpenBtn');
+  if(ob) ob.classList.toggle('on', !!(model && model.wact));
+  var sb = document.getElementById('fundScoreBody');
+  if(sb && model) sb.innerHTML = swAccBody(model);
+}
+function swSay(txt){
+  var el = document.getElementById('swMsg'); if(!el) return;
+  el.textContent = txt; el.hidden = false;
+  clearTimeout(window._swMsgT);
+  window._swMsgT = setTimeout(function(){ try{ el.hidden = true; }catch(e){} }, 2200);
+}
+function swWarnTxt(d){
+  var msgs = [];
+  ['health','entry'].forEach(function(grp){
+    var sh = swShares(d, grp);
+    SW_POOL[grp].forEach(function(x){ if(sh[x[0]] > 40.0001) msgs.push(x[1] + ' ' + Math.round(sh[x[0]]) + '%'); });
+  });
+  return msgs.length ? ('특정 지표 의존도가 높아요 (' + msgs.join(' · ') + ') — 한 항목은 최대 50%까지예요.') : '';
+}
+function swPrevTxt(){
+  var fo = S.fundOpen; if(!fo || !S.swDraft) return '';
+  var dm = antModel(fo.sym, antRowOf(fo.sym, fo.rsi), S.swDraft);
+  var b = S.swBase || { dh:dm.dh, de:dm.de };
+  var f = function(v){ return v == null ? '—' : String(v); };
+  return '미리보기: 체력 ' + f(b.dh) + ' → ' + f(dm.dh) + ' · 타점 ' + f(b.de) + ' → ' + f(dm.de);
+}
+function swRowHtml(grp, k, nm){
+  var w = Number(S.swDraft[grp][k]) || 0, on = w > 0, sh = swShares(S.swDraft, grp)[k];
+  return '<div class="sw-row' + (on ? '' : ' off') + '" data-sw-row="' + grp + ':' + k + '">'
+    + '<button type="button" class="sw-tog' + (on ? ' on' : '') + '" data-sw-tog="' + grp + ':' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + esc(nm) + ' ' + (on ? '끄기' : '켜기') + '"><i></i></button>'
+    + '<span class="sw-nm">' + esc(nm) + '</span>'
+    + '<input type="range" min="0" max="100" step="5" value="' + Math.round(w) + '" data-sw-range="' + grp + ':' + k + '"' + (on ? '' : ' disabled') + ' aria-label="' + esc(nm) + ' 가중치">'
+    + '<b data-sw-pct="' + grp + ':' + k + '">' + (on ? Math.round(sh) + '%' : '—') + '</b>'
+  + '</div>';
+}
+function swPatchUI(){
+  var d = S.swDraft, sh = document.getElementById('swSheet');
+  if(!sh || !d) return;
+  ['health','entry'].forEach(function(grp){
+    var ss = swShares(d, grp);
+    SW_POOL[grp].forEach(function(x){
+      var k = x[0], wv = Math.max(0, Number(d[grp][k]) || 0), on = wv > 0;
+      var row = sh.querySelector('[data-sw-row="' + grp + ':' + k + '"]');
+      if(row){
+        row.classList.toggle('off', !on);
+        var tg = row.querySelector('.sw-tog');
+        if(tg){ tg.classList.toggle('on', on); tg.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+        var rg = row.querySelector('input[type=range]');
+        if(rg){ if(on) rg.value = Math.round(Math.min(100, wv)); rg.disabled = !on; }
+      }
+      var pct = sh.querySelector('[data-sw-pct="' + grp + ':' + k + '"]');
+      if(pct) pct.textContent = on ? Math.round(ss[k]) + '%' : '—';
+    });
+  });
+  var eff = swIsDefault(d) ? 'balance' : d.preset;
+  [].forEach.call(sh.querySelectorAll('[data-swp]'), function(b){ b.classList.toggle('on', b.getAttribute('data-swp') === eff); });
+  var wn = document.getElementById('swWarn');
+  if(wn){ var wt = swWarnTxt(d); wn.hidden = !wt; wn.textContent = wt; }
+  var sm = document.getElementById('swSum');
+  if(sm) sm.textContent = '반영: 체력 100% · 타점 100%';
+  var pv = document.getElementById('swPrev');
+  if(pv) pv.textContent = swPrevTxt();
+}
+function swRenderSheet(){
+  var sh = document.getElementById('swSheet'); if(!sh || !S.swDraft) return;
+  var d = S.swDraft, sc = sh.scrollTop;
+  var eff = swIsDefault(d) ? 'balance' : d.preset;
+  var chips = SW_PRESETS.map(function(p){ return '<button type="button" class="aw-preset' + (eff === p.k ? ' on' : '') + '" data-swp="' + p.k + '">' + esc(p.nm) + '</button>'; }).join('');
+  var rows = '';
+  ['health','entry'].forEach(function(grp){
+    rows += '<div class="sw-sec"><b>' + (grp === 'health' ? '체력' : '타점') + '</b><span>' + SW_POOL[grp].length + '항목 · 최소 3개 켜기 · 한 항목 최대 50%</span></div>';
+    SW_POOL[grp].forEach(function(x){ rows += swRowHtml(grp, x[0], x[1]); });
+  });
+  sh.innerHTML = '<div class="sw-grab"></div>'
+    + '<div class="sw-head"><b>내 가중치</b><button type="button" class="sw-x" data-sw-close="1" aria-label="닫기">✕</button></div>'
+    + '<div class="sw-prev" id="swPrev"></div>'
+    + '<div class="sw-chips">' + chips + '</div>'
+    + '<button type="button" class="sw-editbtn" data-sw-edit="1" aria-expanded="' + (S.swEditOpen ? 'true' : 'false') + '">직접 조절<span>▾</span></button>'
+    + '<div class="sw-edit" id="swEdit"' + (S.swEditOpen ? '' : ' hidden') + '>' + rows + '</div>'
+    + '<div class="sw-warn" id="swWarn" hidden></div>'
+    + '<div class="sw-msg" id="swMsg" hidden></div>'
+    + '<div class="sw-sum" id="swSum">반영: 체력 100% · 타점 100%</div>'
+    + '<div class="sw-btns"><button type="button" class="sw-bt" data-sw-reset="1">기본값</button><button type="button" class="sw-bt p" data-sw-apply="1">저장하고 적용</button></div>'
+    + '<div class="sw-note">가중치를 바꿔도 회사에 대한 사실(매출·적자·부채)은 변하지 않아요.</div>';
+  sh.scrollTop = sc;
+  swPatchUI();
+}
+function swCloseSheet(){
+  var d = document.getElementById('swDim'); if(d && d.parentNode) d.parentNode.removeChild(d);
+  var sh = document.getElementById('swSheet'); if(sh && sh.parentNode) sh.parentNode.removeChild(sh);
+  S.swOpen = false;
+}
+function swOpenSheet(){
+  if(!S.fundOpen) return;
+  S.swDraft = swClone(getStockWeights());
+  S.swEditOpen = false;
+  S.swOpen = true;
+  swCloseSheet();
+  S.swOpen = true;
+  var cur = antModel(S.fundOpen.sym, antRowOf(S.fundOpen.sym, S.fundOpen.rsi));
+  S.swBase = { dh:cur.dh, de:cur.de };
+  var d = document.createElement('div'); d.id = 'swDim'; d.className = 'sw-dim';
+  var sh = document.createElement('div'); sh.id = 'swSheet'; sh.className = 'sw-sheet';
+  sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-label', '내 가중치');
+  document.body.appendChild(d); document.body.appendChild(sh);
+  swRenderSheet();
+}
+function swPickPreset(k){
+  var p = SW_PRESETS.filter(function(x){ return x.k === k; })[0]; if(!p) return;
+  S.swDraft = { preset:p.k, health:Object.assign({}, p.h), entry:Object.assign({}, p.e) };
+  swRenderSheet();
+}
+function swToggle(key){
+  var p = key.split(':'), grp = p[0], k = p[1], d = S.swDraft;
+  if(!d) return;
+  var w = Math.max(0, Number(d[grp][k]) || 0);
+  if(w > 0){
+    var onN = 0;
+    SW_POOL[grp].forEach(function(x){ if((Number(d[grp][x[0]]) || 0) > 0) onN++; });
+    if(onN <= 3){ swSay((grp === 'health' ? '체력' : '타점') + '은 최소 3개 항목을 켜 둬야 해요'); return; }
+    d[grp][k] = 0;
+  } else {
+    d[grp][k] = 15;
+  }
+  d.preset = 'custom';
+  swRenderSheet();
+}
+function swResetDefault(){
+  var d = swDefault();
+  S.swDraft = swClone(d);
+  saveStockWeights(d);
+  swAfterSave();
+  swRenderSheet();
+  swSay('기본 가중치로 되돌렸어요');
+}
+function swApply(){
+  if(!S.swDraft) return;
+  saveStockWeights(S.swDraft);
+  var d = swClone(S.swDraft);
+  swCloseSheet();
+  swAfterSave();
+  showSimToast('내 가중치를 저장했어요 · ' + swName(d));
+}
+function swAfterSave(){
+  S._ant = {};
+  try{
+    var fo = S.fundOpen;
+    if(fo){
+      var mm = antModel(fo.sym, antRowOf(fo.sym, fo.rsi));
+      S.swBase = { dh:mm.dh, de:mm.de };
+    }
+  }catch(e){}
+  try{ refreshStockDetailLive(); }catch(e){}
+  try{ if(document.getElementById('r4List')) r4Paint(); }catch(e){}
+}
+document.addEventListener('click', function(e){
+  var t = e.target; if(!t || !t.closest) return;
+  var b;
+  if((b = t.closest('[data-sw-open]'))){ e.preventDefault(); swOpenSheet(); return; }
+  if(t.closest('#swDim') || (b = t.closest('[data-sw-close]'))){ swCloseSheet(); return; }
+  if((b = t.closest('[data-swp]'))){ swPickPreset(b.getAttribute('data-swp')); return; }
+  if((b = t.closest('[data-sw-edit]'))){ S.swEditOpen = !S.swEditOpen; var ed = document.getElementById('swEdit'); var bt = document.querySelector('#swSheet [data-sw-edit]'); if(ed) ed.hidden = !S.swEditOpen; if(bt) bt.setAttribute('aria-expanded', S.swEditOpen ? 'true' : 'false'); return; }
+  if((b = t.closest('[data-sw-tog]'))){ swToggle(b.getAttribute('data-sw-tog')); return; }
+  if((b = t.closest('[data-sw-reset]'))){ swResetDefault(); return; }
+  if((b = t.closest('[data-sw-apply]'))){ swApply(); return; }
+});
+document.addEventListener('input', function(e){
+  var t = e.target;
+  if(!t || !t.getAttribute) return;
+  var key = t.getAttribute('data-sw-range');
+  if(!key || !S.swDraft || !S.swOpen) return;
+  var p = key.split(':'), grp = p[0], k = p[1], d = S.swDraft;
+  var others = 0;
+  SW_POOL[grp].forEach(function(x){ if(x[0] !== k){ var v = Math.max(0, Number(d[grp][x[0]]) || 0); if(v > 0) others += v; } });
+  var v = Math.max(0, Math.min(100, Number(t.value) || 0));
+  if(v <= 0){
+    var onN = 0;
+    SW_POOL[grp].forEach(function(x){ if(x[0] !== k && (Number(d[grp][x[0]]) || 0) > 0) onN++; });
+    if(onN < 3){
+      t.value = d[grp][k] || 0;
+      swSay((grp === 'health' ? '체력' : '타점') + '은 최소 3개 항목을 켜 둬야 해요');
+      return;
+    }
+    d[grp][k] = 0;
+  } else {
+    if(others > 0 && v > others){ v = others; swSay('한 항목은 최대 50%까지만 줄 수 있어요'); }
+    d[grp][k] = v;
+  }
+  d.preset = 'custom';
+  swPatchUI();
+});
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && S.swOpen) swCloseSheet(); });
 
 })();
 </script>
