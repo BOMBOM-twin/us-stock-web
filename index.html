@@ -6,10 +6,6 @@
 <meta name="color-scheme" content="light dark">
 <title>Ant-enna</title>
 <style>
-/* ==========================================================================
-   디자인 토큰 — 1안 핀테크 / 2안 터미널 / 3안 PB 리포트 (라이트·다크)
-   html[data-skin] 로 스킨, html[data-theme] 로 밝기를 고른다. 둘은 서로 독립.
-   ========================================================================== */
 :root{
   --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
   --sans:'Pretendard',-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo',sans-serif;
@@ -23,7 +19,6 @@
   --num-ls:-0.04em;
   color-scheme:light;
 
-  /* 1안 · 모던 핀테크 (라이트) */
   --bg:#F1F3F6; --card:#FFFFFF; --card2:#ECEFF3; --ink:#111827; --ink2:#475569; --ink3:#64748B;
   --line:#CBD5E1; --line2:#DCE2EA;
   --up:#F04452; --down:#3182F6; --flat:#64748B;
@@ -38,16 +33,13 @@
   --toast-bg:#111827; --toast-ink:#FFFFFF;
   --clock-acc:#111827;
   --live-glow:rgba(15,23,42,.35);
-  /* 목표 진행률 바 — 양봉 레드 */
   --gbar-img:linear-gradient(90deg,#F04452 0%,#FF6B72 100%);
   --gbar-glow:0 0 10px rgba(240,68,82,.38), inset 0 1px 0 rgba(255,255,255,.30);
   --gbar-halo:rgba(240,68,82,.10);
-  /* 3번 구독 탭 안 서브탭(팬딩·유튜브·X) 세그먼트 — 트랙 위에 선택 탭을 짙은 차콜로 */
   --segtrack:#ECEEF2; --segline:rgba(15,23,42,.06);
   --segink:#64748B; --segon:#1E293B; --segonink:#FFFFFF;
   --segonshadow:0 2px 6px rgba(15,23,42,.18);
 }
-/* 1안 · 다크 (시스템 다크 + 명시적 다크) */
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#101318; --card:#171C23; --card2:#1B2129; --ink:#F2F4F6; --ink2:#AEB6C1; --ink3:#6F7A87;
@@ -94,9 +86,6 @@
 }
 :root[data-theme="light"]{ color-scheme:light; }
 
-/* ==========================================================================
-   기본
-   ========================================================================== */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{margin:0;padding:0}
@@ -116,13 +105,6 @@ a{color:inherit;text-decoration:none}
 .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--flat)}
 .shell{max-width:760px;margin:0 auto;padding:0 14px calc(74px + env(safe-area-inset-bottom))}
 
-/* ==========================================================================
-   헤더 — 시안 바 · 브랜드 · 시계 · 장 상태
-   ========================================================================== */
-/* ==========================================================================
-   헤더 — 2줄 컴팩트 (도미노식)
-   1줄: 브랜드 + 자동·새로고침·밝기 아이콘   2줄: 한국·뉴욕 시계 · 장상태 · 갱신시각
-   ========================================================================== */
 .hdr{padding:4px 0 6px;position:relative;border-bottom:1px solid var(--line);margin-bottom:4px}
 :root[data-theme="dark"] .hdr{background:linear-gradient(180deg,rgba(79,131,255,.06) 0%,transparent 100%);border-bottom-color:rgba(148,163,184,.14)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hdr{background:linear-gradient(180deg,rgba(79,131,255,.06) 0%,transparent 100%);border-bottom-color:rgba(148,163,184,.14)}}
@@ -142,7 +124,6 @@ a{color:inherit;text-decoration:none}
   font-size:12.5px;line-height:1;color:var(--ink2);background:var(--card2);flex:0 0 auto}
 .hic:active{opacity:.6}
 .hic svg{display:block}
-/* 시간 · 장 상태 · 갱신 — 한 줄 인라인 스트립 */
 .hstrip{display:flex;align-items:center;gap:4px;margin-top:0;min-width:0;overflow:hidden;
   font-size:10.5px;line-height:1.65;color:var(--ink3);white-space:nowrap}
 .hstrip .hs{display:inline-flex;align-items:baseline;gap:3px;flex:0 0 auto}
@@ -150,14 +131,11 @@ a{color:inherit;text-decoration:none}
 .hstrip .hs b{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--ink);letter-spacing:-0.03em}
 .hstrip .csep{color:#9AA6B5;flex:0 0 auto;font-size:10.5px;opacity:.6}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ink3);position:relative;flex:0 0 auto}
-/* 2026-12-18: 세션 점에 'post' 클래스를 쓰면 팬딩 글 항목(.post{padding:10px 0})과 충돌해
-   7x21 타원이 됐다 — 세션 상태 클래스를 sd-* 로 분리 */
 .dot.sd-live{background:var(--acc);animation:pulse 2.4s infinite}
 .dot.sd-pre{background:var(--ink3)} .dot.sd-post{background:var(--flat)} .dot.sd-day{background:var(--ink3)}
 @keyframes pulse{0%{box-shadow:0 0 0 0 var(--live-glow)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
 .sess{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;flex:0 1 auto;font-size:10.5px;line-height:1.3}
 .sess .dot{padding:0;border:0;display:inline-block}
-/* 2026-12-18: 시장 상태 배지를 글자 길이와 무관한 자연스러운 알약으로 (고정 높이·좌우 패딩·한 줄) */
 .sbadge{display:inline-flex;align-items:center;justify-content:center;height:18px;padding:0 7px;border:0;border-radius:999px;
   background:var(--card2);color:var(--ink2);font-size:10px;font-weight:800;line-height:1;white-space:nowrap;letter-spacing:-.01em;flex:0 0 auto}
 .sbadge.b-regular{background:var(--accsoft);color:var(--acc)}
@@ -185,18 +163,12 @@ a{color:inherit;text-decoration:none}
   font-size:12px;border:1px solid var(--acc2)}
 .err.show{display:block}
 
-/* ==========================================================================
-   섹션 제목
-   ========================================================================== */
 .sechead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:22px 0 10px}
 .sechead h2{font-family:var(--font-head);font-size:var(--h2-size);font-weight:var(--h2-weight);
   letter-spacing:var(--h2-ls);text-transform:var(--h2-tt);margin:0;color:var(--ink)}
 .sechead .hint{font-size:11px;color:var(--ink3);white-space:nowrap}
 .sechead .rule{flex:1;height:1px;background:var(--line);margin:0 10px 0 4px}
 
-/* ==========================================================================
-   1번 탭 — 지수판
-   ========================================================================== */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}
 @media (min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
@@ -224,7 +196,6 @@ a{color:inherit;text-decoration:none}
 .ix-more div span:last-child{font-family:var(--mono)}
 .extline{display:flex;align-items:center;gap:5px;font-size:10.5px;font-family:var(--mono);color:var(--acc)}
 
-/* 유가 */
 .oil{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:11px 12px;min-width:0;
   box-shadow:var(--shadow)}
 .oil-top{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
@@ -236,9 +207,6 @@ a{color:inherit;text-decoration:none}
 .oil-sub{font-family:var(--mono);font-size:10.5px;color:var(--ink3);margin-top:4px;
   border-top:1px solid var(--line2);padding-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* ==========================================================================
-   공포·탐욕 (시장 심리)
-   ========================================================================== */
 .fg{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:15px 15px 12px;margin-top:2px;
   box-shadow:var(--shadow)}
 .fg-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
@@ -260,9 +228,6 @@ a{color:inherit;text-decoration:none}
 .fg-cmp b{font-family:var(--mono);font-size:12px;font-weight:600}
 .fg-cmp i{font-style:normal;font-family:var(--mono);font-size:10.5px}
 
-/* ==========================================================================
-   2번 탭 — 총액 카드 · 게이지
-   ========================================================================== */
 .ledger{background:var(--ledger);background-image:var(--ledger-img);color:var(--ledger-ink);
   border-radius:var(--r);padding:17px 16px 16px;position:relative;overflow:hidden;
   border:1px solid var(--ledger-line);box-shadow:var(--shadow2)}
@@ -289,7 +254,6 @@ a{color:inherit;text-decoration:none}
 .track{position:relative;height:8px;border-radius:var(--rpill);background:var(--ledger-line);margin-top:9px;overflow:hidden}
 .fill{position:absolute;left:0;top:0;bottom:0;border-radius:var(--rpill);
   background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width .5s cubic-bezier(.2,.7,.2,1)}
-/* 목표까지 남은 금액 진행률 바 — 양봉 느낌의 레드 그라데이션 */
 #fill{background:var(--gbar-img);box-shadow:var(--gbar-glow)}
 .gauge .track{box-shadow:0 0 10px var(--gbar-halo)}
 .ticks{position:absolute;inset:0;display:flex;justify-content:space-between;padding:0 0}
@@ -311,10 +275,6 @@ a{color:inherit;text-decoration:none}
 .lalloc-chip i{width:6px;height:6px;border-radius:2px;flex:0 0 auto}
 .lalloc-chip em{font-style:normal;color:var(--ledger-sub);font-weight:600}
 
-/* ==========================================================================
-   2번 탭 — 보유 종목 카드
-   ========================================================================== */
-/* 내 종목 — 카드 대신 하나의 화이트 섹션 + 얇은 구분선 (도미노·더리치식) */
 #holdList{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);
   box-shadow:var(--shadow);overflow:hidden}
 #holdList:empty{display:none;border:0;box-shadow:none}
@@ -324,7 +284,6 @@ a{color:inherit;text-decoration:none}
 .hrow{display:flex;align-items:flex-start;gap:10px;padding:12px 13px;width:100%;text-align:left;
   -webkit-touch-callout:none}
 .hrow:active{background:var(--card2)}
-/* --- 카드 제스처: 길게 눌러 순서 변경 · 왼쪽으로 밀어 삭제 ---------------- */
 .hslide{position:relative;background:var(--card);will-change:transform;
   box-shadow:0 1px 0 var(--card),0 -1px 0 var(--card);
   transition:transform .18s cubic-bezier(.2,.7,.3,1)}
@@ -348,7 +307,6 @@ a{color:inherit;text-decoration:none}
 .hold.dragging .hslide{background:var(--card)}
 .ghint{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--ink3);margin:0 2px 7px;line-height:1.45;opacity:.9}
 .ghint b{font-weight:700;color:var(--ink3)}
-/* 실행 취소 토스트 */
 .toast{position:fixed;left:50%;transform:translateX(-50%);z-index:40;
   bottom:calc(78px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 28px);
   display:flex;align-items:center;gap:10px;padding:9px 8px 9px 15px;border-radius:var(--rpill);
@@ -361,7 +319,6 @@ a{color:inherit;text-decoration:none}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
 .hleft{flex:1;min-width:0;display:flex;align-items:flex-start;gap:10px}
 .hcol{flex:1;min-width:0}
-/* 심볼 스쿼클 로고 아바타 (토스 스타일) — 공식 로고 + 미 국기 배지, 실패 시 2글자 폴백 */
 .hav{position:relative;flex:0 0 auto;width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;
   margin-top:2px;background:var(--card2);border:1px solid var(--line)}
 .hav img{width:100%;height:100%;border-radius:10px;object-fit:cover;display:block}
@@ -382,7 +339,6 @@ a{color:inherit;text-decoration:none}
 .hpos b{font-weight:700;color:var(--ink)}
 .hpos .sep{color:var(--line);font-weight:700}
 .hright{text-align:right;flex:0 0 auto;min-width:104px;padding-top:1px}
-/* 시세 가시성 — 현재가 크게 · 전일 종가 · 등락 배지(상승 빨강 / 하락 파랑) */
 .hpx{font-family:var(--mono);font-size:18px;font-weight:700;letter-spacing:-0.045em;line-height:1.15;color:var(--ink)}
 .hpx small{font-size:10.5px;font-weight:800;color:var(--acc);letter-spacing:-.01em;margin-left:3px;vertical-align:2px}
 .hchg{display:inline-flex;align-items:baseline;gap:4px;margin-top:3px;padding:1.5px 6px;border-radius:7px;
@@ -402,9 +358,7 @@ a{color:inherit;text-decoration:none}
 .hbe{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:10.5px;color:var(--ink3);margin-top:4px;line-height:1.35}
 .hbe b{font-family:var(--mono);font-weight:700}
 .hbe .l2{color:var(--acc)}
-/* 실적발표일 D-day 배지 */
 .tag.earn{color:var(--acc);border-color:var(--acc2);background:var(--accsoft);font-weight:800;font-size:10.5px}
-/* 물·불타기 시뮬레이터 */
 .avgbox{margin-top:8px;border:1px solid var(--line);border-radius:var(--r2);background:var(--card);padding:8px 10px 9px;box-shadow:var(--shadow)}
 .avg-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .avg-h b{font-size:11px;font-weight:800;letter-spacing:-0.02em}
@@ -443,10 +397,15 @@ a{color:inherit;text-decoration:none}
 .btn.danger{color:var(--up);border-color:var(--up);flex:0 0 auto;padding:7px 11px}
 .btn.ghost{flex:0 0 auto;padding:7px 11px;color:var(--ink2)}
 .btn:active{transform:scale(.98)}
+.hqa{display:flex;align-items:center;gap:14px;padding:0 12px 10px 54px;margin-top:-4px}
+.hq{border:0;background:none;padding:3px 0;font-family:inherit;font-size:11.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink);text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+.hq:active{opacity:.55}
+.hold.open .hqa{display:none}
+.delrow{display:flex;justify-content:flex-end;margin-top:8px}
+.dlink{border:0;background:none;padding:4px 2px;font-family:inherit;font-size:11px;font-weight:700;color:var(--up);opacity:.85}
 .empty{padding:20px 14px;text-align:center;color:var(--ink3);font-size:12px;
   border:1px dashed var(--line);border-radius:var(--r2);line-height:1.5}
 
-/* 검색 */
 .add-tog{font-size:11px;font-weight:800;padding:4px 10px;border-radius:var(--rpill);
   background:var(--accsoft);color:var(--acc);border:1px solid var(--acc2);white-space:nowrap;flex:0 0 auto}
 .add-tog.on{background:var(--card2);color:var(--ink2);border-color:var(--line)}
@@ -472,9 +431,6 @@ a{color:inherit;text-decoration:none}
 .chips button{font-family:var(--mono);font-size:10.5px;color:var(--ink2);border:1px solid var(--line);
   border-radius:var(--rpill);padding:4px 9px;background:var(--card2)}
 
-/* ==========================================================================
-   2번 탭 — 비중 도넛
-   ========================================================================== */
 .alloc{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 12px;margin-top:10px;
   box-shadow:var(--shadow)}
 .alloc-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:11px}
@@ -499,9 +455,6 @@ a{color:inherit;text-decoration:none}
 .lg .pc{font-family:var(--mono);font-size:11px;font-weight:600;flex:0 0 auto}
 .lg .val{font-family:var(--mono);font-size:10.5px;color:var(--ink3);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* ==========================================================================
-   2번 탭 — 1억 시나리오 계산기
-   ========================================================================== */
 .calc{margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 8px;
   box-shadow:var(--shadow)}
 .calc-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
@@ -528,7 +481,6 @@ a{color:inherit;text-decoration:none}
 .crow .pct.hot{background:var(--accsoft);border-color:var(--acc2);color:var(--acc)}
 .calc-foot{font-size:10.5px;color:var(--ink3);padding:9px 0 6px;border-top:1px solid var(--line2);margin-top:4px;line-height:1.5}
 
-/* 2배 연동 블록 */
 .levbox{margin-top:11px;padding:12px;border:1px solid var(--acc2);border-radius:var(--rbtn);background:var(--accsoft)}
 .levbox.off{border-color:var(--line);background:var(--card2)}
 .levbox .lh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:800;flex-wrap:wrap}
@@ -544,7 +496,6 @@ a{color:inherit;text-decoration:none}
 .levcell .d em{font-style:normal;color:var(--ink3);font-weight:500}
 .leveq{font-family:var(--mono);font-size:10.5px;color:var(--ink2);margin-top:9px;line-height:1.55;word-break:break-all}
 .levwarn{font-size:10.5px;color:var(--ink2);margin-top:7px;line-height:1.5}
-/* 그룹 역산 — 결론 한 줄 · 상쇄 안내 · 여러 그룹 */
 .levbox .levres{font-size:12px;font-weight:800;margin-top:8px;line-height:1.45;letter-spacing:-0.01em}
 .levbox .levres .k{font-family:var(--mono);font-size:12px}
 .levbox .levres.dn{color:var(--down)}
@@ -552,7 +503,6 @@ a{color:inherit;text-decoration:none}
 .levbox + .levbox{margin-top:8px}
 .levcell .s span:last-child{white-space:nowrap}
 .levcell .d em{margin-left:2px}
-/* 배율 배지 · 카드 안 인라인 설정 */
 .tag.lev.inv{color:var(--down);border-color:var(--down);background:transparent}
 .tag.lev.plain{color:var(--ink3);border-color:var(--line);background:var(--card2)}
 .tag.lev.user{border-style:dashed}
@@ -572,13 +522,9 @@ a{color:inherit;text-decoration:none}
 .levacts{display:flex;gap:6px;margin-top:8px}
 .levacts .btn{padding:8px;font-size:11.5px}
 .levhint{font-size:10.5px;color:var(--ink3);margin-top:7px;line-height:1.45}
-/* 인버스 토글은 1·2·3배 옆의 작은 칸 하나 */
 .levchips .levinv{font-family:var(--sans);font-size:10.5px;letter-spacing:-.01em;color:var(--ink3)}
 .levchips .levinv.on{background:var(--up);border-color:var(--up);color:#fff}
 
-/* ==========================================================================
-   2번 탭 — 카드 안 종목 차트 (분·일·주·월봉 · 확대)
-   ========================================================================== */
 .chbox{margin-top:13px;border:1px solid var(--line);border-radius:var(--r2);background:var(--card);padding:10px 10px 9px;box-shadow:var(--shadow)}
 .ch-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .ch-tfs{display:flex;gap:3px;min-width:0;overflow-x:auto;scrollbar-width:none}
@@ -637,7 +583,6 @@ a{color:inherit;text-decoration:none}
 .ck.ext{opacity:.5}
 .ch-last{stroke:var(--ink3);stroke-width:1;stroke-dasharray:2 3;opacity:.7}
 
-/* ---- Ant-enna: 이동평균 · 거래량 · 현재가 맥박 · 2단 모델 ---- */
 .ch-ma{fill:none;stroke-width:1.2;opacity:.95}
 .ch-ma.m20{stroke:#F59E0B}
 .ch-ma.m60{stroke:#8B5CF6}
@@ -682,7 +627,6 @@ a{color:inherit;text-decoration:none}
 .ant3box .ant3cell.lab.good b{color:var(--up)}
 .ant3box .ant3cell.lab.blade b{color:var(--amber)}
 .ant3box .ant3cell.lab.weak b{color:var(--amber)}
-/* 2026-12-18: 위험 체크 4가지 — 10칸 목표 바처럼 가로 4등분 세그먼트(걸린 조건 수만큼 왼쪽부터 채움) + 4조건 칸 + 이유 한 줄 */
 .ant4box{margin:1px 0 8px}
 .ant4h{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:0 1px 3px}
 .ant4h b{font-size:10.5px;font-weight:800;color:var(--ink2);letter-spacing:-.01em}
@@ -723,7 +667,6 @@ a{color:inherit;text-decoration:none}
 .ch-rng{margin-left:auto;font-family:var(--mono);font-size:10.5px;color:var(--ink3);white-space:nowrap}
 .ch-note{font-size:10.5px;color:var(--ink3);margin-top:6px;line-height:1.45}
 .ch-note.err{color:var(--up)}
-/* 확대 모달 — 화면 전체 */
 body.chart-open{overflow:hidden}
 .chmodal{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;
   background:var(--bg);padding:calc(env(safe-area-inset-top) + 8px) 12px calc(env(safe-area-inset-bottom) + 8px)}
@@ -749,9 +692,6 @@ body.chart-open{overflow:hidden}
 .chmodal .ch-rng{font-size:10.5px}
 .chmodal .ch-canvas{margin-top:8px}
 
-/* ==========================================================================
-   3번 탭 — 팬딩
-   ========================================================================== */
 .chn{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:11px;
   box-shadow:var(--shadow)}
 .chn-h{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
@@ -791,14 +731,11 @@ body.chart-open{overflow:hidden}
 .plink{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:700;
   color:var(--acc);background:var(--accsoft);border:1px solid var(--acc2);border-radius:var(--rbtn);padding:11px}
 .fan-direct{display:flex;justify-content:flex-end;gap:6px;margin:-2px 0 9px}
-/* 구독 탭 상단 — 제목 줄 안에 바로가기와 추가 버튼을 한 줄로 */
 .sechead .open-link{padding:4px 8px;font-size:10.5px;font-weight:700;border-radius:var(--rpill);
   border:0;background:var(--card2);color:var(--ink2);flex:0 0 auto}
 .sechead .open-link:active{opacity:.7}
 .sechead .add-tog{margin-left:5px}
 .sechead .hint{flex:0 0 auto}
-/* 팬딩 안 채널 서브탭(가을바람 · 올랜도킴) · 공지
-   위쪽 팬딩·유튜브·X 세그먼트보다 한 단계 작은 칩으로 두어 층이 보이게 한다. */
 .subtabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
 .subtabs button{flex:0 1 auto;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:var(--rpill);
   padding:7px 12px;min-height:34px;font-size:11.5px;font-weight:700;color:var(--ink3);display:flex;align-items:center;
@@ -823,12 +760,6 @@ body.chart-open{overflow:hidden}
 .pinrow .d{font-family:var(--mono);font-size:10.5px;color:var(--ink3);flex:0 0 auto}
 .pinrow:active{opacity:.6}
 
-/* ==========================================================================
-   3번 탭 상단 — 팬딩 · 유튜브 · X (세그먼트 컨트롤)
-   회색 트랙 위에 선택된 탭만 짙은 차콜(다크에선 밝은 슬레이트)로 채워
-   한눈에 어느 탭이 켜져 있는지 보이게 한다. 팬딩 안 가을바람/올랜도킴 칩은
-   한 단계 작은 칩으로 두어 층이 겹치지 않게 한다.
-   ========================================================================== */
 .fanseg{display:flex;gap:4px;padding:4px;margin:4px 0 12px;background:var(--segtrack);
   border:1px solid var(--segline);border-radius:12px}
 .fanseg button{flex:1;min-width:0;position:relative;padding:9px 6px;font-size:13px;font-weight:700;
@@ -837,7 +768,6 @@ body.chart-open{overflow:hidden}
 .fanseg button.on{background:var(--segon);color:var(--segonink);font-weight:800;box-shadow:var(--segonshadow)}
 .fanseg button:active{transform:scale(.985)}
 
-/* 채널·계정 칩 */
 .fchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
 .fchips.flat{margin:0 0 9px}
 .fchip{display:inline-flex;align-items:center;gap:5px;max-width:100%;font-size:11px;font-weight:700;
@@ -857,7 +787,6 @@ body.chart-open{overflow:hidden}
 .yt-msg{font-size:11.5px;color:var(--ink3);padding:8px 2px 0;line-height:1.45}
 .yt-msg.err{color:var(--up)}
 
-/* 채널·계정 자동완성 — 입력창 바로 아래 후보 목록 */
 .sac{margin-top:7px;border:1px solid var(--line);border-radius:12px;background:var(--card);
   overflow:hidden;box-shadow:var(--shadow)}
 .sac .srow{display:flex;align-items:center;gap:9px;width:100%;min-width:0;text-align:left;
@@ -877,7 +806,6 @@ body.chart-open{overflow:hidden}
 .sac .sfoot{font-size:10.5px;color:var(--ink3);padding:7px 11px;border-top:1px solid var(--line2);
   background:var(--card2);line-height:1.4}
 
-/* 유튜브 영상 카드 — 기본 3열 그리드, 펼치면 전체 폭 */
 #ytList .ytgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:start;margin-bottom:8px}
 .ytv{display:block;width:100%;min-width:0;text-align:left;background:var(--card);border:1px solid var(--line);
   border-radius:10px;overflow:hidden;margin-bottom:0;box-shadow:var(--shadow)}
@@ -914,7 +842,6 @@ body.chart-open{overflow:hidden}
 .yt-sum ul{margin:5px 0 0;padding-left:15px;font-size:11.5px;line-height:1.45;color:var(--ink2)}
 .yt-sum li+li{margin-top:2px}
 .yt-sbadge{font-size:10.5px;font-weight:800;color:var(--acc);background:var(--accsoft);border-radius:4px;padding:1px 5px;flex:0 0 auto}
-/* 3열 카드에서는 썸네일의 ✨요약 배지로 충분 — 채널 이름 자리를 비켜준다 */
 .yt-meta .yt-sbadge{display:none}
 .yt-meta .bd{max-width:80px}
 .yt-th .yt-sbadge-th{position:absolute;left:4px;top:4px;font-size:10.5px;font-weight:800;color:#fff;background:rgba(17,24,39,.88);border-radius:4px;padding:1px 5px;backdrop-filter:blur(4px);line-height:1.3}
@@ -926,7 +853,6 @@ body.chart-open{overflow:hidden}
 .yt-more{display:block;width:100%;margin:2px 0 6px;padding:9px;border:1px dashed var(--line);
   border-radius:var(--rbtn);font-size:11.5px;font-weight:700;color:var(--ink2);background:var(--card)}
 .ytgrid{display:block}
-/* 넓은 화면(태블릿·컴퓨터)에서는 두 줄로 — 폰 폭에서는 그대로 한 줄 */
 @media (min-width:640px){
   .ytgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px;align-items:start}
   #ytList .ytgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
@@ -934,7 +860,6 @@ body.chart-open{overflow:hidden}
   .ytgrid .xp{margin-bottom:0}
 }
 
-/* 빈 상태 — 등록한 채널·계정이 없을 때 */
 .fempty{text-align:center;border:1px dashed var(--line);border-radius:var(--r2);padding:22px 16px;background:var(--card)}
 .fempty .ic{width:40px;height:40px;border-radius:13px;margin:0 auto 10px;display:flex;align-items:center;
   justify-content:center;font-size:17px;font-weight:800;color:var(--acc);background:var(--accsoft);
@@ -945,7 +870,6 @@ body.chart-open{overflow:hidden}
   background:var(--acc);border-radius:var(--rbtn);padding:9px 16px}
 .fempty .go:active{opacity:.85}
 
-/* X 글 카드 */
 .xp{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:11px 12px;
   margin-bottom:8px;box-shadow:var(--shadow)}
 .xp-h{display:flex;align-items:baseline;gap:5px;font-size:10.5px;color:var(--ink3);min-width:0}
@@ -973,11 +897,6 @@ body.chart-open{overflow:hidden}
 .xp-f .more + .cp{margin-left:0}
 .xp-f:active{opacity:.8}
 
-/* ==========================================================================
-   4번 탭 — 미장 뉴스 (국내 언론 · 한국어)
-   신문 지면처럼 조용하게: 언론사·카테고리·시각을 한 줄로 올리고 제목은 명조(Hahmlet),
-   요약은 본문 서체. 색은 카테고리 칩 하나에만 쓴다.
-   ========================================================================== */
 .nsub{font-size:11.5px;color:var(--ink3);margin:-2px 0 0;letter-spacing:.01em}
 .njump{display:flex;gap:6px;overflow-x:auto;margin:9px 0 0;padding-bottom:3px;
   scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -1014,9 +933,6 @@ body.chart-open{overflow:hidden}
   display:flex;gap:5px;flex-wrap:wrap}
 .nitem .ft i{font-style:normal;border:1px solid var(--line);border-radius:4px;padding:0 4px}
 
-/* ==========================================================================
-   하단 탭 바
-   ========================================================================== */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;
   background:var(--card);border-top:1px solid var(--line);
   padding:7px 8px calc(7px + env(safe-area-inset-bottom));box-shadow:0 2px 14px rgba(15,23,42,.06)}
@@ -1029,12 +945,8 @@ body.chart-open{overflow:hidden}
 .tabs button.on svg{stroke:var(--acc)}
 .tabs button:active{background:var(--card2)}
 
-/* 공통 마감 */
 .skel{background:var(--line2);border-radius:4px;color:transparent!important}
 
-/* ==========================================================================
-   5. 공포·매수 탭
-   ========================================================================== */
 .fear-hero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:8px 0 12px;box-shadow:0 2px 8px rgba(15,23,42,.03)}
 .fear-hero-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .fear-hero-title{font-size:12px;font-weight:700;color:var(--ink3);letter-spacing:.02em}
@@ -1093,7 +1005,6 @@ body.chart-open{overflow:hidden}
 .fear-chip{padding:4px 9px;border-radius:999px;font-size:10.5px;font-weight:700;border:1px solid var(--line);background:var(--card2);color:var(--ink2)}
 .fear-chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .fear-scroll{max-height:360px;overflow-y:auto}
-/* 내 종목 서브탭 — 실제 계좌 & 모의 계좌 */
 .radar-hero{border-radius:16px;padding:15px 16px;margin:2px 0 12px;border:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .radar-hero.cold{background:var(--card);border-color:var(--line)}
 .radar-hero.cool{background:var(--card);border-color:var(--line)}
@@ -1189,28 +1100,44 @@ body.chart-open{overflow:hidden}
 .fund-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:9999;display:flex;align-items:flex-end;justify-content:center}
 .fund-modal{width:100%;max-width:480px;max-height:85vh;overflow-y:auto;overflow-x:hidden;background:var(--card);border-radius:18px 18px 0 0;padding:16px 16px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.28)}
 .fund-mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-/* 1층 차트 (2026-12-18 확대) — 일봉 기본 · 5/10/200일선 색 구분 · 일봉/월봉 전환 */
-:root{--ma5:#FBBF24;--ma10:#38BDF8;--ma200:#C084FC}
-:root[data-theme="light"]{--ma5:#D97706;--ma10:#0284C7;--ma200:#7C3AED}
+:root{--fma20:#7DB93C;--fma60:#E8833A;--fma200:#5468E8}
+:root[data-theme="dark"]{--fma20:#9CD05A;--fma60:#F29A4F;--fma200:#8191FF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fma20:#9CD05A;--fma60:#F29A4F;--fma200:#8191FF}}
 .fund-mchart{margin:0 0 6px}
-.fund-mchart .fmc-h{display:flex;align-items:center;gap:5px;margin-bottom:3px;min-width:0}
+.fund-mchart .fmc-h{display:flex;align-items:center;gap:5px;margin-bottom:5px;min-width:0}
+.fund-mchart .fmma{flex:0 0 auto;display:flex;gap:4px}
+.fund-mchart .fmma button{border:0;border-radius:999px;background:var(--card2);color:var(--ink2);font-size:10px;font-weight:800;letter-spacing:-.02em;padding:5px 9px;line-height:1.1}
+.fund-mchart .fmma button.on{background:var(--ink);color:var(--bg)}
+:root[data-theme="light"] .fund-mchart .fmma button.on{background:#101720;color:#fff}
+.fund-mchart .fmc-rng{margin-left:auto;min-width:0;font-size:9.5px;font-weight:700;color:var(--ink3);white-space:nowrap;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis}
 .fund-mchart .fmc-tog{flex:0 0 auto;display:inline-flex;gap:1px;padding:1px;border-radius:6px;background:var(--card2);border:1px solid var(--line)}
 .fund-mchart .fmc-tog button{border:0;background:none;color:var(--ink3);font-size:9px;font-weight:800;letter-spacing:-.01em;padding:1px 6px;border-radius:4px;line-height:13px}
 .fund-mchart .fmc-tog button.on{background:var(--ink);color:var(--bg)}
 :root[data-theme="light"] .fund-mchart .fmc-tog button.on{background:#101720;color:#fff}
-.fund-mchart .fmc-lg{flex:1 1 auto;display:inline-flex;align-items:center;gap:3px;min-width:0;font-size:9px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden}
-.fund-mchart .fmc-lg .ln{display:inline-block;width:9px;height:2.5px;border-radius:1px;flex:0 0 auto}
-.fund-mchart .fmc-lg .ln.ma5{background:var(--ma5)}
-.fund-mchart .fmc-lg .ln.ma10{background:var(--ma10)}
-.fund-mchart .fmc-lg .ln.ma200{background:var(--ma200)}
-.fund-mchart .fmc-lg b{font-weight:800;margin-right:3px}
-.fund-mchart .fmc-lg b.ma5{color:var(--ma5)}
-.fund-mchart .fmc-lg b.ma10{color:var(--ma10)}
-.fund-mchart .fmc-lg b.ma200{color:var(--ma200)}
-.fund-mchart.m-mode .fmc-lg{display:none}
-.fund-mchart .fmc-pct{margin-left:auto;flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
-.fund-mchart svg{display:block;width:100%;height:118px}
+.fund-mchart.m-mode .fmma{display:none}
+.fund-mchart #fundMChartBody{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none}
+.fund-mchart svg{display:block;width:100%;height:auto}
 .fund-mchart .fmc-wait{height:118px;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--ink3);background:var(--card2);border-radius:8px}
+.fund-mchart .fmc-x{position:absolute;top:0;bottom:0;left:0;width:0;pointer-events:none;z-index:2}
+.fund-mchart .fmc-x .v{position:absolute;left:0;top:4%;bottom:2%;width:1px;background:var(--ink3);opacity:.6}
+.fund-mchart .fmc-x .mk{position:absolute;left:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--card);border:1.5px solid var(--ink);box-sizing:border-box}
+.fund-mchart .fmc-x .md{position:absolute;left:0;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%}
+.fund-mchart .fmc-x .md.ma20{background:var(--fma20)}
+.fund-mchart .fmc-x .md.ma60{background:var(--fma60)}
+.fund-mchart .fmc-x .md.ma200{background:var(--fma200)}
+.fund-mchart .fmc-tip{position:absolute;z-index:3;pointer-events:none;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:10px;line-height:1.5;color:var(--ink2);white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.fund-mchart .fmc-tip b{display:block;font-size:10.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+.fund-mchart .fmc-tip span{font-family:var(--mono);font-weight:700;color:var(--ink)}
+.fund-mchart .fmc-tip .m20{color:var(--fma20);font-weight:800}
+.fund-mchart .fmc-tip .m60{color:var(--fma60);font-weight:800}
+.fund-mchart .fmc-tip .m200{color:var(--fma200);font-weight:800}
+.fund-mchart .fmc-tip .m20 span,.fund-mchart .fmc-tip .m60 span,.fund-mchart .fmc-tip .m200 span{color:inherit}
+.fund-mchart .fmc52{margin-top:9px}
+.fund-mchart .fmc52-track{position:relative;height:5px;border-radius:999px;background:var(--card2);margin:0 3px}
+.fund-mchart .fmc52-track i{position:absolute;top:50%;left:0;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--card);transition:left .12s ease}
+.fund-mchart .fmc52-lb{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:7px;font-size:9.5px;font-weight:700;color:var(--ink3);white-space:nowrap}
+.fund-mchart .fmc52-lb b{font-family:var(--mono);color:var(--ink2);font-weight:700}
+.fund-mchart .fmc52-lb .mid{font-weight:800;color:var(--ink2)}
 .fund-mashort{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;margin:-1px 0 8px;font-size:9.5px;font-weight:700;color:var(--ink3);line-height:1.4}
 .fund-mashort .msc{font-family:var(--mono);font-size:9.5px;font-weight:800;padding:1px 5px;border-radius:5px;background:var(--card2);white-space:nowrap}
 .fund-mashort .msc.dn{color:var(--down)}
@@ -1229,7 +1156,6 @@ body.chart-open{overflow:hidden}
 .fund-news-it{display:block;text-decoration:none;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink)}
 .fund-news-it .t{font-size:13.5px;font-weight:700;line-height:1.38;margin-bottom:3px}
 .fund-news-it .m{font-size:10.5px;color:var(--ink3)}
-/* 종목 상세 3층 카드 (2026-12-16) */
 .ant3box .ant3cell .fgr{font-style:normal;font-family:inherit;font-size:10.5px;font-weight:700;color:var(--ink3);letter-spacing:0;margin-left:2px}
 .ant3box .ant3cell .fgg{position:relative;height:5px;background:var(--line);border-radius:999px;margin-top:5px;overflow:hidden}
 .ant3box .ant3cell .fgg i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
@@ -1278,13 +1204,9 @@ body.chart-open{overflow:hidden}
 @media (max-width:370px){
   .ledger .big{font-size:27px}
 }
-/* ==========================================================================
-   1번 탭 한 화면 압축 — 헤더·지수판만 좀게 (2~4번 탭은 그대로)
-   ========================================================================== */
 #panel-idx .sechead{margin:5px 0 3px}
 #panel-idx .sechead h2{font-size:12px}
 #panel-idx .sechead .hint{font-size:10.5px}
-/* 상단 좌우 반반 — 시장 심리 | 유가 (선물) */
 #panel-idx .top2{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-items:stretch;min-width:0}
 #panel-idx .top2>.half{display:flex;flex-direction:column;gap:3px;min-width:0}
 #panel-idx .top2 .fg-h{align-items:baseline;gap:4px;padding:0 2px;min-width:0}
@@ -1292,7 +1214,6 @@ body.chart-open{overflow:hidden}
 #panel-idx .top2 .fg-h a{font-size:10.5px;flex:0 0 auto;margin-left:auto}
 #panel-idx .fg-hk{flex:1 1 auto;min-width:0;font-size:10.5px;font-weight:600;color:var(--ink3);letter-spacing:0;
   text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* 시장 심리 카드 — 반 폭(~175px)에서도 깨지지 않게 */
 #panel-idx .fg{padding:5px 9px 4px;border-radius:12px;margin-top:0;display:flex;flex-direction:column;flex:1;min-width:0}
 #panel-idx #fgBody{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-width:0}
 #panel-idx .fg-main{display:flex;align-items:center;gap:6px;margin-top:1px;min-width:0}
@@ -1317,7 +1238,6 @@ body.chart-open{overflow:hidden}
 #panel-idx .fg-src{display:flex;justify-content:space-between;gap:4px;font-size:10.5px;color:var(--ink3);
   margin-top:3px;padding-top:2px;border-top:1px solid var(--line2);white-space:nowrap;overflow:hidden}
 #panel-idx .fg-src span{min-width:0;overflow:hidden;text-overflow:ellipsis}
-/* 유가 (선물) — 오른쪽 반에 WTI·브렌트 위아래 스택 */
 #panel-idx .oilstack{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
 #panel-idx .oilstack .oil{flex:1;padding:5px 9px 4px;border-radius:12px;display:flex;flex-direction:column;
   justify-content:center;min-width:0}
@@ -1338,7 +1258,6 @@ body.chart-open{overflow:hidden}
   #panel-idx .fg-rate{font-size:10.5px}
   #panel-idx .top2 .fg-h h3{font-size:10.5px}
 }
-/* 미국 대표 지수 — 3열 컴팩트 · 테두리 없이 숫자 중심 */
 #panel-idx .grid{grid-template-columns:repeat(3,1fr);gap:8px}
 #panel-idx #fxGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 8px}
 #panel-idx #fxGrid .macro{grid-column:span 2}
@@ -1367,8 +1286,6 @@ body.chart-open{overflow:hidden}
 #panel-idx .ix-foot{display:none}
 #panel-idx .ix-more{padding-top:4px;margin-top:1px}
 #panel-idx .ix-more div{font-size:10.5px;padding:0}
-/* 투자 명언 티커 — 7초마다 교체 · 모든 탭 최상단 · 이전/다음 돌리기
-   도미노식: 테두리·그림자 없이 가벼운 배경과 얇은 세로 여백만 */
 .qbar{display:flex;align-items:center;justify-content:space-between;gap:2px;width:100%;min-height:0;margin:3px 0 7px;padding:3px 4px;
   border:0;border-radius:10px;background:var(--card2);box-shadow:none;
   color:var(--ink);text-align:center}
@@ -1382,7 +1299,6 @@ body.chart-open{overflow:hidden}
 .qbar .qt.fade{opacity:0}
 .qbar .qa{font-size:10.5px;font-weight:600;color:var(--ink3);white-space:nowrap}
 .qbar .qmain:active{opacity:.75}
-/* 경제 캘린더 배너 — 1줄 22px */
 #panel-idx .calwrap{margin:0 0 5px;position:relative}
 #panel-idx .calbar{display:flex;align-items:center;gap:5px;width:100%;height:22px;padding:0 9px;
   border:1px solid var(--line);border-radius:8px;background:var(--card);box-shadow:var(--shadow);
@@ -1405,7 +1321,6 @@ body.chart-open{overflow:hidden}
   text-overflow:ellipsis}
 #panel-idx .callist div.on .k{color:var(--acc)}
 #panel-idx .callist div.on .d{color:var(--acc);font-weight:700}
-/* 매크로 3열 — 원/달러 · 미 10년 금리 · 비트코인 */
 #panel-idx .macro{padding:4px 8px 5px;border:1px solid var(--line);border-radius:9px;background:var(--card);
   box-shadow:var(--shadow);min-width:0;overflow:hidden}
 #panel-idx .macro .mk{display:block;font-size:10.5px;font-weight:700;color:var(--ink3);letter-spacing:-0.01em;
@@ -1415,9 +1330,6 @@ body.chart-open{overflow:hidden}
 #panel-idx .macro .mv span{font-family:var(--mono);font-size:10.5px;flex:0 0 auto}
 
 
-/* ==========================================================================
-   터치 히트영역 확장 — 시각 크기 유지, ::before 투명 패딩으로 38~44px 확보
-   ========================================================================== */
 .hdot,.hic,.qbar .qnav,.qbar .qmain,.calbar,.fg-h a,.goal-tog,.add-tog,.open-link,.antman-wbtn,
 .fchip,.fchip .x,.xp-f .cp,.xp-f .more,.njump a,.nchips button,.subtabs button,.fear-chip,.chips button,
 .ch-tfs button,.ch-subtfs button,.ch-ctl button,.ch-src button,.ch-exp,.avgchips button,
@@ -1443,9 +1355,6 @@ body.chart-open{overflow:hidden}
 .nchips .nscroll{padding-top:7px;padding-bottom:7px;margin-top:-7px;margin-bottom:-4px}
 .njump{padding-top:7px;margin-top:2px}
 
-/* ==========================================================================
-   첫 진입 화면 — ANT-ENNA 스플래시 (딥네이비 · 민트/시안 네온)
-   ========================================================================== */
 .splash{
   position:fixed;inset:0;z-index:9999;overflow:hidden;
   background:linear-gradient(168deg,#071426 0%,#0a1e33 44%,#0c2238 100%);
@@ -1521,11 +1430,7 @@ body.chart-open{overflow:hidden}
 }
 
 
-/* ==========================================================================
-   2단계(P1) 시안 — 시안용 오버라이드. 1단계 규칙은 그대로 두고 아래에서 덮어쓴다.
-   ========================================================================== */
 
-/* ② 내 종목 — 1화면화 ------------------------------------------------ */
 #posSubTabs{margin:2px 0 8px}
 #posSubTabs button{padding:6px 4px;font-size:12px}
 #ledger{padding:12px 12px 11px}
@@ -1541,7 +1446,6 @@ body.chart-open{overflow:hidden}
 .lalloc-chips{gap:1px 5px}
 #ledger .gauge{margin-top:8px}
 #ledger .track,#ledger .gauge-foot,#ledger .gauge-goal{display:none}
-/* 10칸 깃발 트랙 — 1칸 = 목표의 1/10, 끝에 x10 깃발 */
 .flagtrack{display:flex;align-items:center;gap:3px;margin-top:6px;height:15px}
 .flagtrack i{flex:1;height:9px;border-radius:2px;background:var(--ledger-line);opacity:.5}
 .flagtrack i.on{background:var(--gbar-img);opacity:1;box-shadow:0 0 6px rgba(240,68,82,.28)}
@@ -1570,7 +1474,6 @@ body.chart-open{overflow:hidden}
 #holdList .hsub2 b{font-weight:700;color:var(--ink2)}
 #holdList .hsub2 .dotsep{opacity:.45}
 
-/* ③ 공포·매수 — 1화면화 ---------------------------------------------- */
 #panel-fear .sechead{margin:6px 0 3px}
 #panel-fear .nsub{margin:0 0 5px}
 .fear-sent-banner{padding:7px 12px;margin:4px 0 7px;border-radius:11px;gap:1px}
@@ -1605,7 +1508,6 @@ button.fear-tech-box[data-goradar]{padding:8px 10px !important;margin-bottom:7px
   border-radius:10px !important}
 button.fear-tech-box[data-goradar]>div>div:first-child{font-size:11.5px !important}
 button.fear-tech-box[data-goradar]>div>div:last-child{display:none}
-/* 조건 체크리스트 → 접힌 1줄 요약(값은 summary 에 남긴다) */
 .fchk{padding:0 !important;margin-bottom:7px;overflow:hidden;border-radius:10px}
 .fchk-sum{display:flex;align-items:center;gap:6px;padding:8px 10px;list-style:none;
   font-size:11.5px;font-weight:800;color:var(--ink);cursor:pointer}
@@ -1617,11 +1519,9 @@ button.fear-tech-box[data-goradar]>div>div:last-child{display:none}
 .fchk[open] .fchk-sum em{transform:rotate(180deg)}
 .fchk .fear-check-item{padding:5px 0}
 .fchk-body{padding:1px 10px 5px;border-top:1px solid var(--line2)}
-/* 워런 버핏 인용 카드 — 상단 명언 바와 중복이라 시안에서는 제외 */
 .fear-quote-card{display:none}
 #panel-fear .card-meta-bar{padding:1px 2px 4px}
 
-/* ④ 구독(Stocktwits·X) 카드 압축 — 본문 2줄 · 메타 1줄 */
 .xp{padding:9px 11px 8px;margin-bottom:6px}
 .xp-h{gap:4px}
 .xp-h b{font-size:11px}
@@ -1630,7 +1530,6 @@ button.fear-tech-box[data-goradar]>div>div:last-child{display:none}
 .xp-f{margin-top:5px;gap:7px;font-size:10.5px}
 .xp-f .cp{display:none}
 
-/* ⑤ 미장 뉴스 압축 — 카드당 145 → ~84px */
 .nitem{padding:8px 0 7px}
 .nitem:first-child{padding-top:2px}
 .nitem .nm{gap:4px}
@@ -1641,7 +1540,6 @@ button.fear-tech-box[data-goradar]>div>div:last-child{display:none}
   border:1px solid var(--line);border-radius:4px;padding:0 3px;white-space:nowrap}
 .nchips button.mine{color:var(--acc);border-color:var(--acc2);background:var(--accsoft);font-weight:800}
 .nchips button.mine.on{color:var(--accfg);background:var(--acc);border-color:var(--acc)}
-/* ②-b 추가 압축 — 3종목까지 스크롤 없이 */
 #ledger{padding:10px 12px 9px}
 #ledger .big{font-size:26px;margin-top:2px}
 #ledger .pl{margin-top:6px;padding-top:5px}
@@ -1651,7 +1549,6 @@ button.fear-tech-box[data-goradar]>div>div:last-child{display:none}
 #posSubTabs{margin:2px 0 6px}
 #holdList .hrow{padding:7px 12px}
 
-/* ③-b 추가 압축 — 심리 카드 추이 30px · RSI 2카드는 아래 표와 중복이라 접음 */
 .antman-chart-wrap svg{height:30px !important}
 .fear-grid .fear-card:nth-child(n+3){display:none}   /* S&P·나스닥 RSI 카드 → RSI 표에 이미 있음 */
 .fear-tech-table th{padding:1px 2px}
@@ -1670,13 +1567,11 @@ button.fear-tech-box[data-goradar]{padding:6px 10px !important}
 .flagtrack i{opacity:.75}
 .flagtrack i.part{opacity:1}
 
-/* ②-c 장기투자 도구함 — 접힌 1줄 */
 #ltToolsBox{padding:7px 10px !important;margin-top:8px !important;border-radius:10px !important}
 #ltToolsBox>summary{font-size:11px !important;gap:6px;min-width:0}
 #ltToolsBox>summary>span:last-child{display:none}
 #ltToolsBox>summary>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
 
-/* ⑤-b 뉴스 카테고리 칩 — 한 줄에 더 들어가게 */
 .nchips{gap:5px}
 .nchips .nscroll{gap:4px}
 .nchips button{padding:4px 9px;font-size:10.5px}
@@ -1689,12 +1584,10 @@ button.fear-tech-box[data-goradar]{padding:6px 10px !important}
 button.fear-tech-box[data-goradar]{margin-bottom:6px !important}
 
 
-/* ①-b 명언 바 — 1줄 말줄임은 쓰지 않고(2줄 이상 자연 표시) 여백만 소폭 조정 */
 .qbar{margin:2px 0 5px;padding:2px 4px}
 .qbar .qmain{line-height:1.28;font-size:12.2px;padding:0 2px}
 .qbar .qa{font-size:10.5px;line-height:1.15;margin-top:1px}
 .qbar .qnav{height:24px}
-/* ②-d 내 종목 — 명언 바가 2줄일 때도 3종목이 한 화면에 (미세 조정) */
 #ledger{padding:9px 12px 8px}
 #ledger .big{margin-top:1px}
 #ledger .gauge{margin-top:4px}
@@ -1703,7 +1596,6 @@ button.fear-tech-box[data-goradar]{margin-bottom:6px !important}
 #posSubTabs button{padding:5px 4px}
 #panel-pos .sechead{margin:7px 0 4px}
 #holdList .hrow{padding:6px 12px}
-/* ③-c 공포·매수 — 명언 바가 2줄일 때도 한 화면에 (미세 조정) */
 #panel-fear .sechead{margin:4px 0 2px}
 .fear-sent-banner{padding:3px 12px 4px;margin:2px 0 4px}
 .fear-hero{padding:5px 12px;margin:0 0 5px}
@@ -1715,10 +1607,6 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
 #panel-fear .card-meta-bar{padding:0 2px 2px}
 
 
-/* ==========================================================================
-   Ant-enna v3 — 뮤즈 참고 '부드러운' 톤 (토큰 · 카드 · 아크 게이지 · 1개월 차트)
-   기존 규칙 뒤에 붙어 같은 선택자일 때 이쪽이 이긴다.
-   ========================================================================== */
 :root{
   --r:20px; --r2:15px; --r3:12px;
   --card3:#E7ECF2;
@@ -1762,16 +1650,13 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
   --shadow:0 8px 24px rgba(0,0,0,.26);
 }
 
-/* 헤더 — 자동 3초 pill (앰버 점) */
 .hdot{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 9px 4px 7px}
 .hdot .sw{background:var(--amber)}
 .hdot.on{color:var(--amber)}
 .hdot.on .sw{background:var(--amber);box-shadow:0 0 8px var(--amber)}
-/* 하단 탭 — 활성만 앰버 */
 .tabs button.on{color:var(--amber)}
 .tabs button.on svg{stroke:var(--amber)}
 
-/* 섹션 헤드 · 배지 · 설명 줄 */
 .sechead3{display:flex;align-items:center;gap:7px;margin:6px 0 2px;line-height:1.2}
 .sechead3 h2{margin:0;font-family:var(--font-head);font-size:12.5px;line-height:1.2;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
 .sechead3 .rule{flex:1;height:1px;background:var(--line)}
@@ -1788,7 +1673,6 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
 #panel-fear > .sechead .hint{font-size:9.5px;font-weight:750;padding:2px 7px;border-radius:999px;
   background:var(--card2);border:1px solid var(--line);color:var(--ink3)}
 
-/* 지수 카드 그리드 — 6칸 트랙(카드 3장/줄), 펼치면 전폭 + 남는 칸 0 */
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
 .grid6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 7px;min-width:0}
 .grid6>.v3card{grid-column:span 2}
@@ -1826,7 +1710,6 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
 .delay3.live{color:#5CC491}
 :root[data-theme="light"] .delay3.live{color:#23794F}
 
-/* 펼친 카드 — 1개월 일봉 곡선 + 툴팁 + 통계 + 52주 바 */
 .exp3{display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--line2)}
 .v3card.open .exp3{display:block;animation:v3fade .18s ease}
 @keyframes v3fade{from{opacity:0;transform:translateY(-2px)}to{opacity:1;transform:none}}
@@ -1849,7 +1732,6 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
 .range3 .rl3{display:flex;justify-content:space-between;font-size:9px;color:var(--ink3);margin-top:4px;font-family:var(--mono)}
 .asof3{font-size:9px;color:var(--ink3);margin-top:7px}
 
-/* 시장 심리 — 뮤즈식 아크 게이지 (0 공포 → 100 탐욕) */
 .fear3{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:8px 11px 7px;
   box-shadow:var(--shadow);margin-bottom:3px}
 .fear3-h{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
@@ -1871,7 +1753,6 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
 .fear3-note{font-size:8.5px;color:var(--ink3);line-height:1.35;margin:4px 0 0;word-break:keep-all}
 .fear3-note b{color:var(--ink2);font-weight:700}
 
-/* 공포·매수 탭 — 표·카드 높이 미세 조정 */
 #panel-fear .fear-tech-box{padding:8px 11px 6px}
 #panel-fear .fear-tech-table{font-size:10.5px}
 #panel-fear .fear-tech-table th{padding:3px 2px;font-size:10px}
@@ -1892,7 +1773,6 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
 #panel-fear .a3h .a3t{font-size:10.5px}
 #panel-fear .a3row b{font-size:18px}
 #panel-fear .card-meta-bar{padding:2px 2px 2px;margin-top:0}
-/* 공포·매수 탭 — 5단계 구간 밴드 */
 .band3{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:10px 12px 9px;box-shadow:var(--shadow)}
 .band3-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .band3-h b{font-size:12.5px;font-weight:800;letter-spacing:-.02em}
@@ -1904,7 +1784,6 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
 .bstrip3 em{display:block;margin-top:4px;font-style:normal;font-size:8px;color:var(--ink3);line-height:1.2;letter-spacing:-.02em}
 .bstrip3 em small{display:block;font-size:7px;line-height:1.25;letter-spacing:-.04em;font-family:var(--mono);opacity:.85}
 .bstrip3>div.on em{color:var(--ink);font-weight:800}
-/* '지금 여기' 마커 — 바 위에 박히는 글로우 핀(헤어라인+도트)과 현재 구간 색 캡슐 라벨 */
 .bstrip3.c0{--fct:var(--f1t);--fln:var(--fear1ln);--fgl:var(--fear1gl)}
 .bstrip3.c1{--fct:var(--f2t);--fln:var(--fear2ln);--fgl:var(--fear2gl)}
 .bstrip3.c2{--fct:var(--f3t);--fln:var(--fear3ln);--fgl:var(--fear3gl)}
@@ -1925,11 +1804,9 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
 .bdesc3{margin-top:6px;padding-top:6px;border-top:1px solid var(--line2);font-size:10.5px;color:var(--ink2);line-height:1.45;word-break:keep-all}
 .bdesc3 b{color:var(--ink);font-weight:800}
 
-/* Ant-enna 탭 — 서브탭 (종합심리 | Ant-enna) */
 #panel-fear > .fanseg{margin:1px 0 5px;padding:2px}
 #panel-fear > .fanseg button{padding:5px 6px;font-size:12.5px}
 
-/* 모의 계좌 — 실제 계좌와 같은 결의 요약 카드 + 종목 리스트 */
 .simacct{background:var(--card);border:0;border-radius:16px;padding:11px 12px 10px;box-shadow:var(--shadow)}
 .simacct .sa-lb{font-size:11px;font-weight:750;color:var(--ink3);letter-spacing:-.01em}
 .simacct .sa-big{display:flex;align-items:baseline;gap:3px;font-family:var(--mono);font-size:27px;font-weight:700;letter-spacing:-.045em;line-height:1.12;margin-top:1px}
@@ -1947,7 +1824,6 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
 .simacct .sa-ticket{display:flex;align-items:center;gap:4px;margin-top:7px}
 .simacct .sa-ticket>span{font-size:9px;color:var(--ink3);font-weight:700;white-space:nowrap;margin-right:2px}
 .simacct .sa-ticket button{font-size:9px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--card2);border:0;color:var(--ink3)}
-/* 2026-12-17: 선택 칩이 다크에서 순백(#fff)으로 떠 눈부셨다 — 1안 세그먼트 톤(차콜/오프화이트)으로 은은하게 */
 .simacct .sa-ticket button.on{background:var(--card3);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
 :root[data-theme="light"] .simacct .sa-ticket button.on{background:#101720;color:#fff;box-shadow:none}
 .simlist{margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;box-shadow:var(--shadow)}
@@ -1968,7 +1844,6 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
 .snapbox>summary em{font-style:normal;font-size:9px;font-weight:700;color:var(--amber);white-space:nowrap}
 .snapbox[open]>summary{border-bottom:1px solid var(--line2)}
 .snapbox-body{padding:0 7px 8px}
-/* RSI 미터 · Ant-enna 종합심리 (한 줄 압축) */
 .rsi3card{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:9px 12px 8px;box-shadow:var(--shadow)}
 .rsi3row{display:flex;align-items:center;gap:8px;margin-top:6px}
 .rsi3row:first-child{margin-top:0}
@@ -1987,7 +1862,6 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
 .a3row b{font-family:var(--mono);font-size:20px;font-weight:700;letter-spacing:-.04em;line-height:1.1}
 .a3row .a3d{font-size:9.5px;font-weight:800;color:var(--ink3)}
 .a3row .a3g{font-size:9px;color:var(--ink3);margin-left:auto;white-space:nowrap}
-/* 4축 미니 막대 + 축 괴리 한 줄 (종합심리 카드) */
 .a4bars{margin-top:3px;display:flex;flex-direction:column;gap:1.5px}
 .a4r{display:flex;align-items:center;gap:5px;height:11px;min-width:0}
 .a4r>span:first-child{flex:0 0 21px;font-size:8.5px;font-weight:750;color:var(--ink3);letter-spacing:-.03em}
@@ -1996,7 +1870,6 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
 .a4r>b{flex:0 0 21px;text-align:right;font-family:var(--mono);font-size:9.5px;font-weight:800;letter-spacing:-.04em}
 .a4r>small{flex:0 0 42px;text-align:right;font-family:var(--mono);font-size:8px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .a4div{margin:3px 0 0;font-size:9px;font-weight:700;color:var(--ink2);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* 가중치 패널 — 프리셋 칩 · 지표 토글 · 슬라이더 */
 .aw-chips{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:3px}
 .aw-preset{font-size:9px;font-weight:800;padding:3px 7px;border-radius:999px;border:1px solid var(--line);background:var(--card3);color:var(--ink3);line-height:1}
 .aw-preset.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
@@ -2014,7 +1887,6 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
 .aw-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:8px;font-weight:700;color:var(--ink3);margin-top:1px}
 .aw .antman-wbtn{font-size:9px;padding:2px 7px}
 
-/* Ant-enna Radar — 한 줄 아코디언 */
 .chips3{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding-bottom:1px;margin-bottom:8px}
 .chips3::-webkit-scrollbar{display:none}
 .chip3{flex:0 0 auto;font-size:10px;font-weight:750;padding:5px 10px;border-radius:999px;background:var(--card2);
@@ -2055,7 +1927,6 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
 .rain3>summary::-webkit-details-marker{display:none}
 .rain3>summary span{font-size:9px;color:var(--ink3);font-weight:600}
 
-/* 내 종목 — 첫 방문 자동 편성 배너 */
 .seedbar3{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;margin:0 0 8px;border-radius:var(--r2);
   background:linear-gradient(100deg,var(--ambersoft),rgba(242,182,90,.02));border:1px solid var(--amberline)}
 .seedbar3 .ic{font-size:14px;line-height:1.15}
@@ -2070,7 +1941,6 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
   font-size:10.5px;font-weight:800;color:var(--ink2);box-shadow:var(--shadow);text-align:left}
 .tool3-x{font-size:10px;font-weight:800;color:var(--amber);white-space:nowrap}
 
-/* 내 종목 — v3: 손익 2열 · 여백 압축 (첫 방문 배너가 있어도 한 화면) */
 #panel-pos .ledger .pl{grid-template-columns:1fr 1fr;gap:5px 10px;margin-top:8px;padding-top:7px}
 #panel-pos #ledger .lalloc-donut{width:68px;height:68px}
 #panel-pos #ledger .lalloc-donut svg{width:68px;height:68px}
@@ -2092,14 +1962,12 @@ button.fear-tech-box[data-goradar]{margin-bottom:4px !important}
 .note3{font-size:9.5px;color:var(--ink3);line-height:1.45;margin:6px 2px 0;word-break:keep-all}
 .note3 b{color:var(--ink2);font-weight:700}
 
-/* 미장 뉴스 — 칩 오른쪽 페이드 · 카드 원문 링크 */
 .nchipwrap3{position:relative;flex:1;min-width:0}
 .nchipwrap3:after{content:"";position:absolute;right:0;top:0;bottom:3px;width:32px;pointer-events:none;
   background:linear-gradient(90deg,transparent,var(--bg) 72%)}
 .nl3{display:inline-flex;align-items:center;gap:3px;margin-top:5px;font-size:9.5px;font-weight:800;color:var(--amber);text-align:left}
 a.nl3{text-decoration:none}
 
-/* 경제 일정 — 아래 카드를 덮지 않고 밀어낸다 */
 #panel-idx .calwrap{position:static;margin:0 0 4px}
 #panel-idx .calbar{height:22px;border-radius:9px;padding:0 10px}
 #panel-idx .calbar.open{border-radius:9px}
@@ -2124,7 +1992,6 @@ a.nl3{text-decoration:none}
 #panel-idx .callist .ev3macro b{font-size:9.5px;color:var(--ink2);font-weight:700;white-space:nowrap}
 #panel-idx .callist .ev3macro em{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:9px;white-space:nowrap;flex:0 0 auto}
 
-/* Ant-enna(종합심리) 탭 — 390×820 한 화면에 맞추는 마지막 압축 (뒤에 와서 우선한다) */
 #panel-fear > .fanseg{margin:0 0 3px;padding:2px}
 #panel-fear > .fanseg button{padding:4px 6px;font-size:12px}
 #panel-fear .sechead3{margin:3px 0 1px}
@@ -2136,7 +2003,6 @@ a.nl3{text-decoration:none}
 #panel-fear .bdesc3{margin-top:3px;padding-top:4px}
 #panel-fear .fear-tech-box{padding:7px 11px 5px}
 #panel-fear .card-meta-bar{font-size:8.5px;padding:1px 2px 0}
-/* 2026-12-16 4축 미니 막대 4줄 + 축 괴리 1줄이 들어와 30px가 넘쳤다 — 여백만 다시 깎아 820 유지 */
 #panel-fear .a4bars{margin-top:2px;gap:1px}
 #panel-fear .a4r{height:10px}
 #panel-fear .a4div{margin-top:2px;font-size:8.5px;line-height:1.25}
@@ -2149,7 +2015,6 @@ a.nl3{text-decoration:none}
 #panel-fear .fchk-sum{padding:3px 11px}
 
 
-/* ---------- 매수 시점 종목카드 스냅샷 모달 ---------- */
 .simrow-tap,.sim-card-tap{cursor:pointer}
 .simrow-go{flex:0 0 auto;font-size:13px;font-weight:800;color:var(--ink3);line-height:1;margin-left:1px}
 .sim-open-hint{margin-top:2px;font-size:10px;font-weight:750;color:var(--acc);text-align:right}
@@ -2200,9 +2065,6 @@ a.nl3{text-decoration:none}
 .ss-btn{flex:1;padding:10px 8px;border-radius:10px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--ink);white-space:nowrap}
 .ss-btn.pri{flex:1;border:none;background:var(--acc);color:var(--accfg)}
 
-/* ==========================================================================
-   Ant-enna 레이더 v4 — 토스형 6탭 · 더보기 · 선택형 지표 (2026-12-16)
-   ========================================================================== */
 .r4tabs{position:sticky;top:0;z-index:60;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
   -webkit-overflow-scrolling:touch;padding:6px 0;margin:0 0 6px;background:var(--bg)}
 .r4tabs::-webkit-scrollbar{display:none}
@@ -2292,7 +2154,6 @@ a.nl3{text-decoration:none}
 .ant4buf{font-size:9.5px;font-weight:700;color:var(--amber);margin:4px 1px 0;line-height:1.45;word-break:keep-all}
 .r4rule{font-size:9.5px;font-weight:600;color:var(--ink3);line-height:1.45;margin:-2px 2px 7px;word-break:keep-all}
 
-/* 2026-12-17 P0 — 애프터마켓(06:00~10:00) 보조 줄 분리 표기 */
 .hafter{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--ink3);letter-spacing:-.02em;line-height:1.25;margin-top:2px;white-space:nowrap}
 .hafter b{font-weight:800;color:var(--ink)}
 .hafter .up{color:var(--up)} .hafter .down{color:var(--down)} .hafter .flat{color:var(--ink3)}
@@ -2300,18 +2161,10 @@ a.nl3{text-decoration:none}
 #holdList .hafter{font-size:9.5px;margin-top:2px}
 .ledger .pl .pl-after{font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:-.02em;margin-top:1px}
 #panel-pos .ledger .pl .pl-after{font-family:var(--mono);font-size:11px;font-weight:700}
-/* 2026-12-18 — 애프터 손익은 '오늘·평가' 두 칸 아래 전체 폭 한 줄로
-   (한 칸 105·90px 에 넣으면 '−2,708,345원'과 '(−4.05%)'가 갈라져 2~3줄이 되던 문제) */
 .ledger .pl .pl-after-row{grid-column:1 / -1;flex-direction:row;align-items:baseline;min-width:0}
 .ledger .pl .pl-after-row .pl-after{white-space:nowrap;margin-top:0;max-width:100%}
 @media (max-width:340px){#panel-pos .ledger .pl .pl-after-row .pl-after{font-size:9.5px;letter-spacing:-.04em}}
 .rright .r4after{font-size:9.5px;font-weight:700;color:var(--ink3)}
-/* ==========================================================================
-   2026-12-17 · Save 1안(차콜 미니멀) + 2안(떠 있는 알약 내비) 전면 적용
-   - 기본 베이스 = 1안: 무테두리 납작 카드 radius 14 · 회색 보조 텍스트 · 색은 등락에만
-     다크 바탕 #0E1014 / 카드 #17191F · 라이트 바탕 #F6F7F9 / 카드 #FFFFFF + 옅은 그림자
-   - 하단 내비 = 2안: 떠 있는 알약 (다크 활성=흰 원+어두운 아이콘 / 라이트 활성=검정 원+흰 아이콘)
-   ========================================================================== */
 :root{
   --r:14px; --r2:14px; --r3:11px;
   --bg:#F6F7F9; --card:#FFFFFF; --card2:#F1F3F6; --card3:#EAEDF2;
@@ -2357,7 +2210,6 @@ a.nl3{text-decoration:none}
   color-scheme:dark;
 }
 
-/* ---------- 무테두리 납작 카드 (중첩 테두리·그림자 겹침 제거) ---------- */
 .v3card,.ledger,.fear3,#holdList,.avgbox,.search,.calc,.alloc,
 .fear-hero,.fear-tech-box,.fear-check-box,.fear-quote-card,.rain-box,
 .sim-sum,.sim-card,.chn,.ytv,.nitem,.antman-card,.fund-tbox,.fund-box,
@@ -2369,7 +2221,6 @@ a.nl3{text-decoration:none}
 .avgbox,.search,.calc,.antman-card,.fear-hero,.fear-tech-box,.fear-check-box,.fear-quote-card,
 .rain-box,.sim-sum,.sim-card,.chn,.ytv,.radar-tip,.r3card,.alloc{box-shadow:var(--shadow)}
 
-/* ---------- 하단 내비 — 2안 떠 있는 알약 ---------- */
 .shell{padding:0 14px calc(86px + env(safe-area-inset-bottom))}
 .tabs{
   left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom));
@@ -2385,7 +2236,6 @@ a.nl3{text-decoration:none}
   padding:4px;box-sizing:content-box;width:16px;height:16px}
 .tabs button:active{background:none;opacity:.7}
 
-/* 헤더 · 명언 · 일정 — 1안 톤 (앰버 강조 대신 무채색) */
 .hdr{border-bottom:0;margin-bottom:2px}
 .brand-sub{color:var(--ink3);opacity:1}
 .hdot{border:0;background:var(--card2)}
@@ -2401,7 +2251,6 @@ a.nl3{text-decoration:none}
 #panel-idx .calbar .ci{color:var(--ink3);display:inline-flex}
 #panel-idx .calbar .cd{background:var(--card2);color:var(--ink2)}
 
-/* ---------- 1안 · 1번 탭 (지수) ---------- */
 #panel-idx .sechead3{margin:8px 0 5px;gap:6px}
 #panel-idx .sechead3 h2{font-size:12.5px;font-weight:800;letter-spacing:-.025em;color:var(--ink)}
 #panel-idx .sechead3 .rule{display:none}
@@ -2423,7 +2272,6 @@ a.nl3{text-decoration:none}
 #panel-idx .v3card.open .i3name{font-size:11px;color:var(--ink2)}
 #panel-idx .grid2{gap:6px}
 #panel-idx #volGrid>.v3card{padding:10px 11px 8px}
-/* 지수 3행 리스트 */
 #panel-idx .ixrows{background:var(--card);border-radius:14px;margin-top:6px;padding:1px 12px}
 #panel-idx .ixrows:empty{display:none}
 .ixrow{display:flex;align-items:center;gap:8px;width:100%;height:27px;background:none;border:0;
@@ -2438,7 +2286,6 @@ a.nl3{text-decoration:none}
   font-size:10.5px;font-weight:700;letter-spacing:-.01em;box-shadow:none}
 #panel-idx .ixmore svg{transition:transform .18s ease;color:var(--ink3)}
 #panel-idx .ixmore[aria-expanded="true"] svg{transform:rotate(-90deg)}
-/* 시장 심리 — 콤팩트 1줄 카드 */
 #panel-idx .fear3{padding:11px 13px;border-radius:14px;background:var(--card);box-shadow:none}
 #panel-idx .fg1{display:flex;align-items:center;gap:13px}
 #panel-idx .fg1-g{flex:0 0 76px;display:flex;align-items:center}
@@ -2448,11 +2295,9 @@ a.nl3{text-decoration:none}
 #panel-idx .fg1-s em{display:block;font-style:normal;font-size:9.5px;color:var(--ink3);margin-top:4px;
   font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #panel-idx .fbadge3{font-size:9px;font-weight:800;letter-spacing:-.02em;padding:2px 7px;border-radius:999px}
-/* 환율·금리·비트코인·유가 — 리스트 */
 #panel-idx #fxGrid{display:block;background:var(--card);border-radius:14px;padding:1px 12px}
 #panel-idx #fxGrid .ixrow{height:24px}
 
-/* ---------- 1안 · 2번 탭 (내 종목) ---------- */
 #posSubTabs,.fanseg{background:var(--card2);border:0;border-radius:12px;padding:3px;gap:3px}
 #posSubTabs button,.fanseg button{border-radius:9px;font-size:11.5px;font-weight:700;color:var(--ink3);
   padding:6px 4px;background:none;border:0}
@@ -2489,12 +2334,10 @@ a.nl3{text-decoration:none}
 #holdList .hsub2 b{color:var(--ink3)}
 #holdList .hafter{font-size:9.5px;color:var(--ink3);margin-top:2px}
 #holdList .hright{min-width:90px}
-/* 배지·태그 → 회색 텍스트 (1안: 과한 박스 배지 제거) */
 #holdList .tag{border:0!important;background:none!important;padding:0!important;border-radius:0;
   font-size:9.5px;font-weight:700;color:var(--ink3);letter-spacing:-.01em}
 #holdList .tag.lev.user{color:var(--ink3)}
 #holdList .tag.earn{color:var(--ink3);font-weight:700}
-/* 목표 진행바 — 일자형 5px + x10 깃발 유지 */
 #ledger .flagtrack{display:flex;align-items:center;gap:6px;height:12px;margin-top:8px}
 #ledger .flagtrack .ftrack{flex:1;min-width:0;height:5px;border-radius:999px;background:var(--ledger-line);overflow:hidden}
 #ledger .flagtrack .ftrack i{display:block;height:100%;border-radius:999px;
@@ -2503,7 +2346,6 @@ a.nl3{text-decoration:none}
   display:inline-flex;align-items:center;line-height:1}
 #ledger .flagtrack .fx10{font-size:9.5px;font-weight:800;color:var(--ledger-sub);letter-spacing:-.01em}
 #ledger .flagtrack .fpct{margin-left:auto;font-family:var(--mono);font-size:10px;font-weight:800;color:var(--ledger-ink)}
-/* 내 자산 카드 안 비중 도넛 */
 #ledger .lalloc{max-width:104px;gap:4px}
 #ledger .lalloc-donut{width:64px;height:64px}
 #ledger .lalloc-donut svg{width:64px;height:64px}
@@ -2512,7 +2354,6 @@ a.nl3{text-decoration:none}
 #ledger .lalloc-chip{font-size:9.5px;color:var(--ledger-ink)}
 #ledger .lalloc-chip em{color:var(--ledger-sub)}
 
-/* ---------- 1안 · 3번 탭 (Ant-enna) — 무테두리 행 + 알약 내비 ---------- */
 #panel-fear .sechead{margin:8px 0 4px}
 #panel-fear .sechead h2{font-size:12.5px}
 #panel-fear .sechead .rule{display:none}
@@ -2527,7 +2368,6 @@ a.nl3{text-decoration:none}
 #panel-fear .r3card{background:var(--card);border-radius:14px;box-shadow:none}
 #panel-fear .radar-tip{background:var(--card2);border-left:0}
 #panel-fear .card-meta-bar{background:none}
-/* 레이더 v4 — 1안 무테두리 행·알약 탭 */
 #panel-fear .r4list{border:0!important;box-shadow:var(--shadow)}
 #panel-fear .r4tab{border:0;border-radius:999px}
 #panel-fear .r4ic{border:0;background:var(--card2)}
@@ -2545,7 +2385,6 @@ a.nl3{text-decoration:none}
 #panel-fear .badge3.warm{background:var(--card2);border:0;color:var(--ink3)}
 #panel-fear .tool3-x{color:var(--ink3)}
 #panel-fear .fg-h a{color:var(--ink3)}
-/* 2026-12-17: 종합심리 탭의 CNN 공포·탐욕 — 아크 게이지 + 5단계 밴드를 한 카드에(가운데 정렬) */
 #panel-fear .band3.fgband{border:0;padding:6px 12px 6px}
 #panel-fear .fgband .fgb-h{display:flex;align-items:center;justify-content:center;gap:14px}
 #panel-fear .fgband .fgb-g{flex:0 0 auto;display:flex;justify-content:center}
@@ -2560,7 +2399,6 @@ a.nl3{text-decoration:none}
 #panel-fear .fgband .fbadge3{font-size:9.5px;padding:2px 8px;border-radius:999px}
 #panel-fear .fgband .bdesc3{font-size:9.5px;line-height:1.45;margin-top:3px;padding-top:4px;word-break:keep-all;text-wrap:balance}
 #panel-fear .fgband .bnote3{font-size:9.5px;line-height:1.3;margin-top:3px}
-/* 2026-12-18: 지수 탭 최상단도 종합심리와 같은 CNN 공포·탐욕 카드 (동일 크기·내용·게이지) */
 #panel-idx .band3.fgband{border:0;border-radius:14px;background:var(--card);box-shadow:none;padding:6px 12px 4px;margin-bottom:0}
 #panel-idx .fgband .fgb-h{display:flex;align-items:center;justify-content:center;gap:14px}
 #panel-idx .fgband .fgb-g{flex:0 0 auto;display:flex;justify-content:center}
@@ -2576,16 +2414,13 @@ a.nl3{text-decoration:none}
 #panel-idx .fgband .fbadge3{font-size:9.5px;padding:2px 8px;border-radius:999px;height:auto;line-height:1.3}
 #panel-idx .fgband .bdesc3{font-size:9.5px;line-height:1.45;margin-top:3px;padding-top:4px;word-break:keep-all;overflow-wrap:break-word;text-wrap:balance}
 #panel-idx .fgband .bnote3{font-size:9.5px;line-height:1.4;margin-top:3px;word-break:keep-all;text-wrap:pretty}
-/* 첫 방문 자동 편성 배너 — 1안 무채색 */
 .seedbar3{background:var(--card2);border:0!important;border-radius:12px;box-shadow:none}
 .seedbar3 .t{color:var(--ink);font-weight:800}
 .seedbar3 .ic{color:var(--ink3);display:inline-flex;align-items:center;margin-top:1px}
 .seedbar3 .acts button{border:0;background:var(--card);box-shadow:0 1px 2px rgba(16,24,40,.06)}
-/* 장기투자 도구함 — 무테두리 1줄 */
 #ltToolsBox{border:0!important;box-shadow:none;background:var(--card)!important;border-radius:12px!important}
 #ltToolsBox>div{border-top:1px solid var(--line2)!important}
 
-/* ---------- 4·5번 탭 공통 — 카드 테두리·강조색 정리 ---------- */
 #panel-fan .chn,#panel-news .nitem{border-radius:14px}
 #panel-fan .subtabs button,#panel-fan .fanseg button{border-radius:9px}
 :root[data-theme="light"] .nchips button.mine.on,
@@ -3008,12 +2843,9 @@ var S = { quotes:{}, session:null, fx:null, asOf:null, auto:true, tab:'idx', ski
               filter:'all', addOpen:false, busy:false, msg:'', msgErr:false,
               sug:[], sugOpen:false, sugQ:'', sugLoading:false, sugIdx:-1, sugT:0, sugErr:'' } };
 
-/* ---------------------------------------------------------------- util */
 var nf0 = new Intl.NumberFormat('ko-KR');
 var nf2 = new Intl.NumberFormat('ko-KR',{minimumFractionDigits:2,maximumFractionDigits:2});
 var nf1 = new Intl.NumberFormat('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});
-/* 외부 텍스트(Yahoo·네이버·X 등)에 &amp; 같은 엔터티가 섞여 오면 화면에 그대로 노출된다.
-   2026-12-17: esc 전에 한 번 디코드해 'S&amp;P' → 'S&P' 로 보이게 한다. */
 function decEnt(s){
   return String(s==null?'':s)
     .replace(/&#x([0-9a-fA-F]+);/g, function(_,h){ var n=parseInt(h,16); return isFinite(n)?String.fromCharCode(n):_; })
@@ -3028,7 +2860,6 @@ function esc(s){ return decEnt(s).replace(/[&<>"']/g,function(c){
 function abs(v){ return v==null?'—':(v<0?'-':'')+nf2.format(Math.abs(v)); }
 function pct(v){ return v==null?'—':(v>0?'+':'')+nf2.format(v)+'%'; }
 function krw(v){ if(v==null) return '—'; var n=Math.round(v); return (n<0?'-':'')+'₩'+nf0.format(Math.abs(n)); }
-/* 총자산 카드·목표 금액용 — ₩ 기호 대신 뒤에 '원' (예: 16,296,336원) */
 function wonKrw(v){ if(v==null) return '—'; var n=Math.round(v); return (n<0?'−':'')+nf0.format(Math.abs(n))+'원'; }
 function cls(v){ return v==null?'flat':(v>0?'up':(v<0?'down':'flat')); }
 function px(v){
@@ -3053,11 +2884,7 @@ var LS = {
   ssg:function(k){ try{ return sessionStorage.getItem('usv1.'+k); }catch(e){ return null; } }
 };
 
-/* ---------------------------------------------------------------- 카피
-   디자인은 모던 핀테크(1안) 한 가지로 고정. html[data-skin="fintech"] 는
-   남겨 두어 색·간격 토큰을 한 곳에서 바꿀 수 있게 한다. 밝기는 data-theme. */
 var COPY = {
-  /* 1안 · 모던 핀테크 — 쉽고 직관적인 말투 */
   fintech:{
     brandK:'Ant-enna', brandB:'Ant-enna',
     updLabel:'방금 업데이트', autoOn:'자동 3초', autoOff:'자동 꺼짐', refresh:'새로고침',
@@ -3086,7 +2913,6 @@ var COPY = {
     levErr:'환율·시세가 없어 계산하지 못했어요.',
     levWarn:'기타 종목은 현재가로 고정했어요. 레버리지·인버스는 일일 리밸런싱·복리(변동성 끌림) 때문에 장기·횡보 구간에서는 단순 배수와 차이가 날 수 있어요.',
     levMissIonx:'IONX 수량이 없어 IONQ 단독 계산과 같아요.', levMissIonq:'IONQ 수량이 없어 기초자산 상승률만 IONX에 적용했어요.',
-    /* 레버리지·인버스 자동 연동 */
     levOne:'1배', levInv:'인버스 -{n}배',
     grpTitle:'{b} 그룹 목표 역산', grpRise:'{b}가 +{r}% 상승하면 목표 달성',
     grpFall:'{b}가 -{r}% 하락하면 목표 달성',
@@ -3104,7 +2930,7 @@ var COPY = {
     beHead:'평단까지', beSuffix:'더 오르면 돼요', beProfitPre:'', beProfitSuf:'수익 중이에요',
     prevClose:'전일 종가', shareUnit:'주',
     beLev:'{sym}가 +{n}% 오르면 평단이에요', beLevComp:'일간복리 +{c}%',
-    fieldAvg:'평단가 ($)', fieldQty:'보유 수량 (주)', btnSave:'저장', btnDel:'삭제', btnClose:'닫기',
+    fieldAvg:'평단가($)', fieldQty:'보유 수량(주)', btnSave:'저장', btnDel:'삭제', btnClose:'닫기', btnCancel:'취소', posEditBtn:'수량·평단 수정', posCardBtn:'종목카드',
     posMeta:'{q}주 · 평단가 ${a}', qtyNone:'수량 미입력', valNoQty:'수량 0', valNoPrice:'시세 없음', extLabel:'시간외',
     fanTitle:'가을바람 · 올랜도킴 구독', fanOpenShawn:'가을바람 보러가기 ↗', fanOpenOrlando:'올랜도킴 보러가기 ↗',
     ytTitle:'유튜브 구독', ytOpen:'유튜브 앱 열기 ↗', ytPh:'채널 이름·@핸들 (예: 오선의 미증시 라이브)',
@@ -3147,7 +2973,6 @@ function palette(){
   return (effectiveTheme() === 'dark') ? p.dark : p.light;
 }
 
-/* ---------------------------------------------------------------- 저장 */
 function loadState(){
   S.target = parseInt((LS.get('target')||String(DEF_TARGET)).replace(/[^\d]/g,''),10) || DEF_TARGET;
   var aut = LS.get('auto'); S.auto = aut===null ? true : aut==='1';
@@ -3161,7 +2986,6 @@ function loadState(){
     });
     LS.set('seeded','1');
   })();
-  // 저장된 종목 키를 모두 훑는다
   var found = [];
   try {
     for(var i=0;i<localStorage.length;i++){
@@ -3183,7 +3007,6 @@ function loadState(){
   S.fanCh = LS.ssg('fanch') || (CHN[0] && CHN[0].handle) || 'shawnkwon';
   var fk = LS.ssg('fankind');
   S.fanKind = (fk==='x'||fk==='reddit') ? fk : 'yt';
-  // 구독 탭에 등록해 둔 유튜브 채널 · X 계정 (usv1.yt / usv1.x)
   try {
     var yl = JSON.parse(LS.get('yt')||'[]');
     if(Array.isArray(yl)) S.yt.list = yl.filter(function(c){ return c && typeof c.id==='string' && c.id; })
@@ -3194,7 +3017,6 @@ function loadState(){
     if(Array.isArray(xl)) S.x.list = xl.filter(function(c){ return c && typeof c.handle==='string' && c.handle; })
       .map(function(c){ return { handle:c.handle, name:String(c.name||'') }; });
   } catch(e){ S.x.list = []; }
-  // 구독 → X 탭의 $티커 (usv1.xtickers) — 없던 사용자는 기본값(미니앱은 IONQ)으로 시작
   try {
     var xt = JSON.parse(LS.get('xtickers')||'null');
     S.x.tickers = Array.isArray(xt)
@@ -3208,7 +3030,6 @@ function saveOrder(){ LS.set('order', JSON.stringify(S.order)); }
 function setPos(sym,q,a){ S.pos[sym]={q:q,a:a}; LS.set('pos.'+sym, JSON.stringify({q:q,a:a})); }
 function delPos(sym){ LS.del('pos.'+sym); S.order = S.order.filter(function(s){ return s!==sym; }); saveOrder(); }
 
-/* ---------------------------------------------------------------- 헤더 */
 function renderSession(){
   var s = S.session;
   if(!s){ return; }
@@ -3232,7 +3053,6 @@ function renderSession(){
     if(h > 0) remTxt = h + (T('nextOrd')==='en' ? 'H '+m+'M' : '시간 '+m+'분');
     else if(m > 0) remTxt = m + (T('nextOrd')==='en' ? 'M' : '분');
     else remTxt = (T('nextOrd')==='en' ? 'soon' : '곧');
-    /* 세션 배지와 다음 장 카운트다운 사이에 구분점(·)을 넣어 "데이마켓 · 프리마켓까지 …" 로 표시 */
     rest = (T('nextOrd')==='en')
       ? '· '+lab2+' IN '+remTxt
       : '· '+lab2+'까지 '+remTxt;
@@ -3261,7 +3081,6 @@ function clockPair(){
 }
 function tickClock(){
   var c = clockPair();
-  /* 시계는 HH:MM 만 — 갱신 시각(asOf)은 초까지 따로 보여준다 */
   document.getElementById('kstClock').textContent = c.kst.slice(0,5);
   document.getElementById('etClock').textContent = c.et.slice(0,5);
   document.getElementById('kstDay').textContent = c.kstDay;
@@ -3274,7 +3093,6 @@ function setErr(msg){
   else b.classList.remove('show');
 }
 
-/* ---------------------------------------------------------------- 시세 */
 function allSyms(){
   var list = IDX.map(function(x){ return x.sym; }).concat(['KRW=X'])
     .concat(OIL.map(function(x){ return x.sym; }))
@@ -3401,7 +3219,6 @@ function applyMarket(d){
   fetchEarnings(false);
 }
 
-/* ---------------------------------------------------------------- 지수 */
 function sparkHTML(vals, dir){
   if(!vals || vals.length<3) return '';
   var min = Math.min.apply(null,vals), max = Math.max.apply(null,vals), r = (max-min)||1;
@@ -3463,8 +3280,6 @@ function renderIndices(){
   renderMacro();
 }
 
-/* ---------------------------------------------------------------- 매크로 3열
-   원/달러 · 미 10년 금리 · 비트코인을 한 화면 안에서 3열로 보여준다. */
 function macroVal(def, q){
   var v = q ? q.price : null, unit = def.unit || 'krw';
   if(v==null) return '—';
@@ -3491,8 +3306,6 @@ function renderMacro(){
   host.innerHTML = MAC.concat(OIL).map(macroCard).join('');
 }
 
-/* ---------------------------------------------------------------- 투자 명언
-   모든 탭 최상단. 7초마다 바뀌고 누르면 바로 넘어간다. (100개) */
 var QUOTES = [
   ['두려울 때 탐욕을, 탐욕스러울 때 두려움을','워런 버핏'],
   ['인내심 없는 사람의 돈이 인내심 있는 사람에게','워런 버핏'],
@@ -3641,8 +3454,6 @@ function startQuotes(){
   quoteTimer = setInterval(nextQuote, 7000);
 }
 
-/* ---------------------------------------------------------------- 경제 캘린더
-   가장 가까운 FOMC · CPI · PCE · 고용 지표를 1줄 배너로. 누르면 다음 일정 4개. */
 function calDDay(d){
   if(d==null) return '';
   if(d===0) return 'D-DAY';
@@ -3682,7 +3493,6 @@ function fetchCalendar(force){
     .catch(function(){});
 }
 
-/* ---------------------------------------------------------------- 실적발표일 */
 function etToday(){
   var s = S.session && S.session.nowEt;
   if(s && s.length>=10) return s.slice(0,10);
@@ -3700,7 +3510,6 @@ function earnBadge(sym){
   var e = S.earn[sym];
   var viaBase = null;
   if(!e || !e.date){
-    /* 레버리지 ETF 는 자체 실적이 없다 — 기초자산 실적 발표일이 곧 이 종목의 이벤트 */
     viaBase = (typeof antLevBase === 'function') ? antLevBase(sym) : null;
     if(viaBase) e = S.earn[viaBase];
   }
@@ -3708,13 +3517,10 @@ function earnBadge(sym){
   var d = ddayOf(e.date);
   if(d==null || d<0) return '';
   var md = e.date.slice(5,7).replace(/^0/,'')+'/'+e.date.slice(8,10);
-  // 야후 날짜는 회사가 확정하기 전 '예상'인 경우가 많아 ~ 로 구분한다
   return '<span class="tag earn"'+(viaBase? ' title="기초자산 '+esc(viaBase)+' 실적 발표일"' : '')+'>실적 '+(d===0? 'D-DAY' : 'D-'+d)+' ('+(e.est? '~':'')+md+')</span>';
 }
 function fetchEarnings(force, cb){
   var syms = withLevBases(S.order.filter(function(s){ return !!S.pos[s]; }));
-  /* 2026-12-18 v2: 적기 게이트가 '실적 D-5 밖'을 보므로 적기 후보(체력 70↑ · 타점 60↑ · 200일선 위)의
-     실적일도 미리 받아 둔다 — 실적일을 모른 채 적기가 떴다가 상세를 열면 주의로 바뀌던 어긋남 방지 */
   try{
     var idxE = r4Index(), kE;
     for(kE in idxE){
@@ -3726,7 +3532,6 @@ function fetchEarnings(force, cb){
       if(mE && !mE.lev && mE.health >= 70 && mE.entry != null && mE.entry >= 60) syms.push(rE.sym);
     }
   }catch(e){}
-  /* 칼날 게이트의 '실적 D-5' 판정을 위해 레이더 RSI 상위 후보도 함께 본다 (최대 16종목) */
   var fg0 = S.fearGauge || {};
   var cand = (fg0.rows || fg0.sp500 || []).filter(function(t){ return t && t.sym && t.rsi != null && syms.indexOf(t.sym) < 0; });
   cand.sort(function(a, b){ return a.rsi - b.rsi; });
@@ -3737,19 +3542,16 @@ function fetchEarnings(force, cb){
   fetch('api/earnings?syms=' + encodeURIComponent(key))
     .then(function(r){ return r.json(); })
     .then(function(d){
-      /* 온디맨드로 채운 실적일을 덮어쓰지 않도록 병합 */
       S.earn = Object.assign({}, S.earn || {}, (d && d.items) || {}); S.earnKey = key; S.earnAt = Date.now();
       renderPositions();
       renderOversoldRadar();
       fundLivePoke();
-      /* 실적일이 채워지면 목록 배지(적기 ↔ 주의)도 같은 규칙으로 다시 그린다 */
       try{ if(S.tab === 'fear' && S.antSub === 'radar'){ r4Head(); r4Paint(); } }catch(e){}
       if(cb) cb();
     })
     .catch(function(){ if(cb) cb(); });
 }
 
-/* ---------------------------------------------------------------- 변동성(VIX) + 나스닥100 선물(NQ=F) */
 function vixCard(){
   var q = S.quotes['^VIX'];
   if(!q){
@@ -3780,7 +3582,6 @@ function renderOil(){
   host.innerHTML = vixCard() + nqFutCard();
 }
 
-/* ---------------------------------------------------------------- 공포·탐욕 */
 var FG_COLORS = {'extreme fear':'#CBD5E1','fear':'#B6C0CC','neutral':'#94A3B8','greed':'#475569','extreme greed':'#F04452'};
 function fgColor(key){ return FG_COLORS[key] || '#8A939E'; }
 function fgPt(cx,cy,r,a){
@@ -3864,7 +3665,6 @@ function fetchFearGreed(force){
     .catch(function(){ renderFearGreed(); });
 }
 
-/* ---------------------------------------------------------------- 공포·매수 탭 지표 */
 function _fearRowHTML(t, showSym){
   if(t.error){
     return '<tr><td class="name">'+esc(t.label||t.sym)+'</td><td colspan="4" style="color:var(--ink3);text-align:right">조회 실패</td></tr>';
@@ -3877,7 +3677,6 @@ function _fearRowHTML(t, showSym){
   var stDir = t.streakDir === 'up' ? 'up' : (t.streakDir === 'down' ? 'down' : '');
   var stTxt = t.streakDays ? ((t.streakDir === 'up' ? '↑' : (t.streakDir === 'down' ? '↓' : '')) + t.streakDays + '일째') : '—';
   var ddTxt = t.dd52Pct != null ? t.dd52Pct+'%' : '—';
-  /* 2026-12-17: 고점대비 음수는 검정이 아니라 파랑(--down) — 빨강=상승/파랑=하락 규칙 */
   var ddCol = t.dd52Pct != null ? (t.dd52Pct < 0 ? 'color:var(--down);font-weight:700' : '') : '';
   var labelHtml = esc(t.label || t.sym) + (showSym && t.label && t.label !== t.sym ? ' <span style="font-size:10.5px;color:var(--ink3);font-weight:600">'+esc(t.sym)+'</span>' : '');
   return '<tr>'
@@ -3894,9 +3693,6 @@ function setSp500Filter(mode){
   renderFearGauge();
 }
 
-/* ---------------- Ant-enna 종합심리 — 지표 선택 + 가중치 (2026-12-16 안 B′) ----------------
-   기본값은 4축 균형: 심리(CNN) 35 · 추세(200일선) 25 · 가격(사상최고 낙폭) 20 · 신용(하이일드) 20.
-   사용자가 켜고 끄고 슬라이더로 비율을 바꾸면 켜진 지표 합이 자동으로 100%가 되게 정규화한다. */
 var ANTMAN_POOL = [
   { k:'cnn',     ax:'심리', nm:'CNN 공포·탐욕',    w:35, on:true,  unit:'' },
   { k:'ma200',   ax:'추세', nm:'200일선 이격',     w:25, on:true,  unit:'%' },
@@ -4125,10 +3921,8 @@ function antmanPatch(cfg){
   if(pn) pn.textContent = antmanPresetName(cfg);
 }
 function classifyAntmanScore(sc){
-  /* 2026-12-17: CNN 공식 5단계 경계(25/45/55/75)로 통일 — 화면마다 구간 이름이 달라지지 않게 */
   var s = (sc == null) ? null : Number(sc);
   if(s == null) return { label:'산출 대기', color:'var(--ink3)', guide:'지표를 불러오고 있어요' };
-  /* 색은 기존 규칙 그대로(공포는 기본 글자색) — 공포·탐욕 게이지는 빨강/파랑 규칙의 예외 */
   if(s < 25) return { label:'극단적 공포', color:'var(--ink)', guide:'0~25 극단적 공포 · 대중 투매 구간 (장기 분할매수 적극 참고)' };
   if(s < 45) return { label:'공포', color:'var(--ink)', guide:'25~45 공포 · 투자 심리 위축 구간 (분할매수 유리)' };
   if(s < 55) return { label:'중립', color:'var(--ink3)', guide:'45~55 중립 · 과열도 공포도 아닌 균형 구간' };
@@ -4205,12 +3999,8 @@ function searchRadarStock(quiet){
 function fetchFundamentals(d){
   if(!d) return;
   if(!S.fundamentals) S.fundamentals = {};
-  /* 2026-12-18: 650종목 전량을 요청하지 않는다 — 여기서는 보유 종목만 바로 받고,
-     화면에 보이는 줄은 r4Paint→r4EnsureFund, 전체 풀의 '200일선 위 & 타점 60↑' 후보는
-     fgRunCandidates 가 25종목씩 순차로 받는다. */
   var syms = [];
   (d.holdings || []).forEach(function(t){ if(t.sym && !S.fundamentals[t.sym] && syms.indexOf(t.sym) < 0) syms.push(t.sym); });
-  /* 레버리지 ETF 만 들고 있어도 체력이 나오도록 기초자산 펀더멘털을 같이 받는다 */
   syms = withLevBases(syms).filter(function(s){ return !S.fundamentals[s]; });
   if(!syms.length) return;
   var chunks = [];
@@ -4242,7 +4032,6 @@ function closeStockDetail(){
   S._fmState = null;
 }
 
-/* ---------- 2026-12-17 P0: 상세 시트 공용 계산 (A1~A4) ---------- */
 function fmtMdHm(tsSec){
   if(!tsSec) return '';
   var d = new Date(Number(tsSec) * 1000);
@@ -4262,7 +4051,6 @@ function detailEntryCol(score){
   if(score == null) return '#94A3B8';
   return score >= 70 ? 'var(--up)' : (score >= 30 ? 'var(--amber)' : 'var(--down)');
 }
-/* 상세 시트 전용 시세 — 리스트(r4RightHtml)와 같은 규칙: liveQuote23 + row.pct 폴백 + 0 가드 */
 function detailQuoteOf(sym, row){
   row = row || {};
   var lq = liveQuote23(sym, row.price != null ? row.price : null);
@@ -4272,8 +4060,6 @@ function detailQuoteOf(sym, row){
   if(pv != null && Math.abs(pv) < 1e-9) pv = 0;
   return { live: live, pct: pv, lq: lq };
 }
-/* 2026-12-17: 시트 헤더 가격이 '종가'인지 '데이·프리마켓' 체결가인지 화면에 적어 준다.
-   (데이마켓 체결가는 직전 정규장 종가와 다르다 — CRM $157.40 vs 종가 $156.77 같은 혼동 방지) */
 function detailSessTag(lq){
   if(!lq || !lq.extSess || lq.post) return '';
   if(lq.extEst){
@@ -4288,7 +4074,6 @@ function detailPctTitle(lq){
   if(lq.post) return '전일 정규장 종가 대비(정규장 마감가)';
   return (lq.extOn ? sessionMarketLabel() + ' 체결가 · ' : '') + '전일 정규장 종가 대비';
 }
-/* 애프터마켓 보조 줄 (06:00~10:00) — 정규장 마감가(q.price) 대비 q.ext 변동분 */
 function detailAfterHtml(lq){
   if(!lq || !lq.post || !lq.extOn || lq.extChg == null || lq.ext == null) return '';
   var chg = lq.extChg, pc = lq.extPct;
@@ -4306,7 +4091,6 @@ function antEarnDate(sym){
   return (e && e.date) ? e : null;
 }
 function detailEarnTxtOf(m){
-  /* 2026-12-17: D-day 만 적으면 어느 날짜를 본 값인지 알 수 없다 — 날짜(+추정)를 함께 적는다 */
   if(m && m.earnD != null){
     var e = m.sym ? antEarnDate(m.sym) : null;
     var tail = '';
@@ -4321,14 +4105,12 @@ function detailEarnClsOf(m){
   if(m && m.earnD != null) return (m.earnD <= 5 ? ' style="color:var(--amber);font-weight:800"' : '');
   return ' style="color:var(--amber);font-weight:600"';
 }
-/* A1: 배지도 리스트(r4Badge)와 같은 ANT_LAB[antModel().cls] 하나만 쓴다 — blade(위험) 포함 */
 function detailBadgeOf(m){
   if(!m || !m.cls) return null;
   var l = ANT_LAB[m.cls];
   if(!l || !l.badge) return null;
   return { cls: m.cls, txt: antBadgeText(m) || l.badge };
 }
-/* 열린 시트 3초 갱신 — DOM 통째 재생성 없이 숫자 칸만 패치(스크롤·펼침 유지) */
 function refreshStockDetailLive(){
   var fo = S.fundOpen;
   if(!fo) return;
@@ -4393,7 +4175,6 @@ function refreshStockDetailLive(){
     ce.style.fontWeight = amber ? '800' : '';
   }
   var res = fo.res || {};
-  /* 레버리지 ETF 는 자체 펀더멘털이 비어 있다 — 기초자산 것과 기초자산 현재가를 쓴다 */
   var fB = antLevBase(sym);
   var baseExp = document.getElementById('fundBaseExpect');
   if(baseExp && fB){
@@ -4437,7 +4218,6 @@ function refreshStockDetailLive(){
 function fundLivePoke(){
   try{ if(S.fundOpen) refreshStockDetailLive(); }catch(e){}
 }
-/* A3: 상세 시트를 열 때 그 종목만 실적일 온디맨드 조회 (2.5초 가드 · 6h 서버 캐시) */
 function detailEarnEnsure(sym){
   if(!sym) return;
   if(S.earn && S.earn[sym]) return;
@@ -4464,11 +4244,17 @@ function detailEarnEnsure(sym){
     .catch(function(){ clearTimeout(tmo); });
 }
 
-/* ---------------------------------------------------------------- 1층 종목 차트
-   2026-12-18: 38px 월봉 → 118px 차트(일봉 기본) · 5일선·10일선·200일선 색상 구분
-   · [일봉]/[월봉] 전환. 일봉은 /api/chart?tf=d(1년 일봉)로 그려 200일선까지 계산한다. */
-var FM_CHART_N = 60;
-var FM_MA_COL = { ma5:'var(--ma5)', ma10:'var(--ma10)', ma200:'var(--ma200)' };
+var FM_CHART_N = 189;
+var FM_V = { w:360, h:200, l:26, r:4, t:8, ph:138, ax:146, vy:168, vh:28, vb:196 };
+function fmMaState(){
+  if(!S._fmMa){
+    var o = null;
+    try{ o = JSON.parse(LS.get('fmma') || 'null'); }catch(e){}
+    if(!o || typeof o !== 'object') o = { ma200:true };
+    S._fmMa = { ma20:!!o.ma20, ma60:!!o.ma60, ma200:!!o.ma200 };
+  }
+  return S._fmMa;
+}
 function fmMaSeries(vals, n){
   var out = [], s = 0;
   for(var i = 0; i < vals.length; i++){
@@ -4478,73 +4264,164 @@ function fmMaSeries(vals, n){
   }
   return out;
 }
-function fmChartSvg(bars, lines){
-  if(!bars || bars.length < 3) return '';
-  var VW = 360, VH = 118, padT = 4, padB = 4, padX = 2;
-  var hi = -Infinity, lo = Infinity;
-  bars.forEach(function(b){
-    if(!b) return;
-    if(b.h != null && Number(b.h) > hi) hi = Number(b.h);
-    if(b.l != null && Number(b.l) < lo) lo = Number(b.l);
+function fmTickTxt(v){
+  var a = Math.abs(v);
+  if(a >= 1000) return nf1.format(v / 1000) + 'k';
+  return String(Math.round(v * 100) / 100);
+}
+function fmTicks(lo, hi, n){
+  var span = hi - lo;
+  if(!(span > 0)) return [lo];
+  var raw = span / n, mag = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+  var r = raw / mag, step = mag * (r <= 1 ? 1 : (r <= 2 ? 2 : (r <= 5 ? 5 : 10)));
+  var out = [], v = Math.ceil(lo / step - 1e-9) * step;
+  for(var i = 0; v <= hi + step * 1e-6 && i < 8; i++, v += step) out.push(v);
+  return out;
+}
+function fmDayLabel(b){
+  if(b.m) return b.m;
+  var p = chParts(b.t);
+  return p.y + '-' + p.M + '-' + p.D;
+}
+function fmSvg(v){
+  var V = FM_V, bars = v.bars, n = bars.length;
+  var slot = (V.w - V.l - V.r) / n;
+  var xOf = function(i){ return V.l + slot * i + slot / 2; };
+  var yOf = function(x){ return V.t + (v.hi - x) / (v.hi - v.lo) * V.ph; };
+  var s = '<svg viewBox="0 0 ' + V.w + ' ' + V.h + '" role="img" aria-label="최근 9개월 일봉 차트">';
+  fmTicks(v.lo, v.hi, 4).forEach(function(tk){
+    var y = yOf(tk);
+    s += '<text x="' + (V.l - 4) + '" y="' + (y + 3).toFixed(1) + '" text-anchor="end" font-size="8.5" fill="var(--ink3)">' + fmTickTxt(tk) + '</text>';
   });
-  (lines || []).forEach(function(Ln){
-    (Ln.vals || []).forEach(function(v){ if(v != null && isFinite(v)){ if(v > hi) hi = v; if(v < lo) lo = v; } });
+  s += '<line x1="' + V.l + '" y1="' + V.t + '" x2="' + V.l + '" y2="' + V.ax + '" stroke="var(--line)" stroke-width="1"/>';
+  s += '<line x1="' + V.l + '" y1="' + V.ax + '" x2="' + (V.w - V.r) + '" y2="' + V.ax + '" stroke="var(--line)" stroke-width="1"/>';
+  [0, Math.floor((n - 1) / 2), n - 1].forEach(function(i, k){
+    var xt = xOf(i), an = k === 0 ? 'start' : (k === 2 ? 'end' : 'middle');
+    var tx = k === 0 ? V.l + 1 : (k === 2 ? V.w - V.r - 1 : xt);
+    s += '<line x1="' + xt.toFixed(1) + '" y1="' + V.ax + '" x2="' + xt.toFixed(1) + '" y2="' + (V.ax + 3) + '" stroke="var(--line)" stroke-width="1"/>';
+    s += '<text x="' + tx.toFixed(1) + '" y="' + (V.ax + 14) + '" text-anchor="' + an + '" font-size="8.5" fill="var(--ink3)">' + fmDayLabel(bars[i]) + '</text>';
   });
-  if(!(hi > lo)) return '';
-  var plotH = VH - padT - padB;
-  var yOf = function(v){ return padT + (hi - Number(v)) / (hi - lo) * plotH; };
-  var n = bars.length, slot = (VW - padX * 2) / n;
-  var bodyW = Math.max(2.2, Math.min(9, slot * 0.62));
-  var svg = '<svg viewBox="0 0 ' + VW + ' ' + VH + '" preserveAspectRatio="none" role="img" aria-label="주가 차트 · 5일선 10일선 200일선">';
-  var lastC = bars[bars.length - 1] && bars[bars.length - 1].c;
-  if(lastC != null){
-    svg += '<line x1="0" y1="' + yOf(lastC).toFixed(1) + '" x2="' + VW + '" y2="' + yOf(lastC).toFixed(1) + '" stroke="var(--line)" stroke-width="0.7" stroke-dasharray="2 3" vector-effect="non-scaling-stroke" opacity=".7"/>';
-  }
-  bars.forEach(function(b, i){
-    if(!b || b.c == null) return;
-    var c = Number(b.c), o = (b.o != null ? Number(b.o) : c);
-    var h = (b.h != null ? Number(b.h) : Math.max(o, c));
-    var l = (b.l != null ? Number(b.l) : Math.min(o, c));
-    var col = c > o ? 'var(--up)' : (c < o ? 'var(--down)' : 'var(--flat)');
-    var cx = (padX + slot * i + slot / 2).toFixed(1);
-    var yh = yOf(Math.max(o, c)), yl = yOf(Math.min(o, c));
-    svg += '<line x1="' + cx + '" y1="' + yOf(h).toFixed(1) + '" x2="' + cx + '" y2="' + yOf(l).toFixed(1) + '" stroke="' + col + '" stroke-width="0.9" vector-effect="non-scaling-stroke" opacity=".85"/>';
-    svg += '<rect x="' + (cx - bodyW / 2).toFixed(1) + '" y="' + yh.toFixed(1) + '" width="' + bodyW.toFixed(1) + '" height="' + Math.max(1, yl - yh).toFixed(1) + '" rx="0.6" fill="' + col + '"/>';
-  });
-  (lines || []).forEach(function(Ln){
-    var pts = [];
-    (Ln.vals || []).forEach(function(v, i){
-      if(v == null || !isFinite(v)) return;
-      var cx = padX + slot * i + slot / 2;
-      pts.push(cx.toFixed(1) + ',' + yOf(v).toFixed(2));
-    });
-    if(pts.length >= 2){
-      svg += '<polyline data-maline="' + Ln.cls + '" points="' + pts.join(' ') + '" fill="none" stroke="' + FM_MA_COL[Ln.cls] + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+  if(v.mode === 'd'){
+    var mv = 0;
+    bars.forEach(function(b){ if(b.v > mv) mv = b.v; });
+    if(mv > 0){
+      var bw = Math.max(1.1, slot * 0.55);
+      bars.forEach(function(b, i){
+        if(!(b.v > 0)) return;
+        var h = Math.max(0.8, b.v / mv * V.vh);
+        s += '<rect x="' + (xOf(i) - bw / 2).toFixed(1) + '" y="' + (V.vb - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="var(--line)" rx="0.3"/>';
+      });
     }
+  }
+  v.on.forEach(function(L){
+    var pts = [];
+    L.vals.forEach(function(val, i){ if(val != null && isFinite(val)) pts.push(xOf(i).toFixed(1) + ',' + yOf(val).toFixed(1)); });
+    if(pts.length > 1) s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="var(--fma' + L.cls.slice(2) + ')" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>';
   });
-  svg += '</svg>';
-  return svg;
+  var pp = [];
+  bars.forEach(function(b, i){ if(b.c != null) pp.push(xOf(i).toFixed(1) + ',' + yOf(b.c).toFixed(1)); });
+  s += '<polyline points="' + pp.join(' ') + '" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>';
+  return s + '</svg>';
+}
+function fm52Fill(){
+  var st = S._fmState;
+  if(!st) return;
+  var q = (S.quotes && S.quotes[st.sym]) || {};
+  var hi = q.w52High != null ? Number(q.w52High) : null;
+  var lo = q.w52Low != null ? Number(q.w52Low) : null;
+  var cd = S._chartD && S._chartD[String(st.sym).toUpperCase()];
+  if((hi == null || lo == null || !(hi > lo)) && cd && cd.data && cd.data.bars){
+    var bs = cd.data.bars.slice(-252), h2 = -Infinity, l2 = Infinity;
+    bs.forEach(function(b){ if(b[2] > h2) h2 = b[2]; if(b[3] < l2) l2 = b[3]; });
+    if(h2 > l2){ hi = h2; lo = l2; }
+  }
+  var lastPx = (st.v && st.v.bars.length) ? st.v.bars[st.v.bars.length - 1].c : (q.price != null ? Number(q.price) : null);
+  st.w52 = (hi != null && lo != null && hi > lo) ? { hi:hi, lo:lo, last:lastPx } : null;
+  var box = document.getElementById('fmc52');
+  if(box) box.hidden = !st.w52;
+  if(!st.w52) return;
+  var le = document.getElementById('fmc52Lo'), he = document.getElementById('fmc52Hi');
+  if(le) le.textContent = '$' + px(st.w52.lo);
+  if(he) he.textContent = '$' + px(st.w52.hi);
+  fm52Paint(null);
+}
+function fm52Paint(val){
+  var st = S._fmState, w = st && st.w52;
+  if(!w) return;
+  var v = (val != null) ? val : w.last;
+  if(v == null) return;
+  var dot = document.getElementById('fmc52Dot'), pc = document.getElementById('fmc52Pct');
+  if(dot) dot.style.left = Math.max(0, Math.min(100, (v - w.lo) / (w.hi - w.lo) * 100)).toFixed(1) + '%';
+  if(pc){
+    var dd = (v / w.hi - 1) * 100;
+    pc.textContent = '고점 대비 ' + (dd > 0 ? '+' : '') + nf1.format(dd) + '%';
+  }
+}
+function fmHoverPaint(){
+  var st = S._fmState, v = st && st.v;
+  var body = document.getElementById('fundMChartBody');
+  var xEl = document.getElementById('fmcX'), tip = document.getElementById('fmcTip');
+  if(!v || !body || !xEl || !tip) return;
+  var i = S._fmHover;
+  if(i == null || i < 0 || i >= v.bars.length){
+    xEl.hidden = true; tip.hidden = true;
+    fm52Paint(null);
+    return;
+  }
+  var V = FM_V, b = v.bars[i], n = v.bars.length;
+  var slot = (V.w - V.l - V.r) / n;
+  var cx = V.l + slot * i + slot / 2;
+  var yOf = function(x){ return V.t + (v.hi - x) / (v.hi - v.lo) * V.ph; };
+  var cy = yOf(b.c);
+  xEl.hidden = false; tip.hidden = false;
+  xEl.style.left = (cx / V.w * 100).toFixed(3) + '%';
+  var mk = document.getElementById('fmcMk');
+  if(mk) mk.style.top = (cy / V.h * 100).toFixed(3) + '%';
+  var ms = fmMaState();
+  var html = '<b>' + fmDayLabel(b) + '</b><div>종가 <span>' + px(b.c) + '</span></div>';
+  ['20','60','200'].forEach(function(k){
+    var dot = document.getElementById('fmcD' + k);
+    var val = v.lines['ma' + k] ? v.lines['ma' + k][i] : null;
+    var ok = (v.mode === 'd' && ms['ma' + k] && val != null && isFinite(val));
+    if(dot){ dot.hidden = !ok; if(ok) dot.style.top = (yOf(val) / V.h * 100).toFixed(3) + '%'; }
+    if(ok) html += '<div class="m' + k + '">MA' + k + ' : <span>' + nf2.format(val) + '</span></div>';
+  });
+  tip.innerHTML = html;
+  var r = body.getBoundingClientRect();
+  var cxp = cx / V.w * r.width, cyp = cy / V.h * r.height;
+  tip.style.left = '0px'; tip.style.top = '0px';
+  var tw = tip.offsetWidth, th = tip.offsetHeight;
+  var lx = cxp + 10;
+  if(lx + tw > r.width) lx = cxp - tw - 10;
+  if(lx < 0) lx = 0;
+  tip.style.left = lx.toFixed(0) + 'px';
+  tip.style.top = Math.max(0, Math.min(r.height - th, cyp - th / 2)).toFixed(0) + 'px';
+  fm52Paint(b.c);
 }
 function fundChartHtml(mc, sym){
   var mb = ((mc && mc.bars) || []).filter(function(b){ return b && b.c != null; });
   if(mb.length < 3) return '';
+  var ms = fmMaState();
   var mode = (S._fmMode === 'mo') ? 'mo' : 'd';
-  var pctV = (mc.pct == null ? null : Number(mc.pct));
-  var pctTxt = (pctV == null || !isFinite(pctV)) ? '' : ((pctV >= 0 ? '+' : '') + nf1.format(pctV) + '%');
-  var pctCol = pctV == null ? 'var(--ink3)' : (pctV >= 0 ? 'var(--up)' : 'var(--down)');
-  var inner = (mode === 'mo') ? fmChartSvg(mb, []) : '<div class="fmc-wait">일봉 차트를 불러오고 있어요…</div>';
-  return '<div class="fund-mchart ' + (mode === 'mo' ? 'm-mode' : 'd-mode') + '" id="fundMChart" title="일봉 60거래일 · 5일선 10일선 200일선 (일봉 종가 기준)">'
+  return '<div class="fund-mchart ' + (mode === 'mo' ? 'm-mode' : 'd-mode') + '" id="fundMChart">'
     + '<div class="fmc-h">'
+      + '<span class="fmma">'
+        + ['20','60','200'].map(function(k){ return '<button type="button" data-fmma="' + k + '" class="' + (ms['ma' + k] ? 'on' : '') + '" aria-pressed="' + (ms['ma' + k] ? 'true' : 'false') + '">MA' + k + '</button>'; }).join('')
+      + '</span>'
+      + '<span class="fmc-rng" id="fmcRng">' + (mode === 'mo' ? '최근 25개월 월봉' : '최근 9개월 일봉') + '</span>'
       + '<span class="fmc-tog"><button type="button" data-fmcmode="d" class="' + (mode === 'd' ? 'on' : '') + '">일봉</button>'
         + '<button type="button" data-fmcmode="mo" class="' + (mode === 'mo' ? 'on' : '') + '">월봉</button></span>'
-      + '<span class="fmc-lg"><i class="ln ma5"></i><b class="ma5">5일선</b><i class="ln ma10"></i><b class="ma10">10일선</b><i class="ln ma200"></i><b class="ma200">200일선</b></span>'
-      + '<span class="fmc-pct" id="fmcPct" style="color:' + pctCol + '">' + pctTxt + '</span>'
     + '</div>'
-    + '<div id="fundMChartBody">' + inner + '</div>'
+    + '<div id="fundMChartBody"><div class="fmc-wait">일봉 차트를 불러오고 있어요…</div></div>'
+    + '<div class="fmc52" id="fmc52" hidden>'
+      + '<div class="fmc52-track"><i id="fmc52Dot"></i></div>'
+      + '<div class="fmc52-lb"><span>52주 저가 <b id="fmc52Lo">—</b></span><span class="mid" id="fmc52Pct">고점 대비 —</span><span>52주 고가 <b id="fmc52Hi">—</b></span></div>'
+    + '</div>'
   + '</div>';
 }
 function initFundChart(sym, mc){
   S._fmState = { sym:sym, mc:mc || null };
+  S._fmHover = -1;
   if(S._fmMode !== 'mo') loadFundDaily(sym, false);
   paintFundChart();
 }
@@ -4553,7 +4430,7 @@ function loadFundDaily(sym, force){
   var c = S._chartD[String(sym).toUpperCase()];
   var now = Date.now();
   if(!force && c && c.data && now - c.at < 120000){ paintFundChart(); return; }
-  fetch('api/chart?sym=' + encodeURIComponent(sym) + '&tf=d')
+  fetch('api/chart?sym=' + encodeURIComponent(sym) + '&tf=d2y')
     .then(function(r){ return r.json(); })
     .then(function(d){
       if(!d || !d.bars || d.bars.length < 3) return;
@@ -4572,43 +4449,59 @@ function paintFundChart(){
   [].forEach.call(wrap.querySelectorAll('[data-fmcmode]'), function(b){
     b.classList.toggle('on', b.getAttribute('data-fmcmode') === mode);
   });
-  var pctEl = document.getElementById('fmcPct');
-  var mc = st.mc || {};
+  var rngEl = document.getElementById('fmcRng');
+  if(rngEl) rngEl.textContent = mode === 'mo' ? '최근 25개월 월봉' : '최근 9개월 일봉';
+  var ms = fmMaState();
+  [].forEach.call(wrap.querySelectorAll('[data-fmma]'), function(b){
+    var k = 'ma' + b.getAttribute('data-fmma');
+    b.classList.toggle('on', !!ms[k]);
+    b.setAttribute('aria-pressed', ms[k] ? 'true' : 'false');
+  });
+  var bars = [], linesAll = {}, lines = [];
   if(mode === 'mo'){
-    var mb = (mc.bars || []).filter(function(b){ return b && b.c != null; });
-    body.innerHTML = mb.length >= 3 ? fmChartSvg(mb, []) : '<div class="fmc-wait">월봉 데이터가 없어요</div>';
-    if(pctEl && mc.pct != null && isFinite(Number(mc.pct))){
-      var pm = Number(mc.pct);
-      pctEl.textContent = (pm >= 0 ? '+' : '') + nf1.format(pm) + '%';
-      pctEl.style.color = pm >= 0 ? 'var(--up)' : 'var(--down)';
+    bars = ((st.mc && st.mc.bars) || []).filter(function(b){ return b && b.c != null; })
+      .map(function(b){ return { t:b.t, o:b.o, h:b.h, l:b.l, c:b.c, m:b.m }; });
+  } else {
+    var cd = S._chartD && S._chartD[String(st.sym).toUpperCase()];
+    if(!cd || !cd.data || !cd.data.bars || cd.data.bars.length < 3){
+      body.innerHTML = '<div class="fmc-wait">일봉 차트를 불러오고 있어요…</div>';
+      st.v = null;
+      fm52Fill();
+      return;
     }
+    var all = cd.data.bars;
+    var closes = all.map(function(b){ return Number(b[4]); });
+    linesAll = { ma20:fmMaSeries(closes, 20), ma60:fmMaSeries(closes, 60), ma200:fmMaSeries(closes, 200) };
+    var n = Math.min(FM_CHART_N, all.length), s0 = all.length - n;
+    bars = all.slice(s0).map(function(b){ return { t:b[0], o:b[1], h:b[2], l:b[3], c:b[4], v:b[5] }; });
+    ['ma20','ma60','ma200'].forEach(function(k){ linesAll[k] = linesAll[k].slice(s0); });
+  }
+  if(bars.length < 3){
+    body.innerHTML = '<div class="fmc-wait">' + (mode === 'mo' ? '월봉 데이터가 없어요' : '일봉 차트를 불러오고 있어요…') + '</div>';
+    st.v = null;
+    fm52Fill();
     return;
   }
-  var cd = S._chartD && S._chartD[String(st.sym).toUpperCase()];
-  if(!cd || !cd.data || !cd.data.bars || cd.data.bars.length < 3) return;
-  var all = cd.data.bars;
-  var closes = all.map(function(b){ return Number(b[4]); });
-  var ma5 = fmMaSeries(closes, 5), ma10 = fmMaSeries(closes, 10), ma200 = fmMaSeries(closes, 200);
-  var n = Math.min(FM_CHART_N, all.length), s0 = all.length - n;
-  var bars = all.slice(s0).map(function(b){ return { o:b[1], h:b[2], l:b[3], c:b[4] }; });
-  var lines = [
-    { cls:'ma5', vals: ma5.slice(s0) },
-    { cls:'ma10', vals: ma10.slice(s0) },
-    { cls:'ma200', vals: ma200.slice(s0) }
-  ].filter(function(Ln){ return Ln.vals.some(function(v){ return v != null && isFinite(v); }); });
-  body.innerHTML = fmChartSvg(bars, lines) || '<div class="fmc-wait">차트를 그리지 못했어요</div>';
-  if(pctEl && bars.length){
-    var o0 = Number(bars[0].o != null ? bars[0].o : bars[0].c);
-    var c1 = Number(bars[bars.length - 1].c);
-    if(o0){
-      var dp = (c1 / o0 - 1) * 100;
-      pctEl.textContent = (dp >= 0 ? '+' : '') + nf1.format(dp) + '%';
-      pctEl.style.color = dp >= 0 ? 'var(--up)' : 'var(--down)';
-    }
+  if(mode === 'd'){
+    ['ma20','ma60','ma200'].forEach(function(k){
+      if(ms[k] && linesAll[k].some(function(v){ return v != null && isFinite(v); })) lines.push({ cls:k, vals:linesAll[k] });
+    });
   }
+  var hi = -Infinity, lo = Infinity;
+  bars.forEach(function(b){ if(b.h > hi) hi = b.h; if(b.l < lo) lo = b.l; });
+  lines.forEach(function(L){ L.vals.forEach(function(v){ if(v != null && isFinite(v)){ if(v > hi) hi = v; if(v < lo) lo = v; } }); });
+  if(!(hi > lo)){ hi = (isFinite(hi) ? hi : 1) * 1.01 + 0.01; lo = (isFinite(lo) ? lo : 0) * 0.99; }
+  var pad = (hi - lo) * 0.04;
+  st.v = { bars:bars, lines:linesAll, on:lines, hi:hi + pad, lo:lo - pad, mode:mode };
+  body.innerHTML = fmSvg(st.v)
+    + '<div class="fmc-x" id="fmcX" hidden><i class="v"></i><i class="mk" id="fmcMk"></i>'
+    + '<i class="md ma20" id="fmcD20" hidden></i><i class="md ma60" id="fmcD60" hidden></i><i class="md ma200" id="fmcD200" hidden></i></div>'
+    + '<div class="fmc-tip" id="fmcTip" hidden></div>';
+  if(S._fmHover == null || S._fmHover >= bars.length) S._fmHover = -1;
+  fm52Fill();
+  fmHoverPaint();
 }
 
-/* 레버리지 ETF 상세: 목표가·목표가 여력은 기초자산 현재가와 비교해야 뜻이 맞는다 */
 function levBasePx(sym, ownPx){
   var b = antLevBase(sym);
   if(!b) return ownPx;
@@ -4617,7 +4510,6 @@ function levBasePx(sym, ownPx){
 }
 function openStockDetail(sym, label, rsi){
   closeStockDetail();
-  /* A1: 리스트와 같은 행(r4Index — 확장 유니버스 포함)을 그대로 쓴다 */
   var row0 = antRowOf(sym, rsi);
   var dq0 = detailQuoteOf(sym, row0);
   var curPx = dq0.live;
@@ -4645,10 +4537,8 @@ function openStockDetail(sym, label, rsi){
   bg.addEventListener('click', function(e){
     if(e.target === bg || (e.target && e.target.id === 'fundMClose')) closeStockDetail();
   });
-  /* A3: 확장 유니버스(러셀2000 등) 종목도 시트를 열 때 실적일을 온디맨드로 조회 */
   detailEarnEnsure(sym);
 
-  /* 레버리지·인버스 ETF 는 자체 재무가 비어 있다 — 기초자산 상세를 같이 받아 그 값을 이어받는다 */
   var fundBase = antLevBase(sym);
   var pMain = fetch('api/stock_detail?sym=' + encodeURIComponent(sym))
     .then(function(r){ return r.json(); });
@@ -4667,20 +4557,17 @@ function openStockDetail(sym, label, rsi){
         if(!S.fundamentals) S.fundamentals = {};
         S.fundamentals[sym] = res.fund;
       }
-      /* 기초자산 상세 — ETF 자체 값이 비어 있을 때만 쓴다 */
       var useBase = !!(fundBase && bres && (bres.fund || bres.extra || bres.stmt));
       if(useBase && bres.fund){
         if(!S.fundamentals) S.fundamentals = {};
         if(!antFundHas(S.fundamentals[fundBase])) S.fundamentals[fundBase] = bres.fund;
       }
-      /* A1: 시트가 받은 펀더멘털을 리스트도 즉시 같은 값으로 다시 판정 — 체력·타점·배지 100% 일치 */
       if(res && res.fund){ try{ r4Paint(); }catch(e){} }
       var f = (res && antFundHas(res.fund)) ? res.fund
             : (useBase && antFundHas(bres.fund)) ? bres.fund
             : (S.fundamentals && S.fundamentals[fundBase]) || (res && res.fund) || {};
       var ex = (useBase && bres.extra) ? bres.extra : ((res && res.extra) || {});
       var st = (useBase && bres.stmt) ? bres.stmt : ((res && res.stmt) || {});
-      /* A4: 기준일 — 재무·밸류(목표가·의견) / 추정(다음분기·연간) / 기술 지표(레이더) */
       var fundAt = (useBase && bres.fundAt) ? bres.fundAt : ((res && res.fundAt) || '');
       var extraAt = (useBase && bres.extraAt) ? bres.extraAt : ((res && res.extraAt) || '');
       var earnAsOf = (res && res.earnAsOf) || '';
@@ -4693,7 +4580,6 @@ function openStockDetail(sym, label, rsi){
       var earnTxt = f.earnGrowth != null ? ((f.earnGrowth >= 0 ? '+' : '') + f.earnGrowth + '%') : '—';
       var opTxt = f.opMargin != null ? (f.opMargin + '%') : '—';
       var qoqTxt = ex.qoqRevGrowth != null ? ((ex.qoqRevGrowth >= 0 ? '+' : '') + ex.qoqRevGrowth + '%') : '—';
-      /* A2: 상승/양호 = 빨강(--up), 하락/부정 = 파랑(--down), 경고/주의 = amber */
       var colBy = function(v){ return v > 0 ? 'var(--up)' : (v < 0 ? 'var(--down)' : 'var(--ink)'); };
       var bigNum = function(v, withDollar){
         if(v == null || !isFinite(v)) return '—';
@@ -4730,7 +4616,6 @@ function openStockDetail(sym, label, rsi){
       }
 
       var tMean = f.targetMean;
-      /* 기초자산 목표가는 기초자산 현재가와 비교해야 여력이 뜻이 맞는다 */
       var refPx = fundBase ? levBasePx(sym, curPx) : curPx;
       var upPct = (tMean != null && refPx) ? ((tMean - refPx) / refPx * 100) : null;
 
@@ -4761,7 +4646,6 @@ function openStockDetail(sym, label, rsi){
 
       var rowM = antRowOf(sym, rsi);
       var model = antModel(sym, rowM);
-      /* 2026-12-18 C안 — 5일선·10일선 이격률(상세 응답에만 있는 2필드). 일봉 종가 기준 */
       var ma5PctV = (res && res.ma5Pct != null) ? Number(res.ma5Pct) : null;
       var ma10PctV = (res && res.ma10Pct != null) ? Number(res.ma10Pct) : null;
       if(useBase && bres){
@@ -4773,7 +4657,6 @@ function openStockDetail(sym, label, rsi){
       var dd52 = model.dd != null ? Number(model.dd) : (rowM.dd52Pct != null ? Number(rowM.dd52Pct) : null);
       var lvInfo = levInfo(sym, S.quotes[sym] || {});
       var isLev2 = lvInfo && Math.abs(lvInfo.mult || 1) >= 2;
-      /* 2배 롱과 인버스는 같은 문구를 쓰면 안 된다 */
       var levWord = (lvInfo && lvInfo.mult < 0)
         ? ('인버스 ' + Math.abs(lvInfo.mult) + '배 ETF')
         : (Math.abs((lvInfo && lvInfo.mult) || 2) + '배 레버리지 ETF');
@@ -4783,7 +4666,6 @@ function openStockDetail(sym, label, rsi){
       var isHot = (rsiVal != null && Number(rsiVal) >= 70) || (model.entry != null && model.entry <= 30);
       var belowMa = (ma200Pct != null && ma200Pct < 0);
 
-      /* ---- 1층: 3칸 (등급 단어 + 70 눈금 게이지) ---- */
       var health = model.health;
       var hWord = health >= 70 ? '우수' : (health >= 40 ? '보통' : '약함');
       var hCol = detailScoreCol(health);
@@ -4792,10 +4674,8 @@ function openStockDetail(sym, label, rsi){
       var eCol = detailEntryCol(entry);
       var gauge = antGaugeHtml;
 
-      /* ---- 1층: 배지 — 리스트 r4Badge 와 같은 ANT_LAB[antModel().cls] 하나로 정한다 (위험 blade 포함) ---- */
       var badge = detailBadgeOf(model);
 
-      /* ---- 1층: 한 줄 결론 ---- */
       var conclusion = '';
       if(isLev2){
         conclusion = '레버리지 상품이에요. 기초자산 흐름과 무관하게 횡보하면 손실이 커질 수 있어요.';
@@ -4813,7 +4693,6 @@ function openStockDetail(sym, label, rsi){
         conclusion = '성장과 수익성이 엇갈려요. 실적 추이를 조금 더 지켜봐야 해요.';
       }
 
-      /* ---- 보유 중 한 줄 ---- */
       var myPos = S.pos && S.pos[sym];
       var th = getThesis(sym);
       var holdDays = calcHoldDays(th.buyDate);
@@ -4823,7 +4702,6 @@ function openStockDetail(sym, label, rsi){
         myRetHtml = '내 평단 <b>$'+nf2.format(myPos.a)+'</b> · <b style="color:'+(rPct>0?'var(--up)':(rPct<0?'var(--down)':'var(--flat)'))+'">'+(rPct>=0?'+':'')+nf1.format(rPct)+'%</b>';
       }
 
-      /* ---- 2층: 왜 이렇게 봤나요 3근거 ---- */
       var whyItems = [];
       var maTxt = ma200Pct != null ? ((ma200Pct >= 0 ? '+' : '') + nf1.format(ma200Pct) + '%') : null;
       var priceWhy = (ma200Pct == null)
@@ -4839,7 +4717,6 @@ function openStockDetail(sym, label, rsi){
             ? ('RSI가 ' + rsiVal + '로 과매도 근처까지 내려와 뜨거운 구간은 지났어요.')
             : ('RSI ' + rsiVal + '로 과열도 과매도도 아닌 중립 구간이에요.');
       if(isLev2 && fundBase && (f.revGrowth != null || f.opMargin != null)){
-        /* 레버리지 ETF: 회사 실적이 없는 상품이라 '체력은 기초자산 기준'을 먼저 말한다 */
         whyItems.push(['체력', levWord + '라 회사 실적은 없어요. 체력은 기초자산 ' + fundBase + ' 기준(매출 ' + revTxt + '·영업이익률 ' + opTxt + ')이고, 가격 위치·RSI는 ' + sym + ' 자체 시세예요.'],
                       ['가격 위치', priceWhy], ['과열 여부', heatWhy]);
       } else if(isLossGrowth){
@@ -4876,7 +4753,6 @@ function openStockDetail(sym, label, rsi){
         whyItems.push(['체력', hWhy], ['가격 위치', priceWhy], ['과열 여부', heatWhy]);
       }
 
-      /* ---- 3층 ①: 상세 지표 ---- */
       var opExtreme = (f.opMargin != null && f.opMargin < 0 && (Math.abs(f.opMargin) >= 100 || (hasAnnualEpsLoss && f.opMargin < -50)));
       var opCellV = opExtreme ? '적자 폭 큼' : opTxt;
       var opCellCol = opExtreme ? 'var(--amber)' : colBy(f.opMargin);
@@ -4994,7 +4870,6 @@ function openStockDetail(sym, label, rsi){
         ['PEG', model.peg != null ? nf2.format(model.peg) : '—'],
         ['52주 범위 위치', w52Txt]
       ];
-      /* 2026-12-17: 기술 지표도 빨강=상승 / 파랑=하락 규칙 — 음수가 검정으로 남지 않게 */
       var techCol = function(v){
         var s = String(v == null ? '' : v).trim();
         if(!s || s === '—') return '';
@@ -5028,10 +4903,7 @@ function openStockDetail(sym, label, rsi){
           + '<div class="fnote" style="margin-top:8px">' + esc(detailNote) + '</div>'
         + '</div></details>';
 
-      /* ---- 3층 ②: 컨센서스 ---- */
       var recKey = String(f.recKey || '').toLowerCase();
-      /* 2026-12-17: Yahoo 가 recommendationKey 를 비우고 평균 의견만 주는 종목은 평균으로 환산한다.
-         둘 다 없으면 '—' 대신 원천에 없다는 사실을 적는다(Glacier Bancorp 사례). */
       if(!recKey && f.recMean != null){
         var rm = Number(f.recMean);
         recKey = rm <= 1.5 ? 'strong_buy' : (rm <= 2.5 ? 'buy' : (rm <= 3.5 ? 'hold' : (rm <= 4.5 ? 'underperform' : 'sell')));
@@ -5045,7 +4917,6 @@ function openStockDetail(sym, label, rsi){
         var rw = (f.targetHigh - f.targetLow) / tMean;
         rangeWord = rw > 0.5 ? '넓은 편' : (rw >= 0.25 ? '보통' : '좁은 편');
       }
-      /* A4: 투자의견 인원(의견 N명)과 다음분기 추정 인원(다음분기 N명) 라벨을 분리 */
       var upStyle = upPct != null ? (' style="color:'+(upPct>0?'var(--up)':(upPct<0?'var(--down)':'var(--ink)'))+'"') : '';
       var conCells = [
         [fundBase ? '기초자산 목표가' : '애널 목표가', tMean != null ? '$'+nf2.format(tMean) : '—', '', ''],
@@ -5101,7 +4972,6 @@ function openStockDetail(sym, label, rsi){
       var acc2 = '<details class="fund-acc"><summary><span class="sat">컨센서스<span class="sub">애널 목표가 · 실적 일정 · 관심도</span></span><span class="cv">▾</span></summary>'
         + '<div class="acc-b">' + conHtml + '<div class="fnote" style="margin-top:8px">' + esc(conNote) + '</div></div></details>';
 
-      /* ---- 3층 ③: 뉴스 (제목만 모았어요) ---- */
       var news = (res && res.news) || [];
       var newsHtml = '';
       if(!news.length){
@@ -5121,7 +4991,6 @@ function openStockDetail(sym, label, rsi){
       var acc3 = '<details class="fund-acc"><summary><span class="sat">뉴스 (제목만 모았어요)</span><span class="cv">▾</span></summary>'
         + '<div class="acc-b">' + newsHtml + '</div></details>';
 
-      /* ---- 3층 ④: 내 메모 ---- */
       var holdTag = (holdDays != null ? '보유 D+'+holdDays+'일' : '매수일 미입력');
       var memoHtml = (myRetHtml ? '<div style="font-size:11.5px;margin-bottom:6px;color:var(--ink2)">' + (myPos && myPos.q > 0 ? '보유 '+myPos.q+'주 · ' : '') + myRetHtml + '</div>' : '')
         + '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:6px">'
@@ -5139,12 +5008,10 @@ function openStockDetail(sym, label, rsi){
       var acc4 = '<details class="fund-acc"><summary><span class="sat">내 메모<span class="sub">맨 아래에 뒀어요</span></span><span class="mem-tag">'+esc(holdTag)+'</span><span class="cv">▾</span></summary>'
         + '<div class="acc-b">' + memoHtml + '</div></details>';
 
-      /* ---- 조립 ---- */
       var alreadySim = getSimOps().some(function(x){ return x.sym === sym; });
       var simBlocked = (model.earnD != null && model.earnD <= 3);
       var heldNow = !!(S.pos && S.pos[sym]);
 
-      /* C안 — 5·10·200일선 상태(일봉 종가 기준) */
       var maStateHtml = function(v, nm){
         if(v == null || !isFinite(v)) return '';
         var dn = v < 0;
@@ -5152,7 +5019,6 @@ function openStockDetail(sym, label, rsi){
       };
       var msBits = maStateHtml(ma5PctV, '5일선') + maStateHtml(ma10PctV, '10일선') + maStateHtml(ma200Pct, '200일선');
       var maShortHtml = msBits ? '<div class="fund-mashort" id="fundMaShort"><span class="t">일봉 종가 기준</span>' + msBits + '</div>' : '';
-      /* B안 — 리스크 상태 이름(참고 표시) */
       var riskListD = [];
       try{
         var ttD = totals();
@@ -5169,7 +5035,6 @@ function openStockDetail(sym, label, rsi){
         + '<div class="ant3cell"><span>타점</span><b id="fundEntryVal">' + (entry == null ? '—' : entry + ' <em class="fgr">' + eWord + '</em>') + '</b><div id="fundEntryBar">' + (entry == null ? '' : gauge(entry, eCol)) + '</div></div>'
         + '<div class="ant3cell lab ' + model.cls + '" id="fundVerdict"><span>판정</span><b id="fundVerdictVal">' + esc(model.label) + '</b></div>'
       + '</div>';
-      /* 2026-12-18: 위험 체크 4가지 — 판정 영역(3칸) 바로 아래, 가로 4등분 게이지 */
       h += '<div id="fund4Chk">' + ant4ChkHtml(model, rowM) + '</div>';
       h += '<div class="fund-concl">' + esc(conclusion) + '</div>';
       if(isLev2 && fundBase){
@@ -5253,7 +5118,6 @@ function fetchLiveRadarQuotes(d){
   (S.order || []).forEach(function(s){ if(s && syms.indexOf(s) < 0) syms.push(s); });
   getSimOps().forEach(function(x){ if(x.sym && syms.indexOf(x.sym) < 0) syms.push(x.sym); });
   (d.holdings || []).forEach(function(t){ if(t.sym && syms.indexOf(t.sym) < 0) syms.push(t.sym); });
-  /* 2026-12-18: 650종목 풀 전체 시세를 한꺼번에 부르지 않는다 — 화면에 보이는 줄은 r4Paint→r4EnsureQuotes 가 받는다 */
   syms = withLevBases(syms);
   if(!syms.length) return;
   var chunks = [];
@@ -5276,15 +5140,11 @@ function fetchLiveRadarQuotes(d){
   });
 }
 
-/* 2026-12-17 · Ant-enna 탭 즉시 뜨기 — 마지막 응답을 브라우저에 남겨 두고,
-   탭을 열면 그 값으로 한 프레임에 그리고 새 값은 뒤에서 받아 덮어쓴다.
-   화면에 나오는 체력·타점은 전부 채워진 값이라 빈칸이 생기지 않는다. */
 var FG_SNAP_KEY = 'usv1.fgSnap';
 function saveFgSnap(d){
   try{
     if(!d || !d.ok) return;
     var now = Date.now();
-    /* partial(확장 목록 채우는 중)은 첫 응답과 60초마다만, complete 는 항상 남긴다 */
     if(d.partial && S._fgSnapAt && now - S._fgSnapAt < 60000) return;
     var txt = JSON.stringify({at: now, partial: !!d.partial, d: d});
     if(txt.length > 420000) return;
@@ -5309,14 +5169,9 @@ function restoreFgSnap(){
   S.fearGaugeAt = 0;      /* 저장값으로 즉시 그린 뒤, 새 값은 곧바로 새로 받는다 */
   S.fearGaugeSyms = '';
   S.fearGaugeError = false;
-  /* 여기서 그리지는 않는다 — 탭을 열 때(setAntSub→renderFearGauge) 바로 그 값으로 그려진다 */
   return true;
 }
 
-/* ---------- 2026-12-18: 650종목 풀 조각(slice) 로딩 ----------
-   목록 응답이 192KB 를 넘지 않게 서버가 120행씩 조각(sliceCount 개)으로 나눠 보낸다.
-   조각 0(고정 필드 + 첫 120행)을 받은 뒤 나머지 조각을 차례로 이어 붙인다.
-   조각이 다 모이기 전까지는 '적기 집계 중…', 모인 뒤 한 번에 '적기 N (N개 분석)'. */
 var FG_SLICE_SIZE = 120;
 var FG_CAND_CHUNK = 25;   /* 후보 펀더멘털 청크 크기 (20~25종목) */
 var FG_CAND_GAP = 400;    /* 청크 사이 간격(ms) — 차단·지연 방지 */
@@ -5334,7 +5189,6 @@ function fgFixedCopy(dst, d){
 
 function fgInvalidate(){ S._r4idx = null; S._r4idxSrc = null; S._r4idxOrd = null; }
 
-/* 적기 버튼이 '집계 중…' 인가 — 조각이 덜 모였거나, 서버 풀이 아직 덜 찼거나, 후보 펀더멘털을 받는 중 */
 function fgCollecting(){
   var d = S.fearGauge;
   if(!d) return true;
@@ -5353,7 +5207,6 @@ function fgEntryScoreOf(row){
   }catch(err){ return null; }
 }
 
-/* 적기 후보 게이트 — 650종목 전량이 아니라 '200일선 위 & 타점 60↑' 후보만 펀더멘털을 받는다 */
 function fgCandidates(d){
   var rows = (d && d.rows) || [];
   var out = [], now = Date.now();
@@ -5371,7 +5224,6 @@ function fgCandidates(d){
   return out;
 }
 
-/* 후보 펀더멘털을 25종목씩 순차로(간격을 두고) 받는다. 다 받으면 cb() */
 function fgRunCandidates(d, cb){
   S._fgCand = S._fgCand || { seq: 0 };
   S.fundamentals = S.fundamentals || {};
@@ -5424,7 +5276,6 @@ function fetchFearGauge(force){
   }
   var quiet = !!S._fgQuiet;   /* 진행률 확인용 재요청 — 시세·펀더멘털을 다시 부르지 않는다 */
   if(S.fearGaugeLoading){
-    /* 받는 중에 내 종목·관심 종목이 바뀌었으면(＋ 내 종목 등) 끝난 뒤 새 목록으로 다시 받는다 */
     if(!quiet){
       if(!S._fgPend || S._fgPend.key !== symsKey) S._fgPend = { key: symsKey, force: !!force };
       else if(force) S._fgPend.force = true;
@@ -5456,7 +5307,6 @@ function fetchFearGauge(force){
     return fetch(base + '&slice=' + k).then(function(r){ return r.json(); });
   }
 
-  /* 모든 조각을 다 받은 뒤 */
   function fgComplete(A, quietMode){
     if(seq !== S._fgSeq) return;
     A._slices = A.sliceCount || 1;
@@ -5471,7 +5321,6 @@ function fetchFearGauge(force){
       fetchFundamentals(A);
     }
     if(!poolDone){
-      /* 서버 우주를 아직 채우는 중 — '적기 집계 중…' 유지, r4ScheduleFill 이 이어서 확인 */
       S._fgCandBusy = false;
       saveFgSnap(A);
       renderFearGauge();
@@ -5479,7 +5328,6 @@ function fetchFearGauge(force){
       fgDone();
       return;
     }
-    /* 전체 취합 완료 → 후보 펀더멘털(25종목씩 순차) → 실적일 → 그제서야 적기 숫자를 확정 */
     S._fgCandBusy = true;
     renderFearGauge();
     renderOversoldRadar();
@@ -5530,7 +5378,6 @@ function fetchFearGauge(force){
     next();
   }
 
-  /* 진행률 확인(quiet) — 조각 0만 받아 상태를 갱신한다. 구조가 바뀌면 전체 조각을 다시 받는다 */
   function fgQuietPoll(d){
     var A = S.fearGauge;
     var same = A && A.v === d.v && A.listKey === d.listKey && (A.sliceCount || 1) === (d.sliceCount || 1)
@@ -5569,7 +5416,6 @@ function fetchFearGauge(force){
   }).catch(function(){ fgFail(); });
 }
 
-/* ---------------------------------------------------------------- 내 종목 서브탭 (실제 계좌 / 모의 계좌) */
 S.posSub = 'real';
 S.antSub = 'mind';
 S.radarTip = '';
@@ -5607,13 +5453,6 @@ function showSimToast(txt){
 function liveQuote23(sym, fallbackPx){
   var q = S.quotes[sym] || {};
   var st = S.session && S.session.state;
-  /* 장 시간표(KST): 10:00~18:00 데이 · 18:00~23:30 프리 · 23:30~06:00 본장 · 06:00~10:00 애프터마켓
-     - 데이마켓(day): 레버리지·인버스 ETF 는 자체 체결가(q.ext)가 있어도 무시하고
-       기초자산 실시간 등락 × 배율로 계산한다(extEst, 예: IONQ +0.63% → IONX +1.27%).
-       기초자산 시세가 없을 때만 q.ext || price 로 폴백한다.
-     - 데이·프리마켓(pre/day): 기준 종가 = 직전 정규장 종가(q.price)
-     - 본장·애프터마켓(post):   메인 시세 = 정규장 종가·현재가(q.price), 등락률 = 전일 정규장 종가(q.prev) 대비
-       → 06:00~10:00 애프터마켓은 메인을 정규장 마감 시세로 그대로 두고, 애프터 변동은 extChg/extPct 로 따로 표기 */
   var isPost = (st === 'post');
   var isDay = (st === 'day');
   var isExtSess = (st === 'pre' || st === 'post' || st === 'day');
@@ -5624,7 +5463,6 @@ function liveQuote23(sym, fallbackPx){
   var live = priceBaseSess ? (extOn ? q.ext : price) : price;
   var extEst = false;
   if(isDay && lv.mult !== 1 && lv.base && price != null){
-    /* 데이마켓: 기초자산 시세가 있으면 ETF 자체 체결가(q.ext)를 무시하고 항상 기초자산 × 배율 */
     var bqD = S.quotes[lv.base] || {};
     var bPriceD = bqD.price != null ? bqD.price : null;
     if(bPriceD){
@@ -5633,11 +5471,9 @@ function liveQuote23(sym, fallbackPx){
       live = price * (1 + ((bLiveD - bPriceD) / bPriceD) * lv.mult);
       extEst = true;
     }
-    /* 기초자산 시세가 아직 없으면 위 초기값(q.ext || price)을 그대로 폴백 */
   } else if(priceBaseSess && !extOn && lv.mult !== 1 && lv.base && price != null){
     var bq = S.quotes[lv.base] || {};
     var bPrice = bq.price != null ? bq.price : null;
-    /* 프리마켓: ETF 자체 체결가가 아직 없을 때만 기초자산 등락 × 배율로 추정한다. */
     var bPrev = (bPrice != null) ? bPrice : (bq.prev != null ? bq.prev : null);
     var bExtOn = (bq.ext != null && bPrice != null && Math.abs(bq.ext - bPrice) > 1e-9);
     if(bExtOn && bPrev){
@@ -5647,7 +5483,6 @@ function liveQuote23(sym, fallbackPx){
   }
   var prev = priceBaseSess ? (q.price != null ? q.price : (q.prev != null ? q.prev : q.price)) : (q.prev != null ? q.prev : q.price);
   var pct = (live != null && prev) ? ((live - prev) / prev * 100) : null;
-  /* 애프터마켓 변동분 — 정규장 마감가(q.price) 대비 애프터 시세(q.ext) */
   var extChg = (extOn && q.price != null) ? (q.ext - q.price) : null;
   var extPct = (extChg != null && q.price) ? (extChg / q.price * 100) : null;
   return { live: live, prev: prev, pct: pct, extOn: extOn, extEst: extEst, extSess: isExtSess,
@@ -5718,7 +5553,6 @@ function openPrincipleCheck(onConfirm, titleTxt){
     if(typeof onConfirm === 'function') onConfirm(checks, memo);
   });
 }
-/* ---------- 매수 시점 종목카드 스냅샷 저장 ---------- */
 function simSnapEntryTs(it){
   if(it && it.entryAt) return Number(it.entryAt);
   if(it && it.id){
@@ -5748,7 +5582,6 @@ function simSnapBuild(sym, label, price, rsi, dd52, opts){
   var slpv = (rowM.slope20 != null && isFinite(Number(rowM.slope20))) ? Number(rowM.slope20) : null;
   var pctv = (rowM.pct != null && isFinite(Number(rowM.pct))) ? Number(rowM.pct) : null;
   var pxNow = (price != null && isFinite(Number(price))) ? Number(price) : null;
-  /* 2026-12-18 v2: 주의 판정과 같은 4가지(200일선 / 50일선·기울기 / 하락 거래량 / 실적)를 그대로 기록한다 */
   var gate4 = [
     { key:'ma200', label:'200일선 아래', on:(below === true), val:(ma200Pct != null ? ('200일선 ' + (ma200Pct >= 0 ? '+' : '') + nf1.format(ma200Pct) + '%') : '확인 불가') },
     { key:'ma50', label:'50일선 아래·기울기 하락',
@@ -5799,7 +5632,6 @@ function simSnapBuild(sym, label, price, rsi, dd52, opts){
       ma50Pct: ma50v, slope20: slpv, pct: pctv
     },
     gate4: gate4,
-    /* 2026-12-18 P0-1: 스냅샷에서도 '회복 확인 중' 상태를 복원할 수 있게 옵셔널로 함께 기록(구 스냅샷엔 없음) */
     tb2: (md.tb2 === true),
     trendN: (md.trendN != null ? md.trendN : null),
     market: {
@@ -5956,7 +5788,6 @@ function setPosSub(sub){
     renderSimOps();
   }
 }
-/* Ant-enna 탭 서브탭 — 종합심리 / Ant-enna(레이더) */
 function setAntSub(sub){
   S.antSub = (sub === 'radar') ? 'radar' : 'mind';
   ['mind','radar'].forEach(function(k){
@@ -5973,7 +5804,6 @@ function toggleRadarTip(key){
   S.radarTip = (S.radarTip === key) ? '' : key;
   renderOversoldRadar();
 }
-/* ---------------------------------------------------------------- 모의 계좌 — Radar 기록을 평단·수량·승률로 집계 */
 function getSimTicket(){
   try{ var v = Number(localStorage.getItem('usv1.simTicket')); if(v > 0) return v; }catch(e){}
   return 100;   /* 1회 기록 기본 금액 $100 */
@@ -6001,7 +5831,6 @@ function simPriceMap(){
   });
   return map;
 }
-/* 같은 종목의 기록을 평단가로 합쳐 한 줄로 — 실제 계좌와 같은 결 */
 function simAccount(){
   var list = getSimOps();
   var pxMap = simPriceMap();
@@ -6229,7 +6058,6 @@ function renderSimOps(){
   + snapHtml;
   host.innerHTML = html;
 }
-/* ---------- 매수 시점 종목카드 스냅샷 모달 ---------- */
 function simSnapPad2(n){ return ('0' + n).slice(-2); }
 function simSnapDT(ts){
   var d = new Date(ts);
@@ -6447,15 +6275,9 @@ function openSimSnapshotModal(opts){
   if(!S.fearGauge) { try{ fetchFearGauge(false); }catch(e){} }
 }
 
-/* ---------------------------------------------------------------- 자산 */
 function positions(){
   var fx = S.fx || 0;
   var st = S.session && S.session.state;
-  /* 장 시간표(KST): 10:00~18:00 데이 · 18:00~23:30 프리 · 23:30~06:00 본장 · 06:00~10:00 애프터마켓
-     데이마켓(day)·프리마켓(pre): 기준 종가 prev = q.price(직전 정규장 종가), 현재가 live = q.ext || q.price
-     본장(regular):              기준 종가 prev = q.prev(전거래일 정규장 종가), 현재가 live = q.price
-     애프터마켓(post):           메인은 정규장 마감 시세 그대로 — current = q.price, prev = q.prev(전일 정규장 종가)
-                                 → 오늘 손익·총자산을 정규장 종가 기준으로 유지하고, 애프터 변동(extChg/extPctC)은 아래 보조 줄에 따로 표기 */
   var isPost = (st === 'post');
   var isExtSess = (st === 'pre' || st === 'post' || st === 'day');
   var out = [];
@@ -6465,8 +6287,6 @@ function positions(){
     var price = q.price!=null ? q.price : null;
     var lv = levInfo(sym, q);
     var extOn = (q.ext!=null && price!=null && Math.abs(q.ext - price) > 1e-9);
-    /* 카드·레이더·상세가 같은 시세 규칙을 쓰도록 liveQuote23 하나로 모은다.
-       데이·프리마켓에서 레버리지 ETF 자체 체결가가 아직 없으면 기초자산 등락 × 배율로 추정한다(extEst). */
     var lqP = liveQuote23(sym, price);
     var extEst = !!lqP.extEst;
     var live = lqP.live;
@@ -6484,7 +6304,6 @@ function positions(){
       S._lastDispPx[sym] = dispPx;
     }
     var liveChg = (dispPx!=null && prev!=null) ? dispPx - prev : null;
-    /* 등락률은 표시가(반올림) 대신 원값으로 — 레이더·상세 시트와 같은 숫자가 되게 한다 */
     var livePct = (lqP.pct != null) ? lqP.pct : ((liveChg!=null && prev) ? liveChg/prev*100 : null);
     var dispFx = fx ? Math.round(fx*100)/100 : 0;
     var val = (dispPx!=null && p.q) ? dispPx*p.q : 0;
@@ -6493,7 +6312,6 @@ function positions(){
     var costKrw = Math.round(costUsd * dispFx);
     var dayPL = (prev!=null && dispPx!=null) ? (dispPx-prev)*p.q : 0;
     var regVal = (price!=null && p.q) ? price * p.q : val;
-    /* 애프터마켓(06:00~10:00) 보조 줄용 — 정규장 마감가(q.price) 대비 q.ext 변동 */
     var extChg = (isPost && extOn) ? (q.ext - price) : null;
     var extPctC = (extChg!=null && price) ? extChg/price*100 : null;
     out.push({ sym:sym, name:(q.short||q.name||sym), q:p.q, a:p.a, price:price, prev:prev,
@@ -6527,7 +6345,6 @@ function totals(){
   var extDiffKrw = krw - regKrw;
   var extDiffPct = regUsd>0 ? (usd - regUsd)/regUsd*100 : 0;
   var extPostPct = regUsd>0 ? extUsd/regUsd*100 : null;
-  /* P0-1: 보유 종목 시세나 환율이 아직 없으면 원가 대비 -100%로 계산되지 않도록 별도 표시 */
   var fxReady = fx > 0;
   var complete = held > 0 && fxReady && !missingPrice;
   return { list:list, fx:dispFx, usd:usd, krw:krw, regKrw:regKrw, extDiffKrw:extDiffKrw, extDiffPct:extDiffPct, hasExt:hasExt,
@@ -6542,8 +6359,6 @@ function renderPositions(soft){
   var el = document.getElementById('totKrw');
   var totRound = Math.round(t.krw);
   var totTick = '';
-  /* P0-1: 시세·환율이 도착하기 전 0원 / -100%가 한 프레임도 보이지 않게 한다.
-     직전 정상 총액(sessionStorage usv1.lastTotals)이 있으면 유지(10분 넘으면 흐리게), 없으면 — 표시. */
   var cache = null;
   try{ cache = JSON.parse(sessionStorage.getItem('usv1.lastTotals') || 'null'); }catch(e){ cache = null; }
   if(!cache || !(cache.krw > 0) || !cache.at) cache = null;
@@ -6588,11 +6403,9 @@ function renderPositions(soft){
 
   var pl = '';
   if(t.held > 0 && !t.complete){
-    /* 시세/환율 대기 중 — 원가 대비 -100% 같은 잘못된 손익을 그리지 않는다 */
     pl = '<div><span>'+esc(T('plToday'))+'</span><b style="color:var(--ledger-sub)">'+esc(T('priceLoading'))+'</b></div>'
        + '<div><span>'+esc(T('plTotal'))+'</span><b style="color:var(--ledger-sub)">—</b></div>';
   } else if(t.dayKrw || t.plKrw){
-    /* 06:00~10:00 애프터마켓: 오늘 손익은 정규장 종가(q.price vs q.prev) 기준 그대로, 그 밑에 애프터 손익을 따로 표기 */
     var afterPl = '';
     if(t.post && t.hasExt && t.held > 0 && t.complete){
       var eu = t.extUsd;
@@ -6604,14 +6417,12 @@ function renderPositions(soft){
         + (t.dayPct!=null ? ' <span class="pl-pc">('+pct(t.dayPct)+')</span>' : '')+'</b></div>';
     pl += '<div><span>'+esc(T('plTotal'))+'</span><b class="'+cls(t.plKrw)+(totTick?' '+totTick:'')+'">'+(t.plKrw>0?'+':'')+wonKrw(t.plKrw)
         + ' <span class="pl-pc">('+pct(t.plPct)+')</span></b></div>';
-    /* 애프터 손익은 두 칸 아래 전체 폭 한 줄 — 한 칸에 넣으면 금액과 수익률이 갈라진다 */
     if(afterPl) pl += '<div class="pl-after-row">'+afterPl+'</div>';
   } else {
     pl = '<div><span>'+esc(T('plToday'))+'</span><b style="color:var(--ledger-sub)">'+esc(T('needQty'))+'</b></div>';
   }
   document.getElementById('plRow').innerHTML = pl;
 
-  /* 진행바·깃발(x10)은 정상 총액이 없으면 직전 캐시 값으로 유지(없으면 —) */
   var knownKrw = (t.held > 0 && !t.complete) ? (cache ? cache.krw : null) : t.krw;
   var progEl = document.getElementById('progTxt');
   if(knownKrw == null){
@@ -6636,10 +6447,8 @@ function renderPositions(soft){
     progEl.style.transform = 'translateX(-'+pClamp.toFixed(1)+'%)';
     document.getElementById('goalTxt').textContent = wonKrw(S.target);
     document.getElementById('gapTxt').textContent = gap>0 ? fmt(T('gapLeft'), {v:wonKrw(gap)}) : T('goalDone');
-    /* 2단계 시안 — 1억 목표 10칸 깃발 트랙 (1칸 = 목표의 10%) */
     var ftEl = document.getElementById('flagTrack');
     if(ftEl){
-      /* 1안 — 일자형 5px 목표 진행바 (x10 텐베거 깃발·진행률은 그대로) */
       ftEl.innerHTML = '<div class="ftrack"><i style="width:'+pClamp.toFixed(1)+'%"></i></div>'
         + '<i class="flag">⚑</i><span class="fx10">x10</span>'
         + '<span class="fpct" id="progTxt2">'+nf1.format(prog)+'%</span>';
@@ -6670,12 +6479,10 @@ function renderCalc(t){
   var prog = S.target>0 ? (t.krw/S.target*100) : 0;
   rows.push(calcRow(T('rowTotal'), '', (gap>0? krw(gap) : esc(T('rowDone'))),
     T('rowTotalSub'), nf1.format(prog)+'%', gap<=0));
-  // 기초자산 그룹별 자동 연동 — 레버리지·인버스·같은 기초자산 2종목 이상
   var groups = levGroups(t);
   var shown = groups.slice(0, 4);
   shown.forEach(function(g){ rows.push(levGroupHTML(g, t)); });
   if(groups.length > shown.length) rows.push(levMoreText(groups.length - shown.length));
-  // 종목별 단독 상승 행 (금액 큰 순 최대 3개) — 레버리지·인버스는 기초자산 환산 병기
   t.list.filter(function(p){ return p.q>0 && p.price!=null; })
     .sort(function(a,b){ return (b.valKrw||0)-(a.valKrw||0); })
     .slice(0,3)
@@ -6690,14 +6497,7 @@ function renderCalc(t){
   document.getElementById('calcRows').innerHTML = rows.join('');
 }
 
-/* ==========================================================================
-   레버리지 · 인버스 자동 인식
-   - 대표 ETF 사전(LEV_DICT) → 이름 정규식 파서 → 사용자 수동 설정 순으로 판정
-   - 배율 m: +2 = 2배 롱, -3 = 인버스 3배, 1 = 일반 종목, 1.5 = 1.5배
-   - 기초자산 base: 같은 base끼리 묶어 목표 금액을 역산한다
-   ========================================================================== */
 var LEV_DICT = {
-  /* 지수 · 섹터 · 원자재 */
   TQQQ:[3,'QQQ'], SQQQ:[-3,'QQQ'], QLD:[2,'QQQ'], QID:[-2,'QQQ'], PSQ:[-1,'QQQ'],
   SPXL:[3,'SPY'], UPRO:[3,'SPY'], SPXS:[-3,'SPY'], SPXU:[-3,'SPY'],
   SSO:[2,'SPY'], SPUU:[2,'SPY'], SDS:[-2,'SPY'], SH:[-1,'SPY'],
@@ -6710,7 +6510,6 @@ var LEV_DICT = {
   EDC:[3,'EEM'], EDZ:[-3,'EEM'], UGL:[2,'GLD'], GLL:[-2,'GLD'],
   AGQ:[2,'SLV'], ZSL:[-2,'SLV'], BITX:[2,'BTC'], BITI:[-1,'BTC'],
   BITU:[2,'BTC'], SBIT:[-2,'BTC'], ETHU:[2,'ETH'], ETHD:[-2,'ETH'],
-  /* 단일 종목 — 아이온큐 · 엔비디아 · 테슬라 … */
   IONX:[2,'IONQ'], IONZ:[-2,'IONQ'], IONL:[2,'IONQ'],
   NVDL:[2,'NVDA'], NVDU:[2,'NVDA'], NVDX:[2,'NVDA'], NVDD:[-1,'NVDA'], NVD:[-2,'NVDA'], NVDS:[-1.5,'NVDA'],
   TSLL:[2,'TSLA'], TSLT:[2,'TSLA'], TSLR:[2,'TSLA'], TSL3:[3,'TSLA'],
@@ -6721,14 +6520,12 @@ var LEV_DICT = {
   METU:[2,'META'], METD:[-1,'META'], MSFU:[2,'MSFT'], MSFD:[-1,'MSFT'],
   GGLL:[2,'GOOGL'], GGLS:[-1,'GOOGL'], AMDL:[2,'AMD'], AVL:[2,'AVGO']
 };
-/* 이름에 박힌 티커를 찾을 때 쓰는 목록 (긴 것부터) */
 var LEV_TICKERS = ('NVDA TSLA AAPL MSFT META AMZN GOOGL GOOG NFLX AMD AVGO PLTR MSTR COIN IONQ SMCI MU INTC '
   + 'QCOM ORCL CRM ADBE UBER SHOP HOOD SOFI RIVN LCID NIO BABA PDD TSM ARM MRVL LLY UNH JPM XOM OXY GME AMC '
   + 'RDDT CRWD SNOW ABNB DIS BA CAT WMT COST PFE MRK VZ DKNG RBLX SPOT PYPL ROKU SNAP ZM OKLO SMR RGTI QBTS '
   + 'ACHR JOBY HIMS APP LULU NKE SBUX MCD QQQ SPY IWM DIA SOXX SMH TLT GLD SLV XBI FXI EEM ARKK USO UNG '
   + 'BTC ETH FNGS XLE XLF GDX IEF TIP HYG').split(' ');
 LEV_TICKERS.sort(function(a,b){ return b.length-a.length; });
-/* 이름 속 단어 → 기초자산 (티커가 안 보일 때) */
 var LEV_WORDS = [
   ['SEMICONDUCTOR','SOXX'], ['SEMIS','SOXX'], ['CHIP','SOXX'],
   ['RUSSELL 2000','IWM'], ['SMALL CAP','IWM'],
@@ -6745,7 +6542,6 @@ var LEV_WORDS = [
   ['COINBASE','COIN'], ['MICROSTRATEGY','MSTR'], ['PALANTIR','PLTR'], ['IONQ','IONQ'],
   ['ADVANCED MICRO','AMD']
 ];
-/* 예전 8칸 칩 목록 — 지금 UI 는 1·2·3배 + 인버스지만, 저장값·검증 호환용으로 남긴다 */
 var LEV_MULTS = [-3,-2,-1.5,-1,1,1.5,2,3];
 
 function baseFromName(U, sym){
@@ -6759,8 +6555,6 @@ function baseFromName(U, sym){
   return sym;
 }
 function parseLevName(U, sym){
-  // 레버리지·인버스 상품이라고 볼 만한 신호가 있어야 배율을 해석한다
-  // ("iShares Short Treasury Bond ETF" 같은 이름을 인버스로 오해하지 않도록)
   var issuer = /PROSHARES|DIREXION|GRANITESHARES|T-REX|TRADR|DEFIANCE|MICROSECTORS|MONETISED|LEVERAGED|DAILY TARGET/.test(U);
   var strong = /\d+(?:\.\d+)?\s*X\b/.test(U) || /ULTRA/.test(U) || /LEVERAGED/.test(U)
     || /DAILY TARGET/.test(U) || /BULL|BEAR|INVERSE/.test(U)
@@ -6781,9 +6575,6 @@ function parseLevName(U, sym){
   if(!(mag>0)) mag = 1;
   return { mult:(neg ? -mag : mag), base:baseFromName(U, sym), src:'name' };
 }
-/* sym + 이름 → {mult, base, src:'user'|'dict'|'name'|'plain'}
-   상품 이름이 배율을 분명하게 말해 주면 이름을 먼저 믿고, 이름이 없거나
-   애매하면 대표 ETF 사전으로 보충한다. */
 function detectLeverage(sym, name){
   sym = String(sym||'').toUpperCase();
   var r = parseLevName(String(name||'').toUpperCase(), sym);
@@ -6792,7 +6583,6 @@ function detectLeverage(sym, name){
   if(d) return { mult:d[0], base:d[1], src:'dict' };
   return r;
 }
-/* 사용자 수동 설정 — 종목마다 따로 저장한다(usv1.lev.SYM) */
 function userLev(sym){
   var raw = LS.get('lev.'+sym);
   if(!raw) return null;
@@ -6813,7 +6603,6 @@ function setLev(sym, m, base){
   return true;
 }
 function clearLev(sym){ LS.del('lev.'+String(sym||'').toUpperCase()); }
-/* 칩에서 고른 배수 크기 + 인버스 토글 → 저장할 배율(부호 포함) */
 function levDraftOf(mag, inv){
   mag = Math.abs(Number(mag));
   if(!isFinite(mag) || mag <= 0) mag = 1;
@@ -6833,9 +6622,6 @@ function levLabel(m){
   return m<0 ? fmt(T('levInv'), {n:n}) : fmt(T('levMult'), {n:n});
 }
 
-/* ---------------------------------------------------------------- 그룹 역산
-   Σ V_i·(1 + m_i·r) + V_기타 = 목표   →   r = (목표 - 현재총액) / Σ m_i·V_i
-   r 은 기초자산의 등락률. m_i·r 이 각 종목의 예상 등락률. */
 function levGroups(t){
   var map = {}, order = [], groups = [];
   t.list.forEach(function(p){
@@ -6923,7 +6709,6 @@ function levGroupHTML(g, t){
 function levMoreText(n){
   return '<div class="calc-foot">'+esc(fmt(T('grpMore'), {n:n}))+'</div>';
 }
-/* 그룹에 안 묶인 종목의 단독 상승 역산 (+ 레버리지면 기초자산 환산 참고) */
 function soloRow(p, gap, fx){
   var lbl = fmt(T('rowSolo'), {sym:p.sym});
   var cur = p.live != null ? p.live : p.price;
@@ -6934,7 +6719,6 @@ function soloRow(p, gap, fx){
   var pc = (need/cur - 1)*100;
   var sub = fmt(T('holdNow'), {p:px(cur), q:p.q.toLocaleString('ko-KR')});
   if(p.mult && p.mult!==1){
-    /* 단순 배수와 일간 복리를 함께 적는다 — 카드의 '평단까지' 줄(beHTML)과 같은 기준 */
     var kk = Math.abs(p.mult);
     var comp = (Math.pow(1+pc/100, 1/kk)-1)*100;
     if(p.mult<0){
@@ -6950,9 +6734,6 @@ function soloRow(p, gap, fx){
   return calcRow(lbl, T('rowTagSolo'), '$'+px(need), sub, pct(pc), pc>100);
 }
 
-/* 본전(평단) 도달 필요 상승률 -------------------------------------------
-   필요 상승률 = (평단가 / 현재가 - 1) × 100
-   레버리지는 기초자산 환산(÷m), 인버스는 기초자산 하락(-X/|m|)으로 함께 보여준다 */
 function beHTML(p){
   var cur = p ? (p.live != null ? p.live : p.price) : null;
   if(!p || !p.q || !(p.a>0) || cur==null) return '';
@@ -6982,7 +6763,6 @@ function beHTML(p){
   return out;
 }
 
-/* 보유 비중 도넛 --------------------------------------------------------- */
 function renderAlloc(t){
   var host = document.getElementById('allocBox');
   if(!host) return;
@@ -7053,8 +6833,6 @@ function liveTagOf(sym, lq){
   }
   return lq.extOn ? sessionMarketLabel() : '';
 }
-/* 2026-12-18 B안 — 보유·상세 공용 리스크 상태 이름(매도 지시 아님, 참고 표시)
-   기존 '주의' 배지(매수 관점)는 재사용하지 않는다. */
 function riskStatesOf(p, t){
   var out = [];
   if(!p || !t || !(p.q > 0) || !(t.krw > 0)) return out;
@@ -7101,9 +6879,7 @@ function hriskHTML(p, t){
   }).join('') + '</div>';
 }
 function hrightHTML(p){
-  /* 애프터마켓(post) 메인은 정규장 마감가 그대로 — 라벨은 데이·프리마켓 실시간일 때만 붙인다 */
   var extTag = (p.extEst && !p.post) ? esc(Math.abs(p.mult)+'배 추정') : ((p.extSess && p.extOn && !p.post) ? esc(sessionMarketLabel()) : '');
-  /* 레버리지 ETF 는 기초자산 등락을 함께 알려 준다 — 2배 연동이 맞는지 눈으로 확인할 수 있게 */
   var baseTip = '';
   if(p.mult && p.mult!==1 && p.base){
     var blq = liveQuote23(p.base, null);
@@ -7121,14 +6897,12 @@ function hrightHTML(p){
       + pct(p.livePct) + ' <em>('+sg+'$'+nf2.format(Math.abs(p.liveChg))+')</em></div>';
   }
   var extHTML = '';
-  /* 06:00~10:00 애프터마켓 보조 줄: 정규장 마감가(q.price) 대비 애프터 시세(q.ext) 변동 */
   if(p.post && p.extOn && p.extChg != null && p.ext != null){
     var aUp = p.extChg > 0, aDn = p.extChg < 0;
     extHTML = '<div class="hafter">애프터 <b>$'+px(p.ext)+'</b> '
       + '<span class="'+cls(p.extChg)+'">'+(aUp?'▲':(aDn?'▼':'–'))+' '+pct(p.extPctC)+' ('
       + (aUp?'+':(aDn?'-':''))+'$'+nf2.format(Math.abs(p.extChg))+')</span></div>';
   }
-  /* 2단계 시안 — 전일 종가 · 원화 평가액을 한 줄로 합쳐 보유 행 106 → ~74px */
   var subParts = [];
   if(p.prev!=null) subParts.push('전일 <b>$'+px(p.prev)+'</b>');
   if(p.q && p.price!=null && S.fx) subParts.push('<b>'+krw(p.valKrw)+'</b>');
@@ -7143,10 +6917,8 @@ function renderHoldings(t, soft){
   var gh = document.getElementById('gHint');
   if(gh) gh.hidden = !S.order.length;
   if(!S.order.length){ host.innerHTML = '<div class="empty">'+esc(T('posEmpty'))+'</div>'; return; }
-  // 편집 중(입력 포커스)이면 그대로 둔다 — 자동 갱신이 입력을 끊지 않도록
   var active = document.activeElement;
   if(active && host.contains(active) && (active.classList.contains('in-a')||active.classList.contains('in-q')||active.classList.contains('in-b')||active.classList.contains('in-g'))) return;
-  // 순서를 끌어 옮기는 중·차트 조작 중에는 다시 그리지 않는다
   if(GP && GP.kind==='drag') return;
   if(typeof CP !== 'undefined' && CP && CP.active) return;
   if(soft && isUserScrolling()) return;
@@ -7174,8 +6946,6 @@ function renderHoldings(t, soft){
         var nPl = plHTML(pj);
         if(plLine.innerHTML !== nPl) plLine.innerHTML = nPl;
       }
-      /* 첫 렌더에 시세가 아직 없어 '평단까지·기초자산' 줄이 통째로 빠진 카드가 있다.
-         시세가 도착하면 그 자리에 새로 넣고, 이미 있으면 겹치지 않게 통째로 교체한다. */
       var nBe = beHTML(pj);
       var beLine = cj.querySelector('.hbe');
       if(!beLine){
@@ -7186,7 +6956,6 @@ function renderHoldings(t, soft){
       } else if(nBe && beLine.innerHTML !== nBe){
         beLine.outerHTML = nBe;
       }
-      /* B안 리스크 상태 줄 — 시세·비중이 바뀌면 함께 갱신 */
       var nRk = hriskHTML(pj, t);
       var rkLine = cj.querySelector('.hrisk');
       if(!rkLine){
@@ -7202,7 +6971,6 @@ function renderHoldings(t, soft){
     if(j===t.list.length) return;
   }
   var openSym = openCard ? openCard.getAttribute('data-sym') : null;
-  // 자동 감지가 바뀌면(시세 이름이 늦게 와도) 차트의 기초자산 토글도 따라간다
   if(openSym && CHART.card.own === openSym){
     var lvNow = levInfo(openSym, S.quotes[openSym] || {});
     if(lvNow && lvNow.base) CHART.card.base = String(lvNow.base).toUpperCase();
@@ -7249,15 +7017,19 @@ function renderHoldings(t, soft){
           + beHTML(p)+hriskHTML(p, t)+'</div></div>'
         + '<div class="hright">'+sub+'</div>'
       + '</button>'
+      + '<div class="hqa">'
+        + '<button type="button" class="hq" data-acc="'+esc(p.sym)+'">'+esc(T('posEditBtn'))+'</button>'
+        + '<button type="button" class="hq" data-scard="'+esc(p.sym)+'" data-lbl="'+esc(p.name)+'">'+esc(T('posCardBtn'))+'</button>'
+      + '</div>'
       + '<div class="hedit">'
         + '<div class="fields">'
-          + '<div class="field"><label>'+esc(T('fieldAvg'))+'</label><input class="in-a" inputmode="decimal" value="'+(p.a||'')+'" placeholder="0.00"></div>'
           + '<div class="field"><label>'+esc(T('fieldQty'))+'</label><input class="in-q" inputmode="decimal" value="'+(p.q||'')+'" placeholder="0"></div>'
+          + '<div class="field"><label>'+esc(T('fieldAvg'))+'</label><input class="in-a" inputmode="decimal" value="'+(p.a||'')+'" placeholder="0.00"></div>'
         + '</div>'
-        + avgBox(p)
         + '<div class="acts"><button class="btn primary" data-save="'+esc(p.sym)+'">'+esc(T('btnSave'))+'</button>'
-        + '<button class="btn danger" data-del="'+esc(p.sym)+'">'+esc(T('btnDel'))+'</button>'
-        + '<button class="btn ghost" data-close="1">'+esc(T('btnClose'))+'</button></div>'
+        + '<button class="btn ghost" data-close="1">'+esc(T('btnCancel'))+'</button></div>'
+        + avgBox(p)
+        + '<div class="delrow"><button type="button" class="dlink" data-del="'+esc(p.sym)+'">'+esc(T('btnDel'))+'</button></div>'
       + '</div>'
       + '</div></div>';
   }).join('');
@@ -7277,9 +7049,6 @@ function renderHoldings(t, soft){
     }
   }
 }
-/* 물·불타기 시뮬레이터 -----------------------------------------------------
-   추가 매수 수량(주)을 넣으면 현재가 기준으로 새 총 수량·새 평단가·
-   새 본전 필요 상승률·추가 필요 금액(달러+원화)을 바로 계산한다. */
 function posItem(sym){
   var list = totals().list;
   for(var i=0;i<list.length;i++){ if(list[i].sym===sym) return list[i]; }
@@ -7341,7 +7110,6 @@ function updateAvg(box, sh){
   if(out) out.innerHTML = avgOutHTML(posItem(sym), sh);
 }
 
-/* 카드 안 배율·기초자산 인라인 설정 ------------------------------------------ */
 function levEditor(p){
   var m = Number(p.mult) || 1;
   var mag = Math.abs(m), inv = m < 0;
@@ -7361,11 +7129,6 @@ function levEditor(p){
   + '</div>';
 }
 
-/* ==========================================================================
-   종목 차트 — 분봉 · 일봉 · 주봉 · 월봉, 확대(줌·팬·크로스헤어)
-   · 카드 안 .chwrap 과 확대 모달(#chmBody)이 같은 렌더러를 쓴다.
-   · 봉 데이터는 {sym|tf: {bars, meta}} 로 한 번 받아 두고 재사용한다.
-   ========================================================================== */
 var TF = [
   {k:'m', n:'분봉', span:78},
   {k:'d', n:'일봉', span:90},
@@ -7417,7 +7180,6 @@ function chVol(v){
   if(a >= 1e3) return nf1.format(v/1e3)+'K';
   return nf0.format(v);
 }
-/* 봉 시각 — 모두 한국 시간(KST)으로 보여준다 */
 function chParts(ts){
   var d = new Date((Number(ts) + 9*3600) * 1000);
   var p2 = function(n){ return (n<10?'0':'')+n; };
@@ -7436,7 +7198,6 @@ function chAxisTime(ts, tf){
   if(tf === 'mo') return p.y+'.'+p.M;
   return p.M+'.'+p.D;
 }
-/* 분봉에서 정규장(09:30–16:00 ET) 밖 봉은 흐리게 */
 function chExtended(st, ts){
   if(!isMinTf(st.tf)) return false;
   var off = (st.meta && st.meta.offset != null) ? st.meta.offset : -18000;
@@ -7447,7 +7208,6 @@ function chExtended(st, ts){
   return !(wd < 5 && min >= 570 && min < 960);
 }
 
-/* ---- 보기 창 계산 ---- */
 function chApplyView(st){
   var n = st.bars.length;
   if(!n){ st.start = 0; st.count = 0; return; }
@@ -7518,7 +7278,6 @@ function chIndexAtX(st, x){
   return Math.max(0, Math.min(st.bars.length - 1, i));
 }
 
-/* ---- 머리말(시가·고가·저가·종가·거래량) ---- */
 function chHeadHTML(st){
   if(!st.bars.length) return '<span class="t">'+(st.loading? '불러오는 중…' : '—')+'</span>';
   var i = st.hover >= 0 ? st.hover : st.start + st.count - 1;
@@ -7569,9 +7328,7 @@ function chRangeLabel(st){
   return st.count+'/'+st.bars.length+'봉';
 }
 
-/* ---- 캔들 SVG ---- */
 
-/* ---- 차트 상태: 캔들/라인 · 이동평균 켜기 · MA 시리즈 ---- */
 function chModeOf(st){
   if(st.mode !== 'candle' && st.mode !== 'line'){
     var m = LS.ssg('chmode');
@@ -7613,7 +7370,6 @@ function chMaSeries(st){
   st.maSig = sig; st.maSeries = out;
   return out;
 }
-/* 분봉에서 200일선은 수평 기준선 — 서버 meta.ma200 → 없으면 레이더 ma200Pct로 역산 */
 function chMaRef(st){
   if(st.meta && st.meta.ma200 != null) return Number(st.meta.ma200);
   var d = S.fearGauge || {};
@@ -7749,7 +7505,6 @@ function chSvg(st, w, h){
   out += '</svg>';
   return out;
 }
-/* ---- 패널 HTML ---- */
 function chartPanelHTML(st, slot){
   slot = slot || st.slot || 'card';
   var v = CH_VIEW[slot] || CH_VIEW.card;
@@ -7805,7 +7560,6 @@ function chHost(st){
   if(!card) return null;
   return card.querySelector('.chwrap');
 }
-/* 카드 펼침에 넣을 차트 자리 — 펼친 종목과 차트 상태가 같을 때만 */
 function chCardPanel(openSym){
   if(!openSym || !CHART.card.own || CHART.card.own !== openSym) return '';
   return '<div class="chwrap">'+chartPanelHTML(CHART.card, 'card')+'</div>';
@@ -7867,7 +7621,6 @@ function chCrossPaint(st){
   if(pt){ pt.style.top = (y / v.h * 100).toFixed(3)+'%'; pt.textContent = chPx(b[4]); }
 }
 
-/* ---- 불러오기 ---- */
 function chApply(st, rec, preserveView){
   var prevBarsLen = st.bars ? st.bars.length : 0;
   var prevStart = st.start, prevCount = st.count, prevHover = st.hover;
@@ -7937,7 +7690,6 @@ function refreshOpenCharts(){
   }
 }
 
-/* ---- 카드 · 모달 열기 ---- */
 function openCardChart(sym){
   sym = String(sym||'').toUpperCase();
   if(!sym) return;
@@ -7987,7 +7739,6 @@ function openChartModal(){
   var m = document.getElementById('chartModal');
   if(m) m.hidden = false;
   if(document.body && document.body.classList) document.body.classList.add('chart-open');
-  /* 화면 높이를 채우도록 모달 차트의 세로 비율을 맞춘다 */
   var mb = document.getElementById('chmBody');
   if(mb && mb.clientWidth > 0 && mb.clientHeight > 0){
     var target = Math.max(280, mb.clientHeight - 190);
@@ -8007,7 +7758,6 @@ function chSwitchTf(st, k){
   if(k === 'm') k = LS.ssg('chmintf') || '5m';
   if(st.tf === k) return;
   st.tf = k; st.hover = -1; st.count = 0; st.start = 0;
-  /* 이전 봉을 새 봉 이름으로 그리지 않도록 비운다(캐시가 있으면 바로 채워진다) */
   st.bars = []; st.meta = null;
   if(isMinTf(k)) LS.ss('chmintf', k);
   LS.ss('chtf', k);
@@ -8022,7 +7772,6 @@ function chToggleBase(st){
   chLoad(st, sym, st.tf, false);
 }
 
-/* ---- 손가락 · 마우스: 핀치 확대 · 좌우 팬 · 크로스헤어 ---- */
 var CP = { active:false, st:null, box:null, pid:null, x0:0, y0:0, start0:0, count0:0,
            moved:false, ptrs:{}, pinch:0, timer:null };
 function chBoxFrom(t){
@@ -8098,7 +7847,6 @@ function chWheel(e){
   chCrossPaint(st);
 }
 
-/* ---------------------------------------------------------------- 검색 */
 var _searchTimer = 0, _searchSeq = 0;
 function doSearch(quiet){
   clearTimeout(_searchTimer);
@@ -8169,7 +7917,6 @@ function addSymbol(sym){
   renderPositions();
 }
 
-/* ---------------------------------------------------------------- 팬딩 */
 function fanBadge(p){
   var out = [];
   var hasSummary = !!(p.summary || (p.body && p.body.length) || ((p.keyPoints||p.keypoints||[]).length));
@@ -8290,7 +8037,6 @@ function fetchFanding(force){
     .catch(function(){ var fl = document.getElementById('fanList'); if(fl) fl.innerHTML = '<div class="empty">'+esc(T('fanFail'))+'</div>'; });
 }
 
-/* ---------------------------------------------------------------- 구독 상단탭 (YouTube · X · Reddit) */
 function paintFanKind(){
   ['yt','x','reddit'].forEach(function(k){
     var p = document.getElementById('fanPane-'+k);
@@ -8379,7 +8125,6 @@ function fetchReddit(force){
     .catch(function(){ S.reddit.loading = false; S.reddit.err = '레딧 데이터를 가져오지 못했어요.'; renderReddit(); });
 }
 
-/* 토스트 · 복사 — 동적으로 만든 링크는 미니앱에서 안 열리므로 주소를 복사해 준다 */
 var flashTimer = null;
 function flash(msg){
   var el = document.getElementById('toast'), m = document.getElementById('toastMsg');
@@ -8413,7 +8158,6 @@ function copyText(url, okMsg){
   legacy();
 }
 
-/* ---------------------------------------------------------------- 유튜브 */
 var YT_QUICK = [
   {handle:'@futuresnow', label:'오선의 미국 증시 라이브'},
   {handle:'@sosumonkey', label:'소수몽키'},
@@ -8649,7 +8393,6 @@ function ytDel(id){
   if(S.yt.list.length){ S.yt.at = 0; fetchYt(false); }
 }
 
-/* ---------------------------------------------------------------- Stocktwits ($티커 전용) */
 var X_QUICK = [];
 var X_MAX = 0;
 var X_TK_MAX = 10;
@@ -8673,7 +8416,6 @@ function xHasTk(t){
   t = xTkSym(t);
   return (S.x.tickers||[]).indexOf(t) >= 0;
 }
-/* 필터 키 — 계정은 '@없는 핸들 소문자', 티커는 '$ionq' */
 function xItemKey(it){
   if(it && it.ticker) return '$' + String(it.ticker).toLowerCase();
   return String((it && it.handle) || '').toLowerCase();
@@ -8841,7 +8583,6 @@ function fetchX(force){
     .catch(function(){ got.t = {ok:false}; done(); });
 }
 function xTickerLike(q){
-  /* '$IONQ' · 'IONQ' · 'ionq'(인기 목록에 있는 티커) → 티커로 읽는다 */
   var s = String(q||'').trim();
   if(/^\$/.test(s)) return s.replace(/^\$/,'').toUpperCase();
   if(/^[A-Z][A-Z0-9.\-]{0,11}$/.test(s)) return s;
@@ -8915,9 +8656,6 @@ function xDelTicker(t){
   if(S.x.list.length || (S.x.tickers||[]).length){ S.x.at = 0; fetchX(false); }
 }
 
-/* ---------------------------------------------------------------- 자동완성
-   입력창에 두 글자 넘게 쓰면(300ms 쉼) 서버가 채널·계정 후보를 찾아 준다.
-   후보를 누르면 핸들·주소를 몰라도 바로 등록되고, 목록은 스스로 닫힌다. */
 var SUG_MS = 300;
 function sugState(kind){ return kind === 'yt' ? S.yt : S.x; }
 function sugHost(kind){ return document.getElementById(kind === 'yt' ? 'ytSug' : 'xSug'); }
@@ -9070,7 +8808,6 @@ function sugBind(kind){
   });
 }
 
-/* ---------------------------------------------------------------- 미장 뉴스 */
 function newsMine(it){   /* 2단계: 보유 종목 기사 = 내 종목 필터 */
   var held = (S.order||[]).map(function(s){ return String(s).toUpperCase(); });
   if(!held.length) return false;
@@ -9102,11 +8839,8 @@ function fetchNews(force){
     })
     .catch(function(){ host.innerHTML = '<div class="empty">'+esc(T('errNews'))+'</div>'; });
 }
-/* 기사 카드는 <a> 를 쓰지 않는다. 미니앱은 스크립트가 만든 <a href> 클릭을 막아서,
-   원문은 화면 위에 고정으로 박아 둔 바로가기(<a>)가 맡는다. */
 function newsItem(it){
   var cat = it.cat || '';
-  /* 2단계: 티커 칩을 별도 줄에서 메타 줄로 올려 카드 높이를 145 → ~84px */
   var ticks = (it.tickers||[]).map(function(t){ return '<i class="tki">$'+esc(t)+'</i>'; }).join('');
   return '<div class="nitem" data-cat="'+esc(cat)+'">'
     + '<div class="nm"><span class="bd">'+esc(it.badge||'뉴스')+'</span>'
@@ -9123,13 +8857,11 @@ function renderNewsChips(){
     return '<button type="button" data-ncat="'+esc(c.k)+'" class="'+(c.k===cur?'on':'')+'">'
       + esc(c.n)+'<b>'+c.c+'</b></button>';
   }).join('');
-  /* 2단계: 보유 종목 관련 기사만 모으는 칩을 맨 앞에 두고 기본 선택 */
   if(S.order && S.order.length){
     var mineN = (d.items||[]).filter(newsMine).length;
     inner = '<button type="button" data-ncat="내 종목" class="mine'+(cur==='내 종목'?' on':'')+'">'
       + '내 종목<b>'+mineN+'</b></button>' + inner;
   }
-  /* 칩 줄은 옆으로 밀리고, 새로고침은 늘 보이게 오른쪽에 고정한다 */
   host.innerHTML = '<div class="nscroll">' + inner + '</div>'
     + '<button type="button" class="nrefresh" data-nrefresh="1" aria-label="'+esc(T('newsRefresh'))+'">↻</button>';
 }
@@ -9147,7 +8879,6 @@ function renderNews(){
     : '<div class="empty">'+esc(T('newsEmpty'))+'</div>');
 }
 
-/* ---------------------------------------------------------------- 탭 */
 function showTab(tab){
   S.tab = tab; LS.ss('tab', tab);
   ['idx','pos','fear','fan','news'].forEach(function(t){
@@ -9166,7 +8897,6 @@ function showTab(tab){
   window.scrollTo({top:0,behavior:'instant'});
 }
 
-/* ---------------------------------------------------------------- 이벤트 */
 document.addEventListener('click', function(e){
   if(gpClickGuard(e)) return;                    // 끌기·밀기 직후의 클릭은 삼킨다
   var t = e.target;
@@ -9345,8 +9075,34 @@ document.addEventListener('click', function(e){
       };
       requestAnimationFrame(function(){ setTimeout(_centerCard, 80); setTimeout(_centerCard, 350); }); }
     return; }
-  var cl = t.closest('[data-close]'); if(cl){ cl.closest('.hold').classList.remove('open'); return; }
-  /* 배율 칩 · 인버스 토글 · 저장 · 자동 감지 복원 */
+  var acc = t.closest('[data-acc]');
+  if(acc){
+    var acard = acc.closest('.hold');
+    if(acard && !acard.classList.contains('open')){
+      var arow = acard.querySelector('.hrow');
+      if(arow){ arow.click(); return; }
+    }
+    if(acard) acard.classList.remove('open');
+    return;
+  }
+  var scd = t.closest('[data-scard]');
+  if(scd){
+    swipeCloseAll();
+    openStockDetail(scd.getAttribute('data-scard'), scd.getAttribute('data-lbl') || scd.getAttribute('data-scard'), '');
+    return;
+  }
+  var cl = t.closest('[data-close]');
+  if(cl){
+    var ccl = cl.closest('.hold');
+    if(ccl){
+      var csym = ccl.getAttribute('data-sym'), cpos = (S.pos && S.pos[csym]) || {};
+      var cia = ccl.querySelector('.in-a'), ciq = ccl.querySelector('.in-q');
+      if(cia) cia.value = cpos.a || '';
+      if(ciq) ciq.value = cpos.q || '';
+      ccl.classList.remove('open');
+    }
+    return;
+  }
   var lm = t.closest('[data-levm]');
   if(lm){
     var c1 = lm.closest('.hold');
@@ -9370,7 +9126,6 @@ document.addEventListener('click', function(e){
     c1b.setAttribute('data-levdraft', levDraftOf(mag2, !wasInv));
     return;
   }
-  /* 종목 차트 — 타임프레임 · 기초자산 전환 · 확대 · 줌 */
   var ct = t.closest('[data-chtf]');
   if(ct){
     var cbox = ct.closest('.chbox');
@@ -9482,7 +9237,6 @@ document.addEventListener('click', function(e){
   var chip = t.closest('[data-pop]'); if(chip){ addSymbol(chip.getAttribute('data-pop')); return; }
   var fch = t.closest('[data-fch]'); if(fch){ setFanCh(fch.getAttribute('data-fch')); return; }
   var pin = t.closest('[data-pin]'); if(pin){ S.pinOpen = !S.pinOpen; renderFanding(); return; }
-  /* 구독 — 팬딩 · 유튜브 · X */
   var ft = t.closest('[data-ftab]'); if(ft){ setFanKind(ft.getAttribute('data-ftab')); return; }
   var rf = t.closest('[data-rfilter]');
   if(rf){
@@ -9634,7 +9388,6 @@ document.addEventListener('visibilitychange', function(){
     if(S.tab==='news') fetchNews(false);
   }
 });
-/* 썸네일을 못 받아오면 ▶ 자리 표시로 바꿔 둔다 (미니앱은 바깥 그림을 바로 못 읽는다) */
 document.addEventListener('error', function(e){
   var im = e.target;
   if(!im || im.tagName !== 'IMG' || !im.parentNode) return;
@@ -9645,13 +9398,6 @@ document.addEventListener('error', function(e){
   if(ph) ph.hidden = false;
 }, true);
 
-/* ---------------------------------------------------------------- 카드 제스처
-   · 길게 누르면(350ms) 카드가 살짝 들린 채 끌 수 있고, 위/아래로 옮기면 다른
-     카드와 자리를 바꾼다. 손을 떼면 그 순서를 usv1.order 에 저장한다.
-   · 왼쪽으로 밀면 뒤에 숨어 있던 빨간 '삭제' 가 드러난다. 누르거나 카드 폭
-     55% 넘게 밀면 종목을 지우고(usv1.order·pos·lev·avg 정리) 3초 실행 취소.
-   · 포인터 이벤트 하나로 마우스·터치를 함께 다룬다. 세로 움직임(|dy|>|dx|)은
-     가로채지 않고 그대로 스크롤에 넘긴다. */
 var HOLD_PRESS_MS = 350, HOLD_TOL = 8, HOLD_ACT_W = 76, HOLD_DEL_RATIO = 0.55;
 var GP = {armed:false, kind:null, card:null, host:null, pid:null,
           sx:0, sy:0, dx:0, dy:0, w:0, top0:0, scroll0:0, timer:null, suppress:false};
@@ -9817,7 +9563,6 @@ function gpClickGuard(e){
   return true;
 }
 
-/* 종목 삭제 — 되돌리기에 필요한 값을 그대로 담아 두었다가 3초 안에 살린다 */
 function removeHolding(sym){
   sym = String(sym||'').toUpperCase();
   if(!sym || (!S.pos[sym] && S.order.indexOf(sym)<0)) return;
@@ -9871,7 +9616,6 @@ function undoRemove(){
     if(!e.touches || e.touches.length===0){ if(GP.card) gpUp(e); }
   }, {passive:true});
   document.addEventListener('touchcancel', function(){ if(GP.card) gpCancelEvent(); }, {passive:true});
-  // 끌거나 미는 동안에만 #holdList 내 터치를 잡아 둔다
   document.addEventListener('touchmove', function(e){
     if((GP.kind==='drag' || GP.kind==='swipe') && e.target && e.target.closest && e.target.closest('#holdList') && e.cancelable){
       e.preventDefault();
@@ -9881,7 +9625,6 @@ function undoRemove(){
   if(tu) tu.addEventListener('click', undoRemove);
 })();
 
-/* 차트 제스처 — 포인터 하나는 팬·크로스헤어, 둘이면 핀치 확대 */
 (function bindChartGestures(){
   document.addEventListener('pointerdown', chDown, {passive:false});
   document.addEventListener('pointermove', chMove, {passive:false});
@@ -9905,7 +9648,46 @@ function undoRemove(){
   if(mb) mb.addEventListener('wheel', chWheel, {passive:false});
 })();
 
-/* ---------------------------------------------------------------- 시안 적용 */
+(function bindFmChart(){
+  var hold = null;
+  function hit(e){
+    var body = document.getElementById('fundMChartBody');
+    var st = S._fmState;
+    if(!body || !st || !st.v) return -1;
+    var r = body.getBoundingClientRect();
+    if(!r.width) return -1;
+    var x = (e.clientX - r.left) / r.width * FM_V.w;
+    var n = st.v.bars.length;
+    var slot = (FM_V.w - FM_V.l - FM_V.r) / n;
+    var i = Math.floor((x - FM_V.l) / slot);
+    if(i < 0) i = 0;
+    if(i > n - 1) i = n - 1;
+    return i;
+  }
+  function set(e){
+    var i = hit(e);
+    if(i >= 0 && i !== S._fmHover){ S._fmHover = i; fmHoverPaint(); }
+  }
+  function clear(){
+    if(S._fmHover != null && S._fmHover !== -1){ S._fmHover = -1; fmHoverPaint(); }
+  }
+  document.addEventListener('pointerdown', function(e){
+    if(e.target && e.target.closest && e.target.closest('#fundMChartBody')){ hold = e.pointerId; set(e); }
+  }, {passive:true});
+  document.addEventListener('pointermove', function(e){
+    if(hold !== null){ if(e.pointerId === hold) set(e); return; }
+    if(e.pointerType === 'mouse'){
+      if(e.target && e.target.closest && e.target.closest('#fundMChartBody')) set(e);
+      else clear();
+    }
+  }, {passive:true});
+  function end(e){
+    if(hold !== null && e.pointerId === hold){ hold = null; if(e.pointerType !== 'mouse') clear(); }
+  }
+  document.addEventListener('pointerup', end);
+  document.addEventListener('pointercancel', end);
+})();
+
 function applyCopy(){
   var i, els = document.querySelectorAll('[data-c]');
   for(i=0;i<els.length;i++){
@@ -9931,7 +9713,6 @@ function applySkin(){
   renderSession(); renderFearGreed(); renderIndices(); renderOil();
   renderPositions(); renderFanding(); renderNews(); renderYt(); renderX();
 }
-/* ---------------------------------------------------------------- 시작 */
 function effectiveTheme(){
   var t = document.documentElement.getAttribute('data-theme');
   if(t === 'dark' || t === 'light') return t;
@@ -9974,7 +9755,6 @@ document.getElementById('popChips').innerHTML = POP.map(function(s){
   return '<button data-pop="'+esc(s)+'">'+esc(s)+'</button>';
 }).join('');
 
-// 초기 시세·공탐지수·캘린더 즉시 복원 (initialData + sessionStorage, 0초 렌더링)
 (function hydrateInstant(){
   try {
     var sc = JSON.parse(sessionStorage.getItem('usv1_qcache') || 'null');
@@ -10000,7 +9780,6 @@ document.getElementById('popChips').innerHTML = POP.map(function(s){
 renderPositions();
 renderFearGreed();
 renderFanTabs();
-// 첫 진입 화면 — ANT-ENNA 스플래시 (민트/시안 네온 · 터치하면 바로 시작)
 (function initSplash(){
   var sp = document.getElementById('splashScreen');
   if(!sp) return;
@@ -10042,7 +9821,6 @@ setInterval(function(){
   }
 }, 3000);
 
-/* 장기투자 도구함: 복리 계산 & 백업 이벤트 연결 */
 function renderCompoundSim(){
   var mEl = document.getElementById('simMonthly');
   var rEl = document.getElementById('simRate');
@@ -10143,14 +9921,8 @@ document.addEventListener('change', function(e){
   }
 });
 
-/* ==========================================================================
-   Ant-enna v3 — 뮤즈 참고 톤 적용 레이어
-   위쪽 원본 코드는 그대로 두고, 이름이 같은 함수를 여기서 다시 정의해 갈아끼운다.
-   (함수 선언은 같은 스코프에서 뒤에 온 것이 이긴다)
-   ========================================================================== */
 var V3WEB = true;
 
-/* ---------- 0. 스플래시는 세션당 한 번만 ---------- */
 (function(){
   try{
     if(sessionStorage.getItem('usv1.splash.v4') === '1'){
@@ -10162,7 +9934,6 @@ var V3WEB = true;
   }catch(e){}
 })();
 
-/* ---------- 1. 1개월 일봉 시리즈 (카드 펼침 · 미니 스파크 공용) ---------- */
 function v3S(){ return window.__V3S || (window.__V3S = { ser:{}, pend:{}, q:{}, openSym:null, seedAsk:null }); }
 function v3Series(sym, cb){
   if(v3S().ser[sym] !== undefined){ if(cb) cb(v3S().ser[sym]); return; }
@@ -10228,14 +9999,11 @@ function v3sparkSVG(sym, dir){
     + '</svg>';
 }
 
-/* ---------- 2. 공포·탐욕 아크 게이지 ---------- */
 function v3pt(cx,cy,r,a){ var rad = a*Math.PI/180; return [cx + r*Math.cos(rad), cy - r*Math.sin(rad)]; }
 function v3arcPath(cx,cy,r,a0,a1){
   var p0 = v3pt(cx,cy,r,a0), p1 = v3pt(cx,cy,r,a1);
   return 'M'+p0[0].toFixed(2)+' '+p0[1].toFixed(2)+' A'+r+' '+r+' 0 0 1 '+p1[0].toFixed(2)+' '+p1[1].toFixed(2);
 }
-/* 2026-12-17: 게이지 배지·5단계 밴드·종합심리 구간이 서로 다른 경계(25/50/75 vs 25/45/55/75 vs 20/40/60/80)를
-   쓰고 있어 같은 점수가 화면마다 다른 이름으로 보였다. CNN 공식 5단계로 하나만 쓴다. */
 var FG_BANDS = [[0,25,'극단 공포','b1'],[25,45,'공포','b2'],[45,55,'중립','b3'],[55,75,'탐욕','b4'],[75,100.01,'극단 탐욕','b4']];
 function fgBandIdx(v){
   var s = Math.max(0, Math.min(100, Number(v) || 0)), i = 0;
@@ -10301,7 +10069,6 @@ function renderFearGreed(){
   host.innerHTML = v3FearInner();
 }
 
-/* ---------- 3. 지수 · 변동성 · 매크로 카드 ---------- */
 function v3delay(sym){
   if(sym === 'KRW=X' || sym === 'BTC-USD') return { t:'실시간', live:true };
   if(sym === 'CL=F' || sym === 'BZ=F') return { t:'15분 지연', live:false };
@@ -10437,7 +10204,6 @@ function renderMacro(){
   v3FixGrid(host);
 }
 
-/* ---------- 4. 카드 펼침 — 1개월 일봉 곡선 · 툴팁 · 52주 바 ---------- */
 function v3FixGrid(scope){
   var grids = (scope || document).querySelectorAll('.grid6, .grid2');
   [].forEach.call(grids, function(g){
@@ -10447,7 +10213,6 @@ function v3FixGrid(scope){
     g.classList.toggle('has-open', !!open);
     if(!open || !g.classList.contains('grid6')) return;
     var rest = cards.filter(function(c){ return c !== open; });
-    /* 남는 카드로 빈 칸 0 — 3장 줄(span 2) / 2장 줄(span 3) / 한 장 남으면 전폭 */
     var i = 0;
     while(i < rest.length){
       var rem = rest.length - i, per;
@@ -10580,7 +10345,6 @@ function v3CloseCards(except){
   v3FixGrid(document);
 }
 
-/* ---------- 5. 경제 일정 — 밀어내기 + 닫기 ---------- */
 function calFmtVal(v, unit, scale){
   if(v == null || v === '') return '—';
   var n = Number(v);
@@ -10607,7 +10371,6 @@ function renderCal(){
   var tm = document.getElementById('calTime');
   var cv = document.getElementById('calCv');
   if(items.length){
-    /* P0-3: 접힘 1줄 — "미국 일정 [N건] MM/DD(요일) 뉴욕 · 다음 매크로 D-x" */
     if(lab) lab.textContent = '미국 일정';
     if(dd) dd.textContent = items.length + '건';
     if(tm) tm.textContent = day.md + '(' + (day.wd || '') + ') 뉴욕'
@@ -10651,7 +10414,6 @@ function renderCal(){
   list.innerHTML = html;
 }
 
-/* ---------- 6. 공포·매수 탭 ---------- */
 function v3RSICard(d){
   var rows = [['S&P 500','^GSPC'], ['나스닥 100','^NDX'], ['필라델피아 반도체','^SOX']];
   var techs = d.techs || [];
@@ -10749,13 +10511,8 @@ function renderFearGauge(){
     asOf.textContent = (dt.getMonth()+1)+'/'+dt.getDate()+' '+('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2);
   }
   if(!S.fg && d.fg) S.fg = d.fg;
-  /* 5단계 밴드는 CNN 공포·탐욕(0 공포 → 100 탐욕) 기준. 레거시 fearScore(100=공포)는 2026-12-16
-     방향이 반대여서 계산·폴백 모두 제거했다 — CNN → 4축 종합심리 → 50 순으로만 떨어진다. */
   var sc = (d.fg && d.fg.score != null) ? d.fg.score
          : (d.antmanIndex && d.antmanIndex.score != null ? d.antmanIndex.score : 50);
-  /* 2026-12-16 수정: 다섯 칸을 같은 폭으로 그리면 22.1 같은 점수가 2번째 칸(20~40%)에 걸친 것처럼 보여
-     '지금 여기' 위치가 실제 점수와 어긋났다. 칸 폭을 실제 점수 폭(25/20/10/20/25%)에 비례시키고
-     마커를 점수 % 위치에 그대로 붙여, 표시 위치와 점수가 언제나 일치하게 한다. */
   var bands = [[0,25,'var(--fear1)','극단 공포'], [25,45,'var(--fear2)','공포'], [45,55,'var(--fear3)','중립'],
                [55,75,'var(--fear4)','탐욕'], [75,100,'var(--fear4)','극단 탐욕']];  /* FG_BANDS 와 같은 경계 */
   var cur = 0;
@@ -10770,7 +10527,6 @@ function renderFearGauge(){
   ][cur];
   var ratingKo = (d.fg && d.fg.ratingKo) || (S.fg && S.fg.ratingKo) || ['극단적 공포','공포','중립','탐욕','극단적 탐욕'][cur];
 
-  /* 2026-12-17: CNN 공탐지수와 4축 종합심리는 서로 다른 값이다 — 같은 화면에서 헷갈리지 않게 안내를 붙인다 */
   var antScoreN = (d.antmanIndex && d.antmanIndex.score != null) ? Number(d.antmanIndex.score) : null;
   var bandNote = '';
   if(antScoreN != null && Math.abs(antScoreN - sc) >= 1){
@@ -10779,12 +10535,9 @@ function renderFearGauge(){
       + ' + 추세·가격·신용) · 5단계는 CNN 기준</div>';
   }
   var html = '';
-  /* 맨 위칸 — Ant-enna 종합심리 */
   html += '<div class="sechead3"><h2>Ant-enna 종합심리</h2><div class="rule"></div><span class="badge3">가중 합산</span></div>';
   html += v3AntmanCard(d.antmanIndex);
 
-  /* CNN 공포·탐욕 — 아크 게이지와 5단계 밴드를 한 칸에 합쳤다(제목 있는 한 카드, 가운데 정렬).
-     390×820 한 화면에 그대로 들어오게 하려고 예전의 두 카드(게이지·구간)를 하나로 묶은 것. */
   html += '<div class="sechead3"><h2>CNN 공포·탐욕 지수</h2><div class="rule"></div><span class="badge3 warm">지금 여기</span></div>';
   html += fgBandCardHtml();
 
@@ -10819,11 +10572,8 @@ function renderFearGauge(){
   host.innerHTML = html;
 }
 
-/* ---------- 7. Ant-enna Radar — 한 줄 아코디언 ---------- */
 
-/* ---------- Ant-enna Radar — 2단 모델 (1차 기업 체력 × 2차 매수 타점) ---------- */
 var ANT_LAB = {
-  /* 2026-12-16(레이더 v2): 초보자 용어 — 자리→적기 / 칼날→위험 / 관찰→배지 없음 / 미달→체력 부족 / 레버→레버리지 */
   good:  { label:'적기', short:'적기', icon:'', badge:'적기' },
   watch: { label:'지켜보기',       short:'관찰', icon:'', badge:'' },
   blade: { label:'주의', short:'주의', icon:'', badge:'주의' },
@@ -10831,10 +10581,8 @@ var ANT_LAB = {
   lev:   { label:'레버리지',       short:'레버', icon:'', badge:'레버리지' }
 };
 function antNum(v){ return (v == null || v === '' || isNaN(Number(v))) ? null : Number(v); }
-/* ---------- 2026-12-18 C안(A): 배지 근거 한 줄 — 판정 규칙은 그대로, 표시 문구만 만든다 ---------- */
 function antCmpTxt(m){
   var h = m.health, e = m.entry;
-  /* 자료 충족률은 체력 괄호 안에 붙인다 — 360px 한 줄에 들어가게(2026-12-18) */
   var cov = (m.cov != null && m.cov < 100) ? ('·자료 ' + m.cov + '%') : '';
   var hTxt = '체력 ' + h + '(' + (h >= 70 ? '70↑' : '70↓') + cov + ')';
   var eTxt = (e == null) ? '타점 —' : ('타점 ' + e + '(' + (e >= 60 ? '60↑' : (e < 40 ? '40 미만' : '60↓')) + ')');
@@ -10849,12 +10597,8 @@ function antGateDisp(m, row){
   });
   return out;
 }
-/* 2026-12-18: 위험 체크 4가지 — 10칸 목표 바와 같은 세그먼트 게이지.
-   4조건 중 걸린 개수만큼 왼쪽부터 1칸씩 채우고(1개=1단계), 4조건 칸과 걸린 이유를 함께 보여 준다.
-   분수(1/4) 표기는 쓰지 않는다. */
 function ant4ChkHtml(m, row){
   if(!m) return '';
-  /* 행(목록·요약 줄)과 같은 200일선 이격을 쓴다 — 모델 캐시가 오래된 값을 물고 와도 화면이 어긋나지 않게 */
   var maV = (row && row.ma200Pct != null) ? Number(row.ma200Pct) : ((m.ma200Pct != null) ? Number(m.ma200Pct) : null);
   var m50 = (row && row.ma50Pct != null) ? Number(row.ma50Pct) : ((m.ma50Pct != null) ? Number(m.ma50Pct) : null);
   var slp = (row && row.slope20 != null) ? Number(row.slope20) : ((m.slope20 != null) ? Number(m.slope20) : null);
@@ -10868,14 +10612,12 @@ function ant4ChkHtml(m, row){
   var vDown = (vr != null && vr >= 2 && pctD != null && pctD < 0);
   var e5 = (earnD != null && earnD <= 5);
   var tiles = [], why = [];
-  /* 1) 200일선 — 지표 이름은 그대로 두고, 값에 추세 방향을 붙인다 */
   if(maV != null){
     var maDn = maV < 0;
     tiles.push({ k:'200일선 ' + (maV >= 0 ? '+' : '') + nf1.format(maV) + '%', v:(maDn ? '추세 하락' : ((maV > 0 && maV <= 3) ? '돌파' : '추세 상승')), on:maDn,
       tip:'200일선 ' + (maDn ? '아래' : '위') + ' ' + nf1.format(maV) + '% — 1년 평균 가격보다 ' + (maDn ? '낮아 추세가 하락이에요(주의)' : '높아 추세가 상승이에요') });
     if(maDn) why.push('200일선 아래 ' + nf1.format(Math.abs(maV)) + '%(추세 하락)');
   } else tiles.push({ k:'200일선', v:'미확인', on:false, tip:'200일선 확인 불가' });
-  /* 2) 50일선 · 기울기 — 200일선과 함께 '추세 붕괴 2표'를 만든다(2026-12-18 v2 2번째 칸) */
   var v50 = (m50 == null) ? '미확인' : ((m50 >= 0 ? '+' : '') + nf1.format(m50) + '%');
   var vSl = (slp == null) ? '기울기 —' : ('기울기 ' + (slp >= 0 ? '+' : '') + nf1.format(slp) + '%');
   tiles.push({ k:'50일선 ' + v50, v:vSl, on:(t50 || tSl),
@@ -10884,7 +10626,6 @@ function ant4ChkHtml(m, row){
       + ' — 200일선·50일선 아래, 기울기 하락 중 2개면 추세 붕괴(주의)' });
   if(t50) why.push('50일선 ' + nf1.format(Math.abs(m50)) + '% 아래');
   if(tSl) why.push('기울기 ' + nf1.format(slp) + '%(하락)');
-  /* 3) 거래량 — 하락일에 2배 이상 터지면 폭증(주의), 반등일 급증은 주의 아님 */
   if(vr != null){
     tiles.push({ k:'거래량 2배', v:nf2.format(vr) + '배 ' + (!(vr >= 2) ? '보통' : (vDown ? '폭증' : '반등')),
       on:vDown,
@@ -10893,19 +10634,15 @@ function ant4ChkHtml(m, row){
           : (vr >= 2 ? '오늘 오르면서 거래가 늘어난 것은 주의로 보지 않아요' : '평소 수준')) });
     if(vDown) why.push('하락 거래량 ' + nf2.format(vr) + '배');
   } else tiles.push({ k:'거래량 2배', v:'—', on:false, tip:'거래량 배수 확인 불가' });
-  /* 4) 실적 임박 */
   if(earnD != null){
     tiles.push({ k:'실적 발표', v:'D-' + earnD + (earnD <= 5 ? ' 임박' : ' 여유'), on:(earnD <= 5),
       tip:'실적 발표까지 ' + earnD + '일' + (earnD <= 5 ? ' — 발표 임박(주의)' : ' — 여유') });
     if(earnD <= 5) why.push('실적 D-' + earnD + '(발표 임박)');
   } else tiles.push({ k:'실적 발표', v:'미확인', on:false, tip:'실적 일정 미확인 — 주의' });
-  /* 단계 = 걸린 조건 수(추세 표 개수 + 거래량 + 실적). 추세 2표 이상이면 주의. */
   var onN = Math.min(4, (t200 ? 1 : 0) + (t50 ? 1 : 0) + (tSl ? 1 : 0) + (vDown ? 1 : 0) + (e5 ? 1 : 0));
   var bar = '', i;
   for(i = 0; i < 4; i++) bar += '<i' + (i < onN ? ' class="on"' : '') + '></i>';
-  /* 2026-12-18 v2: 주의 배지가 아닐 때 '주의 N단계'라고 쓰면 배지와 말이 어긋난다(적기 + 주의 1단계) */
   var isBlade = (m.cls === 'blade') || (m.cls === 'weak' && (m.blade || 0) >= 1);
-  /* 2026-12-18 P0-1: 전일 추세붕괴(tb2)로 주의가 유지되는 날 — 4칸에 안 잡히는 전일 표를 헤더·안내문으로 설명 */
   var isBuf = !!(isBlade && m.trendBreak === true && m.trendN != null && Number(m.trendN) < 2);
   var lv = isBuf ? '주의 (회복 확인 중)' : (onN ? (isBlade ? ('주의 ' + onN + '단계') : ('주의 조건 ' + onN + '개')) : '주의 0단계');
   return '<div class="ant4box">'
@@ -10936,7 +10673,6 @@ function antBaseModel(baseSym){
   try{ return baseSym ? antModel(baseSym, antRowOf(baseSym, null)) : null; }catch(e){ return null; }
 }
 function antBasisShort(m){
-  /* 접힌 행 2째 줄 — 배지가 왜 붙었는지 한 줄 */
   if(!m) return '';
   if(m.cls === 'lev'){
     var mt = 2;
@@ -10951,7 +10687,6 @@ function antBasisShort(m){
   return s;
 }
 function antBasisDetail(m, row){
-  /* 상세 시트 판정 근거 한 줄 */
   if(!m) return '';
   var cmp = antCmpTxt(m);
   if(m.cls === 'lev'){
@@ -10974,7 +10709,6 @@ function antBasisDetail(m, row){
     return '판정 근거 · 레버리지 · ' + (m.fundBase ? (m.fundBase + '의 ' + mtb + '배 상품') : '기초자산 체력 참고') + bs + ' → 레버리지';
   }
   var gd = antGateDisp(m, row);
-  /* 2026-12-18 v2: 목록은 '자료 N%', 상세는 70% 미만일 때만 '자료 부족'과 빠진 항목을 적는다 */
   var dataTxt = '';
   if(m.cov != null && m.cov < 100){
     dataTxt = (m.cov < 70)
@@ -10998,12 +10732,10 @@ function antBasisDetail(m, row){
   return w2 + dataTxt + finTxt;
 }
 function antFundReal(sym){ return (S.fundamentals && S.fundamentals[sym]) || {}; }
-/* 펀더멘털이 실제로 채워졌는지 — 레버리지 ETF 는 전부 null 로 온다 */
 function antFundHas(f){
   return !!(f && (f.revGrowth != null || f.earnGrowth != null || f.opMargin != null
     || f.fwdPE != null || f.trailingPE != null || f.targetMean != null || f.analysts != null));
 }
-/* 레버리지·인버스 ETF 의 기초자산 — |배율| ≥ 2 이고 기초자산이 따로 있을 때만 */
 function antLevBase(sym){
   try{
     var k = String(sym || '').toUpperCase();
@@ -11012,7 +10744,6 @@ function antLevBase(sym){
     return (b && b !== k && Math.abs(lv.mult || 1) >= 2) ? b : null;
   }catch(e){ return null; }
 }
-/* ETF 자체 펀더멘털이 비어 있으면 기초자산 것을 쓴다 — 체력·목표가·컨센서스가 IONQ 와 같아진다 */
 function antFundVia(sym){
   var own = antFundReal(sym);
   if(antFundHas(own)) return { fund:own, base:null };
@@ -11022,7 +10753,6 @@ function antFundVia(sym){
   return { fund:own, base:null };
 }
 function antFund(sym){ return antFundVia(sym).fund; }
-/* 목록·레이더·상세가 같은 기초자산을 보게 하는 묶음 헬퍼 — 기준가·펀더멘털 요청에 함께 쓴다 */
 function withLevBases(list){
   var out = [];
   (list || []).forEach(function(s){ if(s && out.indexOf(s) < 0) out.push(s); });
@@ -11049,14 +10779,8 @@ function antLev(sym){
     return !!(lv && Math.abs(lv.mult || 1) >= 2);
   } catch(e){ return false; }
 }
-/* 1차 — 기업 체력 0~100 (v2).
-   2026-12-18: 빠진 항목을 중립 50점으로 채우던 방식을 없앴다. 채점된 항목의 비중 합을 100으로
-   다시 환산하고, 자료 충족률(cov = 채점된 비중 합)을 함께 돌려준다. 적자·이익 역성장처럼
-   PEG 를 낼 수 없는 종목은 빼지 않고 30점 고정 — '돈을 못 버는 사실'을 점수에서 지우지 않는다. */
 function antHealth(f){
   var items = [], missN = [], peg = null;
-  /* 2026-12-18 P0-2: 금융업(Financial Services)은 부채·유동비율이 업종 특성상 비교 불가 →
-     재무 건전성 15%를 빼고 나머지 85% 만점으로 100점 환산, 자료 %도 85 기준으로 센다 */
   var isFin = String(f.sector || '').trim().toLowerCase() === 'financial services';
   function put(w, v, nm){ if(v == null){ if(nm) missN.push(nm); return; } items.push([w, Math.max(0, Math.min(100, v))]); }
   var rev = antNum(f.revGrowth), earn = antNum(f.earnGrowth), op = antNum(f.opMargin),
@@ -11075,8 +10799,6 @@ function antHealth(f){
     items.push([20, peg == null ? 30 : (peg <= 1.0 ? 100 : peg <= 1.5 ? 85 : peg <= 2.0 ? 70 : peg <= 3.0 ? 50 : 30)]);
   }
   put(10, roe == null ? null : (roe >= 20 ? 100 : roe >= 10 ? 80 : roe >= 5 ? 60 : roe >= 0 ? 40 : 20), '자본효율(ROE)');
-  /* 재무 건전성 — 부채비율·유동비율 4단계. 둘 다 있어야 채점하고, 없으면 그 15%를 나머지로 넘긴다.
-     금융업(isFin)은 이 항목을 아예 넣지 않는다 */
   if(!isFin){
     var fin = null;
     if(dq == null) missN.push('부채비율');
@@ -11094,10 +10816,6 @@ function antHealth(f){
   return { score: ws ? Math.round(sm / ws) : 50, missing: missN.length, missN: missN,
            cov: Math.round(ws / (isFin ? 85 : 100) * 100), peg: peg, fin: isFin };
 }
-/* 2차 — 매수 타점 0~100 (v2) + 추세 붕괴 표.
-   2026-12-18: RSI(14) 40%·RSI(2) 20%로 60%를 쓰던 가중치를 25/10으로 낮추고, 200일선 이격을
-   새 20% 축으로 넣었다. 200일선 아래 −15점 절벽 감점은 없앴다(추세는 이제 '위치 점수'와
-   '추세 붕괴 2표'로만 판단 — 같은 사실로 두 번 깎지 않는다). 빠진 지표는 비중에서 빼고 환산. */
 function antEntry(ctx){
   ctx = ctx || {};
   var rsi = antNum(ctx.rsi), rsi2 = antNum(ctx.rsi2), pb = antNum(ctx.pb),
@@ -11106,10 +10824,8 @@ function antEntry(ctx){
   var below = (ma200 != null) ? (ma200 < 0)
       : ((ctx.aboveMa200 === false) ? true : (ctx.aboveMa200 === true ? false : null));
   var earnD = antEarnD(ctx.sym);
-  /* 추세 붕괴 3표 — 200일선 아래 · 50일선 아래 · 200일선 기울기(20거래일) 하락 */
   var t200 = (below === true), t50 = (ma50 != null && ma50 < 0), tSl = (sl != null && sl < 0);
   var trendN = (t200 ? 1 : 0) + (t50 ? 1 : 0) + (tSl ? 1 : 0);
-  /* 진입은 즉시, 해제는 2일 연속 — 전일 종가 기준(tb2)도 붕괴였으면 오늘 회복해도 주의를 유지한다 */
   var trendBreak = (trendN >= 2) || (ctx.tb2 === true);
   var volDown = (vr != null && vr >= 2 && pct != null && pct < 0);
   var earn5 = (earnD != null && earnD <= 5);
@@ -11118,12 +10834,9 @@ function antEntry(ctx){
   put(25, rsi == null ? null : (rsi <= 40 ? 1 : (rsi <= 50 ? 0.7 : (rsi <= 60 ? 0.4 : 0.1))));
   put(10, rsi2 == null ? null : (rsi2 <= 5 ? 1 : (rsi2 <= 15 ? 0.7 : (rsi2 <= 30 ? 0.4 : 0.1))));
   put(15, pb == null ? null : (pb < 0 ? 1 : (pb < 0.2 ? 0.7 : (pb < 0.5 ? 0.3 : 0))));
-  /* 52주 고점대비 — −25~−45% 가 가장 좋고, −60% 이하는 '떨어지는 칼날'이라 오히려 낮춘다 */
   put(20, dd == null ? null : (dd <= -60 ? 0.5 : (dd <= -45 ? 0.75 : (dd <= -25 ? 1 : (dd <= -15 ? 0.5 : 0.2)))));
-  /* 거래량 — 반등일 1.5~2.5배가 만점, 하락일에 2배 이상 터지면 감점 */
   put(10, vr == null ? null : ((pct != null && pct < 0 && vr >= 2) ? 0.4
         : ((vr >= 1.5 && vr <= 2.5) ? 1 : (vr > 3 ? 0.2 : (vr >= 1 ? 0.6 : 0.4)))));
-  /* 추세 위치 — 200일선 이격. 선 위 0~+10% 눌림이 가장 좋고, +20%↑ 과열·−10%↓ 이탈은 낮다 */
   put(20, ma200 == null ? null : (ma200 >= 0 ? (ma200 <= 10 ? 1 : (ma200 <= 20 ? 0.7 : 0.4))
         : (ma200 >= -5 ? 0.5 : (ma200 >= -10 ? 0.3 : 0.2))));
   var ws = 0, sm = 0;
@@ -11144,13 +10857,10 @@ function antEntry(ctx){
            trendN:trendN, trendBreak:trendBreak, tb2:(ctx.tb2 === true), volDown:volDown, earn5:earn5,
            rsi2:rsi2, pb:pb, dd:dd, vr:vr, earnD:earnD, ma200:ma200, ma50:ma50, slope:sl };
 }
-/* 라벨 4단계 (레버리지는 별도 배지) */
 function antModel(sym, row){
   row = row || {};
   var fv = antFundVia(sym);
   var f = fv.fund, fundBase = fv.base;
-  /* 2026-12-17: 새로고침 도중 펀더멘털이 잠깐 비면 직전에 받은 값으로 판정한다 —
-     체력·타점이 빈칸이거나 다른 숫자로 깜빡이지 않게(부분 교체 금지). */
   S._antFundKeep = S._antFundKeep || {};
   if(antFundHas(f)) S._antFundKeep[sym] = f;
   else if(S._antFundKeep[sym]) f = S._antFundKeep[sym];
@@ -11172,7 +10882,6 @@ function antModel(sym, row){
   if(lev) cls = 'lev';
   else if(h.score < 40) cls = 'weak';
   else if(e.blade >= 1) cls = 'blade';
-  /* 적기 게이트 — 체력 70↑ · 타점 60↑ + 200일선 위 + 실적 D-5 밖 + 자료 70%↑ (2026-12-18: 타점 70→60) */
   else if(h.score >= 70 && e.score != null && e.score >= 60 && e.below === false
           && !e.earn5 && h.cov >= 70) cls = 'good';
   var why = [];
@@ -11198,7 +10907,6 @@ function antModel(sym, row){
   return m;
 }
 function antRowOf(sym, rsi){
-  /* A1: 리스트(6탭)가 쓰는 r4Index 행을 우선 — 확장 유니버스(나스닥100·러셀2000) 행도 같은 객체로 판정한다 */
   var k = String(sym).toUpperCase();
   try{
     var idx = r4Index();
@@ -11338,7 +11046,6 @@ function filtHas(sym, shown){
   return false;
 }
 
-/* ---------- 8. 내 종목 — 첫 방문 자동 편성 ---------- */
 function v3SeedPicks(){
   try{ var a = JSON.parse(LS.get('v3seed.picks') || 'null'); return Array.isArray(a) ? a : null; }catch(e){ return null; }
 }
@@ -11443,7 +11150,6 @@ function v3SeedClear(){
   renderPositions();
 }
 
-/* ---------- 9. 미장 뉴스 — 기본 내 종목 · 0건 전체 폴백 · 원문 링크 ---------- */
 function newsItem(it){
   var cat = it.cat || '';
   var ticks = (it.tickers || []).map(function(t){ return '<i class="tki">$'+esc(t)+'</i>'; }).join('');
@@ -11496,12 +11202,10 @@ function renderNews(){
     : '<div class="empty">'+esc(T('newsEmpty'))+'</div>');
 }
 
-/* ---------- 10. 이벤트 ---------- */
 document.addEventListener('click', function(e){
   var t = e.target;
   if(!t || !t.closest) return;
 
-  /* 카드 펼침 */
   var card = t.closest('.v3card');
   if(card && (card.hasAttribute('data-ix3') || card.hasAttribute('data-m3') || card.hasAttribute('data-mx3'))){
     if(t.closest('.exp3')) return;
@@ -11519,17 +11223,14 @@ document.addEventListener('click', function(e){
     return;
   }
 
-  /* 경제 일정 닫기 */
   if(t.closest('[data-calclose]')){
     S.calOpen = false; renderCal(); return;
   }
 
-  /* 레이더 펼침 안 버튼 */
   var rc = t.closest('[data-rchart3]');
   if(rc){ openChartModalFor(rc.getAttribute('data-rchart3')); return; }
   var po = t.closest('[data-pickopen]');
   if(po){ openStockDetail(po.getAttribute('data-sym'), po.getAttribute('data-label'), po.getAttribute('data-rsi')); return; }
-  /* 레이더 아코디언 */
   var ar = t.closest('.arow3');
   if(ar){
     if(t.closest('button') || t.closest('a') || t.closest('[data-pickdetail]')) return;
@@ -11544,13 +11245,10 @@ document.addEventListener('click', function(e){
     }
     return;
   }
-  /* 레이더 칩 */
   var r3 = t.closest('[data-r3]');
   if(r3){ S.v3radar = r3.getAttribute('data-r3'); renderOversoldRadar(); return; }
-  /* 뉴스 원문 (미니앱: 주소 복사 안내) */
   var nu = t.closest('[data-nurl]');
   if(nu){ copyText(nu.getAttribute('data-nurl'), '원문 주소를 복사했어요 · 브라우저에 붙여넣어 열 수 있어요'); return; }
-  /* 첫 방문 자동 편성 */
   var sb = t.closest('[data-seed3]');
   if(sb){
     var act = sb.getAttribute('data-seed3');
@@ -11566,7 +11264,6 @@ document.addEventListener('click', function(e){
   }
 });
 
-/* 시세 갱신 뒤 첫 방문 자동 편성 재시도 — 아직 담지 않은 추첨 종목도 시세 요청에 넣는다 */
 var _v3ApplyMarket = applyMarket;
 applyMarket = function(d){
   _v3ApplyMarket(d);
@@ -11580,10 +11277,6 @@ allSyms = function(){
 };
 
 
-/* ==========================================================================
-   Ant-enna 레이더 v4 — 토스형 6탭 · 더보기 · 선택형 지표 (2026-12-16)
-   위 v3 레이더 함수를 같은 스코프에서 다시 정의해 갈아끼운다.
-   ========================================================================== */
 var R4_TABS = [['mine','내 종목'],['cap','시총 100'],['ndx','나스닥 100'],
                ['russ','러셀 2000'],['rsi','과매도(RSI)'],['vol','거래량 급등']];
 var R4_SORTS = [['rsi','RSI 순'],['pb','%B 순'],['ma200','200일선 이격 순']];
@@ -11604,7 +11297,6 @@ S.r4hot = false;
 S.r4show = S.r4show || {};
 S.r4open = null;
 
-/* ---------- 구성종목 색인 — 티커 하나를 6탭이 함께 쓴다 ---------- */
 function r4Index(){
   var d = S.fearGauge || {};
   var ordKey = (S.order || []).join(',');
@@ -11633,12 +11325,10 @@ function r4Index(){
   (d.holdings || []).forEach(function(t){ if(t && t.sym) holdBy[String(t.sym).toUpperCase()] = t; });
   (d.holdings || []).forEach(function(t){
     if(!t || !t.sym) return;
-    /* 보유(S.order)뿐 아니라 관심 종목으로 요청한 종목도 응답에 들어온다 — 색인에 합쳐 RSI 를 쓰게 한다 */
     var r = rowOf(t.sym, t.label);
     if(mine[String(t.sym).toUpperCase()]) r.mine = true;
     merge(r, t);
   });
-  /* 방금 추가했거나 응답에 빠진 보유 종목도 '내 종목'에서 사라지지 않게 S.order 기준으로 먼저 자리를 만든다 */
   (S.order || []).forEach(function(s){
     var k = String(s || '').toUpperCase();
     if(!k) return;
@@ -11650,8 +11340,6 @@ function r4Index(){
     }
     r0.mine = true;
   });
-  /* 2026-12-18: 650종목 풀은 조각(slice)으로 나눠 오고, 합친 결과가 d.rows 다.
-     탭 순번은 listOrder(cap·nasdaq100·russell2000)로 붙인다. 예전 저장값(스냅샷)의 sp500·extra 도 그대로 읽는다. */
   (d.rows || []).forEach(function(t){ if(!t || !t.sym) return; merge(rowOf(t.sym, t.label), t); });
   (d.sp500 || []).forEach(function(t){ if(!t || !t.sym) return; merge(rowOf(t.sym, t.label), t); });
   (d.extra || []).forEach(function(t){ if(!t || !t.sym) return; merge(rowOf(t.sym, t.label), t); });
@@ -11674,13 +11362,10 @@ function r4Index(){
   return idx;
 }
 
-/* ---------- 탭별 목록 ---------- */
 function r4Rows(tab, skipGood){
   var idx = r4Index(), out = [], k, r;
-  /* 2026-12-18: 적기 필터는 탭과 무관하게 전체 풀(약 650종목)에서 찾는다 — 버튼의 '적기 N (N개 분석)' 숫자와 목록이 같아지게 */
   if(S.r4good && !skipGood) tab = 'rsi';
   if(tab === 'mine'){
-    /* 내 종목은 사용자가 담은 순서 그대로 — RSI 가 늦게 오거나 바뀌어도 줄이 튀지 않는다 */
     (S.order || []).forEach(function(s){
       var r0 = idx[String(s).toUpperCase()];
       if(r0 && r0.mine && out.indexOf(r0) < 0) out.push(r0);
@@ -11696,7 +11381,6 @@ function r4Rows(tab, skipGood){
     for(k in idx){ r = idx[k]; if(r.rsi != null) out.push(r); }
     out.sort(function(a, b){ return S.r4hot ? (b.rsi - a.rsi) : (a.rsi - b.rsi); });
   }
-  /* 지표 줄 정렬 — 명시적으로 고른 경우에만 목록 순서를 바꾼다(랭킹 탭의 순번은 그대로) */
   if(S.r4sort === 'pb' || S.r4sort === 'ma200'){
     var f = S.r4sort;
     out.sort(function(a, b){
@@ -11733,7 +11417,6 @@ function r4Rows(tab, skipGood){
 }
 function r4SortVal(r){ return r.rsi == null ? 999 : r.rsi; }
 
-/* ---------- 행 ---------- */
 function r4Name(s){
   s = String(s == null ? '' : s);
   if(!/[가-힣]/.test(s) && /^[A-Z0-9 .,&\-\/']+$/.test(s) && s.length > 3){
@@ -11770,10 +11453,8 @@ function r4Line2(row, tab, m){
   }
   var meta = '';
   if(row.rsi != null && m){
-    /* 결측이 많아 판정이 안 되는 줄은 빈칸이 아니라 '—' 로 보여 준다(2026-12-17) */
     var ok2 = (m.cov != null ? m.cov : 0) >= 50;
     if(ok2 && m.health != null && m.entry != null){
-      /* 2026-12-18 A안 — 기준 비교까지 한 줄로: 체력 58(70↓) · 타점 22(40 미만) / 레버리지는 원본 근거 */
       meta = antBasisShort(m);
     } else {
       meta = (m.fundBase ? '기초 체력 ' : '체력 ') + (ok2 && m.health != null ? m.health : '—')
@@ -11822,7 +11503,6 @@ function r4RightHtml(sym, row){
     }
     after = '<span class="r4after" title="' + esc(tipE) + '">' + esc(mE + '배 추정') + '</span>';
   } else if(lq && lq.extSess && !lq.post && lq.extOn){
-    /* 2026-12-17: 데이·프리마켓 체결가는 직전 정규장 종가와 다르다 — 어느 값인지 행에 적는다 */
     after = '<span class="r4after" title="' + esc(detailPctTitle(lq)) + '">' + esc(sessionMarketLabel()) + '</span>';
   }
   return '<b class="' + tickCls(sym).trim() + '">'
@@ -11830,13 +11510,10 @@ function r4RightHtml(sym, row){
     + '<span class="' + cls(pv) + '">' + (pv != null ? pct(pv) : '—') + '</span>' + after;
 }
 function r4RowHtml(row, tab, sigOnly){
-  /* sigOnly: 시세 칸·펼침 표시를 뺀 '구조' 문자열 — 이게 그대로면 DOM 을 다시 그리지 않는다 */
   var sym = row.sym;
   var m = antModel(sym, row);
   var rank = R4_RANKTAB[tab] ? (row.tags[tab] || '') : '';
   var open = !sigOnly && !!(S.r4open && String(S.r4open).toUpperCase() === String(sym).toUpperCase());
-  /* 2026-12-18: 왼쪽(로고·이름)=상세 모달 / 오른쪽(시세·화살표)=아코디언 분기를 없애고
-     행 어디를 눌러도 같은 종목 상세 카드가 열린다(클릭 핸들러는 마지막 document 리스너). */
   var h = '<div class="rrow' + (open ? ' open' : '') + '" data-rad3="' + esc(sym) + '" role="button" tabindex="0" aria-label="' + esc(row.label) + ' 종목 상세 카드 열기">'
     + '<div class="rrank"' + (rank ? '' : ' style="display:none"') + '>' + esc(String(rank)) + '</div>'
     + '<div class="rlogo">' + avHTML(sym) + '</div>'
@@ -11853,8 +11530,6 @@ function r4RowHtml(row, tab, sigOnly){
   + '</div>';
   return h;
 }
-/* 목록 DOM 유지형 갱신 — 구조가 같으면 시세 칸만 바꾼다.
-   3초 시세 갱신마다 통째로 다시 그리면 펼친 행·<details>·누르는 중인 탭이 끊긴다. */
 function r4SyncRows(host, rows, tab){
   if(!host) return false;
   var sig = '', i;
@@ -11879,7 +11554,6 @@ function r4SyncRows(host, rows, tab){
   return true;
 }
 
-/* ---------- 펼침 (기존 v3 상세 + 지표 게이지 2개) ---------- */
 function r4Gauges(row){
   var h = '';
   if(row.ma200Pct != null){
@@ -11968,12 +11642,10 @@ function r4Fill(rowEl){
   r4EnsureQuotes([sym]);
   r4EnsureFund([sym]);
 }
-/* 기존 이름 유지(다른 곳에서 부를 수 있음) */
 function v3RadarFill(rowEl){ r4Fill(rowEl); }
 function v3RadarRow(row){ return r4RowHtml(row, S.r4tab); }
 function v3RadarExp(row){ return r4Exp(row); }
 
-/* ---------- 시세·펀더멘털 지연 로딩 (보이는 행만) ---------- */
 function r4EnsureQuotes(syms){
   S._qPend = S._qPend || {};
   var now = Date.now(), need = [];
@@ -12008,14 +11680,12 @@ function r4EnsureFund(syms){
       if(res && res.fundamentals){
         Object.keys(res.fundamentals).forEach(function(k){ S.fundamentals[k] = res.fundamentals[k]; });
       }
-      /* 화면에 보이는 줄의 펀더멘털이 도착하면 배지와 적기 숫자(r4Head)를 함께 다시 그린다 */
       try{ r4Head(); }catch(e){}
       r4Paint();
       fundLivePoke();
     }).catch(function(){});
 }
 
-/* ---------- 화면 틀 ---------- */
 function r4ScrollTab(k){
   var tabs = document.getElementById('r4Tabs');
   if(!tabs || !tabs.clientWidth) return false;
@@ -12043,7 +11713,6 @@ function r4Chrome(){
     + '<button type="button" class="r4ic" id="r4GoodBtn" data-rgood="1">적기</button>'
     + '<button type="button" class="r4ic" id="r4MetricBtn" data-rmetric="1">지표</button>'
     + '</div>';
-  /* 2026-12-18: 죽은 정의에만 있던 규칙 요약 줄을 실제 화면에 표시 */
   h += '<div class="r4rule" id="r4Rule">적기 = 체력 70↑ · 타점 60↑ · 200일선 위 · 실적 D-5 밖 · 자료 70%↑ / 주의 = 추세 붕괴 2표(200일선·50일선 아래, 기울기 하락 중 2개) 또는 하락 거래량 2배·실적 D-5 · 순서 레버리지 &gt; 체력 부족 &gt; 주의 &gt; 적기</div>';
   var mh = '<div class="r4mrow" id="r4MetricRow" hidden>';
   R4_SORTS.forEach(function(s){ mh += '<button type="button" class="r4chip" data-rsort="' + s[0] + '">' + esc(s[1]) + '</button>'; });
@@ -12082,8 +11751,6 @@ function r4Head(){
   if(adv) adv.textContent = r4Advice();
   var gb = document.getElementById('r4GoodBtn');
   if(gb){
-    /* 2026-12-18: 적기 숫자는 탭과 무관하게 전체 풀(약 650종목) 기준으로 센다.
-       조각·후보 펀더멘털이 다 모이기 전에는 '적기 집계 중…' — 숫자가 출렁이지 않게. */
     if(fgCollecting()){
       gb.textContent = '적기 집계 중…';
     } else {
@@ -12118,7 +11785,6 @@ function r4Head(){
   }
 }
 
-/* ---------- 목록 ---------- */
 function r4Paint(){
   var host = document.getElementById('radarBody');
   var list = document.getElementById('r4List');
@@ -12132,7 +11798,6 @@ function r4Paint(){
   if(show < R4_PAGE) show = R4_PAGE;
   var slice = rows.slice(0, show);
 
-  /* 목록 머리글 */
   var lh = document.getElementById('r4LHead'), lc = document.getElementById('r4LCount');
   var lm = (d.listsMeta || {});
   var head = '';
@@ -12145,12 +11810,8 @@ function r4Paint(){
   if(S.r4filt && R4_FILT_LAB[S.r4filt]) head += ' · ' + R4_FILT_LAB[S.r4filt];
   if(S.r4good) head = '적기만 · 전체 풀 기준' + (S.r4filt && R4_FILT_LAB[S.r4filt] ? ' · ' + R4_FILT_LAB[S.r4filt] : '');
   if(lh) lh.textContent = head;
-  /* 2026-12-17: 캐시·스냅샷으로 목록이 이미 차 있으면 '준비 중' 을 붙이지 않는다.
-     부분 응답(partial)마다 개수가 흔들리고 '261개 · 준비 중' 이 계속 남던 원인이라,
-     목록이 비었을 때만 아래 빈 상태 문구가 대신한다. */
   if(lc) lc.textContent = total ? (total + '개') : '';
 
-  /* 펼친 행 안에서 열어 둔 <details> 인덱스 — 목록이 다시 그려져도 이어서 연다 */
   var detOpen = [];
   if(S.r4open){
     var opRow = list.querySelector('.rrow.open');
@@ -12172,7 +11833,6 @@ function r4Paint(){
     r4SyncRows(list, slice, tab);
   }
 
-  /* 더보기 */
   var more = document.getElementById('r4More'), end = document.getElementById('r4End');
   var remain = total - slice.length;
   if(more){
@@ -12183,7 +11843,6 @@ function r4Paint(){
   }
   if(end) end.hidden = !(total && remain <= 0 && tab !== 'mine');
 
-  /* 펼쳐 둔 행 유지 — 다시 그려졌을 때만 내용을 채운다(유지된 행의 <details> 는 건드리지 않는다) */
   if(S.r4open){
     var again = list.querySelector('.rrow[data-rad3="' + String(S.r4open).replace(/"/g, '') + '"]');
     if(again){
@@ -12198,15 +11857,12 @@ function r4Paint(){
     else S.r4open = null;
   }
   r4EnsureQuotes(slice.map(function(r){ return r.sym; }));
-  /* 2026-12-17: 앞 25개만 받아서 '더보기' 뒤쪽 종목(Alphabet·KDP 등)은 체력·타점이 계속 비어 있었다.
-     화면에 올라온 행 전체를 큐에 넣고, r4EnsureFund 가 25개씩 이어서 받는다. */
   r4EnsureFund(slice.map(function(r){ return r.sym; }));
   r4ScheduleFill();
 }
 
 var R4_FILT_LAB = { rsi30:'과매도(RSI 30 이하)', band:'볼린저밴드 하단', ma200:'200일선 아래', both:'과매도 + 밴드 하단', hot:'과열(RSI 70 이상)', btop:'볼린저밴드 상단(%B 1 이상)' };
 
-/* ---------- 아래쪽 — 비 오는 날 카운터 · 관심 종목 ---------- */
 function r4Tail(){
   var host = document.getElementById('r4Tail');
   if(!host) return;
@@ -12227,8 +11883,6 @@ function r4Rain(){
   var pairs = [sp, ndx].filter(Boolean);
   var sum = document.getElementById('r4RainSum'), body = document.getElementById('r4RainBody');
   if(!sum || !body) return;
-  /* 2026-12-17: textContent 에 esc() 결과를 넣으면 'S&P 500' 이 'S&amp;P 500' 으로 그대로 보인다.
-     textContent 는 원문 그대로 넣고 엔터티만 한 번 풀어 준다. */
   sum.textContent = pairs.map(function(ix){
     return decEnt(ix.label) + ' ' + (ix.streakDir === 'down' ? '하락 ' : '상승 ') + (ix.streakDays || 0) + '일째';
   }).join(' · ') + ' ▾';
@@ -12262,7 +11916,6 @@ function r4Watch(){
   r4SyncRows(host, wrows, 'watch');
 }
 
-/* ---------- 화면 진입점 ---------- */
 function renderOversoldRadar(){
   var host = document.getElementById('radarBody');
   if(!host) return;
@@ -12286,7 +11939,6 @@ function renderOversoldRadar(){
   r4Rain();
   r4Watch();
 }
-/* ---------- 확장 우주 점진 채움 ---------- */
 function r4ScheduleFill(delay){
   var d = S.fearGauge || {};
   if(!d.partial) return;
@@ -12304,7 +11956,6 @@ function r4ScheduleFill(delay){
   }, delay || 1500);
 }
 
-/* ---------- 동작 ---------- */
 function r4SetTab(k){
   if(!r4hasTab(k) || k === S.r4tab) return;
   S.r4tab = k; r4set('tab', k); S.r4open = null;
@@ -12372,9 +12023,18 @@ function openRadarHelp(){
 document.addEventListener('click', function(e){
   var t = e.target;
   if(!t || !t.closest) return;
+  var fmma = t.closest('[data-fmma]');
+  if(fmma){
+    var fms = fmMaState(), fk = 'ma' + fmma.getAttribute('data-fmma');
+    fms[fk] = !fms[fk];
+    LS.set('fmma', JSON.stringify(fms));
+    paintFundChart();
+    return;
+  }
   var fmc = t.closest('[data-fmcmode]');
   if(fmc){
     S._fmMode = fmc.getAttribute('data-fmcmode') === 'mo' ? 'mo' : 'd';
+    S._fmHover = -1;
     paintFundChart();
     if(S._fmMode === 'd' && S._fmState) loadFundDaily(S._fmState.sym, false);
     return;
@@ -12407,7 +12067,6 @@ document.addEventListener('click', function(e){
   var rw = t.closest('.rrow');
   if(rw){
     if(t.closest('button') || t.closest('a')) return;
-    /* 2026-12-18: 목록 행 왼쪽·오른쪽 어디를 눌러도 같은 종목 상세 카드(차트 포함 3층 모달)를 연다 */
     var rwSym = rw.getAttribute('data-rad3');
     if(!rwSym) return;
     var rwRow = null;
@@ -12417,7 +12076,6 @@ document.addEventListener('click', function(e){
   }
 }, false);
 
-/* 시세 갱신 때 보이는 행의 시세도 함께 받아 둔다 */
 var _r4FetchLive = fetchLiveRadarQuotes;
 fetchLiveRadarQuotes = function(d){
   try{
@@ -12434,7 +12092,6 @@ fetchLiveRadarQuotes = function(d){
   return _r4FetchLive(d);
 };
 
-/* ---------- 11. 초기 렌더 ---------- */
 (function v3Boot(){
   try{ renderIndices(); }catch(e){}
   try{ renderOil(); }catch(e){}
@@ -12449,19 +12106,7 @@ fetchLiveRadarQuotes = function(d){
 setTimeout(renderCompoundSim, 300);
 
 
-/* ==========================================================================
-   2026-12-17 · Save 1안(차콜 미니멀) + 2안(떠 있는 알약 내비) — 화면 패치
-   지수 탭 = 3열 주요 지수 + 3행 리스트 + '지수 6종 전체 보기'
-   시장 심리 = 콤팩트 게이지 1줄 · 환율/금리 = 리스트(행을 누르면 차트)
-   내 종목 = 평단까지 1줄 · 도넛 색 변경안 · 일자형 목표바
-   ========================================================================== */
 
-/* ---------- 시장 심리 — 콤팩트 아크 게이지 ---------- */
-/* 2026-12-17: <stop stop-color="var(--fear1)"> 처럼 프레젠테이션 속성에 CSS 변수를 쓰면
-   Chrome 이 값을 해석하지 못해 그라데이션이 통째로 회색으로 죽었다(사진의 노란 원).
-   stop 은 style="stop-color:var(--fear1)" 로 넣어야 해석된다.
-   또 #fgArcG 처럼 id 를 고정하면 지수 탭과 종합심리 탭에 같이 생길 때 한쪽이 숨은
-   서브트리의 defs 를 가리켜 색이 빠지므로, 그릴 때마다 고유 id 를 붙인다. */
 var _fgArcSeq = 0;
 function fgArcSVG(sc, px){
   var v = Math.max(0, Math.min(100, Number(sc) || 0));
@@ -12479,7 +12124,6 @@ function fgArcSVG(sc, px){
     + '<g transform="rotate(' + a + ' 50 50)"><path d="M50 50 L50 22" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/></g>'
     + '<circle cx="50" cy="50" r="3.2" fill="var(--ink)"/></svg>';
 }
-/* 2026-12-18: 지수 탭 최상단·종합심리 탭 공용 CNN 공포·탐욕 카드 — 같은 크기·내용·게이지 */
 function fgBandCardHtml(opt){
   opt = opt || {};
   var fgD = (S.fearGauge && S.fearGauge.fg && S.fearGauge.fg.score != null) ? S.fearGauge.fg
@@ -12500,13 +12144,11 @@ function fgBandCardHtml(opt){
     '<b>극단적 탐욕</b> · 과열 신호예요. 조정 가능성을 염두에 두고 현금·리스크를 점검하세요.'
   ][cur];
   var ratingKo = fgD.ratingKo || (S.fg && S.fg.ratingKo) || ['극단적 공포','공포','중립','탐욕','극단적 탐욕'][cur];
-  /* 2026-12-18: 설명란 줄바꿈을 자연스럽게 — 항목(전일 22.6 등)이 중간에서 갈라지지 않게 nowrap 조각으로 */
   var histPcs = ['0 공포 → 100 탐욕'].concat([['전일', fgD.prevClose], ['1주', fgD.prevWeek], ['1개월', fgD.prevMonth], ['1년', fgD.prevYear]]
     .map(function(r){ return r[0] + ' ' + (r[1] == null ? '—' : nf1.format(r[1])); }));
   var histTxt = histPcs.map(function(t){ return '<span>' + esc(t) + '</span>'; }).join('');
   var antScoreN = (S.fearGauge && S.fearGauge.antmanIndex && S.fearGauge.antmanIndex.score != null) ? Number(S.fearGauge.antmanIndex.score) : null;
   var bandNote = '';
-  /* 2026-12-18: 1줄로 단축. 지수 탭(#panel-idx)은 opt.noNote 로 이 줄을 아예 넣지 않는다 */
   if(!opt.noNote && antScoreN != null && Math.abs(antScoreN - sc) >= 1){
     bandNote = '<div class="bnote3" style="color:var(--ink3);word-break:keep-all">'
       + '<b>종합심리 ' + nf1.format(antScoreN) + '</b> (CNN ' + nf1.format(sc)
@@ -12535,12 +12177,9 @@ function fgBandCardHtml(opt){
     + '</div>';
 }
 v3FearInner = function(){
-  /* 2026-12-18: 종합심리 탭과 같은 CNN 공포·탐욕 카드를 그대로 쓴다.
-     지수 탭(#panel-idx)은 종합심리 설명 줄(bnote3) 없이 1줄 설명(bdesc3)만 남긴다 — 820px 1화면 유지 */
   return fgBandCardHtml({ noNote: true });
 };
 
-/* ---------- 지수 탭 — 3열 주요 지수 + 3행 리스트 ---------- */
 var IX_TOP3 = ['^GSPC', '^NDX', '^DJI'];
 function ixSplit(){
   var all = IDX.filter(function(d){ return d.sym !== 'KRW=X' && d.sym !== '^VIX'; });
@@ -12575,8 +12214,6 @@ renderIndices = function(){
     if(!expanded) ixRowsRender(rowsEl, defs.rest);
     return;
   }
-  /* 2026-12-18: 기본은 상단 3종(S&P 500·나스닥 100·다우)만. 나머지 3종(나스닥 종합·러셀 2000·필반도체)은
-     '지수 6종 전체 보기'를 눌렀을 때만 카드로 펼친다 — 위 시장심리 카드가 커진 만큼 한 화면 높이 확보 */
   host.innerHTML = (expanded ? defs.top.concat(defs.rest) : defs.top).map(v3idxCard).join('');
   ixRowsRender(rowsEl, []);
   if(moreBtn){
@@ -12587,7 +12224,6 @@ renderIndices = function(){
   v3FixGrid(host);
 };
 
-/* ---------- 환율 · 금리 · 비트코인 · 유가 — 리스트 ---------- */
 var MAC_ROW_NAME = { '^TNX':'미 10년물', 'KRW=X':'원/달러', 'BTC-USD':'비트코인', 'CL=F':'WTI 유가', 'BZ=F':'브렌트유' };
 function macroRowHTML(def){
   var q = S.quotes[def.sym];
@@ -12614,7 +12250,6 @@ renderMacro = function(){
   host.innerHTML = MAC.concat(OIL).map(macroRowHTML).join('');
 };
 
-/* ---------- 내 종목 — 평단까지 1줄 (수익 중 / 기초자산 / 전일 종가 개념 유지) ---------- */
 beHTML = function(p){
   var cur = p ? (p.live != null ? p.live : p.price) : null;
   if(!p || !p.q || !(p.a > 0) || cur == null) return '';
@@ -12639,11 +12274,9 @@ beHTML = function(p){
   return out + '</div>';
 };
 
-/* ---------- 비중 도넛 색 — 변경안(선명한 색) ---------- */
 PALETTES.fintech.light = ['#F1464F', '#FF9F43', '#3B82F6', '#A855F7', '#14B8A6', '#64748B'];
 PALETTES.fintech.dark  = ['#F1464F', '#FF9F43', '#3B82F6', '#A855F7', '#14B8A6', '#94A3B8'];
 
-/* ---------- 이벤트 — 지수 6종 전체 보기 · 행을 누르면 1개월 차트 ---------- */
 document.addEventListener('click', function(e){
   var t = e.target;
   if(!t || !t.closest) return;
@@ -12660,8 +12293,6 @@ document.addEventListener('click', function(e){
   }
 }, false);
 
-/* 2026-12-17 · Ant-enna 탭 즉시 뜨기 — 1안 패치(FG_BANDS·fgArcSVG·v3FearInner)가 다 올라온
-   맨 마지막에 저장값을 깐다(그 전에 깔면 FG_BANDS 가 없어 첫 렌더가 깨진다). */
 try{
   if(restoreFgSnap() && S.tab === 'fear') setAntSub(S.antSub || 'mind');
 }catch(e){}

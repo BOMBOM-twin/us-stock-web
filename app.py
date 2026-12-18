@@ -1722,6 +1722,7 @@ CHART_TF = {
     "120m": {"interval": "60m", "range": "3mo", "ttl": 10, "cap": 1200, "bucket": 7200},
     "240m": {"interval": "60m", "range": "3mo", "ttl": 10, "cap": 1200, "bucket": 14400},
     "d": {"interval": "1d", "range": "1y", "ttl": 3, "cap": 260},
+    "d2y": {"interval": "1d", "range": "2y", "ttl": 3, "cap": 520},
     "w": {"interval": "1wk", "range": "2y", "ttl": 3, "cap": 300},
     "mo": {"interval": "1mo", "range": "5y", "ttl": 3, "cap": 300},
 }
@@ -1734,6 +1735,7 @@ CHART_TF_ALIASES = {
     "120m": "120m", "2h": "120m", "120": "120m", "120분": "120m", "2시간": "120m",
     "240m": "240m", "4h": "240m", "240": "240m", "240분": "240m", "4시간": "240m",
     "d": "d", "1d": "d", "day": "d", "일": "d", "일봉": "d",
+    "d2y": "d2y",
     "w": "w", "1w": "w", "1wk": "w", "week": "w", "주": "w", "주봉": "w",
     "mo": "mo", "1mo": "mo", "month": "mo", "월": "mo", "월봉": "mo",
 }
@@ -1742,7 +1744,7 @@ CHART_TF_ALIASES = {
 def _chart_period_key(ts, tf, off):
     """같은 주·같은 달·같은 날에 속하는 봉을 묶기 위한 키(미국 동부시간 기준)."""
     d = datetime.fromtimestamp(int(ts) + int(off), timezone.utc)
-    if tf == "d":
+    if tf in ("d", "d2y"):
         return (d.year, d.month, d.day)
     if tf == "w":
         iso = d.isocalendar()
