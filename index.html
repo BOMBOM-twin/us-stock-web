@@ -2250,6 +2250,11 @@ a.nl3{text-decoration:none}
 #holdList .hafter{font-size:9.5px;margin-top:2px}
 .ledger .pl .pl-after{font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:-.02em;margin-top:1px}
 #panel-pos .ledger .pl .pl-after{font-family:var(--mono);font-size:11px;font-weight:700}
+/* 2026-12-18 — 애프터 손익은 '오늘·평가' 두 칸 아래 전체 폭 한 줄로
+   (한 칸 105·90px 에 넣으면 '−2,708,345원'과 '(−4.05%)'가 갈라져 2~3줄이 되던 문제) */
+.ledger .pl .pl-after-row{grid-column:1 / -1;flex-direction:row;align-items:baseline;min-width:0}
+.ledger .pl .pl-after-row .pl-after{white-space:nowrap;margin-top:0;max-width:100%}
+@media (max-width:340px){#panel-pos .ledger .pl .pl-after-row .pl-after{font-size:9.5px;letter-spacing:-.04em}}
 .rright .r4after{font-size:9.5px;font-weight:700;color:var(--ink3)}
 /* ==========================================================================
    2026-12-17 · Save 1안(차콜 미니멀) + 2안(떠 있는 알약 내비) 전면 적용
@@ -6391,9 +6396,11 @@ function renderPositions(soft){
         + (t.extPostPct!=null ? ' <span class="pl-pc">('+pct(t.extPostPct)+')</span>' : '')+'</b>';
     }
     pl += '<div><span>'+esc(T('plToday'))+'</span><b class="'+cls(t.dayKrw)+(totTick?' '+totTick:'')+'">'+(t.dayKrw>0?'+':'')+wonKrw(t.dayKrw)
-        + (t.dayPct!=null ? ' <span class="pl-pc">('+pct(t.dayPct)+')</span>' : '')+'</b>'+afterPl+'</div>';
+        + (t.dayPct!=null ? ' <span class="pl-pc">('+pct(t.dayPct)+')</span>' : '')+'</b></div>';
     pl += '<div><span>'+esc(T('plTotal'))+'</span><b class="'+cls(t.plKrw)+(totTick?' '+totTick:'')+'">'+(t.plKrw>0?'+':'')+wonKrw(t.plKrw)
         + ' <span class="pl-pc">('+pct(t.plPct)+')</span></b></div>';
+    /* 애프터 손익은 두 칸 아래 전체 폭 한 줄 — 한 칸에 넣으면 금액과 수익률이 갈라진다 */
+    if(afterPl) pl += '<div class="pl-after-row">'+afterPl+'</div>';
   } else {
     pl = '<div><span>'+esc(T('plToday'))+'</span><b style="color:var(--ledger-sub)">'+esc(T('needQty'))+'</b></div>';
   }
