@@ -5556,6 +5556,45 @@ def yahoo_monthly_chart(sym, force=False):
         return out
 
 
+
+# 2026-12-18 C안 — 5일선·10일선 이격률(일봉 종가 기준). 상세(1종목) 응답 전용이며
+# 목록(/api/fear_gauge, 192KB 한도)에는 넣지 않는다.
+_MA_SHORT_MEM = {}
+
+
+def _short_ma(sym, force=False):
+    key = str(sym or "").upper()
+    now = time.time()
+    hit = _MA_SHORT_MEM.get(key)
+    if not force and hit and now - hit[0] < 600:
+        return hit[1]
+    out = {"ma5Pct": None, "ma10Pct": None}
+    p = cache_path("mashort", re.sub(r"[^A-Za-z0-9._-]", "_", key))
+    cached = read_json(p)
+    if not force and cached and now - cached.get("at", 0) < 840:
+        d = cached.get("d") or {}
+        if d:
+            _MA_SHORT_MEM[key] = (now, d)
+            return d
+    try:
+        res = fetch_chart(key, interval="1d", rng="1mo")
+        q0 = ((res.get("indicators") or {}).get("quote") or [{}])[0] or {}
+        cls = [num(c) for c in (q0.get("close") or []) if num(c) is not None]
+        if len(cls) >= 5:
+            cur = cls[-1]
+            ma5 = sum(cls[-5:]) / 5.0
+            out["ma5Pct"] = rnd((cur - ma5) / ma5 * 100.0, 2) if ma5 else None
+            if len(cls) >= 10:
+                ma10 = sum(cls[-10:]) / 10.0
+                out["ma10Pct"] = rnd((cur - ma10) / ma10 * 100.0, 2) if ma10 else None
+            write_json(p, {"at": now, "d": out})
+    except Exception:  # noqa: BLE001
+        if cached and isinstance(cached.get("d"), dict):
+            out = cached["d"]
+    _MA_SHORT_MEM[key] = (now, out)
+    return out
+
+
 @app.get("/api/stock_detail")
 def stock_detail_route():
     sym = (request.args.get("sym") or "").strip().upper()
@@ -5567,11 +5606,13 @@ def stock_detail_route():
         f_stmt = ex.submit(yahoo_financial_statements, sym, False)
         f_news = ex.submit(yahoo_stock_news, sym, 3)
         f_mo = ex.submit(yahoo_monthly_chart, sym, False)
+        f_ma = ex.submit(_short_ma, sym, False)
         fund = None
         extra = None
         stmt = None
         news = []
         monthly = None
+        ma_s = {}
         try:
             fund = f_fund.result(timeout=8)
         except Exception:
@@ -5594,12 +5635,17 @@ def stock_detail_route():
             monthly = None
         if not isinstance(monthly, dict) or not monthly.get("bars"):
             monthly = {"label": "월봉 · 2년", "bars": []}
+        try:
+            ma_s = f_ma.result(timeout=6) or {}
+        except Exception:
+            ma_s = {}
         pai = None
         try:
             pai = compute_pai(sym, news=news)
         except Exception:
             pass
     return jsonify({"ok": True, "sym": sym, "fund": fund, "extra": extra, "stmt": stmt, "news": news, "pai": pai, "monthlyChart": monthly,
+                    "ma5Pct": ma_s.get("ma5Pct"), "ma10Pct": ma_s.get("ma10Pct"),
                     "fundAt": _cache_at_str("fund2", sym),
                     "extraAt": _cache_at_str("fext4", sym),
                     "earnAsOf": _cache_at_str("earn", sym)})
