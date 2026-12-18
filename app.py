@@ -5242,7 +5242,7 @@ def _ko_tx(text):
 
 def yahoo_fundamentals(sym, force=False):
     safe_sym = re.sub(r"[^A-Za-z0-9._-]", "_", sym)
-    cp = cache_path("fund4", safe_sym)   # 2026-12-18 P0-2: sector 포함 캐시로 승격(fund3 는 자연 폐기)
+    cp = cache_path("fund5", safe_sym)   # 2026-12-18 Muse7: pegRatio 포함 캐시로 승격(fund4 는 자연 폐기)
     now = time.time()
     if not force:
         cached = read_json(cp)
@@ -5313,6 +5313,8 @@ def yahoo_fundamentals(sym, force=False):
     fwd_pe = rawv(ks, "forwardPE")
     if fwd_pe is None:
         fwd_pe = rawv(sd, "forwardPE")
+    # 2026-12-18 Muse7 P0-3: Yahoo PEG(5년 예상 성장 기준) — 이익 성장률 대체 계산 제거
+    peg_r = rawv(ks, "pegRatio")
     t_mean = rawv(fin, "targetMeanPrice")
     t_high = rawv(fin, "targetHighPrice")
     t_low = rawv(fin, "targetLowPrice")
@@ -5342,7 +5344,9 @@ def yahoo_fundamentals(sym, force=False):
 
     growth_ok = None
     if rev_pct is not None or earn_pct is not None:
-        growth_ok = ((rev_pct is not None and rev_pct > 0) or (earn_pct is not None and earn_pct > 0))
+        # 2026-12-18 Muse7 P0-1: 음수 성장이 하나라도 있으면 strong 아님(설명↔수치 모순 방지)
+        _gv = [v for v in (rev_pct, earn_pct) if v is not None]
+        growth_ok = all(v > 0 for v in _gv)
 
     health = None
     if growth_ok is not None or op_pct is not None:
@@ -5358,6 +5362,7 @@ def yahoo_fundamentals(sym, force=False):
         "earnGrowth": earn_pct,
         "opMargin": op_pct,
         "fwdPE": fwd_pe_v,
+        "pegRatio": rnd(peg_r, 2) if peg_r is not None else None,
         "targetMean": rnd(t_mean, 2) if t_mean is not None else None,
         "targetHigh": rnd(t_high, 2) if t_high is not None else None,
         "targetLow": rnd(t_low, 2) if t_low is not None else None,
@@ -5795,13 +5800,13 @@ def stock_detail_route():
     return jsonify({"ok": True, "sym": sym, "fund": fund, "extra": extra, "stmt": stmt, "news": news, "pai": pai, "monthlyChart": monthly,
                     "ma5Pct": ma_s.get("ma5Pct"), "ma10Pct": ma_s.get("ma10Pct"),
                     "fundAt": _cache_at_str("fund2", sym),
-                    "extraAt": _cache_at_str("fext4", sym),
+                    "extraAt": _cache_at_str("fext5", sym),
                     "earnAsOf": _cache_at_str("earn", sym)})
 
 
 def yahoo_stock_extra(sym, force=False):
     safe_sym = re.sub(r"[^A-Za-z0-9._-]", "_", sym)
-    cp = cache_path("fext4", safe_sym)
+    cp = cache_path("fext5", safe_sym)
     now = time.time()
     if not force:
         cached = read_json(cp)
@@ -5896,6 +5901,7 @@ def yahoo_stock_extra(sym, force=False):
         end_dt = (tr.get("endDate") or "")[:4]
         annual.append({
             "period": per,
+            "fyEnd": tr.get("endDate") or "",
             "year": end_dt or ("올해" if per == "0y" else "내년"),
             "epsAvg": rnd(eps_avg, 2) if eps_avg is not None else None,
             "epsGrowth": rnd(eps_g * 100.0, 1) if eps_g is not None else None,

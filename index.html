@@ -1200,7 +1200,7 @@ body.chart-open{overflow:hidden}
 .fund-tbl th{font-weight:700;color:var(--ink3);text-align:right;padding:2px 1px;white-space:nowrap}
 .fund-tbl td{text-align:right;padding:3px 1px;border-top:1px solid var(--line);white-space:nowrap;color:var(--ink2)}
 .fund-tbl th:first-child,.fund-tbl td:first-child{text-align:left;width:98px;font-family:inherit;font-size:10px;color:var(--ink3)}
-.fund-tbl .qg{display:inline-block;margin-left:3px;padding:0 3px;border-radius:4px;font-family:var(--sans);font-size:7.5px;font-weight:800;line-height:1.45;letter-spacing:-.02em;vertical-align:1px;white-space:nowrap}
+.fund-tbl .qg{display:inline-block;margin-left:5px;padding:0 3px;border-radius:4px;font-family:var(--sans);font-size:7.5px;font-weight:800;line-height:1.45;letter-spacing:-.02em;vertical-align:1px;white-space:nowrap}
 .fund-tbl .qg.g1{background:var(--upsoft);color:var(--up)}
 .fund-tbl .qg.g2{background:var(--ambersoft);color:var(--amber)}
 .fund-tbl .qg.g3{background:var(--card2);color:var(--ink2);border:1px solid var(--line)}
@@ -4648,7 +4648,6 @@ function openStockDetail(sym, label, rsi){
       }
       var rsiVal = rowM.rsi != null ? Number(rowM.rsi) : (rsi != null && rsi !== '' ? Number(rsi) : null);
       var ma200Pct = rowM.ma200Pct != null ? Number(rowM.ma200Pct) : null;
-      var dd52 = model.dd != null ? Number(model.dd) : (rowM.dd52Pct != null ? Number(rowM.dd52Pct) : null);
       var lvInfo = levInfo(sym, S.quotes[sym] || {});
       var isLev2 = lvInfo && Math.abs(lvInfo.mult || 1) >= 2;
       var levWord = (lvInfo && lvInfo.mult < 0)
@@ -4670,6 +4669,24 @@ function openStockDetail(sym, label, rsi){
 
       var badge = detailBadgeOf(model);
 
+      var gRev = (f.revGrowth != null && isFinite(Number(f.revGrowth))) ? Number(f.revGrowth) : null;
+      var gEarn = (f.earnGrowth != null && isFinite(Number(f.earnGrowth))) ? Number(f.earnGrowth) : null;
+      var gOp = (f.opMargin != null && isFinite(Number(f.opMargin))) ? Number(f.opMargin) : null;
+      var opTail = gOp == null ? '' : (' 영업이익률은 ' + opTxt + '로 ' + (gOp >= 10 ? '높은 편이에요.' : '수익성은 무난해요.'));
+      var strongLine;
+      if(gRev != null && gEarn != null){
+        if(gRev >= 0 && gEarn >= 0) strongLine = '매출·이익이 함께 늘고' + (gOp != null ? (' 영업이익률도 ' + opTxt + '로 ' + (gOp >= 10 ? '높은 편이에요.' : '수익성은 무난해요.')) : ' 있어요.');
+        else if(gRev >= 0) strongLine = '매출은 ' + revTxt + ' 늘었지만 이익은 ' + earnTxt + ' 줄었어요.' + opTail;
+        else if(gEarn >= 0) strongLine = '매출은 ' + revTxt + ' 줄었지만 이익은 ' + earnTxt + ' 늘었어요.' + opTail;
+        else strongLine = '매출과 이익이 모두 줄었어요.' + (gOp != null ? (' 영업이익률은 ' + opTxt + '로 ' + (gOp >= 10 ? '버티고 있어요.' : '수익성은 약한 편이에요.')) : '');
+      } else if(gRev != null){
+        strongLine = '매출은 ' + revTxt + (gRev >= 0 ? ' 늘었어요.' : ' 줄었어요.') + opTail;
+      } else if(gEarn != null){
+        strongLine = '이익은 ' + earnTxt + (gEarn >= 0 ? ' 늘었어요.' : ' 줄었어요.') + opTail;
+      } else {
+        strongLine = gOp != null ? ('영업이익률 ' + opTxt + '로 수익성은 탄탄한 편이에요.') : '실적 지표가 아직 부족해요.';
+      }
+
       var conclusion = '';
       if(isLev2){
         conclusion = '레버리지 상품이에요. 기초자산 흐름과 무관하게 횡보하면 손실이 커질 수 있어요.';
@@ -4680,7 +4697,7 @@ function openStockDetail(sym, label, rsi){
       } else if(model.cls === 'good'){
         conclusion = '회사는 튼튼하고 가격도 눌린 자리예요. 나눠 담기를 검토할 만해요.';
       } else if(f.health === 'strong' || health >= 70){
-        conclusion = '매출·이익이 꾸준히 늘고 영업이익률도 높은 우량 기업이에요. ' + (belowMa ? '가격은 아직 200일선 아래로 눌려 있어요.' : '가격도 200일선 위에서 흐름을 타고 있어요.');
+        conclusion = strongLine + ' ' + (belowMa ? '가격은 아직 200일선 아래로 눌려 있어요.' : '가격도 200일선 위에서 흐름을 타고 있어요.');
       } else if(f.opMargin != null && f.opMargin < 0){
         conclusion = '매출은 늘고 있지만 아직 영업적자 단계예요. 흑자 전환이 되는지 지켜봐야 해요.';
       } else {
@@ -4701,15 +4718,22 @@ function openStockDetail(sym, label, rsi){
       var priceWhy = (ma200Pct == null)
         ? '200일선 위치를 아직 확인하지 못했어요.'
         : (ma200Pct < 0)
-          ? ('200일선 아래(' + maTxt + ')에 있어요. 떨어지는 흐름이 멈추는지가 먼저예요.' + (dd52 != null && dd52 <= -40 ? ' 52주 고점 대비로도 ' + nf1.format(dd52) + '% 내려와 있어요.' : ''))
+          ? '200일선 아래라 하락 흐름이 이어져요. 멈추는지 먼저 보세요.'
           : ('200일선 위(' + maTxt + ')에 있어요. 추세는 아직 살아 있어요.');
+      var r2V = model.rsi2 != null ? Number(model.rsi2) : null;
+      var pbV = model.pb != null ? Number(model.pb) : null;
+      var shortHotTxt = [];
+      if(r2V != null && r2V >= 90) shortHotTxt.push('RSI(2) ' + nf1.format(r2V));
+      if(pbV != null && pbV >= 1.0) shortHotTxt.push('볼린저 %B ' + nf2.format(pbV));
       var heatWhy = (rsiVal == null)
         ? '일봉 지표가 아직 없어요.'
         : (Number(rsiVal) >= 70)
           ? ('RSI가 ' + rsiVal + '로 과열 구간이에요. 추격 매수는 위험해요.')
           : (Number(rsiVal) <= 35)
             ? ('RSI가 ' + rsiVal + '로 과매도 근처까지 내려와 뜨거운 구간은 지났어요.')
-            : ('RSI ' + rsiVal + '로 과열도 과매도도 아닌 중립 구간이에요.');
+            : (shortHotTxt.length
+              ? ('RSI(14)가 ' + rsiVal + '로 중립이지만 ' + shortHotTxt.join('·') + '로 단기 과열이에요. 추격 매수는 위험해요.')
+              : ('RSI ' + rsiVal + '로 과열도 과매도도 아닌 중립 구간이에요.'));
       if(isLev2 && fundBase && (f.revGrowth != null || f.opMargin != null)){
         whyItems.push(['체력', levWord + '라 회사 실적은 없어요. 체력은 기초자산 ' + fundBase + ' 기준(매출 ' + revTxt + '·영업이익률 ' + opTxt + ')이고, 가격 위치·RSI는 ' + sym + ' 자체 시세예요.'],
                       ['가격 위치', priceWhy], ['과열 여부', heatWhy]);
@@ -4734,11 +4758,7 @@ function openStockDetail(sym, label, rsi){
         } else if(isLev2 && f.revGrowth == null && f.opMargin == null){
           hWhy = 'ETF라 기업 실적 지표는 없어요. 기초자산의 체력과 가격 위치를 함께 봐요.';
         } else if(health >= 70){
-          if(f.earnGrowth != null){
-            hWhy = '매출 ' + revTxt + '·이익 ' + earnTxt + '로 꾸준히 늘고, 영업이익률도 ' + opTxt + '로 탄탄해요.';
-          } else {
-            hWhy = '매출 ' + revTxt + '로 늘고 영업이익률도 ' + opTxt + '로 탄탄해요.';
-          }
+          hWhy = strongLine;
         } else if(health >= 40){
           hWhy = '회사 체력은 보통이에요. 매출 ' + revTxt + '·영업이익률 ' + opTxt + '를 함께 봐요.';
         } else {
@@ -4776,7 +4796,7 @@ function openStockDetail(sym, label, rsi){
         + '<div class="fund-grid3">'
         + fbox('P/E (최근 12개월)', f.trailingPE != null ? (f.trailingPE > 0 ? nf1.format(f.trailingPE)+'배' : 'N/A (적자)') : '—')
         + fbox(peTitle, peTxt, '', peSub)
-        + fbox('PEG', model.peg != null ? nf2.format(model.peg) : '—')
+        + fbox('PEG', model.peg != null ? nf2.format(model.peg) : '—', '', '5년 예상 성장 기준')
         + fbox('EV/EBITDA', f.enterpriseToEbitda != null ? nf1.format(f.enterpriseToEbitda)+'배' : '—')
         + fbox('EV/Sales', f.enterpriseToRevenue != null ? nf1.format(f.enterpriseToRevenue)+'배' : '—')
         + fbox('배당수익률', f.dividendYield != null ? nf2.format(f.dividendYield)+'%' : '—')
@@ -4885,8 +4905,8 @@ function openStockDetail(sym, label, rsi){
         : (f.analysts != null ? '원천 미제공' : '—')));
       var rangeWord = '—';
       if(tMean != null && tMean > 0 && f.targetHigh != null && f.targetLow != null){
-        var rw = (f.targetHigh - f.targetLow) / tMean;
-        rangeWord = rw > 0.5 ? '넓은 편' : (rw >= 0.25 ? '보통' : '좁은 편');
+        var pxS = function(v){ return '$' + (Math.abs(v - Math.round(v)) < 0.005 ? Math.round(v) : nf2.format(v)); };
+        rangeWord = pxS(Number(f.targetLow)) + '~' + pxS(Number(f.targetHigh));
       }
       var upStyle = upPct != null ? (' style="color:'+(upPct>0?'var(--up)':(upPct<0?'var(--down)':'var(--ink)'))+'"') : '';
       var cbox = function(k, v, att, sub, id, tip){
@@ -4909,6 +4929,7 @@ function openStockDetail(sym, label, rsi){
       if(pai && pai.score != null){
         paiVal = nf1.format(pai.score) + '점';
         paiSub = String(pai.badge || '').replace(/^\S+\s+/, '');
+        if(paiSub && pai.volRatio != null) paiSub += (Number(pai.volRatio) >= 1.05 ? ' · 거래량↑' : (Number(pai.volRatio) <= 0.95 ? ' · 거래량↓' : ''));
         paiTip = pai.guide || '';
       }
       var moodHtml = '<div class="fsec-t">4. 매수심리' + (radarAt ? ' <span class="fsec-s">기준 ' + esc(radarAt) + '</span>' : '') + '</div>'
@@ -4937,7 +4958,14 @@ function openStockDetail(sym, label, rsi){
         conHtml += '<div class="fsec-t" style="margin-top:8px">월가 연간 컨센서스 <span class="fsec-s">매출 · EPS'+(extraAt?' · 기준 '+esc(extraAt):'')+'</span></div>'
           + '<div style="display:grid;grid-template-columns:repeat('+cons.length+',minmax(0,1fr));gap:6px">';
         cons.forEach(function(c){
-          var tag = c.period === '0y' ? '올해 ('+esc(c.year)+')' : '내년 ('+esc(c.year)+')';
+          var tag;
+          var fyM = String(c.fyEnd || '').match(/^\d{4}-(\d{2})/);
+          if(fyM && /^\d{4}$/.test(String(c.year))){
+            var fyMm = Number(fyM[1]);
+            tag = 'FY' + esc(c.year) + (fyMm !== 12 ? ' (' + fyMm + '월 결산)' : '');
+          } else {
+            tag = c.period === '0y' ? '올해 ('+esc(c.year)+')' : '내년 ('+esc(c.year)+')';
+          }
           var rg = c.revGrowth != null ? (' <span style="color:'+(c.revGrowth>=0?'var(--up)':'var(--down)')+'">('+(c.revGrowth>=0?'+':'')+c.revGrowth+'%)</span>') : '';
           var eg = c.epsGrowth != null ? (' <span style="color:'+(c.epsGrowth>=0?'var(--up)':'var(--down)')+'">('+(c.epsGrowth>=0?'+':'')+c.epsGrowth+'%)</span>') : '';
           conHtml += '<div style="background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:11px">'
@@ -5020,6 +5048,15 @@ function openStockDetail(sym, label, rsi){
       }catch(e){}
       var riskHtmlD = riskListD.length ? '<div class="fund-risk" id="fundRiskLine">' + riskListD.map(function(r){ return '<span class="rk ' + r.k + '" title="' + esc(r.tip) + '">' + esc(r.txt) + '</span>'; }).join('') + '</div>' : '';
 
+      var partLine = function(arr){
+        return (arr || []).slice().sort(function(a, b){ return b[1] - a[1]; }).map(function(x){ return esc(x[0]) + ' ' + x[1]; }).join(' · ');
+      };
+      var scoreAcc = '<details class="fund-acc" id="fundScoreAcc" style="border-bottom:1px solid var(--line)"><summary><span class="sat">체력·타점 점수 구성<span class="sub">항목별 배점·득점</span></span><span class="cv">▾</span></summary>'
+        + '<div class="acc-b"><div class="fnote">체력 ' + health + ' = ' + partLine(model.hParts) + '</div>'
+        + '<div class="fnote" style="margin-top:2px">타점 ' + (entry == null ? '—' : entry) + ' = ' + partLine(model.eParts) + '</div>'
+        + ((model.fin || (model.cov != null && model.cov < 100)) ? '<div class="fnote" style="margin-top:3px">' + (model.fin ? '금융업은 재무 15% 빼고 85% 기준으로 환산' : '자료 ' + model.cov + '% — 남은 비중으로 100점 환산') + '</div>' : '')
+        + '</div></details>';
+
       var h = '';
       h += fundChartHtml(res && res.monthlyChart, sym);
       h += maShortHtml;
@@ -5028,6 +5065,7 @@ function openStockDetail(sym, label, rsi){
         + '<div class="ant3cell"><span>타점</span><b id="fundEntryVal">' + (entry == null ? '—' : entry + ' <em class="fgr">' + eWord + '</em>') + '</b><div id="fundEntryBar">' + (entry == null ? '' : gauge(entry, eCol)) + '</div></div>'
         + '<div class="ant3cell lab ' + model.cls + '" id="fundVerdict"><span>판정</span><b id="fundVerdictVal">' + esc(antVerdictText(model)) + '</b></div>'
       + '</div>';
+      h += scoreAcc;
       h += '<div id="fund4Chk">' + ant4ChkHtml(model, rowM) + '</div>';
       h += '<div class="fund-concl">' + esc(conclusion) + '</div>';
       if(isLev2 && fundBase){
@@ -10605,12 +10643,11 @@ function ant4ChkHtml(m, row){
   var t200 = (maV != null && maV < 0), t50 = (m50 != null && m50 < 0), tSl = (slp != null && slp < 0);
   var vDown = (vr != null && vr >= 2 && pctD != null && pctD < 0);
   var e5 = (earnD != null && earnD <= 5);
-  var tiles = [], why = [];
+  var tiles = [];
   if(maV != null){
     var maDn = maV < 0;
     tiles.push({ k:'200일선 ' + (maV >= 0 ? '+' : '') + nf1.format(maV) + '%', v:(maDn ? '추세 하락' : ((maV > 0 && maV <= 3) ? '돌파' : '추세 상승')), on:maDn,
       tip:'200일선 ' + (maDn ? '아래' : '위') + ' ' + nf1.format(maV) + '% — 1년 평균 가격보다 ' + (maDn ? '낮아 추세가 하락이에요(주의)' : '높아 추세가 상승이에요') });
-    if(maDn) why.push('200일선 아래 ' + nf1.format(Math.abs(maV)) + '%(추세 하락)');
   } else tiles.push({ k:'200일선', v:'미확인', on:false, tip:'200일선 확인 불가' });
   var v50 = (m50 == null) ? '미확인' : ((m50 >= 0 ? '+' : '') + nf1.format(m50) + '%');
   var vSl = (slp == null) ? '기울기 —' : ('기울기 ' + (slp >= 0 ? '+' : '') + nf1.format(slp) + '%');
@@ -10618,20 +10655,16 @@ function ant4ChkHtml(m, row){
     tip:'50일선 ' + (m50 == null ? '확인 불가' : ((m50 >= 0 ? '위 ' : '아래 ') + nf1.format(Math.abs(m50)) + '%'))
       + ' · 200일선 기울기(20거래일) ' + (slp == null ? '확인 불가' : ((slp >= 0 ? '+' : '') + nf1.format(slp) + '%'))
       + ' — 200일선·50일선 아래, 기울기 하락 중 2개면 추세 붕괴(주의)' });
-  if(t50) why.push('50일선 ' + nf1.format(Math.abs(m50)) + '% 아래');
-  if(tSl) why.push('기울기 ' + nf1.format(slp) + '%(하락)');
   if(vr != null){
     tiles.push({ k:'거래량 2배', v:nf2.format(vr) + '배 ' + (!(vr >= 2) ? '보통' : (vDown ? '폭증' : '반등')),
       on:vDown,
       tip:'최근 5일 평균 거래량 ÷ 직전 20일 평균 ' + nf2.format(vr) + '배 — '
         + (vDown ? '하락일에 평소의 2배 이상(폭증, 주의)'
           : (vr >= 2 ? '오늘 오르면서 거래가 늘어난 것은 주의로 보지 않아요' : '평소 수준')) });
-    if(vDown) why.push('하락 거래량 ' + nf2.format(vr) + '배');
   } else tiles.push({ k:'거래량 2배', v:'—', on:false, tip:'거래량 배수 확인 불가' });
   if(earnD != null){
     tiles.push({ k:'실적 발표', v:'D-' + earnD + (earnD <= 5 ? ' 임박' : ' 여유'), on:(earnD <= 5),
       tip:'실적 발표까지 ' + earnD + '일' + (earnD <= 5 ? ' — 발표 임박(주의)' : ' — 여유') });
-    if(earnD <= 5) why.push('실적 D-' + earnD + '(발표 임박)');
   } else tiles.push({ k:'실적 발표', v:'미확인', on:false, tip:'실적 일정 미확인 — 판정에서는 건너뜀' });
   var onN = Math.min(4, (t200 ? 1 : 0) + (t50 ? 1 : 0) + (tSl ? 1 : 0) + (vDown ? 1 : 0) + (e5 ? 1 : 0));
   var bar = '', i;
@@ -10651,8 +10684,7 @@ function ant4ChkHtml(m, row){
         }).join('')
     + '</div>'
     + (isBuf ? '<div class="ant4buf">잠깐 반등에 속지 않으려고 하루 더 확인한 뒤 해제해요</div>' : '')
-    + (why.length ? '<div class="ant4why"><b>이유</b> ' + esc(why.join(' · ')) + '</div>' : '')
-    + '<div class="ant4crit"><b>기준</b> 추세 하락 = 200일선 아래 · 돌파 = 막 넘어선 0~3% · 추세 붕괴 = 200일선·50일선 아래, 기울기 하락 중 2개<br>주의 = 추세 붕괴 2표, 또는 하락일 거래량 2배(5일 평균 ÷ 직전 20일) · 실적 D-5</div>'
+    + '<div class="ant4crit"><b>기준</b> 200일선·50일선 아래·기울기 하락 2개 = 추세 붕괴 · 하락일 거래량 2배 · 실적 D-5</div>'
     + '</div>';
 }
 function antVerdictText(m){
@@ -10704,7 +10736,7 @@ function antBasisDetail(m, row){
     }
     return '판정 근거 · 레버리지 · ' + (m.fundBase ? (m.fundBase + '의 ' + mtb + '배 상품') : '기초자산 체력 참고') + bs + ' → 레버리지';
   }
-  var gd = antGateDisp(m, row);
+  var gd = antGateDisp(m, row).map(function(x){ return String(x).replace(/\s*\([^)]*\)\s*$/, ''); });
   var dataTxt = '';
   if(m.cov != null && m.cov < 100){
     dataTxt = (m.cov < 70)
@@ -10778,39 +10810,46 @@ function antLev(sym){
 function antHealth(f){
   var items = [], missN = [], peg = null;
   var isFin = String(f.sector || '').trim().toLowerCase() === 'financial services';
-  function put(w, v, nm){ if(v == null){ if(nm) missN.push(nm); return; } items.push([w, Math.max(0, Math.min(100, v))]); }
+  function put(w, v, nm, sh){ if(v == null){ if(nm) missN.push(nm); return; } items.push([w, Math.max(0, Math.min(100, v)), sh || nm || '']); }
   var rev = antNum(f.revGrowth), earn = antNum(f.earnGrowth), op = antNum(f.opMargin),
       pe = antNum(f.fwdPE), rec = f.recKey || '', roe = antNum(f.returnOnEquity),
       dq = antNum(f.debtToEquity), cr = antNum(f.currentRatio);
-  put(20, rev == null ? null : (rev >= 20 ? 100 : rev >= 10 ? 80 : rev >= 0 ? 55 : 20), '매출 성장률');
-  put(15, earn == null ? null : (earn >= 20 ? 100 : earn >= 0 ? 70 : 25), '이익 성장률');
-  put(15, op == null ? null : (op >= 25 ? 100 : op >= 10 ? 75 : op >= 0 ? 50 : 20), '영업이익률');
+  put(20, rev == null ? null : (rev >= 20 ? 100 : rev >= 10 ? 80 : rev >= 0 ? 55 : 20), '매출 성장률', '매출');
+  put(15, earn == null ? null : (earn >= 20 ? 100 : earn >= 0 ? 70 : 25), '이익 성장률', '이익');
+  put(15, op == null ? null : (op >= 25 ? 100 : op >= 10 ? 75 : op >= 0 ? 50 : 20), '영업이익률', '영업이익률');
   if(pe == null){
     missN.push('밸류(PEG)');
-  } else if(pe <= 0){
-    items.push([20, 30]);
   } else {
-    var g = (earn != null && earn > 0) ? earn : (rev != null && rev > 0 ? rev : null);
-    if(g > 0) peg = pe / g;
-    items.push([20, peg == null ? 30 : (peg <= 1.0 ? 100 : peg <= 1.5 ? 85 : peg <= 2.0 ? 70 : peg <= 3.0 ? 50 : 30)]);
+    if(pe > 0) peg = antNum(f.pegRatio);
+    if(peg != null && peg <= 0) peg = null;
+    if(peg != null) peg = Math.round(peg * 100) / 100;
+    items.push([20, peg == null ? 30 : (peg <= 1.0 ? 100 : peg <= 1.5 ? 85 : peg <= 2.0 ? 70 : peg <= 3.0 ? 50 : 30), '밸류']);
   }
-  put(10, roe == null ? null : (roe >= 20 ? 100 : roe >= 10 ? 80 : roe >= 5 ? 60 : roe >= 0 ? 40 : 20), '자본효율(ROE)');
+  put(10, roe == null ? null : (roe >= 20 ? 100 : roe >= 10 ? 80 : roe >= 5 ? 60 : roe >= 0 ? 40 : 20), '자본효율(ROE)', 'ROE');
   if(!isFin){
     var fin = null;
     if(dq == null) missN.push('부채비율');
     if(cr == null) missN.push('유동비율');
     if(dq != null && cr != null) fin = (dq <= 50 && cr >= 1.5) ? 100 : (dq <= 100 && cr >= 1.0) ? 70 : (dq <= 200 && cr >= 0.8) ? 40 : 20;
-    put(15, fin, null);
+    put(15, fin, null, '재무');
   }
   var recS = { strong_buy:100, buy:80, hold:50, sell:20, underperform:20, strong_sell:10 }[rec];
   var an = null;
   if(recS == null && f.analysts == null){ missN.push('애널 의견'); }
   else { an = (recS == null) ? 50 : recS; if(f.analysts != null && f.analysts < 3) an = Math.max(0, an - 10); }
-  put(5, an, null);
+  put(5, an, null, '의견');
   var ws = 0, sm = 0;
   items.forEach(function(it){ ws += it[0]; sm += it[0] * it[1]; });
-  return { score: ws ? Math.round(sm / ws) : 50, missing: missN.length, missN: missN,
-           cov: Math.round(ws / (isFin ? 85 : 100) * 100), peg: peg, fin: isFin };
+  var hscore = ws ? Math.round(sm / ws) : 50;
+  var parts = items.map(function(it){ return [it[2], ws ? Math.round(it[0] * it[1] / ws) : 0]; });
+  var pSum = 0; parts.forEach(function(x){ pSum += x[1]; });
+  if(parts.length && hscore !== pSum){
+    var bi = 0;
+    for(var pi = 1; pi < parts.length; pi++){ if(parts[pi][1] > parts[bi][1]) bi = pi; }
+    parts[bi][1] += hscore - pSum;
+  }
+  return { score: hscore, missing: missN.length, missN: missN,
+           cov: Math.round(ws / (isFin ? 85 : 100) * 100), peg: peg, fin: isFin, parts: parts };
 }
 function antEntry(ctx){
   ctx = ctx || {};
@@ -10826,17 +10865,25 @@ function antEntry(ctx){
   var volDown = (vr != null && vr >= 2 && pct != null && pct < 0);
   var earn5 = (earnD != null && earnD <= 5);
   var items = [];
-  function put(w, v){ if(v != null) items.push([w, Math.max(0, Math.min(1, v))]); }
-  put(25, rsi == null ? null : (rsi <= 40 ? 1 : (rsi <= 50 ? 0.7 : (rsi <= 60 ? 0.4 : 0.1))));
-  put(10, rsi2 == null ? null : (rsi2 <= 5 ? 1 : (rsi2 <= 15 ? 0.7 : (rsi2 <= 30 ? 0.4 : 0.1))));
-  put(15, pb == null ? null : (pb < 0 ? 1 : (pb < 0.2 ? 0.7 : (pb < 0.5 ? 0.3 : 0))));
-  put(20, dd == null ? null : (dd <= -60 ? 0.5 : (dd <= -45 ? 0.75 : (dd <= -25 ? 1 : (dd <= -15 ? 0.5 : 0.2)))));
+  function put(w, v, sh){ if(v != null) items.push([w, Math.max(0, Math.min(1, v)), sh]); }
+  put(25, rsi == null ? null : (rsi <= 40 ? 1 : (rsi <= 50 ? 0.7 : (rsi <= 60 ? 0.4 : 0.1))), 'RSI');
+  put(10, rsi2 == null ? null : (rsi2 <= 5 ? 1 : (rsi2 <= 15 ? 0.7 : (rsi2 <= 30 ? 0.4 : 0.1))), 'RSI(2)');
+  put(15, pb == null ? null : (pb < 0 ? 1 : (pb < 0.2 ? 0.7 : (pb < 0.5 ? 0.3 : 0))), '볼린저');
+  put(20, dd == null ? null : (dd <= -60 ? 0.5 : (dd <= -45 ? 0.75 : (dd <= -25 ? 1 : (dd <= -15 ? 0.5 : 0.2)))), '52주 고점');
   put(10, vr == null ? null : ((pct != null && pct < 0 && vr >= 2) ? 0.4
-        : ((vr >= 1.5 && vr <= 2.5) ? 1 : (vr > 3 ? 0.2 : (vr >= 1 ? 0.6 : 0.4)))));
+        : ((vr >= 1.5 && vr <= 2.5) ? 1 : (vr > 3 ? 0.2 : (vr >= 1 ? 0.6 : 0.4)))), '거래량');
   put(20, ma200 == null ? null : (ma200 >= 0 ? (ma200 <= 10 ? 1 : (ma200 <= 20 ? 0.7 : 0.4))
-        : (ma200 >= -5 ? 0.5 : (ma200 >= -10 ? 0.3 : 0.2))));
+        : (ma200 >= -5 ? 0.5 : (ma200 >= -10 ? 0.3 : 0.2))), '200일선');
   var ws = 0, sm = 0;
   items.forEach(function(it){ ws += it[0]; sm += it[0] * it[1]; });
+  var escore = ws ? Math.max(0, Math.min(100, Math.round(sm / ws * 100))) : null;
+  var parts = items.map(function(it){ return [it[2], ws ? Math.round(it[0] * it[1] / ws * 100) : 0]; });
+  var pSum = 0; parts.forEach(function(x){ pSum += x[1]; });
+  if(parts.length && escore != null && escore !== pSum){
+    var bi = 0;
+    for(var pi = 1; pi < parts.length; pi++){ if(parts[pi][1] > parts[bi][1]) bi = pi; }
+    parts[bi][1] += escore - pSum;
+  }
   var gate = [];
   if(trendBreak){
     var tp = [];
@@ -10848,8 +10895,7 @@ function antEntry(ctx){
   }
   if(volDown) gate.push('하락 거래량 ' + nf2.format(vr) + '배');
   if(earn5) gate.push('실적 D-' + earnD);
-  return { score: ws ? Math.max(0, Math.min(100, Math.round(sm / ws * 100))) : null,
-           below:below, gate:gate, blade:(gate.length ? 1 : 0),
+  return { score: escore, parts:parts, below:below, gate:gate, blade:(gate.length ? 1 : 0),
            trendN:trendN, trendBreak:trendBreak, tb2:(ctx.tb2 === true), volDown:volDown, earn5:earn5,
            rsi2:rsi2, pb:pb, dd:dd, vr:vr, earnD:earnD, ma200:ma200, ma50:ma50, slope:sl };
 }
@@ -10863,7 +10909,7 @@ function antModel(sym, row){
   var eCache = (S.earn || {})[sym] || (fundBase ? (S.earn || {})[fundBase] : null);
   var key = sym + '|' + [row.rsi, row.rsi2, row.pb, row.dd52Pct, row.volRatio, row.aboveMa200, row.ma200Pct,
                           row.ma50Pct, row.slope20, row.pct, row.tb2,
-                          f.revGrowth, f.earnGrowth, f.opMargin, f.fwdPE, f.recKey, f.health, f.analysts,
+                          f.revGrowth, f.earnGrowth, f.opMargin, f.fwdPE, f.pegRatio, f.recKey, f.health, f.analysts,
                           f.returnOnEquity, f.debtToEquity, f.currentRatio, f.sector].join(',')
           + '|b:' + (fundBase || '') + '|e:' + ((eCache && eCache.date) || '');
   S._ant = S._ant || {};
@@ -10897,7 +10943,7 @@ function antModel(sym, row){
             label:ANT_LAB[cls].label, short:ANT_LAB[cls].short, icon:ANT_LAB[cls].icon,
             why:why.join(' · '), gate:e.gate, blade:e.blade, lev:lev, peg:h.peg,
             rsi2:e.rsi2, pb:e.pb, dd:e.dd, vr:e.vr, earnD:e.earnD, fund:f, fundBase:fundBase, ma200Pct:antNum(row.ma200Pct),
-            cov:h.cov, missN:h.missN, trendN:e.trendN, trendBreak:e.trendBreak, tb2:e.tb2, fin:h.fin, volDown:e.volDown,
+            cov:h.cov, missN:h.missN, hParts:h.parts, eParts:e.parts, trendN:e.trendN, trendBreak:e.trendBreak, tb2:e.tb2, fin:h.fin, volDown:e.volDown,
             earn5:e.earn5, below:e.below, ma50Pct:antNum(row.ma50Pct), slope20:antNum(row.slope20) };
   S._ant[sym] = { k:key, m:m };
   return m;
@@ -12015,7 +12061,7 @@ function openRadarHelp(){
     + '<b>적기</b> = 체력 70↑ · 타점 60↑ · 200일선 위 · 실적 D-5 밖 · 자료 70%↑<br>'
     + '<b>종합심리</b> = CNN 35 · 200일선 25 · 최고점 낙폭 20 · 하이일드 20</p>'
     + '<details class="r4hdet"><summary>세부 가중치 보기</summary>'
-    + '<p><b>체력</b>은 매출 성장 20 · 이익 성장 15 · 영업이익률 15 · 밸류(PEG) 20 · 자본효율(ROE) 10 · 재무 건전성 15 · 애널 의견 5 로 계산해요. 자료가 없는 항목은 0점이 아니라 <b>빼고 남은 비중으로 다시 100점</b>을 매기고, 옆에 <b>자료 65%</b>처럼 얼마나 채워졌는지 적어요. 적자라 PEG 를 낼 수 없으면 빼지 않고 30점으로 남겨요(돈을 못 버는 사실은 지우지 않아요).<br>'
+    + '<p><b>체력</b>은 매출 성장 20 · 이익 성장 15 · 영업이익률 15 · 밸류(PEG) 20 · 자본효율(ROE) 10 · 재무 건전성 15 · 애널 의견 5 로 계산해요. 자료가 없는 항목은 0점이 아니라 <b>빼고 남은 비중으로 다시 100점</b>을 매기고, 옆에 <b>자료 65%</b>처럼 얼마나 채워졌는지 적어요. PEG는 Yahoo 5년 예상 성장 기준이고, 적자이거나 값이 없으면 빼지 않고 30점으로 남겨요(돈을 못 버는 사실은 지우지 않아요).<br>'
     + '<b>타점</b>은 RSI(14) 25 · RSI(2) 10 · 볼린저 %B 15 · 52주 고점대비 20 · 거래량 10 · <b>200일선 이격 20</b> 으로 계산해요. 52주 고점대비는 −25~−45%가 가장 좋고 −60% 아래로 떨어지면 오히려 낮게 봐요(떨어지는 칼날). 200일선 이격은 선 위 0~+10% 눌림이 100점, +10~20%는 70점, +20% 위 과열은 40점, −5~0%는 50점, −10% 아래는 20점이에요.<br>'
     + '단, <b>금융업(Financial Services)</b>은 부채·유동비율이 업종 특성상 비교 불가해 재무 건전성 15%를 제외하고 나머지 85% 기준으로 100점 환산하며, 자료 %도 그 기준으로 셉니다.</p></details>'
     + '<h4>배지</h4>'
