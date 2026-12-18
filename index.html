@@ -1064,6 +1064,9 @@ body.chart-open{overflow:hidden}
 .card-meta-bar .src{font-weight:700;color:var(--ink2)}
 .card-meta-bar .st{padding:1px 5px;border-radius:4px;background:var(--card2);font-weight:600}
 .card-meta-bar .st.delay{color:#EF4444;background:rgba(239,68,68,.12)}
+#radarMetaBar{flex-wrap:wrap;row-gap:1px}
+#radarMetaBar>span{white-space:nowrap}
+#radarMetaBar>span:last-child{margin-left:auto}
 .antman-comp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 8px}
 .antman-comp{background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 8px;display:flex;flex-direction:column;gap:2px}
 .antman-comp .ck{font-size:10.5px;font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2717,8 +2720,8 @@ a.nl3{text-decoration:none}
       <div id="antSub-radar" hidden>
         <div id="radarBody"><div class="empty" style="padding:24px 12px">Ant-enna Radar를 불러오고 있어요…</div></div>
         <div class="card-meta-bar" id="radarMetaBar">
-          <span>출처 <b class="src">CNN · CBOE · stockanalysis · iShares · 1년 일봉</b></span>
-          <span><b class="st">10분 캐시</b> <span id="radarMetaAt">--:--:--</span></span>
+          <span>출처 <b class="src">CNN · CBOE · stockanalysis · iShares · 1년 일봉(전일 종가)</b></span>
+          <span><b class="st">전일 종가 기준 · 10분 캐시</b> <span id="radarMetaAt">--:--:--</span></span>
         </div>
       </div>
     </section>
@@ -4106,7 +4109,7 @@ function refreshStockDetailLive(){
   var vd = document.getElementById('fundVerdict');
   if(vd) vd.className = 'ant3cell lab ' + model.cls;
   var vv = document.getElementById('fundVerdictVal');
-  if(vv && ANT_LAB[model.cls]) vv.textContent = model.label;
+  if(vv && ANT_LAB[model.cls]) vv.textContent = antVerdictText(model);
   var bh = document.getElementById('fundBadgeHost');
   if(bh){ var b = detailBadgeOf(model); bh.innerHTML = b ? '<div class="fund-badge1 ' + b.cls + '">' + esc(b.txt) + '</div>' : ''; }
   var f4El = document.getElementById('fund4Chk');
@@ -4989,7 +4992,7 @@ function openStockDetail(sym, label, rsi){
       h += '<div class="ant3box">'
         + '<div class="ant3cell"><span>체력</span><b id="fundHealthVal">' + health + ' <em class="fgr">' + hWord + '</em></b><div id="fundHealthBar">' + gauge(health, hCol) + '</div></div>'
         + '<div class="ant3cell"><span>타점</span><b id="fundEntryVal">' + (entry == null ? '—' : entry + ' <em class="fgr">' + eWord + '</em>') + '</b><div id="fundEntryBar">' + (entry == null ? '' : gauge(entry, eCol)) + '</div></div>'
-        + '<div class="ant3cell lab ' + model.cls + '" id="fundVerdict"><span>판정</span><b id="fundVerdictVal">' + esc(model.label) + '</b></div>'
+        + '<div class="ant3cell lab ' + model.cls + '" id="fundVerdict"><span>판정</span><b id="fundVerdictVal">' + esc(antVerdictText(model)) + '</b></div>'
       + '</div>';
       h += '<div id="fund4Chk">' + ant4ChkHtml(model, rowM) + '</div>';
       h += '<div class="fund-concl">' + esc(conclusion) + '</div>';
@@ -6512,16 +6515,16 @@ function baseFromName(U, sym){
 }
 function parseLevName(U, sym){
   var issuer = /PROSHARES|DIREXION|GRANITESHARES|T-REX|TRADR|DEFIANCE|MICROSECTORS|MONETISED|LEVERAGED|DAILY TARGET/.test(U);
-  var strong = /\d+(?:\.\d+)?\s*X\b/.test(U) || /ULTRA/.test(U) || /LEVERAGED/.test(U)
+  var strong = /(?:^|[^\d.])(?:1\.5|2|3)\s*X\b/.test(U) || /ULTRA/.test(U) || /LEVERAGED/.test(U)
     || /DAILY TARGET/.test(U) || /BULL|BEAR|INVERSE/.test(U)
     || (/SHORT/.test(U) && issuer);
   if(!strong) return { mult:1, base:sym, src:'plain' };
   var neg = /INVERSE|BEAR/.test(U)
     || (/SHORT/.test(U) && !/SHORT-?\s*TERM/.test(U))
-    || /-\s*\d+(?:\.\d+)?\s*X/.test(U);
+    || /-\s*(?:1\.5|2|3)\s*X\b/.test(U);
   var mag = null, m;
-  if((m = /-\s*(\d+(?:\.\d+)?)\s*X/.exec(U))) mag = parseFloat(m[1]);
-  else if((m = /(\d+(?:\.\d+)?)\s*X\b/.exec(U))) mag = parseFloat(m[1]);
+  if((m = /-\s*(1\.5|2|3)\s*X\b/.exec(U))) mag = parseFloat(m[1]);
+  else if((m = /(?:^|[^\d.])(1\.5|2|3)\s*X\b/.exec(U))) mag = parseFloat(m[1]);
   else if(/ULTRA\s*PRO|ULTRAPRO/.test(U)) mag = 3;
   else if(/ULTRA\s*SHORT|ULTRASHORT|\bULTRA\b/.test(U)) mag = 2;
   if(mag==null){
@@ -10595,13 +10598,13 @@ function ant4ChkHtml(m, row){
     tiles.push({ k:'실적 발표', v:'D-' + earnD + (earnD <= 5 ? ' 임박' : ' 여유'), on:(earnD <= 5),
       tip:'실적 발표까지 ' + earnD + '일' + (earnD <= 5 ? ' — 발표 임박(주의)' : ' — 여유') });
     if(earnD <= 5) why.push('실적 D-' + earnD + '(발표 임박)');
-  } else tiles.push({ k:'실적 발표', v:'미확인', on:false, tip:'실적 일정 미확인 — 주의' });
+  } else tiles.push({ k:'실적 발표', v:'미확인', on:false, tip:'실적 일정 미확인 — 판정에서는 건너뜀' });
   var onN = Math.min(4, (t200 ? 1 : 0) + (t50 ? 1 : 0) + (tSl ? 1 : 0) + (vDown ? 1 : 0) + (e5 ? 1 : 0));
   var bar = '', i;
   for(i = 0; i < 4; i++) bar += '<i' + (i < onN ? ' class="on"' : '') + '></i>';
   var isBlade = (m.cls === 'blade') || (m.cls === 'weak' && (m.blade || 0) >= 1);
   var isBuf = !!(isBlade && m.trendBreak === true && m.trendN != null && Number(m.trendN) < 2);
-  var lv = isBuf ? '주의 (회복 확인 중)' : (onN ? (isBlade ? ('주의 ' + onN + '단계') : ('주의 조건 ' + onN + '개')) : '주의 0단계');
+  var lv = isBuf ? '주의 (회복 확인 중)' : ((m.cls === 'good' && onN >= 1) ? ('적기 유지 · 걸린 조건 ' + onN + '개 (2개↑ 주의)') : (onN ? (isBlade ? ('주의 ' + onN + '단계') : ('주의 조건 ' + onN + '개')) : '주의 0단계'));
   return '<div class="ant4box">'
     + '<div class="ant4h"><b>주의 체크 4가지</b><span class="lv' + ((onN || isBuf) ? ' on' : '') + '">' + lv + '</span></div>'
     + '<div class="ant4bar" role="img" aria-label="' + esc(lv) + ' — 4가지 중 ' + onN + '가지 해당">' + bar + '</div>'
@@ -10617,6 +10620,10 @@ function ant4ChkHtml(m, row){
     + (why.length ? '<div class="ant4why"><b>이유</b> ' + esc(why.join(' · ')) + '</div>' : '')
     + '<div class="ant4crit"><b>기준</b> 추세 하락 = 200일선 아래 · 돌파 = 막 넘어선 0~3% · 추세 붕괴 = 200일선·50일선 아래, 기울기 하락 중 2개<br>주의 = 추세 붕괴 2표, 또는 하락일 거래량 2배(5일 평균 ÷ 직전 20일) · 실적 D-5</div>'
     + '</div>';
+}
+function antVerdictText(m){
+  if(!m) return '';
+  return antBadgeText(m) || m.label || '';
 }
 function antBadgeText(m){
   if(!m || !m.cls) return '';
@@ -10639,9 +10646,7 @@ function antBasisShort(m){
     var bTail = bm0 ? ('원본 ' + m.fundBase + ' ' + bm0.label + (bm0.cls !== 'blade' && bm0.blade >= 1 ? ' 주의' : '')) : '';
     return m.fundBase + '의 ' + mt + '배 상품' + (bTail ? ' (' + bTail + ')' : '');
   }
-  var s = antCmpTxt(m);
-  if(m.rsi2 != null && Number(m.rsi2) <= 5) s += ' · 과매도';
-  return s;
+  return antCmpTxt(m);
 }
 function antBasisDetail(m, row){
   if(!m) return '';
@@ -10958,7 +10963,7 @@ function v3RadarExp(row){
   return '<div class="ar3num">'
       + '<div><span>체력</span><b>'+m.health+'</b></div>'
       + '<div><span>타점</span><b>'+(m.entry==null?'—':m.entry)+'</b></div>'
-      + '<div class="lab '+m.cls+'"><span>판정</span><b>'+m.label+'</b></div>'
+      + '<div class="lab '+m.cls+'"><span>판정</span><b>'+esc(antVerdictText(m))+'</b></div>'
     + '</div>'
     + '<div class="ar3why">'+esc(m.why)+'</div>'
     + '<details class="ar3det"><summary>성장성 자세히</summary><div>'+esc(grow)+'</div></details>'
@@ -11373,6 +11378,28 @@ function r4Rows(tab, skipGood){
   return out;
 }
 function r4SortVal(r){ return r.rsi == null ? 999 : r.rsi; }
+function r4MineOutCount(){
+  var d = S.fearGauge || {}, lo = d.listOrder || {}, uni = {}, any = false;
+  ['cap','sp500','nasdaq100','russell2000'].forEach(function(k){
+    (lo[k] || []).forEach(function(s){ var t = String(s || '').toUpperCase().replace(/\./g,'-'); if(t){ uni[t] = 1; any = true; } });
+  });
+  if(!any) return 0;
+  var seen = {}, n = 0;
+  (S.order || []).forEach(function(s){
+    var k = String(s || '').toUpperCase().replace(/\./g,'-');
+    if(k && !uni[k] && !seen[k]){ seen[k] = 1; n++; }
+  });
+  return n;
+}
+function r4ExpectedTotal(tab){
+  var d = S.fearGauge || {}, lo = d.listOrder || {};
+  if(tab === 'rsi'){ var tt = d.totalRows || 0; return tt ? (tt + r4MineOutCount()) : 0; }
+  if(tab === 'cap') return (lo.cap || []).length;
+  if(tab === 'ndx') return (lo.nasdaq100 || []).length;
+  if(tab === 'russ') return (lo.russell2000 || []).length;
+  if(tab === 'mine') return (S.order || []).length;
+  return 0;
+}
 
 function r4Name(s){
   s = String(s == null ? '' : s);
@@ -11396,7 +11423,7 @@ function r4VolTxt(v){
 function r4RsiPill(rsi){
   if(rsi == null) return '<span class="rrsi">RSI —</span>';
   var v = Number(rsi);
-  if(v <= 30) return '<span class="rrsi sale">과매도 ' + nf1.format(v) + '</span>';
+  if(v <= 30) return '<span class="rrsi sale" title="RSI(14) 30 이하 — 14일 기준">과매도 ' + nf1.format(v) + '</span>';
   if(v >= 70) return '<span class="rrsi hot">과열 ' + nf1.format(v) + '</span>';
   return '<span class="rrsi">RSI ' + nf1.format(v) + '</span>';
 }
@@ -11408,11 +11435,12 @@ function r4Line2(row, tab, m){
   } else {
     pill = r4RsiPill(row.rsi);
   }
-  var meta = '';
+  var meta = '', tailOversold = false;
   if(row.rsi != null && m){
     var ok2 = (m.cov != null ? m.cov : 0) >= 50;
     if(ok2 && m.health != null && m.entry != null){
       meta = antBasisShort(m);
+      tailOversold = (m.rsi2 != null && Number(m.rsi2) <= 5);
     } else {
       meta = (m.fundBase ? '기초 체력 ' : '체력 ') + (ok2 && m.health != null ? m.health : '—')
         + ' · 타점 ' + (ok2 && m.entry != null ? m.entry : '—');
@@ -11420,7 +11448,9 @@ function r4Line2(row, tab, m){
   } else if(tab === 'vol' && row.vol){
     meta = '전일 ' + r4VolTxt(row.vol) + '주';
   }
-  return pill + (meta ? '<span class="rmeta">' + esc(meta) + '</span>' : '');
+  var metaHtml = meta ? esc(meta) : '';
+  if(tailOversold) metaHtml += (metaHtml ? ' · ' : '') + '<span title="RSI(2) 5 이하 — 이틀 기준 급락">과매도</span>';
+  return pill + (metaHtml ? '<span class="rmeta">' + metaHtml + '</span>' : '');
 }
 function r4BandTxt(pb){
   if(pb == null) return null;
@@ -11565,7 +11595,7 @@ function r4Exp(row){
   var h = '<div class="ar3num">'
       + '<div><span>체력</span><b>' + m.health + '</b></div>'
       + '<div><span>타점</span><b>' + (m.entry == null ? '—' : m.entry) + '</b></div>'
-      + '<div class="lab ' + m.cls + '"><span>판정</span><b>' + esc(m.label) + '</b></div>'
+      + '<div class="lab ' + m.cls + '"><span>판정</span><b>' + esc(antVerdictText(m)) + '</b></div>'
     + '</div>'
     + '<div class="ar3why"><b>판정 근거</b> ' + esc(antBasisDetail(m, row)) + '</div>'
     + '<div class="ar3why">' + esc(m.why) + '</div>'
@@ -11763,11 +11793,19 @@ function r4Paint(){
   else if(tab === 'ndx') head = '나스닥 100' + (lm.nasdaq100 && lm.nasdaq100.asOf ? ' · ' + lm.nasdaq100.asOf : '');
   else if(tab === 'russ') head = '러셀 2000 상위 100(IWM)' + (lm.russell2000 && lm.russell2000.asOf ? ' · ' + lm.russell2000.asOf : '');
   else if(tab === 'vol') head = '전일 대비 거래량 급등 TOP 100 · 직전 거래일 기준';
-  else head = 'RSI 낮은 순' + (S.r4hot ? ' (과열 우선)' : '') + (d.totalRows ? ' · 전체 ' + d.totalRows + '종목' : '');
+  else {
+    var mineOut = r4MineOutCount();
+    head = 'RSI 낮은 순' + (S.r4hot ? ' (과열 우선)' : '') + (d.totalRows ? ' · 전체 ' + d.totalRows + '종목' + (mineOut > 0 ? ' + 내 종목 ' + mineOut : '') : '');
+  }
   if(S.r4filt && R4_FILT_LAB[S.r4filt]) head += ' · ' + R4_FILT_LAB[S.r4filt];
   if(S.r4good) head = '적기만 · 전체 풀 기준' + (S.r4filt && R4_FILT_LAB[S.r4filt] ? ' · ' + R4_FILT_LAB[S.r4filt] : '');
   if(lh) lh.textContent = head;
-  if(lc) lc.textContent = total ? (total + '개') : '';
+  if(lc){
+    if(fgCollecting()){
+      var denT = r4ExpectedTotal(tab);
+      lc.textContent = denT ? ('분석 중 ' + total + '/' + denT) : (total ? (total + '개') : '');
+    } else lc.textContent = total ? (total + '개') : '';
+  }
 
   var detOpen = [];
   if(S.r4open){
@@ -11956,9 +11994,10 @@ function openRadarHelp(){
     + '<b>50일선 아래 · 기울기 하락</b> 50일선 아래이거나 200일선 기울기(20거래일)가 내려가는 중 (각 1표) — 앞의 200일선과 합쳐 <b>2표 이상이면 추세 붕괴(주의)</b><br>'
     + '<b>거래량 2배</b> 하락한 날 최근 5일 평균 거래량 ÷ 직전 20일 평균이 2 이상 (오르면서 늘어난 거래량은 주의 아님)<br>'
     + '<b>실적 임박</b> 실적 발표일까지 달력일 D-5 이내<br>'
+    + '<b>실적 미확인</b> 실적 일정 미확인 — 판정에서는 건너뜀 (발표일을 아직 모르면 이 조건은 건너뛰고 적기 판정을 막지 않아요)<br>'
     + '추세 붕괴는 <b>걸리는 즉시</b> 주의가 되고, 전일 종가가 붕괴 상태였으면 오늘 회복해도 주의가 유지돼요(회복 확인 중). 잠깐 반등에 속지 않으려고 회복한 종가를 확인한 <b>다음 거래일</b>에 배지가 내려가요.</p></details>'
     + '<h4>과매도 태그</h4>'
-    + '<p>RSI(2)가 5 이하로 떨어지면 판정과 별개로 목록·상세에 <b>과매도</b>라고만 적어요. 이제 주의 조건으로 세지 않아요.</p>'
+    + '<p>같은 과매도라도 두 가지예요.<br><b>알약 「과매도 N」</b> = RSI(14) 30 이하 — 14일 기준<br><b>꼬리표 「· 과매도」</b> = RSI(2) 5 이하 — 이틀 기준 급락<br>RSI(2)가 5 이하로 떨어지면 판정과 별개로 목록·상세에 <b>과매도</b>라고만 적어요. 이제 주의 조건으로 세지 않아요.</p>'
     + '<h4>RSI 숫자</h4>'
     + '<p>최근 14일 오른 힘과 내린 힘을 0~100으로 나타낸 온도계예요. <b>30 이하면 과매도(세일)</b>, <b>70 이상이면 과열</b>로 봅니다. RSI(2)는 이틀짜리로, 5 이하면 아주 짧은 급락이에요.</p>'
     + '<details class="r4hdet"><summary>지표 · 필터</summary>'
