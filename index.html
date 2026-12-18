@@ -632,9 +632,11 @@ a{color:inherit;text-decoration:none}
 .ant4h b{font-size:10.5px;font-weight:800;color:var(--ink2);letter-spacing:-.01em}
 .ant4h .lv{font-size:10px;font-weight:800;color:var(--ink3);letter-spacing:-.02em}
 .ant4h .lv.on{color:var(--up)}
+.ant4h .lv.amb{color:var(--amber)}
 .ant4bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:0 0 4px}
 .ant4bar i{height:8px;border-radius:2px;background:var(--line);opacity:.55}
 .ant4bar i.on{background:var(--up);opacity:1;box-shadow:0 0 6px rgba(240,68,82,.28)}
+.ant4bar i.amb{background:var(--amber);opacity:1;box-shadow:0 0 6px rgba(242,182,90,.28)}
 .ant4it{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
 .ant4it span.seg{background:var(--card2);border:1px solid var(--line);border-radius:7px;padding:3px 2px 4px;min-width:0;text-align:center;overflow:hidden}
 .ant4it span.seg .k{display:block;font-size:9px;font-weight:700;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em;line-height:1.3}
@@ -1103,15 +1105,20 @@ body.chart-open{overflow:hidden}
 .fund-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.58);z-index:9999;display:flex;align-items:flex-end;justify-content:center}
 .fund-modal{width:100%;max-width:480px;max-height:85vh;overflow-y:auto;overflow-x:hidden;background:var(--card);border-radius:18px 18px 0 0;padding:16px 16px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.28)}
 .fund-mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
-:root{--fma20:#7DB93C;--fma60:#E8833A;--fma200:#5468E8}
-:root[data-theme="dark"]{--fma20:#9CD05A;--fma60:#F29A4F;--fma200:#8191FF}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fma20:#9CD05A;--fma60:#F29A4F;--fma200:#8191FF}}
+:root{--fma20:#7DB93C;--fma50:#D6409F;--fma60:#E8833A;--fma200:#5468E8}
+:root[data-theme="dark"]{--fma20:#9CD05A;--fma50:#F472C6;--fma60:#F29A4F;--fma200:#8191FF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fma20:#9CD05A;--fma50:#F472C6;--fma60:#F29A4F;--fma200:#8191FF}}
 .fund-mchart{margin:0 0 6px}
 .fund-mchart .fmc-h{display:flex;align-items:center;gap:5px;margin-bottom:5px;min-width:0}
-.fund-mchart .fmma{flex:0 0 auto;display:flex;gap:4px}
-.fund-mchart .fmma button{border:0;border-radius:999px;background:var(--card2);color:var(--ink2);font-size:10px;font-weight:800;letter-spacing:-.02em;padding:5px 9px;line-height:1.1}
+.fund-mchart .fmma{flex:0 0 auto;display:flex;gap:3px}
+.fund-mchart .fmma button{display:inline-flex;align-items:center;gap:3px;border:0;border-radius:999px;background:var(--card2);color:var(--ink2);font-size:10px;font-weight:800;letter-spacing:-.02em;padding:5px 7px 5px 6px;line-height:1.1;white-space:nowrap}
+.fund-mchart .fmma button .mad{flex:0 0 auto;width:6px;height:6px;border-radius:50%;background:var(--fma20)}
+.fund-mchart .fmma button[data-fmma="50"] .mad{background:var(--fma50)}
+.fund-mchart .fmma button[data-fmma="60"] .mad{background:var(--fma60)}
+.fund-mchart .fmma button[data-fmma="200"] .mad{background:var(--fma200)}
 .fund-mchart .fmma button.on{background:var(--ink);color:var(--bg)}
 :root[data-theme="light"] .fund-mchart .fmma button.on{background:#101720;color:#fff}
+@media (max-width:380px){.fund-mchart .fmc-h{gap:4px}.fund-mchart .fmma{gap:2px}.fund-mchart .fmma button{padding:5px 6px 5px 5px;font-size:9.5px}.fund-mchart .fmc-rng{font-size:9px}}
 .fund-mchart .fmc-rng{margin-left:auto;min-width:0;font-size:9.5px;font-weight:700;color:var(--ink3);white-space:nowrap;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis}
 .fund-mchart .fmc-tog{flex:0 0 auto;display:inline-flex;gap:1px;padding:1px;border-radius:6px;background:var(--card2);border:1px solid var(--line)}
 .fund-mchart .fmc-tog button{border:0;background:none;color:var(--ink3);font-size:9px;font-weight:800;letter-spacing:-.01em;padding:1px 6px;border-radius:4px;line-height:13px}
@@ -1126,15 +1133,17 @@ body.chart-open{overflow:hidden}
 .fund-mchart .fmc-x .mk{position:absolute;left:0;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--card);border:1.5px solid var(--ink);box-sizing:border-box}
 .fund-mchart .fmc-x .md{position:absolute;left:0;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%}
 .fund-mchart .fmc-x .md.ma20{background:var(--fma20)}
+.fund-mchart .fmc-x .md.ma50{background:var(--fma50)}
 .fund-mchart .fmc-x .md.ma60{background:var(--fma60)}
 .fund-mchart .fmc-x .md.ma200{background:var(--fma200)}
 .fund-mchart .fmc-tip{position:absolute;z-index:3;pointer-events:none;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:10px;line-height:1.5;color:var(--ink2);white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.18)}
 .fund-mchart .fmc-tip b{display:block;font-size:10.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
 .fund-mchart .fmc-tip span{font-family:var(--mono);font-weight:700;color:var(--ink)}
 .fund-mchart .fmc-tip .m20{color:var(--fma20);font-weight:800}
+.fund-mchart .fmc-tip .m50{color:var(--fma50);font-weight:800}
 .fund-mchart .fmc-tip .m60{color:var(--fma60);font-weight:800}
 .fund-mchart .fmc-tip .m200{color:var(--fma200);font-weight:800}
-.fund-mchart .fmc-tip .m20 span,.fund-mchart .fmc-tip .m60 span,.fund-mchart .fmc-tip .m200 span{color:inherit}
+.fund-mchart .fmc-tip .m20 span,.fund-mchart .fmc-tip .m50 span,.fund-mchart .fmc-tip .m60 span,.fund-mchart .fmc-tip .m200 span{color:inherit}
 .fund-mchart .fmc52{margin-top:9px}
 .fund-mchart .fmc52-track{position:relative;height:5px;border-radius:999px;background:var(--card2);margin:0 3px}
 .fund-mchart .fmc52-track i{position:absolute;top:50%;left:0;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--card);transition:left .12s ease}
@@ -4245,7 +4254,7 @@ function fmMaState(){
     var o = null;
     try{ o = JSON.parse(LS.get('fmma') || 'null'); }catch(e){}
     if(!o || typeof o !== 'object') o = { ma200:true };
-    S._fmMa = { ma20:!!o.ma20, ma60:!!o.ma60, ma200:!!o.ma200 };
+    S._fmMa = { ma20:!!o.ma20, ma50:!!o.ma50, ma60:!!o.ma60, ma200:!!o.ma200 };
   }
   return S._fmMa;
 }
@@ -4373,7 +4382,7 @@ function fmHoverPaint(){
   if(mk) mk.style.top = (cy / V.h * 100).toFixed(3) + '%';
   var ms = fmMaState();
   var html = '<b>' + fmDayLabel(b) + '</b><div>종가 <span>' + px(b.c) + '</span></div>';
-  ['20','60','200'].forEach(function(k){
+  ['20','50','60','200'].forEach(function(k){
     var dot = document.getElementById('fmcD' + k);
     var val = v.lines['ma' + k] ? v.lines['ma' + k][i] : null;
     var ok = (v.mode === 'd' && ms['ma' + k] && val != null && isFinite(val));
@@ -4400,7 +4409,7 @@ function fundChartHtml(mc, sym){
   return '<div class="fund-mchart ' + (mode === 'mo' ? 'm-mode' : 'd-mode') + '" id="fundMChart">'
     + '<div class="fmc-h">'
       + '<span class="fmma">'
-        + ['20','60','200'].map(function(k){ return '<button type="button" data-fmma="' + k + '" class="' + (ms['ma' + k] ? 'on' : '') + '" aria-pressed="' + (ms['ma' + k] ? 'true' : 'false') + '">MA' + k + '</button>'; }).join('')
+        + ['20','50','60','200'].map(function(k){ return '<button type="button" data-fmma="' + k + '" class="' + (ms['ma' + k] ? 'on' : '') + '" aria-pressed="' + (ms['ma' + k] ? 'true' : 'false') + '"><i class="mad" aria-hidden="true"></i>MA' + k + '</button>'; }).join('')
       + '</span>'
       + '<span class="fmc-rng" id="fmcRng">' + (mode === 'mo' ? '최근 25개월 월봉' : '최근 9개월 일봉') + '</span>'
       + '<span class="fmc-tog"><button type="button" data-fmcmode="d" class="' + (mode === 'd' ? 'on' : '') + '">일봉</button>'
@@ -4465,10 +4474,10 @@ function paintFundChart(){
     }
     var all = cd.data.bars;
     var closes = all.map(function(b){ return Number(b[4]); });
-    linesAll = { ma20:fmMaSeries(closes, 20), ma60:fmMaSeries(closes, 60), ma200:fmMaSeries(closes, 200) };
+    linesAll = { ma20:fmMaSeries(closes, 20), ma50:fmMaSeries(closes, 50), ma60:fmMaSeries(closes, 60), ma200:fmMaSeries(closes, 200) };
     var n = Math.min(FM_CHART_N, all.length), s0 = all.length - n;
     bars = all.slice(s0).map(function(b){ return { t:b[0], o:b[1], h:b[2], l:b[3], c:b[4], v:b[5] }; });
-    ['ma20','ma60','ma200'].forEach(function(k){ linesAll[k] = linesAll[k].slice(s0); });
+    ['ma20','ma50','ma60','ma200'].forEach(function(k){ linesAll[k] = linesAll[k].slice(s0); });
   }
   if(bars.length < 3){
     body.innerHTML = '<div class="fmc-wait">' + (mode === 'mo' ? '월봉 데이터가 없어요' : '일봉 차트를 불러오고 있어요…') + '</div>';
@@ -4477,7 +4486,7 @@ function paintFundChart(){
     return;
   }
   if(mode === 'd'){
-    ['ma20','ma60','ma200'].forEach(function(k){
+    ['ma20','ma50','ma60','ma200'].forEach(function(k){
       if(ms[k] && linesAll[k].some(function(v){ return v != null && isFinite(v); })) lines.push({ cls:k, vals:linesAll[k] });
     });
   }
@@ -4489,7 +4498,7 @@ function paintFundChart(){
   st.v = { bars:bars, lines:linesAll, on:lines, hi:hi + pad, lo:lo - pad, mode:mode };
   body.innerHTML = fmSvg(st.v)
     + '<div class="fmc-x" id="fmcX" hidden><i class="v"></i><i class="mk" id="fmcMk"></i>'
-    + '<i class="md ma20" id="fmcD20" hidden></i><i class="md ma60" id="fmcD60" hidden></i><i class="md ma200" id="fmcD200" hidden></i></div>'
+    + '<i class="md ma20" id="fmcD20" hidden></i><i class="md ma50" id="fmcD50" hidden></i><i class="md ma60" id="fmcD60" hidden></i><i class="md ma200" id="fmcD200" hidden></i></div>'
     + '<div class="fmc-tip" id="fmcTip" hidden></div>';
   if(S._fmHover == null || S._fmHover >= bars.length) S._fmHover = -1;
   fm52Fill();
@@ -4596,6 +4605,7 @@ function openStockDetail(sym, label, rsi){
       };
 
       var isLoss = (f.fwdPE != null && f.fwdPE <= 0) || (ex.forwardEps != null && ex.forwardEps <= 0);
+      var peOneOff = (f.trailingPE != null && Number(f.trailingPE) > 0 && ((f.opMargin != null && Number(f.opMargin) < 0) || isLoss));
       var peTitle = '선행 PER (Forward)';
       var peTxt = f.fwdPE != null ? (f.fwdPE + '배') : '—';
       var peSub = '';
@@ -4603,7 +4613,7 @@ function openStockDetail(sym, label, rsi){
         if(ex.fwdPSR != null){
           peTitle = '선행 PSR (주가매출비율)';
           peTxt = ex.fwdPSR + '배';
-          peSub = 'PER N/A (적자 기업)';
+          peSub = '적자 전망 · PSR 대체';
         } else {
           peTxt = 'N/A (적자)';
         }
@@ -4739,7 +4749,7 @@ function openStockDetail(sym, label, rsi){
                       ['가격 위치', priceWhy], ['과열 여부', heatWhy]);
       } else if(isLossGrowth){
         var gWhy = (f.revGrowth >= 100)
-          ? ('매출이 전년보다 ' + f.revGrowth + '% 늘었어요. 성장 속도만 보면 상위권이에요.')
+          ? ('매출이 전년보다 ' + f.revGrowth + '% 늘었어요. 기저효과나 일시적 요인이 섞였는지 함께 확인하세요.')
           : (f.revGrowth >= 20)
             ? ('매출이 꾸준히 늘고 있어요(' + revTxt + ').')
             : (f.revGrowth >= 0)
@@ -4792,18 +4802,19 @@ function openStockDetail(sym, label, rsi){
         return '<div class="fund-box"><div class="k">' + k + '</div><div class="v"' + (stv ? ' style="' + stv + '"' : '') + '>' + v + '</div>' + (sub ? '<div class="fsub">' + sub + '</div>' : '') + '</div>';
       };
       var eps12Txt = f.trailingEps != null ? '$'+nf2.format(f.trailingEps) : (ex.trailingEps != null ? '$'+nf2.format(ex.trailingEps) : '—');
+      var revHighLoss = (f.revGrowth != null && Number(f.revGrowth) >= 100 && f.opMargin != null && Number(f.opMargin) < 0);
       var valHtml = '<div class="fsec-t">1. 밸류에이션 <span class="fsec-s">최근 12개월</span></div>'
         + '<div class="fund-grid3">'
-        + fbox('P/E (최근 12개월)', f.trailingPE != null ? (f.trailingPE > 0 ? nf1.format(f.trailingPE)+'배' : 'N/A (적자)') : '—')
+        + fbox('P/E (최근 12개월)', f.trailingPE != null ? (f.trailingPE > 0 ? nf1.format(f.trailingPE)+'배' : 'N/A (적자)') : '—', '', peOneOff ? '일회성 이익 포함 가능' : '')
         + fbox(peTitle, peTxt, '', peSub)
         + fbox('PEG', model.peg != null ? nf2.format(model.peg) : '—', '', '5년 예상 성장 기준')
-        + fbox('EV/EBITDA', f.enterpriseToEbitda != null ? nf1.format(f.enterpriseToEbitda)+'배' : '—')
+        + fbox('EV/EBITDA', (f.enterpriseToEbitda != null && f.enterpriseToEbitda > 0) ? nf1.format(f.enterpriseToEbitda)+'배' : '—')
         + fbox('EV/Sales', f.enterpriseToRevenue != null ? nf1.format(f.enterpriseToRevenue)+'배' : '—')
         + fbox('배당수익률', f.dividendYield != null ? nf2.format(f.dividendYield)+'%' : '—')
         + '</div>';
       var growHtml = '<div class="fsec-t">2. 성장성</div>'
         + '<div class="fund-grid">'
-        + fbox('매출 성장률 (YoY)', revTxt, colBy(f.revGrowth))
+        + fbox('매출 성장률 (YoY)', revTxt, colBy(f.revGrowth), revHighLoss ? '기저효과·합병 등 확인' : '')
         + fbox('전분기 매출상승률 (QoQ)' + (ex.qoqPeriod ? ' · ' + esc(ex.qoqPeriod) : ''), qoqTxt, colBy(ex.qoqRevGrowth))
         + fbox('이익 성장률 (YoY)', earnTxt, colBy(f.earnGrowth))
         + fbox('직전연도 매출', annRev != null ? bigNum(annRev, true) : '—')
@@ -4868,8 +4879,9 @@ function openStockDetail(sym, label, rsi){
       var w52Hi = qInfo.w52High != null ? Number(qInfo.w52High) : null;
       var w52Lo = qInfo.w52Low != null ? Number(qInfo.w52Low) : null;
       var w52Txt = '—';
-      if(w52Hi != null && w52Lo != null && w52Hi > w52Lo && curPx != null){
-        var posPct = Math.max(0, Math.min(100, Math.round((curPx - w52Lo) / (w52Hi - w52Lo) * 100)));
+      var w52BasePx = (rowM.price != null && isFinite(Number(rowM.price))) ? Number(rowM.price) : ((dqNow.lq && dqNow.lq.prev != null) ? Number(dqNow.lq.prev) : curPx);
+      if(w52Hi != null && w52Lo != null && w52Hi > w52Lo && w52BasePx != null){
+        var posPct = Math.max(0, Math.min(100, Math.round((w52BasePx - w52Lo) / (w52Hi - w52Lo) * 100)));
         w52Txt = (posPct <= 33 ? '낮은 편' : (posPct >= 67 ? '높은 편' : '중간')) + ' ' + posPct + '%';
       }
       var detailNote;
@@ -5039,7 +5051,7 @@ function openStockDetail(sym, label, rsi){
       };
       var msBits = maStateHtml(ma5PctV, '5일선') + maStateHtml(ma10PctV, '10일선') + maStateHtml(ma200Pct, '200일선');
       var w52Chip = (w52Txt && w52Txt !== '—') ? '<span class="msc w52">52주 범위 ' + esc(w52Txt) + '</span>' : '';
-      var maShortHtml = (msBits || w52Chip) ? '<div class="fund-mashort" id="fundMaShort"><span class="t">일봉 종가 기준</span>' + msBits + w52Chip + '</div>' : '';
+      var maShortHtml = (msBits || w52Chip) ? '<div class="fund-mashort" id="fundMaShort"><span class="t">전일 정규장 종가 기준</span>' + msBits + w52Chip + '</div>' : '';
       var riskListD = [];
       try{
         var ttD = totals();
@@ -5052,8 +5064,9 @@ function openStockDetail(sym, label, rsi){
         return (arr || []).slice().sort(function(a, b){ return b[1] - a[1]; }).map(function(x){ return esc(x[0]) + ' ' + x[1]; }).join(' · ');
       };
       var scoreAcc = '<details class="fund-acc" id="fundScoreAcc" style="border-bottom:1px solid var(--line)"><summary><span class="sat">체력·타점 점수 구성<span class="sub">항목별 배점·득점</span></span><span class="cv">▾</span></summary>'
-        + '<div class="acc-b"><div class="fnote">체력 ' + health + ' = ' + partLine(model.hParts) + '</div>'
+        + '<div class="acc-b"><div class="fnote">체력 ' + health + (model.hCapRaw ? ' (상한 전 ' + model.hCapRaw + ')' : '') + ' = ' + partLine(model.hParts) + '</div>'
         + '<div class="fnote" style="margin-top:2px">타점 ' + (entry == null ? '—' : entry) + ' = ' + partLine(model.eParts) + '</div>'
+        + (model.hCapRaw ? '<div class="fnote" style="margin-top:3px">영업적자 상한 50점 적용 — 영업적자 기업은 체력 50점이 상한이에요.</div>' : '')
         + ((model.fin || (model.cov != null && model.cov < 100)) ? '<div class="fnote" style="margin-top:3px">' + (model.fin ? '금융업은 재무 15% 빼고 85% 기준으로 환산' : '자료 ' + model.cov + '% — 남은 비중으로 100점 환산') + '</div>' : '')
         + '</div></details>';
 
@@ -10617,7 +10630,7 @@ function antCmpTxt(m){
   var h = m.health, e = m.entry;
   var cov = (m.cov != null && m.cov < 100) ? ('·자료 ' + m.cov + '%') : '';
   var hTxt = '체력 ' + h + '(' + (h >= 70 ? '70↑' : '70↓') + cov + ')';
-  var eTxt = (e == null) ? '타점 —' : ('타점 ' + e + '(' + (e >= 60 ? '60↑' : (e < 40 ? '40 미만' : '60↓')) + ')');
+  var eTxt = (e == null) ? '타점 —' : ('타점 ' + e + '(' + (e >= 60 ? '60↑' : (e < 40 ? '60 미달' : '60↓')) + ')');
   return ((m.fundBase ? ('기초 체력 ' + h + '(' + (h >= 70 ? '70↑' : '70↓') + ')') : hTxt) + ' · ' + eTxt);
 }
 function antGateDisp(m, row){
@@ -10651,7 +10664,7 @@ function ant4ChkHtml(m, row){
   } else tiles.push({ k:'200일선', v:'미확인', on:false, tip:'200일선 확인 불가' });
   var v50 = (m50 == null) ? '미확인' : ((m50 >= 0 ? '+' : '') + nf1.format(m50) + '%');
   var vSl = (slp == null) ? '기울기 —' : ('기울기 ' + (slp >= 0 ? '+' : '') + nf1.format(slp) + '%');
-  tiles.push({ k:'50일선 ' + v50, v:vSl, on:(t50 || tSl),
+  tiles.push({ k:'50일선 ' + v50, v:vSl, on:(t50 && tSl), kAmb:(t50 && !tSl), vAmb:(tSl && !t50),
     tip:'50일선 ' + (m50 == null ? '확인 불가' : ((m50 >= 0 ? '위 ' : '아래 ') + nf1.format(Math.abs(m50)) + '%'))
       + ' · 200일선 기울기(20거래일) ' + (slp == null ? '확인 불가' : ((slp >= 0 ? '+' : '') + nf1.format(slp) + '%'))
       + ' — 200일선·50일선 아래, 기울기 하락 중 2개면 추세 붕괴(주의)' });
@@ -10667,19 +10680,20 @@ function ant4ChkHtml(m, row){
       tip:'실적 발표까지 ' + earnD + '일' + (earnD <= 5 ? ' — 발표 임박(주의)' : ' — 여유') });
   } else tiles.push({ k:'실적 발표', v:'미확인', on:false, tip:'실적 일정 미확인 — 판정에서는 건너뜀' });
   var onN = Math.min(4, (t200 ? 1 : 0) + (t50 ? 1 : 0) + (tSl ? 1 : 0) + (vDown ? 1 : 0) + (e5 ? 1 : 0));
-  var bar = '', i;
-  for(i = 0; i < 4; i++) bar += '<i' + (i < onN ? ' class="on"' : '') + '></i>';
   var isBlade = (m.cls === 'blade') || (m.cls === 'weak' && (m.blade || 0) >= 1);
   var isBuf = !!(isBlade && m.trendBreak === true && m.trendN != null && Number(m.trendN) < 2);
-  var lv = isBuf ? '주의 (회복 확인 중)' : ((m.cls === 'good' && onN >= 1) ? ('적기 유지 · 걸린 조건 ' + onN + '개 (2개↑ 주의)') : (onN ? (isBlade ? ('주의 ' + onN + '단계') : ('주의 조건 ' + onN + '개')) : '주의 0단계'));
+  var redLv = isBlade;
+  var bar = '', i;
+  for(i = 0; i < 4; i++) bar += '<i' + (i < onN ? (redLv ? ' class="on"' : ' class="amb"') : '') + '></i>';
+  var lv = isBuf ? '주의 (회복 확인 중)' : (redLv ? ('주의 ' + onN + '단계') : (onN ? ((m.cls === 'good') ? ('적기 유지 · 참고 ' + onN + '개') : ('참고 조건 ' + onN + '개')) : '주의 0단계'));
   return '<div class="ant4box">'
-    + '<div class="ant4h"><b>주의 체크 4가지</b><span class="lv' + ((onN || isBuf) ? ' on' : '') + '">' + lv + '</span></div>'
+    + '<div class="ant4h"><b>주의 체크 4가지</b><span class="lv' + ((redLv || isBuf) ? ' on' : (onN ? ' amb' : '')) + '">' + lv + '</span></div>'
     + '<div class="ant4bar" role="img" aria-label="' + esc(lv) + ' — 4가지 중 ' + onN + '가지 해당">' + bar + '</div>'
     + '<div class="ant4it">'
       + tiles.map(function(t){
           return '<span class="seg' + (t.on ? ' on' : '') + '" title="' + esc(t.tip) + '">'
-            + '<span class="k">' + esc(t.k) + '</span>'
-            + '<span class="v">' + esc(t.v) + '</span>'
+            + '<span class="k"' + (t.kAmb ? ' style="color:var(--amber)"' : '') + '>' + esc(t.k) + '</span>'
+            + '<span class="v"' + (t.vAmb ? ' style="color:var(--amber)"' : '') + '>' + esc(t.v) + '</span>'
           + '</span>';
         }).join('')
     + '</div>'
@@ -10729,7 +10743,7 @@ function antBasisDetail(m, row){
           var gb = antGateDisp(bm, antRowOf(m.fundBase, null));
           var whyB = [];
           if(gb.length) whyB.push(gb.join(' · '));
-          if(bm.entry != null && bm.entry < 40) whyB.push('타점 ' + bm.entry + '(40 미만)');
+          if(bm.entry != null && bm.entry < 40) whyB.push('타점 ' + bm.entry + '(60 미달)');
           if(whyB.length) bs += ' (' + whyB.join(' · ') + ')';
         }
       }
@@ -10841,6 +10855,8 @@ function antHealth(f){
   var ws = 0, sm = 0;
   items.forEach(function(it){ ws += it[0]; sm += it[0] * it[1]; });
   var hscore = ws ? Math.round(sm / ws) : 50;
+  var hcapRaw = 0;
+  if(op != null && op < 0 && hscore > 50){ hcapRaw = hscore; hscore = 50; }
   var parts = items.map(function(it){ return [it[2], ws ? Math.round(it[0] * it[1] / ws) : 0]; });
   var pSum = 0; parts.forEach(function(x){ pSum += x[1]; });
   if(parts.length && hscore !== pSum){
@@ -10848,7 +10864,7 @@ function antHealth(f){
     for(var pi = 1; pi < parts.length; pi++){ if(parts[pi][1] > parts[bi][1]) bi = pi; }
     parts[bi][1] += hscore - pSum;
   }
-  return { score: hscore, missing: missN.length, missN: missN,
+  return { score: hscore, capRaw: hcapRaw, missing: missN.length, missN: missN,
            cov: Math.round(ws / (isFin ? 85 : 100) * 100), peg: peg, fin: isFin, parts: parts };
 }
 function antEntry(ctx){
@@ -10943,7 +10959,7 @@ function antModel(sym, row){
             label:ANT_LAB[cls].label, short:ANT_LAB[cls].short, icon:ANT_LAB[cls].icon,
             why:why.join(' · '), gate:e.gate, blade:e.blade, lev:lev, peg:h.peg,
             rsi2:e.rsi2, pb:e.pb, dd:e.dd, vr:e.vr, earnD:e.earnD, fund:f, fundBase:fundBase, ma200Pct:antNum(row.ma200Pct),
-            cov:h.cov, missN:h.missN, hParts:h.parts, eParts:e.parts, trendN:e.trendN, trendBreak:e.trendBreak, tb2:e.tb2, fin:h.fin, volDown:e.volDown,
+            cov:h.cov, missN:h.missN, hParts:h.parts, eParts:e.parts, hCapRaw:h.capRaw, trendN:e.trendN, trendBreak:e.trendBreak, tb2:e.tb2, fin:h.fin, volDown:e.volDown,
             earn5:e.earn5, below:e.below, ma50Pct:antNum(row.ma50Pct), slope20:antNum(row.slope20) };
   S._ant[sym] = { k:key, m:m };
   return m;
@@ -12087,7 +12103,7 @@ function openRadarHelp(){
     + '<details class="r4hdet"><summary>지표 · 필터</summary>'
     + '<p><b>200일선 이격</b> 1년 평균 가격보다 얼마나 높은지/낮은지, <b>200일선 기울기</b>는 20거래일 전의 200일선보다 지금이 얼마나 높은지(마이너스면 하락 추세)예요. <b>볼린저밴드 %B</b>는 20일 평균 ±2σ 밴드 안에서 지금 가격이 어디인지예요. 0 아래면 밴드 맨 아래를 벗어난 상태, 1 위면 위쪽을 돌파한 상태입니다.<br>'
     + '<b>과열 RSI≥70 · 밴드 상단</b> 필터로 과열 종목만 골라 볼 수 있어요.<br>'
-    + '<b>5일선 · 10일선</b>은 상세 카드에서 일봉 종가 기준으로 보여드려요.</p></details>'
+    + '<b>5일선 · 10일선</b>은 상세 카드에서 전일 정규장 종가 기준으로 보여드려요.</p></details>'
     + '<details class="r4hdet"><summary>탭</summary>'
     + '<p>내 종목 / S&P 500 / 나스닥 100 / 러셀 2000(작은 회사 상위 100) / 시총 100 / 과매도(RSI) / 거래량 급등. <b>S&amp;P 500</b> 탭은 S&amp;P 500 편입 503종목만 모아 보여줘요. <b>과매도(RSI)</b> 탭은 S&amp;P 500 503 + 나스닥 100 + 러셀 2000 상위 100 을 합친 약 650종목 전체를 RSI 낮은 순으로 보여줘요. <b>적기</b> 숫자도 이 전체 종목에서 센 값이에요. 거래량 급등은 <b>직전에 끝난 거래일</b> 거래량을 그 전 거래일과 비교한 배수예요.</p></details>'
     + '<h4>갱신 주기</h4>'
