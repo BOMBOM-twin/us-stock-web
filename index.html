@@ -150,17 +150,21 @@ a{color:inherit;text-decoration:none}
 .hstrip .hs b{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--ink);letter-spacing:-0.03em}
 .hstrip .csep{color:#9AA6B5;flex:0 0 auto;font-size:10.5px;opacity:.6}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--ink3);position:relative;flex:0 0 auto}
-.dot.live{background:var(--acc);animation:pulse 2.4s infinite}
-.dot.pre{background:var(--ink3)} .dot.post{background:var(--flat)} .dot.day{background:var(--ink3)}
+/* 2026-12-18: 세션 점에 'post' 클래스를 쓰면 팬딩 글 항목(.post{padding:10px 0})과 충돌해
+   7x21 타원이 됐다 — 세션 상태 클래스를 sd-* 로 분리 */
+.dot.sd-live{background:var(--acc);animation:pulse 2.4s infinite}
+.dot.sd-pre{background:var(--ink3)} .dot.sd-post{background:var(--flat)} .dot.sd-day{background:var(--ink3)}
 @keyframes pulse{0%{box-shadow:0 0 0 0 var(--live-glow)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
-.sess{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;flex:0 1 auto;font-size:10.5px}
-.sbadge{font-size:10.5px;font-weight:800;padding:0;border:0;background:none;
-  color:var(--ink2);white-space:nowrap;letter-spacing:-0.01em;flex:0 0 auto}
-.sbadge.b-regular{color:var(--acc);background:none}
-.sbadge.b-pre{color:var(--acc);background:none}
-.sbadge.b-post{color:var(--ink2);background:none}
-.sbadge.b-day{color:var(--ink2);background:none}
-.sbadge.b-closed{color:var(--ink2);background:none}
+.sess{display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;flex:0 1 auto;font-size:10.5px;line-height:1.3}
+.sess .dot{padding:0;border:0;display:inline-block}
+/* 2026-12-18: 시장 상태 배지를 글자 길이와 무관한 자연스러운 알약으로 (고정 높이·좌우 패딩·한 줄) */
+.sbadge{display:inline-flex;align-items:center;justify-content:center;height:18px;padding:0 7px;border:0;border-radius:999px;
+  background:var(--card2);color:var(--ink2);font-size:10px;font-weight:800;line-height:1;white-space:nowrap;letter-spacing:-.01em;flex:0 0 auto}
+.sbadge.b-regular{background:var(--accsoft);color:var(--acc)}
+.sbadge.b-pre{background:var(--accsoft);color:var(--acc)}
+.sbadge.b-post{background:var(--card2);color:var(--ink2)}
+.sbadge.b-day{background:var(--card2);color:var(--ink2)}
+.sbadge.b-closed{background:var(--card2);color:var(--ink3)}
 .snext{font-size:10.5px;color:var(--ink3);letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;
   text-overflow:ellipsis;flex:0 1 auto;min-width:0}
 .sess-detail{display:none}
@@ -2527,11 +2531,29 @@ a.nl3{text-decoration:none}
 #panel-fear .fgband .fgb-s{flex:0 1 auto;min-width:0;max-width:212px}
 #panel-fear .fgband .fgb-s .top{display:flex;align-items:baseline;gap:7px}
 #panel-fear .fgband .fgb-s b{font-family:var(--mono);font-size:26px;font-weight:800;letter-spacing:-.045em;line-height:1.02}
-#panel-fear .fgband .fgb-s em{display:block;font-style:normal;margin-top:3px;font-size:9.5px;font-weight:600;
-  color:var(--ink3);white-space:normal;word-break:keep-all;line-height:1.35;letter-spacing:-.01em}
+#panel-fear .fgband .fgb-s em{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 5px;font-style:normal;margin-top:3px;font-size:9.5px;font-weight:600;
+  color:var(--ink3);white-space:normal;word-break:keep-all;line-height:1.4;letter-spacing:-.01em}
+#panel-fear .fgband .fgb-s em span{white-space:nowrap}
+#panel-fear .fgband .fgb-s em span+span::before{content:'·';margin-right:5px;color:var(--ink3);opacity:.75;font-weight:700}
 #panel-fear .fgband .fbadge3{font-size:9.5px;padding:2px 8px;border-radius:999px}
-#panel-fear .fgband .bdesc3{font-size:9.5px;line-height:1.3;margin-top:4px;padding-top:4px}
+#panel-fear .fgband .bdesc3{font-size:9.5px;line-height:1.45;margin-top:3px;padding-top:4px;word-break:keep-all;text-wrap:balance}
 #panel-fear .fgband .bnote3{font-size:9.5px;line-height:1.3;margin-top:3px}
+/* 2026-12-18: 지수 탭 최상단도 종합심리와 같은 CNN 공포·탐욕 카드 (동일 크기·내용·게이지) */
+#panel-idx .band3.fgband{border:0;border-radius:14px;background:var(--card);box-shadow:none;padding:6px 12px 4px;margin-bottom:0}
+#panel-idx .fgband .fgb-h{display:flex;align-items:center;justify-content:center;gap:14px}
+#panel-idx .fgband .fgb-g{flex:0 0 auto;display:flex;justify-content:center}
+#panel-idx .fgband .fgb-g svg{width:104px;height:auto}
+#panel-idx .fgband .fgb-s{flex:0 1 auto;min-width:0;max-width:212px}
+#panel-idx .fgband .fgb-s .top{display:flex;align-items:baseline;gap:7px}
+#panel-idx .fgband .fgb-s b{font-family:var(--mono);font-size:26px;font-weight:800;letter-spacing:-.045em;line-height:1.02}
+#panel-idx .fgband .fgb-s em{display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 5px;font-style:normal;margin-top:3px;font-size:9.5px;font-weight:600;
+  color:var(--ink3);white-space:normal;word-break:keep-all;line-height:1.4;letter-spacing:-.01em}
+#panel-idx .fgband .fgb-s em span{white-space:nowrap}
+#panel-idx .fgband .fgb-s em span+span::before{content:'·';margin-right:5px;color:var(--ink3);opacity:.75;font-weight:700}
+#panel-idx .fgband .bstrip3{padding-top:21px;margin-top:8px}
+#panel-idx .fgband .fbadge3{font-size:9.5px;padding:2px 8px;border-radius:999px;height:auto;line-height:1.3}
+#panel-idx .fgband .bdesc3{font-size:9.5px;line-height:1.45;margin-top:3px;padding-top:4px;word-break:keep-all;overflow-wrap:break-word;text-wrap:balance}
+#panel-idx .fgband .bnote3{font-size:9.5px;line-height:1.4;margin-top:3px;word-break:keep-all;text-wrap:pretty}
 /* 첫 방문 자동 편성 배너 — 1안 무채색 */
 .seedbar3{background:var(--card2);border:0!important;border-radius:12px;box-shadow:none}
 .seedbar3 .t{color:var(--ink);font-weight:800}
@@ -2686,7 +2708,7 @@ a.nl3{text-decoration:none}
 
       <!-- 2026-12-17: 시장 심리를 맨 위로 — 명언바·미국 일정바 바로 아래, 주요 지수 위 -->
       <div class="sechead3"><h2>시장 심리</h2><div class="rule"></div><span class="badge3">CNN 공포·탐욕</span></div>
-      <div class="fear3" id="fgCard"><div id="fgBody"><div class="empty" style="padding:12px 4px">불러오는 중…</div></div></div>
+      <div id="fgCard"><div id="fgBody"><div class="empty" style="padding:12px 4px">불러오는 중…</div></div></div>
 
       <div class="sechead3"><h2>주요 지수</h2><div class="rule"></div><span class="badge3">전일 종가 기준</span></div>
       <div class="grid6" id="ixGrid"></div>
@@ -3167,7 +3189,7 @@ function renderSession(){
   var lab = document.getElementById('sessLabel');
   var det = document.getElementById('sessDetail');
   var nx = document.getElementById('sessNext');
-  var map = {regular:'live',pre:'pre',post:'post',day:'day',closed:''};
+  var map = {regular:'sd-live',pre:'sd-pre',post:'sd-post',day:'sd-day',closed:''};
   var words = {regular:'장 중', pre:'프리마켓', post:'애프터마켓', day:'데이마켓', closed:'주말 휴장'};
   var bcls = {regular:'b-regular', pre:'b-pre', post:'b-post', day:'b-day', closed:'b-closed'};
   dot.className = 'dot ' + (map[s.state]||'');
@@ -10501,31 +10523,8 @@ function renderFearGauge(){
 
   /* CNN 공포·탐욕 — 아크 게이지와 5단계 밴드를 한 칸에 합쳤다(제목 있는 한 카드, 가운데 정렬).
      390×820 한 화면에 그대로 들어오게 하려고 예전의 두 카드(게이지·구간)를 하나로 묶은 것. */
-  var histTxt = [['전일', d.fg && d.fg.prevClose], ['1주', d.fg && d.fg.prevWeek],
-                 ['1개월', d.fg && d.fg.prevMonth], ['1년', d.fg && d.fg.prevYear]]
-    .map(function(r){ return r[0] + ' ' + (r[1] == null ? '—' : nf1.format(r[1])); }).join(' · ');
   html += '<div class="sechead3"><h2>CNN 공포·탐욕 지수</h2><div class="rule"></div><span class="badge3 warm">지금 여기</span></div>';
-  html += '<div class="band3 fgband">'
-    + '<div class="fgb-h">'
-      + '<div class="fgb-g">' + fgArcSVG(sc, 108) + '</div>'
-      + '<div class="fgb-s">'
-        + '<div class="top"><b>' + nf1.format(sc) + '</b>'
-        + '<span class="fbadge3 b' + v3bandIdx(sc) + '">' + esc(ratingKo) + '</span></div>'
-        + '<em>0 공포 → 100 탐욕 · ' + histTxt + '</em>'
-      + '</div>'
-    + '</div>'
-    + '<div class="bstrip3 c'+cur+'" style="--here:'+herePct.toFixed(1)+'%">'
-      + '<span class="bpin" aria-hidden="true"><i></i></span>'
-      + '<span class="bhere3"><i></i><b>지금 <span>'+nf1.format(sc)+'</span></b></span>'
-      + bands.map(function(b,i){
-          return '<div class="'+(i===cur?'on':'')+'" style="flex:0 0 '+(b[1]-b[0])+'%">'
-            + '<i style="background:'+b[2]+';color:'+b[2]+'"></i>'
-            + '<em>'+(b[3]||'')+'<small>'+b[0]+'–'+b[1]+'</small></em></div>';
-        }).join('')
-    + '</div>'
-    + '<div class="bdesc3">'+desc+'</div>'
-    + bandNote
-    + '</div>';
+  html += fgBandCardHtml();
 
   html += '<div class="sechead3"><h2>주요 지수 RSI · 사이클</h2><div class="rule"></div><span class="badge3">1년 일봉</span></div>';
   html += '<div class="fear-tech-box">'
@@ -12052,20 +12051,62 @@ function fgArcSVG(sc, px){
     + '<g transform="rotate(' + a + ' 50 50)"><path d="M50 50 L50 22" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/></g>'
     + '<circle cx="50" cy="50" r="3.2" fill="var(--ink)"/></svg>';
 }
-v3FearInner = function(){
-  var d = S.fg;
-  if(!d || d.score == null){
-    return '<div class="empty" style="padding:12px 4px">'
-      + (d ? '공포·탐욕 지수를 가져오지 못했어요. 잠시 뒤 새로고침 해 주세요.' : '불러오는 중…')
-      + '</div>';
+/* 2026-12-18: 지수 탭 최상단·종합심리 탭 공용 CNN 공포·탐욕 카드 — 같은 크기·내용·게이지 */
+function fgBandCardHtml(){
+  var fgD = (S.fearGauge && S.fearGauge.fg && S.fearGauge.fg.score != null) ? S.fearGauge.fg
+          : ((S.fg && S.fg.score != null) ? S.fg : null);
+  if(!fgD) return '<div class="empty" style="padding:12px 4px">'
+    + (S.fg ? '공포·탐욕 지수를 가져오지 못했어요. 잠시 뒤 새로고침 해 주세요.' : '불러오는 중…') + '</div>';
+  var sc = Number(fgD.score);
+  var bands = [[0,25,'var(--fear1)','극단 공포'], [25,45,'var(--fear2)','공포'], [45,55,'var(--fear3)','중립'],
+               [55,75,'var(--fear4)','탐욕'], [75,100,'var(--fear4)','극단 탐욕']];
+  var cur = 0;
+  bands.forEach(function(b,i){ if(sc >= b[0]) cur = i; });
+  var herePct = Math.max(0, Math.min(100, sc));
+  var desc = [
+    '지금은 <b>극단적 공포</b>예요. 모두가 겁먹은 자리라 분할 매수를 검토할 만하지만, 하락이 끝났다는 신호는 아니에요. 한 번에 사지 말고 3~5회로 나눠 담는 쪽이 안전해요.',
+    '지금은 <b>공포</b> 구간이에요. 위축된 흐름이지만 극단은 아니에요. 지수보다 실적·금리 일정을 먼저 보세요.',
+    '지금은 <b>중립</b>이에요. 방향성이 뚜렷하지 않아 지수보다 개별 종목 재료가 중요한 자리예요.',
+    '지금은 <b>탐욕</b> 구간이에요. 추격 매수보다 보유 비중을 점검하기 좋은 자리예요.',
+    '지금은 <b>극단적 탐욕</b>이에요. 과열 신호라 조정 가능성을 염두에 두고 리스크를 점검하세요.'
+  ][cur];
+  var ratingKo = fgD.ratingKo || (S.fg && S.fg.ratingKo) || ['극단적 공포','공포','중립','탐욕','극단적 탐욕'][cur];
+  /* 2026-12-18: 설명란 줄바꿈을 자연스럽게 — 항목(전일 22.6 등)이 중간에서 갈라지지 않게 nowrap 조각으로 */
+  var histPcs = ['0 공포 → 100 탐욕'].concat([['전일', fgD.prevClose], ['1주', fgD.prevWeek], ['1개월', fgD.prevMonth], ['1년', fgD.prevYear]]
+    .map(function(r){ return r[0] + ' ' + (r[1] == null ? '—' : nf1.format(r[1])); }));
+  var histTxt = histPcs.map(function(t){ return '<span>' + esc(t) + '</span>'; }).join('');
+  var antScoreN = (S.fearGauge && S.fearGauge.antmanIndex && S.fearGauge.antmanIndex.score != null) ? Number(S.fearGauge.antmanIndex.score) : null;
+  var bandNote = '';
+  if(antScoreN != null && Math.abs(antScoreN - sc) >= 1){
+    bandNote = '<div class="bnote3" style="color:var(--ink3);word-break:keep-all">'
+      + '<b>종합심리 ' + nf1.format(antScoreN) + '</b>는 CNN ' + nf1.format(sc)
+      + '에 추세·가격·신용을 가중한 값 · 5단계는 <b>CNN 공탐지수</b> 기준</div>';
   }
-  var sc = d.score, bi = v3bandIdx(sc);
-  var hist = [['전일', d.prevClose], ['1주', d.prevWeek], ['1개월', d.prevMonth], ['1년', d.prevYear]]
-    .map(function(r){ return r[0] + ' ' + (r[1] == null ? '—' : nf1.format(r[1])); }).join('  ·  ');
-  return '<div class="fg1"><div class="fg1-g">' + fgArcSVG(sc) + '</div>'
-    + '<div class="fg1-s"><div class="top"><b>' + nf1.format(sc) + '</b>'
-    + '<span class="fbadge3 b' + bi + '">' + esc(d.ratingKo || '') + '</span></div>'
-    + '<em>' + hist + '</em></div></div>';
+  return '<div class="band3 fgband">'
+    + '<div class="fgb-h">'
+      + '<div class="fgb-g">' + fgArcSVG(sc, 108) + '</div>'
+      + '<div class="fgb-s">'
+        + '<div class="top"><b>' + nf1.format(sc) + '</b>'
+        + '<span class="fbadge3 b' + v3bandIdx(sc) + '">' + esc(ratingKo) + '</span></div>'
+        + '<em>' + histTxt + '</em>'
+      + '</div>'
+    + '</div>'
+    + '<div class="bstrip3 c'+cur+'" style="--here:'+herePct.toFixed(1)+'%">'
+      + '<span class="bpin" aria-hidden="true"><i></i></span>'
+      + '<span class="bhere3"><i></i><b>지금 <span>'+nf1.format(sc)+'</span></b></span>'
+      + bands.map(function(b,i){
+          return '<div class="'+(i===cur?'on':'')+'" style="flex:0 0 '+(b[1]-b[0])+'%">'
+            + '<i style="background:'+b[2]+';color:'+b[2]+'"></i>'
+            + '<em>'+(b[3]||'')+'<small>'+b[0]+'–'+b[1]+'</small></em></div>';
+        }).join('')
+    + '</div>'
+    + '<div class="bdesc3">'+desc+'</div>'
+    + bandNote
+    + '</div>';
+}
+v3FearInner = function(){
+  /* 2026-12-18: 종합심리 탭과 같은 CNN 공포·탐욕 카드를 그대로 쓴다 */
+  return fgBandCardHtml();
 };
 
 /* ---------- 지수 탭 — 3열 주요 지수 + 3행 리스트 ---------- */
@@ -12103,8 +12144,10 @@ renderIndices = function(){
     if(!expanded) ixRowsRender(rowsEl, defs.rest);
     return;
   }
+  /* 2026-12-18: 기본은 상단 3종(S&P 500·나스닥 100·다우)만. 나머지 3종(나스닥 종합·러셀 2000·필반도체)은
+     '지수 6종 전체 보기'를 눌렀을 때만 카드로 펼친다 — 위 시장심리 카드가 커진 만큼 한 화면 높이 확보 */
   host.innerHTML = (expanded ? defs.top.concat(defs.rest) : defs.top).map(v3idxCard).join('');
-  ixRowsRender(rowsEl, expanded ? [] : defs.rest);
+  ixRowsRender(rowsEl, []);
   if(moreBtn){
     var lbl = moreBtn.querySelector('span');
     if(lbl) lbl.textContent = expanded ? '지수 3종만 보기' : '지수 6종 전체 보기';
