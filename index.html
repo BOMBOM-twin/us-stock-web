@@ -1145,6 +1145,7 @@ body.chart-open{overflow:hidden}
 .fund-mashort .msc{font-family:var(--mono);font-size:9.5px;font-weight:800;padding:1px 5px;border-radius:5px;background:var(--card2);white-space:nowrap}
 .fund-mashort .msc.dn{color:var(--down)}
 .fund-mashort .msc.up{color:var(--up)}
+.fund-mashort .msc.w52{font-family:var(--sans);letter-spacing:-.01em;color:var(--ink2)}
 .fund-basis{font-size:11px;font-weight:700;color:var(--ink2);background:var(--card2);border-radius:8px;padding:6px 9px;margin:0 0 8px;line-height:1.45;word-break:keep-all}
 .fund-risk{display:flex;flex-wrap:wrap;gap:5px;margin:-2px 0 8px}
 .fund-risk .rk{font-size:10px;font-weight:800;letter-spacing:-.02em;padding:2px 7px;border-radius:999px;background:var(--ambersoft);color:var(--amber);white-space:nowrap}
@@ -1198,7 +1199,11 @@ body.chart-open{overflow:hidden}
 .fund-tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-family:var(--mono);font-size:9.5px}
 .fund-tbl th{font-weight:700;color:var(--ink3);text-align:right;padding:2px 1px;white-space:nowrap}
 .fund-tbl td{text-align:right;padding:3px 1px;border-top:1px solid var(--line);white-space:nowrap;color:var(--ink2)}
-.fund-tbl th:first-child,.fund-tbl td:first-child{text-align:left;width:60px;font-family:inherit;font-size:10px;color:var(--ink3)}
+.fund-tbl th:first-child,.fund-tbl td:first-child{text-align:left;width:98px;font-family:inherit;font-size:10px;color:var(--ink3)}
+.fund-tbl .qg{display:inline-block;margin-left:3px;padding:0 3px;border-radius:4px;font-family:var(--sans);font-size:7.5px;font-weight:800;line-height:1.45;letter-spacing:-.02em;vertical-align:1px;white-space:nowrap}
+.fund-tbl .qg.g1{background:var(--upsoft);color:var(--up)}
+.fund-tbl .qg.g2{background:var(--ambersoft);color:var(--amber)}
+.fund-tbl .qg.g3{background:var(--card2);color:var(--ink2);border:1px solid var(--line)}
 .fund-tbl td.cur{color:var(--ink);font-weight:800}
 .fnext{font-size:11px;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:6px;line-height:1.45}
 .fpai{font-size:11px;color:var(--ink2);margin-top:6px;line-height:1.45}
@@ -4745,34 +4750,7 @@ function openStockDetail(sym, label, rsi){
       var opExtreme = (f.opMargin != null && f.opMargin < 0 && (Math.abs(f.opMargin) >= 100 || (hasAnnualEpsLoss && f.opMargin < -50)));
       var opCellV = opExtreme ? '적자 폭 큼' : opTxt;
       var opCellCol = opExtreme ? 'var(--amber)' : colBy(f.opMargin);
-      var opSub = opExtreme ? ('<div class="fsub">(' + f.opMargin + '%)</div>') : '';
-      var growthGrid = '<div class="fund-grid">'
-        + '<div class="fund-box"><div class="k">매출 성장률 (YoY)</div><div class="v" style="color:'+colBy(f.revGrowth)+'">'+revTxt+'</div></div>'
-        + '<div class="fund-box"><div class="k">전분기 매출상승률 (QoQ)'+(ex.qoqPeriod?' · '+esc(ex.qoqPeriod):'')+'</div><div class="v" style="color:'+colBy(ex.qoqRevGrowth)+'">'+qoqTxt+'</div></div>'
-        + '<div class="fund-box"><div class="k">이익 성장률 (YoY)</div><div class="v" style="color:'+colBy(f.earnGrowth)+'">'+earnTxt+'</div></div>'
-        + '<div class="fund-box"><div class="k">영업이익률</div><div class="v" style="color:'+opCellCol+'">'+opCellV+'</div>'+opSub+'</div>'
-        + '<div class="fund-box"><div class="k">'+peTitle+'</div><div class="v">'+peTxt+'</div>'+(peSub?'<div class="fsub">'+peSub+'</div>':'')+'</div>'
-        + '<div class="fund-box"><div class="k">'+epsTitle+'</div><div class="v" style="font-size:13.5px">'+epsTxt+'</div>'+(epsSub?'<div class="fsub">'+epsSub+'</div>':'')+'</div>'
-      + '</div>';
-
-      var invCells = [
-        ['EPS', f.trailingEps != null ? '$'+nf2.format(f.trailingEps) : (ex.trailingEps != null ? '$'+nf2.format(ex.trailingEps) : '—')],
-        ['P/E (최근 12개월)', f.trailingPE != null ? (f.trailingPE > 0 ? nf1.format(f.trailingPE)+'배' : 'N/A (적자)') : '—'],
-        ['ROE', f.returnOnEquity != null ? nf1.format(f.returnOnEquity)+'%' : '—'],
-        ['EV/EBITDA', f.enterpriseToEbitda != null ? nf1.format(f.enterpriseToEbitda)+'배' : '—'],
-        ['EV/Sales', f.enterpriseToRevenue != null ? nf1.format(f.enterpriseToRevenue)+'배' : '—'],
-        ['배당수익률', f.dividendYield != null ? nf2.format(f.dividendYield)+'%' : '—']
-      ];
-      var hasInv = invCells.some(function(c){ return c[1] !== '—'; });
-      var invHtml = '';
-      if(hasInv){
-        invHtml = '<div class="fsec-t">투자 지표 <span class="fsec-s">최근 12개월</span></div>'
-          + '<div class="fund-grid3">' + invCells.map(function(c){
-              return '<div class="fund-box"><div class="k">'+esc(c[0])+'</div><div class="v">'+esc(c[1])+'</div></div>';
-            }).join('') + '</div>'
-          + '<div class="fnote">최근 12개월 · Yahoo Finance 집계 기준이라 증권사 앱과 숫자가 조금 다를 수 있어요. 일회성 이익이 포함되면 P/E가 실제와 달라 보일 수 있어요.</div>';
-      }
-
+      var opSub = opExtreme ? ('(' + f.opMargin + '%)') : '';
       var mktCap = ex.marketCap != null ? ex.marketCap : f.marketCap;
       var shOut = ex.sharesOutstanding != null ? ex.sharesOutstanding : f.sharesOutstanding;
       var annRev = (st && st.annualRevenue && st.annualRevenue.raw != null) ? st.annualRevenue.raw : null;
@@ -4781,11 +4759,43 @@ function openStockDetail(sym, label, rsi){
       var entBits = [];
       if(mktCap != null) entBits.push('시가총액 ' + bigNum(mktCap, true));
       if(shOut != null) entBits.push('발행주식 ' + bigNum(shOut, false));
-      if(annRev != null) entBits.push('직전연도 매출 ' + bigNum(annRev, true));
       var entHtml = '';
       if(entLine1 || entBits.length){
         entHtml = '<div class="fent">' + (entLine1 ? '<div>' + esc(entLine1) + '</div>' : '') + (entBits.length ? '<div>' + esc(entBits.join(' · ')) + '</div>' : '') + '</div>';
       }
+
+      // 5대 분류 B안 — 1. 밸류에이션 · 2. 성장성 · 3. 수익성
+      var fbox = function(k, v, col, sub, extraStyle){
+        var stv = '';
+        if(col) stv += 'color:' + col + ';';
+        if(extraStyle) stv += extraStyle;
+        return '<div class="fund-box"><div class="k">' + k + '</div><div class="v"' + (stv ? ' style="' + stv + '"' : '') + '>' + v + '</div>' + (sub ? '<div class="fsub">' + sub + '</div>' : '') + '</div>';
+      };
+      var eps12Txt = f.trailingEps != null ? '$'+nf2.format(f.trailingEps) : (ex.trailingEps != null ? '$'+nf2.format(ex.trailingEps) : '—');
+      var valHtml = '<div class="fsec-t">1. 밸류에이션 <span class="fsec-s">최근 12개월</span></div>'
+        + '<div class="fund-grid3">'
+        + fbox('P/E (최근 12개월)', f.trailingPE != null ? (f.trailingPE > 0 ? nf1.format(f.trailingPE)+'배' : 'N/A (적자)') : '—')
+        + fbox(peTitle, peTxt, '', peSub)
+        + fbox('PEG', model.peg != null ? nf2.format(model.peg) : '—')
+        + fbox('EV/EBITDA', f.enterpriseToEbitda != null ? nf1.format(f.enterpriseToEbitda)+'배' : '—')
+        + fbox('EV/Sales', f.enterpriseToRevenue != null ? nf1.format(f.enterpriseToRevenue)+'배' : '—')
+        + fbox('배당수익률', f.dividendYield != null ? nf2.format(f.dividendYield)+'%' : '—')
+        + '</div>';
+      var growHtml = '<div class="fsec-t">2. 성장성</div>'
+        + '<div class="fund-grid">'
+        + fbox('매출 성장률 (YoY)', revTxt, colBy(f.revGrowth))
+        + fbox('전분기 매출상승률 (QoQ)' + (ex.qoqPeriod ? ' · ' + esc(ex.qoqPeriod) : ''), qoqTxt, colBy(ex.qoqRevGrowth))
+        + fbox('이익 성장률 (YoY)', earnTxt, colBy(f.earnGrowth))
+        + fbox('직전연도 매출', annRev != null ? bigNum(annRev, true) : '—')
+        + '</div>';
+      var profHtml = '<div class="fsec-t">3. 수익성</div>'
+        + '<div class="fund-grid">'
+        + fbox('영업이익률', opCellV, opCellCol, opSub)
+        + fbox('EPS (최근 12개월)', eps12Txt)
+        + fbox(epsTitle, epsTxt, '', epsSub, 'font-size:13.5px')
+        + fbox('ROE', f.returnOnEquity != null ? nf1.format(f.returnOnEquity)+'%' : '—')
+        + '</div>';
+      var invNoteHtml = '<div class="fnote" style="margin:2px 0 4px">최근 12개월 · Yahoo Finance 집계 기준이라 증권사 앱과 숫자가 조금 다를 수 있어요. 일회성 이익이 포함되면 P/E가 실제와 달라 보일 수 있어요.</div>';
 
       var q = (st && st.quarterly) || {};
       var qKeys = ['OperatingRevenue','OperatingIncome','NetIncome','CurrentAssets','CurrentLiabilities','OperatingCashFlow','ChangesInCash'];
@@ -4808,20 +4818,20 @@ function openStockDetail(sym, label, rsi){
       var stmtHtml = '';
       if(qDates.length){
         var rowsDef = [
-          ['매출', 'OperatingRevenue'],
-          ['영업이익', 'OperatingIncome'],
-          ['순이익', 'NetIncome'],
-          ['유동자산', 'CurrentAssets'],
-          ['유동부채', 'CurrentLiabilities'],
-          ['영업현금흐름', 'OperatingCashFlow'],
-          ['순현금변동', 'ChangesInCash']
+          ['매출', 'OperatingRevenue', '성장', 'g1'],
+          ['영업이익', 'OperatingIncome', '수익성', 'g2'],
+          ['순이익', 'NetIncome', '수익성', 'g2'],
+          ['유동자산', 'CurrentAssets', '재무 안정성', 'g3'],
+          ['유동부채', 'CurrentLiabilities', '재무 안정성', 'g3'],
+          ['영업현금흐름', 'OperatingCashFlow', '수익성', 'g2'],
+          ['순현금변동', 'ChangesInCash', '재무 안정성', 'g3']
         ];
         var tbl = '<div class="fsec-t">최근 4분기 추이 <span class="fsec-s">단위: 달러'+(fundBase ? ' · 기초자산 '+esc(fundBase) : '')+'</span></div>'
           + '<table class="fund-tbl"><thead><tr><th></th>';
         qDates.forEach(function(d){ tbl += '<th>'+esc(qhFormat(d))+'</th>'; });
         tbl += '</tr></thead><tbody>';
         rowsDef.forEach(function(rd){
-          tbl += '<tr><td>'+rd[0]+'</td>';
+          tbl += '<tr><td>'+rd[0]+'<span class="qg '+rd[3]+'">'+rd[2]+'</span></td>';
           qDates.forEach(function(d, i){
             var v = qMap[rd[1]][d];
             var isLast = (i === qDates.length - 1);
@@ -4835,10 +4845,6 @@ function openStockDetail(sym, label, rsi){
         stmtHtml = '<div class="fnote" style="margin-top:6px">이 종목은 최근 분기 재무 데이터가 제공되지 않아요(ETF 등).</div>';
       }
 
-      var fwdLabel = isLoss ? '선행 PSR' : '선행 PER';
-      var fwdVal = isLoss
-        ? (ex.fwdPSR != null ? ex.fwdPSR + '배' : '—')
-        : (f.fwdPE != null ? f.fwdPE + '배' : '—');
       var w52Hi = qInfo.w52High != null ? Number(qInfo.w52High) : null;
       var w52Lo = qInfo.w52Low != null ? Number(qInfo.w52Low) : null;
       var w52Txt = '—';
@@ -4846,30 +4852,6 @@ function openStockDetail(sym, label, rsi){
         var posPct = Math.max(0, Math.min(100, Math.round((curPx - w52Lo) / (w52Hi - w52Lo) * 100)));
         w52Txt = (posPct <= 33 ? '낮은 편' : (posPct >= 67 ? '높은 편' : '중간')) + ' ' + posPct + '%';
       }
-      var techCells = [
-        ['RSI(14)', rsiVal != null ? String(rsiVal) : '—'],
-        ['RSI(2)', model.rsi2 != null ? nf1.format(model.rsi2) : '—'],
-        ['볼린저 %B', model.pb != null ? nf2.format(model.pb) : '—'],
-        ['52주 고점 대비', dd52 != null ? (nf1.format(dd52) + '%') : '—'],
-        ['200일선 이격', maTxt != null ? maTxt : '—'],
-        ['5일선 이격', ma5PctV != null ? ((ma5PctV >= 0 ? '+' : '') + nf1.format(ma5PctV) + '%') : '—'],
-        ['10일선 이격', ma10PctV != null ? ((ma10PctV >= 0 ? '+' : '') + nf1.format(ma10PctV) + '%') : '—'],
-        ['거래량 배율', model.vr != null ? nf2.format(model.vr) + '배' : '—'],
-        [fwdLabel, fwdVal],
-        ['PEG', model.peg != null ? nf2.format(model.peg) : '—'],
-        ['52주 범위 위치', w52Txt]
-      ];
-      var techCol = function(v){
-        var s = String(v == null ? '' : v).trim();
-        if(!s || s === '—') return '';
-        if(/^[-−]/.test(s)) return ' style="color:var(--down)"';
-        if(/^\+/.test(s)) return ' style="color:var(--up)"';
-        return '';
-      };
-      var techHtml = '<div class="fsec-t">기술 지표' + (radarAt ? ' <span class="fsec-s">기준 '+esc(radarAt)+'</span>' : '') + '</div><div class="fund-grid3">' + techCells.map(function(c){
-        return '<div class="fund-box"><div class="k">'+esc(c[0])+'</div><div class="v"'+techCol(c[1])+'>'+esc(c[1])+'</div></div>';
-      }).join('') + '</div>';
-
       var detailNote;
       if(opExtreme){
         detailNote = '영업이익률은 적자 폭이 큰 구간이라 숫자 대신 구간으로 적었어요. 적자 폭이 줄어드는 분기가 나오는지 보세요.';
@@ -4885,10 +4867,10 @@ function openStockDetail(sym, label, rsi){
 
       var basis1 = '<div class="fnote" id="fundBasis1" style="margin:0 0 7px">기준일 · 재무·밸류 <b>Yahoo Finance '+esc(fundAt || '—')+'</b> 조회값'
         + (fundBase ? ' · 재무·밸류는 기초자산 <b>'+esc(fundBase)+'</b> 기준' : '')
-        + (radarAt ? ' · 기술 지표 레이더 '+esc(radarAt) : '') + '</div>';
-      var acc1 = '<details class="fund-acc"><summary><span class="sat">상세 지표<span class="sub">성장·수익성 · 밸류 · 재무 추이 · 기술</span></span><span class="cv">▾</span></summary>'
+        + (radarAt ? ' · 매수심리 레이더 '+esc(radarAt) : '') + '</div>';
+      var acc1 = '<details class="fund-acc"><summary><span class="sat">상세 지표<span class="sub">1. 밸류에이션 · 2. 성장성 · 3. 수익성</span></span><span class="cv">▾</span></summary>'
         + '<div class="acc-b">'
-          + basis1 + growthGrid + invHtml + entHtml + stmtHtml + techHtml
+          + basis1 + entHtml + valHtml + growHtml + profHtml + invNoteHtml + stmtHtml
           + '<div class="fnote" style="margin-top:8px">' + esc(detailNote) + '</div>'
         + '</div></details>';
 
@@ -4907,21 +4889,50 @@ function openStockDetail(sym, label, rsi){
         rangeWord = rw > 0.5 ? '넓은 편' : (rw >= 0.25 ? '보통' : '좁은 편');
       }
       var upStyle = upPct != null ? (' style="color:'+(upPct>0?'var(--up)':(upPct<0?'var(--down)':'var(--ink)'))+'"') : '';
-      var conCells = [
-        [fundBase ? '기초자산 목표가' : '애널 목표가', tMean != null ? '$'+nf2.format(tMean) : '—', '', ''],
-        [fundBase ? '기초자산 여력' : '목표가 여력', upPct != null ? ((upPct>=0?'+':'')+nf1.format(upPct)+'%') : '—', upStyle, 'fundConUpside'],
-        ['목표가 의견', f.analysts != null ? '의견 '+f.analysts+'명' : '—', '', ''],
-        ['투자의견', recWord, '', ''],
-        ['실적 발표', detailEarnTxtOf(model), detailEarnClsOf(model), 'fundConEarn'],
-        ['목표가 범위 폭', rangeWord, '', '']
-      ];
-      var conHtml = '<div class="fund-grid3">' + conCells.map(function(c){
-        return '<div class="fund-box"><div class="k">'+esc(c[0])+'</div><div class="v"'+(c[2]||'')+(c[3]?' id="'+c[3]+'"':'')+'>'+esc(c[1])+'</div></div>';
-      }).join('') + '</div>'
-        + '<div class="fnote" id="fundConsBasis" style="margin-top:6px">목표가·투자의견 기준 <b>Yahoo Finance '+esc(fundAt || '—')+'</b>'
-        + (extraAt ? ' · 다음분기·연간 추정 기준 <b>'+esc(extraAt)+'</b>' : '')
-        + (earnAsOf ? ' · 실적일 확인 '+esc(earnAsOf) : '')
-        + (fundBase ? ' · 기초자산 <b>'+esc(fundBase)+'</b> 목표가·실적일 기준' : '') + '</div>';
+      var cbox = function(k, v, att, sub, id, tip){
+        return '<div class="fund-box"' + (tip ? ' title="' + esc(tip) + '"' : '') + '>'
+          + '<div class="k">' + esc(k) + '</div>'
+          + '<div class="v"' + (att || '') + (id ? ' id="' + id + '"' : '') + '>' + esc(v) + '</div>'
+          + (sub ? '<div class="fsub">' + esc(sub) + '</div>' : '')
+          + '</div>';
+      };
+      var stAttr = function(col){ return col ? ' style="color:' + col + '"' : ''; };
+      var sgnCol = function(v){
+        var s = String(v == null ? '' : v).trim();
+        if(!s || s === '—') return '';
+        if(/^[-−]/.test(s)) return 'var(--down)';
+        if(/^\+/.test(s)) return 'var(--up)';
+        return '';
+      };
+      var pai = res && res.pai;
+      var paiVal = '—', paiSub = '', paiTip = '';
+      if(pai && pai.score != null){
+        paiVal = nf1.format(pai.score) + '점';
+        paiSub = String(pai.badge || '').replace(/^\S+\s+/, '');
+        paiTip = pai.guide || '';
+      }
+      var moodHtml = '<div class="fsec-t">4. 매수심리' + (radarAt ? ' <span class="fsec-s">기준 ' + esc(radarAt) + '</span>' : '') + '</div>'
+        + '<div class="fund-grid3">'
+        + cbox('대중 관심도', paiVal, '', paiSub, '', paiTip)
+        + cbox('투자의견', recWord)
+        + cbox('RSI(14)', rsiVal != null ? String(rsiVal) : '—', stAttr(sgnCol(rsiVal)))
+        + cbox('RSI(2)', model.rsi2 != null ? nf1.format(model.rsi2) : '—', stAttr(sgnCol(model.rsi2)))
+        + cbox('볼린저 %B', model.pb != null ? nf2.format(model.pb) : '—', stAttr(sgnCol(model.pb)))
+        + cbox('거래량 배율', model.vr != null ? nf2.format(model.vr) + '배' : '—')
+        + '</div>';
+      var outlookHtml = '<div class="fsec-t" style="margin-top:8px">5. 수익 전망</div>'
+        + '<div class="fund-grid3">'
+        + cbox(fundBase ? '기초자산 목표가' : '애널 목표가', tMean != null ? '$' + nf2.format(tMean) : '—')
+        + cbox(fundBase ? '기초자산 여력' : '목표가 여력', upPct != null ? ((upPct >= 0 ? '+' : '') + nf1.format(upPct) + '%') : '—', upStyle, '', 'fundConUpside')
+        + cbox('목표가 의견', f.analysts != null ? '의견 ' + f.analysts + '명' : '—')
+        + cbox('목표가 범위 폭', rangeWord)
+        + cbox('실적 발표', detailEarnTxtOf(model), detailEarnClsOf(model), '', 'fundConEarn')
+        + '</div>'
+        + '<div class="fnote" id="fundConsBasis" style="margin:2px 0 6px">목표가·투자의견 기준 <b>Yahoo Finance ' + esc(fundAt || '—') + '</b>'
+        + (extraAt ? ' · 다음분기·연간 추정 기준 <b>' + esc(extraAt) + '</b>' : '')
+        + (earnAsOf ? ' · 실적일 확인 ' + esc(earnAsOf) : '')
+        + (fundBase ? ' · 기초자산 <b>' + esc(fundBase) + '</b> 목표가·실적일 기준' : '') + '</div>';
+      var conHtml = moodHtml + outlookHtml;
       if(cons.length){
         conHtml += '<div class="fsec-t" style="margin-top:8px">월가 연간 컨센서스 <span class="fsec-s">매출 · EPS'+(extraAt?' · 기준 '+esc(extraAt):'')+'</span></div>'
           + '<div style="display:grid;grid-template-columns:repeat('+cons.length+',minmax(0,1fr));gap:6px">';
@@ -4947,18 +4958,10 @@ function openStockDetail(sym, label, rsi){
         conHtml += '<div class="fnext"><b>다음 분기 예측</b> ' + nqBits.join(' · ')
           + (extraAt ? ' <span class="fn-at">· 기준 '+esc(extraAt)+'</span>' : '') + '</div>';
       }
-      var pai = res && res.pai;
-      if(pai && pai.score != null){
-        var pBadgeTxt = String(pai.badge || '').replace(/^\S+\s+/, '');
-        var pBits = [nf1.format(pai.score) + '점'];
-        if(pBadgeTxt) pBits.push(pBadgeTxt);
-        if(pai.volRatio != null) pBits.push('거래량 ' + nf2.format(pai.volRatio) + '배');
-        conHtml += '<div class="fpai" title="' + esc(pai.guide || '') + '">대중 관심도 ' + esc(pBits.join(' · ')) + '</div>';
-      }
       var conNote = (isLoss && upPct != null && upPct >= 30)
         ? '목표가 여력은 커 보이지만 적자 기업이라 애널마다 보는 값이 갈려요. 여력만 보고 담기엔 일러요.'
         : '목표가와 의견은 참고용이에요. 실적 발표일과 함께 보세요.';
-      var acc2 = '<details class="fund-acc"><summary><span class="sat">컨센서스<span class="sub">애널 목표가 · 실적 일정 · 관심도</span></span><span class="cv">▾</span></summary>'
+      var acc2 = '<details class="fund-acc"><summary><span class="sat">컨센서스<span class="sub">4. 매수심리 · 5. 수익 전망</span></span><span class="cv">▾</span></summary>'
         + '<div class="acc-b">' + conHtml + '<div class="fnote" style="margin-top:8px">' + esc(conNote) + '</div></div></details>';
 
       var news = (res && res.news) || [];
@@ -5007,7 +5010,8 @@ function openStockDetail(sym, label, rsi){
         return '<span class="msc ' + (dn ? 'dn' : 'up') + '">' + nm + (dn ? ' 아래' : ' 위') + ' ' + (v >= 0 ? '+' : '') + nf1.format(v) + '%</span>';
       };
       var msBits = maStateHtml(ma5PctV, '5일선') + maStateHtml(ma10PctV, '10일선') + maStateHtml(ma200Pct, '200일선');
-      var maShortHtml = msBits ? '<div class="fund-mashort" id="fundMaShort"><span class="t">일봉 종가 기준</span>' + msBits + '</div>' : '';
+      var w52Chip = (w52Txt && w52Txt !== '—') ? '<span class="msc w52">52주 범위 ' + esc(w52Txt) + '</span>' : '';
+      var maShortHtml = (msBits || w52Chip) ? '<div class="fund-mashort" id="fundMaShort"><span class="t">일봉 종가 기준</span>' + msBits + w52Chip + '</div>' : '';
       var riskListD = [];
       try{
         var ttD = totals();
