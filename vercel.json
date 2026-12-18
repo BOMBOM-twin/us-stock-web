@@ -9,6 +9,7 @@
         "maxDuration": 60,
         "includeFiles": [
           "index.html",
+          "splash_bg.webp",
           "news.json",
           "feargreed.json",
           "yt_ai_seed.json",

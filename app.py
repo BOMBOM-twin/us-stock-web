@@ -3100,6 +3100,24 @@ def favicon():
     return ("", 204)
 
 
+@app.get("/api/splash_bg")
+def splash_bg():
+    """스플래시 배경(원본 ANT-ENNA 이미지에서 글귀·로딩바·워터마크만 지운 WebP)."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    for d in (here, DATA_DIR, os.getcwd()):
+        p = os.path.join(d, "splash_bg.webp")
+        try:
+            if os.path.isfile(p):
+                with open(p, "rb") as f:
+                    data = f.read()
+                resp = app.response_class(data, mimetype="image/webp")
+                resp.headers["Cache-Control"] = "public, max-age=604800"
+                return resp
+        except OSError:
+            continue
+    return jsonify(ok=False, error="splash_bg"), 404
+
+
 @app.get("/api/health")
 def health():
     return jsonify(
