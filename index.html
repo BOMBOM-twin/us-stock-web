@@ -1379,10 +1379,20 @@ body.chart-open{overflow:hidden}
 .spA-glow{stroke:#5CFFDC;stroke-width:22;opacity:.52;filter:url(#spLgFA)}
 .spA-mid{stroke:url(#spAg);stroke-width:10.5;opacity:.82;filter:url(#spLgFB)}
 .spA-core{stroke:url(#spAg);stroke-width:5.8}
+.spW-warm,.spW-glow,.spW-mid,.spW-core{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100}
+.spW-warm{stroke:#FFE59A;stroke-width:17;opacity:.26;filter:url(#spWgFA)}
+.spW-glow{stroke:#5CFFDC;stroke-width:15;opacity:.52;filter:url(#spWgFA)}
+.spW-mid{stroke:url(#spAg);stroke-width:8.2;opacity:.85;filter:url(#spWgFB)}
+.spW-core{stroke:url(#spAg);stroke-width:4.6}
+.spA-wings{opacity:0}
 .sp-arrowhl{opacity:0}
 .splash.go .spL-glow,.splash.go .spL-mid,.splash.go .spL-core{animation:spDraw 2.07s cubic-bezier(0.26,0.3,0.5,1) 0.18s both}
 .splash.go .spA-warm,.splash.go .spA-glow,.splash.go .spA-mid,.splash.go .spA-core{animation:spDraw 0.878s cubic-bezier(0.2,0.65,0.5,1) 0.683s both}
 .splash.go .sp-arrowhl{animation:spSegIn .1s linear 0.683s both}
+.splash.go .spA-wings{animation:spWingIn 0.24s ease-out 1.56s both}
+.splash.go .spW-warm,.splash.go .spW-glow,.splash.go .spW-mid,.splash.go .spW-core{animation:spDrawW 0.24s cubic-bezier(0.4,0.3,0.5,1) 1.56s both}
+@keyframes spDrawW{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+@keyframes spWingIn{0%{opacity:0}35%{opacity:1}100%{opacity:.86}}
 @keyframes spDraw{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
 @keyframes spSegIn{from{opacity:0}to{opacity:1}}
 .spL-head,.spA-head{opacity:0}
@@ -1421,6 +1431,8 @@ body.chart-open{overflow:hidden}
   .sp-dim{display:none}
   .spL-head,.spA-head,.sp-rip{display:none}
   .sp-arrowhl{opacity:1}
+  .spA-wings,.splash.go .spA-wings{opacity:1;animation:none}
+  .splash.go .spW-warm,.splash.go .spW-glow,.splash.go .spW-mid,.splash.go .spW-core{animation:none;stroke-dashoffset:0}
   .sp-arc .sp-ag{opacity:.35}
   .sp-arc .sp-ac{opacity:.85}
   .sp-core .sp-chalo{opacity:.5}
@@ -2442,6 +2454,8 @@ a.nl3{text-decoration:none}
 <filter id="spLgFB" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="2.6"/></filter>
 <linearGradient id="spAntMG" gradientUnits="userSpaceOnUse" x1="418" y1="0" x2="704" y2="0"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".1" stop-color="#575757"/><stop offset=".9" stop-color="#575757"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>
 <mask id="spAntM" maskUnits="userSpaceOnUse" x="0" y="0" width="1152" height="2048"><rect x="0" y="0" width="1152" height="2048" fill="#FFFFFF"/><rect x="418" y="0" width="286" height="2048" fill="url(#spAntMG)"/></mask>
+<filter id="spWgFA" filterUnits="userSpaceOnUse" x="620" y="780" width="160" height="160"><feGaussianBlur stdDeviation="9"/></filter>
+<filter id="spWgFB" filterUnits="userSpaceOnUse" x="620" y="780" width="160" height="160"><feGaussianBlur stdDeviation="2.6"/></filter>
 </defs>
 <g class="sp-laser sp-laser-a" mask="url(#spAntM)" shape-rendering="geometricPrecision">
 <path class="spL-glow" pathLength="100" d="M -2 1162 L 155.5 1019.2 Q 167.3 1008.4 182.1 1014.6 L 294.4 1061.7 Q 309.2 1067.9 322.6 1059.1 L 399.3 1008.8 Q 411 1001.1 424.9 999.9 L 694.1 976.2 Q 708 975 718.3 965.5 L 872.2 823.4 Q 884 812.5 899.6 816.2 L 966.3 832.1 Q 981.9 835.8 992.6 823.9 L 1154 646" fill="none" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"/>
@@ -2454,6 +2468,16 @@ a.nl3{text-decoration:none}
 <path class="spA-glow" pathLength="100" d="M 408.5 991 L 479.7 924.4 Q 492.8 912.1 506.6 923.7 L 562.1 970.4 Q 575.9 982 588.5 969.2 L 726.6 828.8" fill="none" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"/>
 <path class="spA-mid" pathLength="100" d="M 408.5 991 L 479.7 924.4 Q 492.8 912.1 506.6 923.7 L 562.1 970.4 Q 575.9 982 588.5 969.2 L 726.6 828.8" fill="none" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"/>
 <path class="spA-core" pathLength="100" d="M 408.5 991 L 479.7 924.4 Q 492.8 912.1 506.6 923.7 L 562.1 970.4 Q 575.9 982 588.5 969.2 L 726.6 828.8" fill="none" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"/>
+<g class="spA-wings" shape-rendering="geometricPrecision">
+<path class="spW-warm" pathLength="100" d="M 726.6 828.8 L 677.8 851.2" fill="none" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"/>
+<path class="spW-warm" pathLength="100" d="M 726.6 828.8 L 705.4 878.3" fill="none" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"/>
+<path class="spW-glow" pathLength="100" d="M 726.6 828.8 L 677.8 851.2" fill="none" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"/>
+<path class="spW-glow" pathLength="100" d="M 726.6 828.8 L 705.4 878.3" fill="none" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"/>
+<path class="spW-mid" pathLength="100" d="M 726.6 828.8 L 677.8 851.2" fill="none" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"/>
+<path class="spW-mid" pathLength="100" d="M 726.6 828.8 L 705.4 878.3" fill="none" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"/>
+<path class="spW-core" pathLength="100" d="M 726.6 828.8 L 677.8 851.2" fill="none" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"/>
+<path class="spW-core" pathLength="100" d="M 726.6 828.8 L 705.4 878.3" fill="none" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision"/>
+</g>
 <g class="spA-head"><circle r="26" fill="url(#spHeadG)"/><circle r="8.6" fill="#B4FFE8" opacity=".85"/><circle r="4" fill="#FFFFFF"/></g>
 </g>
 <g class="sp-nodes">
@@ -9883,11 +9907,11 @@ var V3WEB = true;
 
 (function(){
   try{
-    if(sessionStorage.getItem('usv1.splash.v9') === '1'){
+    if(sessionStorage.getItem('usv1.splash.v10') === '1'){
       var sp = document.getElementById('splashScreen');
       if(sp && sp.parentNode) sp.parentNode.removeChild(sp);
     } else {
-      sessionStorage.setItem('usv1.splash.v9','1');
+      sessionStorage.setItem('usv1.splash.v10','1');
     }
   }catch(e){}
 })();
