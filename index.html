@@ -682,6 +682,26 @@ a{color:inherit;text-decoration:none}
 .ant3box .ant3cell.lab.good b{color:var(--up)}
 .ant3box .ant3cell.lab.blade b{color:var(--amber)}
 .ant3box .ant3cell.lab.weak b{color:var(--amber)}
+/* 2026-12-18: 위험 체크 4가지 — 10칸 목표 바처럼 가로 4등분 세그먼트(걸린 조건 수만큼 왼쪽부터 채움) + 4조건 칸 + 이유 한 줄 */
+.ant4box{margin:1px 0 8px}
+.ant4h{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:0 1px 3px}
+.ant4h b{font-size:10.5px;font-weight:800;color:var(--ink2);letter-spacing:-.01em}
+.ant4h .lv{font-size:10px;font-weight:800;color:var(--ink3);letter-spacing:-.02em}
+.ant4h .lv.on{color:var(--up)}
+.ant4bar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:0 0 4px}
+.ant4bar i{height:8px;border-radius:2px;background:var(--line);opacity:.55}
+.ant4bar i.on{background:var(--up);opacity:1;box-shadow:0 0 6px rgba(240,68,82,.28)}
+.ant4it{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.ant4it span.seg{background:var(--card2);border:1px solid var(--line);border-radius:7px;padding:3px 2px 4px;min-width:0;text-align:center;overflow:hidden}
+.ant4it span.seg .k{display:block;font-size:9px;font-weight:700;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em;line-height:1.3}
+.ant4it span.seg .v{display:block;font-family:var(--mono);font-size:10.5px;font-weight:800;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.04em;line-height:1.3}
+.ant4it span.seg.on{background:rgba(240,68,82,.10);border-color:rgba(240,68,82,.45)}
+.ant4it span.seg.on .k{color:var(--up);opacity:.9}
+.ant4it span.seg.on .v{color:var(--up)}
+.ant4why{font-size:9.5px;color:var(--ink3);margin:4px 1px 0;line-height:1.4;word-break:keep-all}
+.ant4why b{font-weight:800;color:var(--ink2)}
+.ant4crit{font-size:9px;color:var(--ink3);margin:2px 1px 0;line-height:1.4;word-break:keep-all;opacity:.9}
+.ant4crit b{font-weight:800;color:var(--ink2);opacity:1}
 .ant3why{font-size:11px;color:var(--ink2);background:var(--card2);border-left:3px solid var(--acc);padding:6px 9px;border-radius:6px;margin-bottom:8px;line-height:1.45}
 .ant3det{margin:0 0 8px;font-size:11.5px;color:var(--ink2);background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 9px}
 .ant3det summary{font-weight:800;cursor:pointer;font-size:11.5px}
@@ -4323,6 +4343,8 @@ function refreshStockDetailLive(){
   if(vv && ANT_LAB[model.cls]) vv.textContent = model.label;
   var bh = document.getElementById('fundBadgeHost');
   if(bh){ var b = detailBadgeOf(model); bh.innerHTML = b ? '<div class="fund-badge1 ' + b.cls + '">' + esc(b.txt) + '</div>' : ''; }
+  var f4El = document.getElementById('fund4Chk');
+  if(f4El) f4El.innerHTML = ant4ChkHtml(model, row);
   var blEl = document.getElementById('fundBasisLine');
   if(blEl) blEl.textContent = antBasisDetail(model, row);
   var rkEl = document.getElementById('fundRiskLine');
@@ -5119,6 +5141,8 @@ function openStockDetail(sym, label, rsi){
         + '<div class="ant3cell"><span>타점</span><b id="fundEntryVal">' + (entry == null ? '—' : entry + ' <em class="fgr">' + eWord + '</em>') + '</b><div id="fundEntryBar">' + (entry == null ? '' : gauge(entry, eCol)) + '</div></div>'
         + '<div class="ant3cell lab ' + model.cls + '" id="fundVerdict"><span>판정</span><b id="fundVerdictVal">' + esc(model.label) + '</b></div>'
       + '</div>';
+      /* 2026-12-18: 위험 체크 4가지 — 판정 영역(3칸) 바로 아래, 가로 4등분 게이지 */
+      h += '<div id="fund4Chk">' + ant4ChkHtml(model, rowM) + '</div>';
       h += '<div class="fund-concl">' + esc(conclusion) + '</div>';
       if(isLev2 && fundBase){
         var bq2 = (S.quotes && S.quotes[fundBase]) || {};
@@ -5903,7 +5927,7 @@ function renderSimOps(){
     if(a.n < 10) return '<div class="sim-lab"><span>'+esc(lab)+'</span><b>표본 부족 ('+a.n+'건)</b></div>';
     return '<div class="sim-lab"><span>'+esc(lab)+'</span><b>'+Math.round(a.w/a.n*100)+'% · '+(a.s/a.n>=0?'+':'')+nf1.format(a.s/a.n)+'%</b></div>';
   }).join('') + '</div>' : '';
-  var guideHtml = '<div class="sim-feedback">분할 3단 · 1차 1/3 즉시 → −5% 2차 → −10% 3차. 위험 라벨은 2·3차를 넣지 않아요. 청산은 RSI(14) 60 위 또는 5일선 회복 시 절반, 애널 목표가 도달 시 전량이에요.</div>';
+  var guideHtml = '<div class="sim-feedback">분할 3단 · 1차 1/3 즉시 → −5% 2차 → −10% 3차. 주의 라벨은 2·3차를 넣지 않아요. 청산은 RSI(14) 60 위 또는 5일선 회복 시 절반, 애널 목표가 도달 시 전량이에요.</div>';
   var levWarnHtml = heldLev2x.length
     ? '<div class="sim-feedback" style="margin-top:6px;border-left-color:#EF4444;background:rgba(239,68,68,.08);color:var(--ink)"><b>보유 레버리지 주의 ('+esc(heldLev2x.join(', '))+')</b>: 레버리지 상품은 일간 복리 효과(음의 복리)로 장기 보유 시 원금 손실 위험이 커요. 보유 5거래일·비중 20% 상한을 지켜 주세요.</div>'
     : '';
@@ -6034,8 +6058,8 @@ function simSnapHtml(ss, ctx){
   if(g4.length){
     var onN = 0, unkN = 0;
     g4.forEach(function(g){ if(g.on === true) onN++; else if(g.on == null) unkN++; });
-    var gateSummary = (unkN === g4.length) ? na : ('발동 ' + onN + '/' + g4.length + (unkN ? ' · 미기록 ' + unkN : ''));
-    h += '<div class="ss-sec"><span>위험 게이트 4조건</span><span class="ss-sec-h">' + gateSummary + '</span></div>';
+    var gateSummary = (unkN === g4.length) ? na : ('주의 ' + onN + '단계' + (unkN ? ' · 미기록 ' + unkN : ''));
+    h += '<div class="ss-sec"><span>주의 체크 4가지</span><span class="ss-sec-h">' + gateSummary + '</span></div>';
     h += '<div class="ss-gate">' + g4.map(function(g){
       var st = g.on === true ? 'on' : (g.on === false ? 'off' : 'unk');
       var mark = g.on === true ? '발동' : (g.on === false ? '정상' : '미기록');
@@ -6793,7 +6817,7 @@ function liveTagOf(sym, lq){
   return lq.extOn ? sessionMarketLabel() : '';
 }
 /* 2026-12-18 B안 — 보유·상세 공용 리스크 상태 이름(매도 지시 아님, 참고 표시)
-   기존 '위험' 배지(매수 관점)는 재사용하지 않는다. */
+   기존 '주의' 배지(매수 관점)는 재사용하지 않는다. */
 function riskStatesOf(p, t){
   var out = [];
   if(!p || !t || !(p.q > 0) || !(t.krw > 0)) return out;
@@ -10564,7 +10588,7 @@ var ANT_LAB = {
   /* 2026-12-16(레이더 v2): 초보자 용어 — 자리→적기 / 칼날→위험 / 관찰→배지 없음 / 미달→체력 부족 / 레버→레버리지 */
   good:  { label:'적기', short:'적기', icon:'', badge:'적기' },
   watch: { label:'지켜보기',       short:'관찰', icon:'', badge:'' },
-  blade: { label:'위험', short:'위험', icon:'', badge:'위험' },
+  blade: { label:'주의', short:'주의', icon:'', badge:'주의' },
   weak:  { label:'체력 부족', short:'미달', icon:'', badge:'체력 부족' },
   lev:   { label:'레버리지',       short:'레버', icon:'', badge:'레버리지' }
 };
@@ -10585,12 +10609,72 @@ function antGateDisp(m, row){
   });
   return out;
 }
+/* 2026-12-18: 위험 체크 4가지 — 10칸 목표 바와 같은 세그먼트 게이지.
+   4조건 중 걸린 개수만큼 왼쪽부터 1칸씩 채우고(1개=1단계), 4조건 칸과 걸린 이유를 함께 보여 준다.
+   분수(1/4) 표기는 쓰지 않는다. */
+function ant4ChkHtml(m, row){
+  if(!m) return '';
+  var maV = (m.ma200Pct != null) ? Number(m.ma200Pct) : ((row && row.ma200Pct != null) ? Number(row.ma200Pct) : null);
+  var entry = (m.entry != null) ? Number(m.entry) : null;
+  var rsi2 = (m.rsi2 != null) ? Number(m.rsi2) : null;
+  var vr = (m.vr != null) ? Number(m.vr) : ((row && row.volRatio != null) ? Number(row.volRatio) : null);
+  if(vr == null && row && row.mul != null) vr = Number(row.mul);
+  var earnD = (m.earnD != null) ? Number(m.earnD) : null;
+  var tiles = [], why = [];
+  /* 1) 200일선 — 지표 이름은 그대로 두고, 값에 추세 방향을 붙인다 */
+  if(maV != null){
+    var maDn = maV < 0;
+    tiles.push({ k:'200일선 ' + (maV >= 0 ? '+' : '') + nf1.format(maV) + '%', v:(maDn ? '추세 하락' : ((maV > 0 && maV <= 3) ? '돌파' : '추세 상승')), on:maDn,
+      tip:'200일선 ' + (maDn ? '아래' : '위') + ' ' + nf1.format(maV) + '% — 1년 평균 가겨보다 ' + (maDn ? '낮아 추세가 하락이에요(주의)' : '높아 추세가 상승이에요') });
+    if(maDn) why.push('200일선 아래 ' + nf1.format(Math.abs(maV)) + '%(추세 하락)');
+  } else tiles.push({ k:'200일선', v:'미확인', on:false, tip:'200일선 확인 불가' });
+  /* 2) 단기 급락 — 타점 40 미만 또는 RSI(2) 5 이하 (걸린 쪽 지표 이름을 보여 준다) */
+  var eLow = (entry != null && entry < 40), rLow = (rsi2 != null && rsi2 <= 5);
+  var eOn = eLow || rLow;
+  var eV = (eLow || (!rLow && entry != null)) ? '타점 ' + entry : (rLow ? 'RSI(2) 급락' : '—');
+  tiles.push({ k:'단기 급락', v:eV, on:eOn,
+    tip:'단기 급락 — ' + (entry != null ? ('타점 ' + entry + (eLow ? ' (40 미만이면 주의)' : ' (40 미만이면 주의 · 지금은 해당 없음)')) : '타점 미확인')
+      + (rsi2 != null ? ' · RSI(2) ' + nf1.format(rsi2) + (rLow ? ' (5 이하 — 이틀 새 크게 떨어짐)' : '') : '') });
+  if(eLow) why.push('타점 ' + entry + '(40 미만)');
+  if(rLow) why.push('RSI(2) ' + nf1.format(rsi2) + '(이틀 급락)');
+  /* 3) 거래량 2배 */
+  if(vr != null){
+    tiles.push({ k:'거래량 2배', v:nf2.format(vr) + '배 ' + (vr >= 2 ? '급증' : '보통'), on:(vr >= 2),
+      tip:'최근 5일 평금 거래량 ÷ 직전 20일 평금 ' + nf2.format(vr) + '배 — ' + (vr >= 2 ? '평소의 2배 이상(급증, 주의)' : '평소 수준') });
+    if(vr >= 2) why.push('거래량 ' + nf2.format(vr) + '배(평소의 2배 이상)');
+  } else tiles.push({ k:'거래량 2배', v:'—', on:false, tip:'거래량 배수 확인 불가' });
+  /* 4) 실적 임박 */
+  if(earnD != null){
+    tiles.push({ k:'실적 발표', v:'D-' + earnD + (earnD <= 5 ? ' 임박' : ' 여유'), on:(earnD <= 5),
+      tip:'실적 발표까지 ' + earnD + '일' + (earnD <= 5 ? ' — 발표 임박(주의)' : ' — 여유') });
+    if(earnD <= 5) why.push('실적 D-' + earnD + '(발표 임박)');
+  } else tiles.push({ k:'실적 발표', v:'미확인', on:false, tip:'실적 일정 미확인 — 주의' });
+  var onN = 0;
+  tiles.forEach(function(t){ if(t.on) onN++; });
+  var bar = '', i;
+  for(i = 0; i < 4; i++) bar += '<i' + (i < onN ? ' class="on"' : '') + '></i>';
+  var lv = (onN ? '주의 ' + onN + '단계' : '주의 0단계');
+  return '<div class="ant4box">'
+    + '<div class="ant4h"><b>주의 체크 4가지</b><span class="lv' + (onN ? ' on' : '') + '">' + lv + '</span></div>'
+    + '<div class="ant4bar" role="img" aria-label="' + esc(lv) + ' — 4가지 중 ' + onN + '가지 해당">' + bar + '</div>'
+    + '<div class="ant4it">'
+      + tiles.map(function(t){
+          return '<span class="seg' + (t.on ? ' on' : '') + '" title="' + esc(t.tip) + '">'
+            + '<span class="k">' + esc(t.k) + '</span>'
+            + '<span class="v">' + esc(t.v) + '</span>'
+          + '</span>';
+        }).join('')
+    + '</div>'
+    + (why.length ? '<div class="ant4why"><b>이유</b> ' + esc(why.join(' · ')) + '</div>' : '')
+    + '<div class="ant4crit"><b>기준</b> 추세 하락 = 200일선 아래 · 돌파 = 막 넘어선 0~3%<br>급락 = 타점40↓·RSI(2)5↓(이틀 급락) · 거래량 2배↑ = 5일 평균 2배 · 실적 D-5 = 발표 임박</div>'
+    + '</div>';
+}
 function antBadgeText(m){
   if(!m || !m.cls) return '';
   var l = ANT_LAB[m.cls];
   if(!l || !l.badge) return '';
-  if(m.cls === 'blade') return '위험 ' + m.blade + '/4';
-  if(m.cls === 'weak' && m.blade >= 1) return '체력 부족 · 위험 ' + m.blade + '/4';
+  if(m.cls === 'blade') return '주의';
+  if(m.cls === 'weak' && m.blade >= 1) return '체력 부족 · 주의';
   return l.badge;
 }
 function antBaseModel(baseSym){
@@ -10604,7 +10688,7 @@ function antBasisShort(m){
     try{ mt = Math.abs((levInfo(m.sym, (S.quotes && S.quotes[m.sym]) || {}).mult) || 2); }catch(e){}
     if(!m.fundBase) return '레버리지 상품 · 기초자산 체력 참고';
     var bm0 = antBaseModel(m.fundBase);
-    var bTail = bm0 ? ('원본 ' + m.fundBase + ' ' + bm0.label + (bm0.blade >= 1 ? ' ' + bm0.blade + '/4' : '')) : '';
+    var bTail = bm0 ? ('원본 ' + m.fundBase + ' ' + bm0.label + (bm0.cls !== 'blade' && bm0.blade >= 1 ? ' 주의' : '')) : '';
     return m.fundBase + '의 ' + mt + '배 상품' + (bTail ? ' (' + bTail + ')' : '');
   }
   return antCmpTxt(m);
@@ -10620,7 +10704,7 @@ function antBasisDetail(m, row){
     if(m.fundBase){
       var bm = antBaseModel(m.fundBase);
       if(bm){
-        bs = ' · 원본 ' + m.fundBase + ' ' + bm.label + (bm.blade >= 1 ? ' ' + bm.blade + '/4' : '');
+        bs = ' · 원본 ' + m.fundBase + ' ' + bm.label + (bm.cls !== 'blade' && bm.blade >= 1 ? ' 주의' : '');
         if(bm.cls === 'blade'){
           var gb = antGateDisp(bm, antRowOf(m.fundBase, null));
           var whyB = [];
@@ -10636,16 +10720,16 @@ function antBasisDetail(m, row){
   if(m.cls === 'blade'){
     var parts = gd.slice();
     if(m.entry != null && m.entry < 40) parts.push('타점 ' + m.entry + '(40 미만)');
-    return '판정 근거 · ' + parts.join(' · ') + ' → 위험 ' + m.blade + '/4';
+    return '판정 근거 · ' + parts.join(' · ') + ' → 주의';
   }
   if(m.cls === 'weak'){
     var w = '판정 근거 · ' + cmp + ' → 체력 부족';
-    if(m.blade >= 1) w += ' · 위험 ' + m.blade + '/4 (' + gd.join(' · ') + ')';
+    if(m.blade >= 1) w += ' · 주의 (' + gd.join(' · ') + ')';
     return w;
   }
   if(m.cls === 'good') return '판정 근거 · ' + cmp + ' → 적기';
   var w2 = '판정 근거 · ' + cmp + ' → 지켜보기';
-  if(gd.length) w2 += ' (위험 ' + m.blade + '/4 · ' + gd.join(' · ') + ')';
+  if(gd.length) w2 += ' (주의 · ' + gd.join(' · ') + ')';
   if((m.missing || 0) >= 2) w2 += ' (결측 ' + m.missing + ')';
   return w2;
 }
@@ -10904,7 +10988,7 @@ function v3RadarExp(row){
     + '<p class="anote3"><b>'+rv.toFixed(1)+'</b> — '+txt+'</p>'
     + '<div class="abtns3">'
       + '<button type="button" class="s" data-pickopen="1" data-sym="'+esc(sym)+'" data-label="'+esc(row.label)+'" data-rsi="'+rv+'">상세</button>'
-      + '<button type="button" class="p" data-simlog="1" data-sym="'+esc(sym)+'" data-label="'+esc(row.label)+'" data-px="'+(pxNow != null ? pxNow : '')+'" data-rsi="'+rv+'" data-dd="'+(row.dd52 != null ? row.dd52 : '')+'">'+(m.blade>=2?'위험 — 모의 계좌만':'모의 계좌')+'</button>'
+      + '<button type="button" class="p" data-simlog="1" data-sym="'+esc(sym)+'" data-label="'+esc(row.label)+'" data-px="'+(pxNow != null ? pxNow : '')+'" data-rsi="'+rv+'" data-dd="'+(row.dd52 != null ? row.dd52 : '')+'">'+(m.blade>=2?'주의 — 모의 계좌만':'모의 계좌')+'</button>'
       + '<button type="button" class="s" data-rchart3="'+esc(sym)+'">차트 크게 보기</button>'
       + (v3IsWatch(sym) ? '<button type="button" class="s" data-rdel="'+esc(sym)+'">관심 빼기</button>' : '')
     + '</div>';
@@ -11540,7 +11624,7 @@ function r4Exp(row){
     + '<p class="anote3"><b>' + (rv != null ? rv.toFixed(1) : '—') + '</b> — ' + txt + '</p>'
     + '<div class="abtns3">'
       + '<button type="button" class="s" data-pickopen="1" data-sym="' + esc(sym) + '" data-label="' + esc(row.label) + '" data-rsi="' + (rv != null ? rv : '') + '">상세</button>'
-      + '<button type="button" class="p" data-simlog="1" data-sym="' + esc(sym) + '" data-label="' + esc(row.label) + '" data-px="' + (pxNow != null ? pxNow : '') + '" data-rsi="' + (rv != null ? rv : '') + '" data-dd="' + (row.dd52Pct != null ? row.dd52Pct : '') + '">' + (m.cls === 'blade' ? '위험 — 모의 계좌만' : '모의 계좌') + '</button>'
+      + '<button type="button" class="p" data-simlog="1" data-sym="' + esc(sym) + '" data-label="' + esc(row.label) + '" data-px="' + (pxNow != null ? pxNow : '') + '" data-rsi="' + (rv != null ? rv : '') + '" data-dd="' + (row.dd52Pct != null ? row.dd52Pct : '') + '">' + (m.cls === 'blade' ? '주의 — 모의 계좌만' : '모의 계좌') + '</button>'
       + '<button type="button" class="s" data-rchart3="' + esc(sym) + '">차트 크게 보기</button>'
       + (v3IsWatch(sym) ? '<button type="button" class="s" data-rdel="' + esc(sym) + '">관심 빼기</button>' : '')
     + '</div>';
@@ -11631,7 +11715,7 @@ function r4Chrome(){
     + '<button type="button" class="r4ic" id="r4MetricBtn" data-rmetric="1">지표</button>'
     + '</div>';
   /* 2026-12-18: 죽은 정의에만 있던 규칙 요약 줄을 실제 화면에 표시 */
-  h += '<div class="r4rule" id="r4Rule">적기 = 체력 70↑ · 타점 70↑ / 위험 = 200일선·RSI(2)·거래량·실적 중 2개 이상 또는 200일선 아래+타점 40 미만 · 순서 레버리지 &gt; 체력 부족 &gt; 위험 &gt; 적기</div>';
+  h += '<div class="r4rule" id="r4Rule">적기 = 체력 70↑ · 타점 70↑ / 주의 = 200일선·RSI(2)·거래량·실적 중 2개 이상 또는 200일선 아래+타점 40 미만 · 순서 레버리지 &gt; 체력 부족 &gt; 주의 &gt; 적기</div>';
   var mh = '<div class="r4mrow" id="r4MetricRow" hidden>';
   R4_SORTS.forEach(function(s){ mh += '<button type="button" class="r4chip" data-rsort="' + s[0] + '">' + esc(s[1]) + '</button>'; });
   mh += '<span class="r4sep"></span>';
@@ -11912,14 +11996,15 @@ function openRadarHelp(){
     + '<p><b>체력</b> = 회사가 튼튼한지(성장성·이익·재무) 점수.<br><b>타점</b> = 지금 가격이 싼 편인지(RSI·볼린저밴드·낙폭) 점수. 둘 다 0~100이고 높을수록 좋아요.</p>'
     + '<h4>배지</h4>'
     + '<p><b>적기</b> 체력 70 이상 + 타점 70 이상 (결측 2개 미만)<br>'
-    + '<b>위험</b> 아래 위험 조건 4가지 중 2개 이상, 또는 200일선 아래이면서 타점 40 미만<br>'
-    + '<b>체력 부족</b> 회사 체력 점수가 40 미만 — 위험 조건이 겹치면 <b>위험 n/4</b>도 함께 표시<br>'
+    + '<b>주의</b> 아래 주의 조건 4가지 중 2개 이상, 또는 200일선 아래이면서 타점 40 미만<br>'
+    + '<b>체력 부족</b> 회사 체력 점수가 40 미만 — 주의 조건이 겹치면 <b>체력 부족 · 주의</b>로 함께 표시<br>'
     + '<b>레버리지</b> 2배짜리 상품 — 기초자산 체력을 참고하고, 원본 판정도 함께 표시<br>'
     + '아무 배지도 없으면 <b>지켜보기</b>예요.</p>'
     + '<h4>판정 순서 · 동시 충족</h4>'
-    + '<p><b>레버리지 &gt; 체력 부족 &gt; 위험 &gt; 적기 &gt; 지켜보기</b> 순으로 배지 하나만 표시해요. 적기 조건과 위험 조건이 동시에 맞으면 <b>위험</b>이 먼저예요.</p>'
-    + '<h4>위험 조건 4가지</h4>'
-    + '<p><b>200일선 아래</b> 현재가가 200일선보다 아래<br>'
+    + '<p><b>레버리지 &gt; 체력 부족 &gt; 주의 &gt; 적기 &gt; 지켜보기</b> 순으로 배지 하나만 표시해요. 적기 조건과 주의 조건이 동시에 맞으면 <b>주의</b>가 먼저예요.</p>'
+    + '<h4>주의 조건 4가지</h4>'
+    + '<p>상세 카드의 <b>주의 체크 4가지</b> 칸과 같은 기준이에요. 걸린 조건 개수만큼 칸이 왼쪽부터 차고,<br>'
+    + '<b>200일선 아래</b> 현재가가 200일선보다 아래<br>'
     + '<b>RSI(2) 5 이하</b> 아주 짧은 기간의 과매도<br>'
     + '<b>거래량 2배</b> 최근 5일 평균 거래량 ÷ 직전 20일 평균 거래량이 2 이상<br>'
     + '<b>실적 임박</b> 실적 발표일까지 달력일 D-5 이내</p>'
