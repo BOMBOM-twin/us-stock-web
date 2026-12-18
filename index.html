@@ -6794,7 +6794,8 @@ function riskStatesOf(p, t){
   var grpPct = (expByBase[bk2] || 0) / total * 100;
   var linked = (cntByBase[bk2] || 0) >= 2 || !!levByBase[bk2];
   if(wPct > 30) out.push({ k:'w', txt:'비중 주의 (30% 초과)', tip:'단일 종목 비중이 30%를 넘어요 · 참고' });
-  if(linked && grpPct > 30) out.push({ k:'g', txt:'레버리지 주의', tip:bk2 + ' 그룹 합산 비중 30% 초과(레버리지 배율 반영) · 참고' });
+  var isLev = Math.abs(p.mult == null ? 1 : p.mult) !== 1;
+  if(isLev) out.push({ k:'g', txt:'레버리지 주의', tip:Math.abs(p.mult)+'배 레버리지 상품(음의 복리·변동성 주의) · 참고' });
   var fund = {};
   try{ fund = antFund(p.sym) || {}; }catch(e){}
   if(fund.opMargin != null && Number(fund.opMargin) < 0) out.push({ k:'l', txt:'적자기업 주의', tip:'영업이익률 적자 기업 · 참고' });
