@@ -11382,7 +11382,7 @@ function v3RadarRow(row){
     + '<div class="ar3top">'
       + '<div class="tile3" '+dd+' role="button" tabindex="0" aria-label="'+esc(sym)+' 상세 카드 열기">'+esc(String(sym).replace(/[^A-Za-z0-9]/g,'').slice(0,4))+'</div>'
       + '<div class="ar3nm" '+dd+' role="button" tabindex="0" aria-label="'+esc(row.label)+' 상세 카드 열기"><b>'+esc(row.label)+(row.mine?' <span style="font-size:8.5px;color:var(--amber);font-weight:800">보유</span>':'')+'</b>'
-        + '<span title="체력 '+m.dh+' · 타점 '+(m.de==null?'—':m.de)+' · RSI '+rv.toFixed(1)+'">'+esc(sym)+' · <i class="lb3 '+m.cls+'" title="'+esc(m.label)+'">'+m.short+'</i> · '+ ((m.cov||0)<50?'—':m.dh)+'/'+(((m.cov||0)<50||m.de==null)?'—':m.de)+'</span></div>'
+        + '<span title="체력 '+m.health+' · 타점 '+(m.entry==null?'—':m.entry)+' · RSI '+rv.toFixed(1)+'">'+esc(sym)+' · <i class="lb3 '+m.cls+'" title="'+esc(m.label)+'">'+m.short+'</i> · '+ ((m.cov||0)<50?'—':m.health)+'/'+(((m.cov||0)<50||m.entry==null)?'—':m.entry)+'</span></div>'
       + '<span class="rsi3 '+rcls+'">RSI '+rv.toFixed(1)+'</span>'
       + '<div class="ar3px"><b'+(showPx!=null?' class="'+tickCls(sym).trim()+'"':'')+'>'+(showPx != null ? '$'+nf2.format(showPx) : '—')+'</b>'
         + '<span class="'+cls(pctV)+'">'+(pctV != null ? pct(pctV) : '—')+'</span></div>'
@@ -11418,8 +11418,8 @@ function v3RadarExp(row){
     : (rv <= 45 ? '과매도까지 조금 남았어요. 타점이 60 위로 올라오는지 지켜보면 좋아요.'
       : (rv >= 70 ? '과열 구간이에요. 추격 매수보다 비중 점검 자리로 보세요.' : '중립 구간이에요. 타점 60 위로 올라오는 날을 기다려 보세요.'));
   return '<div class="ar3num">'
-      + '<div><span>체력</span><b>'+m.dh+'</b></div>'
-      + '<div><span>타점</span><b>'+(m.de==null?'—':m.de)+'</b></div>'
+      + '<div><span>체력</span><b>'+m.health+'</b></div>'
+      + '<div><span>타점</span><b>'+(m.entry==null?'—':m.entry)+'</b></div>'
       + '<div class="lab '+m.cls+'"><span>판정</span><b>'+esc(antVerdictText(m))+'</b></div>'
     + '</div>'
     + '<div class="ar3why">'+esc(m.why)+'</div>'
@@ -11901,8 +11901,8 @@ function r4Line2(row, tab, m){
       meta = antBasisShort(m);
       tailOversold = (m.rsi2 != null && Number(m.rsi2) <= 5);
     } else {
-      meta = (m.fundBase ? '기초 체력 ' : '체력 ') + (ok2 && m.dh != null ? m.dh : '—')
-        + ' · 타점 ' + (ok2 && m.de != null ? m.de : '—');
+      meta = (m.fundBase ? '기초 체력 ' : '체력 ') + (ok2 && m.health != null ? m.health : '—')
+        + ' · 타점 ' + (ok2 && m.entry != null ? m.entry : '—');
     }
   } else if(tab === 'vol' && row.vol){
     meta = '전일 ' + r4VolTxt(row.vol) + '주';
@@ -12052,8 +12052,8 @@ function r4Exp(row){
       : (rv <= 45 ? '과매도까지 조금 남았어요. 타점이 60 위로 올라오는지 지켜보면 좋아요.'
         : (rv >= 70 ? '과열 구간이에요. 추격 매수보다 비중 점검 자리로 보세요.' : '중립 구간이에요. 타점 60 위로 올라오는 날을 기다려 보세요.')));
   var h = '<div class="ar3num">'
-      + '<div><span>체력</span><b>' + m.dh + '</b></div>'
-      + '<div><span>타점</span><b>' + (m.de == null ? '—' : m.de) + '</b></div>'
+      + '<div><span>체력</span><b>' + m.health + '</b></div>'
+      + '<div><span>타점</span><b>' + (m.entry == null ? '—' : m.entry) + '</b></div>'
       + '<div class="lab ' + m.cls + '"><span>판정</span><b>' + esc(antVerdictText(m)) + '</b></div>'
     + '</div>'
     + '<div class="ar3why"><b>판정 근거</b> ' + esc(antBasisDetail(m, row)) + '</div>'
