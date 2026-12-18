@@ -4041,7 +4041,7 @@ def _fear_tech(sym, label, force=False):
         cached = read_json(cp)
         if cached and now - cached.get("at", 0) < 840:
             d = cached.get("data")
-            if d and not d.get("error") and d.get("upDays60") is not None and d.get("v") == 3:
+            if d and not d.get("error") and d.get("upDays60") is not None and d.get("v") == 4:
                 out = dict(d)
                 if label:
                     out["label"] = label
@@ -4113,6 +4113,27 @@ def _fear_tech(sym, label, force=False):
         if base_avg > 0:
             vol_ratio = rnd(recent5 / base_avg, 2)
     above_ma200 = (cur >= sma200) if sma200 else None
+    # 2026-12-18 v2 B안: 200일선 기울기(20거래일) + 전일 종가 기준 추세 붕괴 여부.
+    # 220봉 미만은 기울기를 내지 않는다(200봉 미만 대체 평균을 쓰면 기울기가 왜곡된다).
+    slope20 = None
+    if len(closes) >= 220:
+        s_now = sum(closes[-200:]) / 200.0
+        s_old = sum(closes[-220:-20]) / 200.0
+        if s_old:
+            slope20 = rnd((s_now - s_old) / s_old * 100.0, 2)
+    tb2 = None
+    if len(closes) >= 221 and sma50 and sma200:
+        cy = closes[:-1]
+        c_y = cy[-1]
+        c50_y = sum(cy[-50:]) / 50.0
+        c200_y = sum(cy[-200:]) / 200.0
+        s_y = None
+        if len(cy) >= 220:
+            s_old_y = sum(cy[-220:-20]) / 200.0
+            if s_old_y:
+                s_y = (c200_y - s_old_y) / s_old_y * 100.0
+        _v_y = int(c_y < c200_y) + int(c_y < c50_y) + int(s_y is not None and s_y < 0)
+        tb2 = _v_y >= 2
     out = {
         "sym": sym,
         "label": label or meta.get("shortName") or sym,
@@ -4132,12 +4153,14 @@ def _fear_tech(sym, label, force=False):
         "volRatio": vol_ratio,
         "ma200": rnd(sma200, 2) if sma200 else None,
         "aboveMa200": above_ma200,
+        "slope20": slope20,
+        "tb2": tb2,
         "pct": pct_day,
         "volLast": vs[0] if vs else None,
         "volPrev": vs[1] if vs else None,
         "volMul": vs[2] if vs else None,
         "volTs": vs[3] if vs else None,
-        "v": 3,
+        "v": 4,
     }
     write_json(cp, {"at": now, "data": out})
     return out
@@ -4987,7 +5010,7 @@ def _gauge_core(force=False, prev=None):
 
     return {
         "ok": True,
-        "v": 6,
+        "v": 7,
         "at": int(time.time()),
         "zone": zone,
         "guide": guide,
@@ -5022,13 +5045,18 @@ def _build_fear_gauge(force=False, holdings_syms=None):
     at = now
     _cd = (cached or {}).get("data") or {}
     if (not force and cached and now - cached.get("at", 0) < GAUGE_TTL
-            and _cd.get("v") == 6
+            and _cd.get("v") == 7
             and len(_cd.get("sp500") or []) == len(SP500_BLUECHIPS)
             and all((t.get("upDays60") is not None) for t in (_cd.get("techs") or []) if not t.get("error"))):
         base_data = _cd
         at = cached.get("at", now)
     if base_data is None:
-        base_data = _gauge_core(force, (cached or {}).get("data") or {})
+        # 2026-12-18 v2: 응답 형식(v)이 바뀌면 직전 캐시의 확장 목록을 물려받지 않는다 —
+        # 형식이 다른 행(예: slope20 이 없는 행)이 섞여 배지가 잠깐 어긋나는 것을 막는다.
+        _prev = (cached or {}).get("data") or {}
+        if _prev.get("v") != 7:
+            _prev = {}
+        base_data = _gauge_core(force, _prev)
         at = now
         _gauge_sets(base_data)
         write_json(p, {"at": at, "data": base_data})
@@ -5103,7 +5131,7 @@ def _ko_tx(text):
 
 def yahoo_fundamentals(sym, force=False):
     safe_sym = re.sub(r"[^A-Za-z0-9._-]", "_", sym)
-    cp = cache_path("fund2", safe_sym)
+    cp = cache_path("fund3", safe_sym)
     now = time.time()
     if not force:
         cached = read_json(cp)
@@ -5160,6 +5188,9 @@ def yahoo_fundamentals(sym, force=False):
         mkt_cap = rawv(ks, "marketCap")
     sh_out = rawv(ks, "sharesOutstanding")
 
+    # 2026-12-18 v2 B안: 재무 건전성(부채비율·유동비율) — 같은 financialData 모듈에서 2줄 더 읽는다
+    debt_eq = rawv(fin, "debtToEquity")
+    cur_ratio = rawv(fin, "currentRatio")
     rev_g = rawv(fin, "revenueGrowth")
     earn_g = rawv(fin, "earningsGrowth")
     if earn_g is None:
@@ -5223,6 +5254,8 @@ def yahoo_fundamentals(sym, force=False):
         "trailingEps": rnd(t_eps, 2) if t_eps is not None else None,
         "trailingPE": rnd(t_pe, 2) if t_pe is not None else None,
         "returnOnEquity": rnd(roe * 100.0, 2) if roe is not None else None,
+        "debtToEquity": rnd(debt_eq, 1) if debt_eq is not None else None,
+        "currentRatio": rnd(cur_ratio, 2) if cur_ratio is not None else None,
         "enterpriseToEbitda": rnd(ev_ebitda, 2) if ev_ebitda is not None else None,
         "enterpriseToRevenue": rnd(ev_rev, 2) if ev_rev is not None else None,
         "dividendYield": rnd(div_y * 100.0, 2) if div_y is not None else None,

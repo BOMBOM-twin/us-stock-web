@@ -3706,6 +3706,19 @@ function earnBadge(sym){
 }
 function fetchEarnings(force){
   var syms = withLevBases(S.order.filter(function(s){ return !!S.pos[s]; }));
+  /* 2026-12-18 v2: 적기 게이트가 '실적 D-5 밖'을 보므로 적기 후보(체력·타점 70↑ · 200일선 위)의
+     실적일도 미리 받아 둔다 — 실적일을 모른 채 적기가 떴다가 상세를 열면 주의로 바뀌던 어긋남 방지 */
+  try{
+    var idxE = r4Index(), kE;
+    for(kE in idxE){
+      if(syms.length >= 16) break;
+      var rE = idxE[kE];
+      if(!rE || !rE.sym || syms.indexOf(rE.sym) >= 0) continue;
+      if(rE.rsi == null || rE.ma200Pct == null || rE.ma200Pct < 0) continue;
+      var mE = antModel(rE.sym, rE);
+      if(mE && !mE.lev && mE.health >= 70 && mE.entry != null && mE.entry >= 70) syms.push(rE.sym);
+    }
+  }catch(e){}
   /* 칼날 게이트의 '실적 D-5' 판정을 위해 레이더 RSI 상위 후보도 함께 본다 (최대 16종목) */
   var fg0 = S.fearGauge || {};
   var cand = (fg0.sp500 || []).filter(function(t){ return t && t.sym && t.rsi != null && syms.indexOf(t.sym) < 0; });
@@ -3722,6 +3735,8 @@ function fetchEarnings(force){
       renderPositions();
       renderOversoldRadar();
       fundLivePoke();
+      /* 실적일이 채워지면 목록 배지(적기 ↔ 주의)도 같은 규칙으로 다시 그린다 */
+      try{ if(S.tab === 'fear' && S.antSub === 'radar'){ r4Head(); r4Paint(); } }catch(e){}
     })
     .catch(function(){});
 }
@@ -5518,16 +5533,26 @@ function simSnapBuild(sym, label, price, rsi, dd52, opts){
   var rowRsi = rowM.rsi != null ? Number(rowM.rsi) : (rsi != null ? Number(rsi) : null);
   var ma200Pct = rowM.ma200Pct != null ? Number(rowM.ma200Pct) : null;
   var dd = rowM.dd52Pct != null ? Number(rowM.dd52Pct) : (dd52 != null ? Number(dd52) : null);
-  var below = (rowM.aboveMa200 === true) ? false : (rowM.aboveMa200 === false ? true : null);
+  var below = (ma200Pct != null) ? (ma200Pct < 0)
+      : ((rowM.aboveMa200 === true) ? false : (rowM.aboveMa200 === false ? true : null));
   var earnD = (md.earnD != null) ? md.earnD : null;
   var vr = (md.vr != null) ? md.vr : null;
   var rsi2 = (md.rsi2 != null) ? md.rsi2 : null;
   var pb = (md.pb != null) ? md.pb : null;
+  var ma50v = (rowM.ma50Pct != null && isFinite(Number(rowM.ma50Pct))) ? Number(rowM.ma50Pct) : null;
+  var slpv = (rowM.slope20 != null && isFinite(Number(rowM.slope20))) ? Number(rowM.slope20) : null;
+  var pctv = (rowM.pct != null && isFinite(Number(rowM.pct))) ? Number(rowM.pct) : null;
   var pxNow = (price != null && isFinite(Number(price))) ? Number(price) : null;
+  /* 2026-12-18 v2: 주의 판정과 같은 4가지(200일선 / 50일선·기울기 / 하락 거래량 / 실적)를 그대로 기록한다 */
   var gate4 = [
     { key:'ma200', label:'200일선 아래', on:(below === true), val:(ma200Pct != null ? ('200일선 ' + (ma200Pct >= 0 ? '+' : '') + nf1.format(ma200Pct) + '%') : '확인 불가') },
-    { key:'rsi2', label:'RSI(2) 5 이하', on:(rsi2 != null && rsi2 <= 5), val:(rsi2 != null ? ('RSI(2) ' + nf1.format(rsi2)) : '확인 불가') },
-    { key:'vol', label:'거래량 2배 이상', on:(vr != null && vr >= 2), val:(vr != null ? ('거래량 ' + nf2.format(vr) + '배') : '확인 불가') },
+    { key:'ma50', label:'50일선 아래·기울기 하락',
+      on:((ma50v == null && slpv == null) ? null : ((ma50v != null && ma50v < 0) || (slpv != null && slpv < 0))),
+      val:(ma50v != null ? ('50일선 ' + (ma50v >= 0 ? '+' : '') + nf1.format(ma50v) + '%') : '50일선 —')
+        + ' · ' + (slpv != null ? ('기울기 ' + (slpv >= 0 ? '+' : '') + nf1.format(slpv) + '%') : '기울기 —') },
+    { key:'vol', label:'하락일 거래량 2배',
+      on:((vr == null || pctv == null) ? null : (vr >= 2 && pctv < 0)),
+      val:(vr != null ? ('거래량 ' + nf2.format(vr) + '배') : '확인 불가') },
     { key:'earn', label:'실적 D-5 이내', on:(earnD != null && earnD <= 5), val:(earnD != null ? ('실적 D-' + earnD) : '미확인') }
   ];
   var principles = Array.isArray(opts.principles) ? opts.principles.map(function(p){
@@ -5565,7 +5590,8 @@ function simSnapBuild(sym, label, price, rsi, dd52, opts){
     },
     timingItems: {
       rsi: rowRsi, rsi2: rsi2, pb: pb, dd52Pct: dd, volRatio: vr,
-      aboveMa200: (rowM.aboveMa200 != null ? rowM.aboveMa200 : null), earnD: earnD
+      aboveMa200: (rowM.aboveMa200 != null ? rowM.aboveMa200 : null), earnD: earnD,
+      ma50Pct: ma50v, slope20: slpv, pct: pctv
     },
     gate4: gate4,
     market: {
@@ -6058,7 +6084,10 @@ function simSnapHtml(ss, ctx){
   if(g4.length){
     var onN = 0, unkN = 0;
     g4.forEach(function(g){ if(g.on === true) onN++; else if(g.on == null) unkN++; });
-    var gateSummary = (unkN === g4.length) ? na : ('주의 ' + onN + '단계' + (unkN ? ' · 미기록 ' + unkN : ''));
+    var gateSummary = (unkN === g4.length) ? na
+      : ((ss.cls === 'blade' || (ss.cls === 'weak' && ss.blade >= 1))
+          ? ('주의 ' + onN + '단계' + (unkN ? ' · 미기록 ' + unkN : ''))
+          : (onN ? ('주의 조건 ' + onN + '개' + (unkN ? ' · 미기록 ' + unkN : '')) : ('주의 0단계' + (unkN ? ' · 미기록 ' + unkN : ''))));
     h += '<div class="ss-sec"><span>주의 체크 4가지</span><span class="ss-sec-h">' + gateSummary + '</span></div>';
     h += '<div class="ss-gate">' + g4.map(function(g){
       var st = g.on === true ? 'on' : (g.on === false ? 'off' : 'unk');
@@ -10596,9 +10625,11 @@ function antNum(v){ return (v == null || v === '' || isNaN(Number(v))) ? null : 
 /* ---------- 2026-12-18 C안(A): 배지 근거 한 줄 — 판정 규칙은 그대로, 표시 문구만 만든다 ---------- */
 function antCmpTxt(m){
   var h = m.health, e = m.entry;
-  var hTxt = '체력 ' + h + '(' + (h >= 70 ? '70↑' : '70↓') + ')';
+  /* 자료 충족률은 체력 괄호 안에 붙인다 — 360px 한 줄에 들어가게(2026-12-18) */
+  var cov = (m.cov != null && m.cov < 100) ? ('·자료 ' + m.cov + '%') : '';
+  var hTxt = '체력 ' + h + '(' + (h >= 70 ? '70↑' : '70↓') + cov + ')';
   var eTxt = (e == null) ? '타점 —' : ('타점 ' + e + '(' + (e >= 70 ? '70↑' : (e < 40 ? '40 미만' : '70↓')) + ')');
-  return (m.fundBase ? '기초 체력 ' + h + '(' + (h >= 70 ? '70↑' : '70↓') + ')' : hTxt) + ' · ' + eTxt;
+  return ((m.fundBase ? ('기초 체력 ' + h + '(' + (h >= 70 ? '70↑' : '70↓') + ')') : hTxt) + ' · ' + eTxt);
 }
 function antGateDisp(m, row){
   var out = [];
@@ -10616,33 +10647,42 @@ function ant4ChkHtml(m, row){
   if(!m) return '';
   /* 행(목록·요약 줄)과 같은 200일선 이격을 쓴다 — 모델 캐시가 오래된 값을 물고 와도 화면이 어긋나지 않게 */
   var maV = (row && row.ma200Pct != null) ? Number(row.ma200Pct) : ((m.ma200Pct != null) ? Number(m.ma200Pct) : null);
+  var m50 = (row && row.ma50Pct != null) ? Number(row.ma50Pct) : ((m.ma50Pct != null) ? Number(m.ma50Pct) : null);
+  var slp = (row && row.slope20 != null) ? Number(row.slope20) : ((m.slope20 != null) ? Number(m.slope20) : null);
   var entry = (m.entry != null) ? Number(m.entry) : null;
   var rsi2 = (m.rsi2 != null) ? Number(m.rsi2) : null;
   var vr = (m.vr != null) ? Number(m.vr) : ((row && row.volRatio != null) ? Number(row.volRatio) : null);
   if(vr == null && row && row.mul != null) vr = Number(row.mul);
   var earnD = (m.earnD != null) ? Number(m.earnD) : null;
+  var pctD = (row && row.pct != null) ? Number(row.pct) : null;
+  var t200 = (maV != null && maV < 0), t50 = (m50 != null && m50 < 0), tSl = (slp != null && slp < 0);
+  var vDown = (vr != null && vr >= 2 && pctD != null && pctD < 0);
+  var e5 = (earnD != null && earnD <= 5);
   var tiles = [], why = [];
   /* 1) 200일선 — 지표 이름은 그대로 두고, 값에 추세 방향을 붙인다 */
   if(maV != null){
     var maDn = maV < 0;
     tiles.push({ k:'200일선 ' + (maV >= 0 ? '+' : '') + nf1.format(maV) + '%', v:(maDn ? '추세 하락' : ((maV > 0 && maV <= 3) ? '돌파' : '추세 상승')), on:maDn,
-      tip:'200일선 ' + (maDn ? '아래' : '위') + ' ' + nf1.format(maV) + '% — 1년 평균 가겨보다 ' + (maDn ? '낮아 추세가 하락이에요(주의)' : '높아 추세가 상승이에요') });
+      tip:'200일선 ' + (maDn ? '아래' : '위') + ' ' + nf1.format(maV) + '% — 1년 평균 가격보다 ' + (maDn ? '낮아 추세가 하락이에요(주의)' : '높아 추세가 상승이에요') });
     if(maDn) why.push('200일선 아래 ' + nf1.format(Math.abs(maV)) + '%(추세 하락)');
   } else tiles.push({ k:'200일선', v:'미확인', on:false, tip:'200일선 확인 불가' });
-  /* 2) 단기 급락 — 타점 40 미만 또는 RSI(2) 5 이하 (걸린 쪽 지표 이름을 보여 준다) */
-  var eLow = (entry != null && entry < 40), rLow = (rsi2 != null && rsi2 <= 5);
-  var eOn = eLow || rLow;
-  var eV = (eLow || (!rLow && entry != null)) ? '타점 ' + entry : (rLow ? 'RSI(2) 급락' : '—');
-  tiles.push({ k:'단기 급락', v:eV, on:eOn,
-    tip:'단기 급락 — ' + (entry != null ? ('타점 ' + entry + (eLow ? ' (40 미만이면 주의)' : ' (40 미만이면 주의 · 지금은 해당 없음)')) : '타점 미확인')
-      + (rsi2 != null ? ' · RSI(2) ' + nf1.format(rsi2) + (rLow ? ' (5 이하 — 이틀 새 크게 떨어짐)' : '') : '') });
-  if(eLow) why.push('타점 ' + entry + '(40 미만)');
-  if(rLow) why.push('RSI(2) ' + nf1.format(rsi2) + '(이틀 급락)');
-  /* 3) 거래량 2배 */
+  /* 2) 50일선 · 기울기 — 200일선과 함께 '추세 붕괴 2표'를 만든다(2026-12-18 v2 2번째 칸) */
+  var v50 = (m50 == null) ? '미확인' : ((m50 >= 0 ? '+' : '') + nf1.format(m50) + '%');
+  var vSl = (slp == null) ? '기울기 —' : ('기울기 ' + (slp >= 0 ? '+' : '') + nf1.format(slp) + '%');
+  tiles.push({ k:'50일선 ' + v50, v:vSl, on:(t50 || tSl),
+    tip:'50일선 ' + (m50 == null ? '확인 불가' : ((m50 >= 0 ? '위 ' : '아래 ') + nf1.format(Math.abs(m50)) + '%'))
+      + ' · 200일선 기울기(20거래일) ' + (slp == null ? '확인 불가' : ((slp >= 0 ? '+' : '') + nf1.format(slp) + '%'))
+      + ' — 200일선·50일선 아래, 기울기 하락 중 2개면 추세 붕괴(주의)' });
+  if(t50) why.push('50일선 ' + nf1.format(Math.abs(m50)) + '% 아래');
+  if(tSl) why.push('기울기 ' + nf1.format(slp) + '%(하락)');
+  /* 3) 거래량 — 하락일에 2배 이상 터지면 폭증(주의), 반등일 급증은 주의 아님 */
   if(vr != null){
-    tiles.push({ k:'거래량 2배', v:nf2.format(vr) + '배 ' + (vr >= 2 ? '급증' : '보통'), on:(vr >= 2),
-      tip:'최근 5일 평금 거래량 ÷ 직전 20일 평금 ' + nf2.format(vr) + '배 — ' + (vr >= 2 ? '평소의 2배 이상(급증, 주의)' : '평소 수준') });
-    if(vr >= 2) why.push('거래량 ' + nf2.format(vr) + '배(평소의 2배 이상)');
+    tiles.push({ k:'거래량 2배', v:nf2.format(vr) + '배 ' + (!(vr >= 2) ? '보통' : (vDown ? '폭증' : '반등')),
+      on:vDown,
+      tip:'최근 5일 평균 거래량 ÷ 직전 20일 평균 ' + nf2.format(vr) + '배 — '
+        + (vDown ? '하락일에 평소의 2배 이상(폭증, 주의)'
+          : (vr >= 2 ? '오늘 오르면서 거래가 늘어난 것은 주의로 보지 않아요' : '평소 수준')) });
+    if(vDown) why.push('하락 거래량 ' + nf2.format(vr) + '배');
   } else tiles.push({ k:'거래량 2배', v:'—', on:false, tip:'거래량 배수 확인 불가' });
   /* 4) 실적 임박 */
   if(earnD != null){
@@ -10650,11 +10690,13 @@ function ant4ChkHtml(m, row){
       tip:'실적 발표까지 ' + earnD + '일' + (earnD <= 5 ? ' — 발표 임박(주의)' : ' — 여유') });
     if(earnD <= 5) why.push('실적 D-' + earnD + '(발표 임박)');
   } else tiles.push({ k:'실적 발표', v:'미확인', on:false, tip:'실적 일정 미확인 — 주의' });
-  var onN = 0;
-  tiles.forEach(function(t){ if(t.on) onN++; });
+  /* 단계 = 걸린 조건 수(추세 표 개수 + 거래량 + 실적). 추세 2표 이상이면 주의. */
+  var onN = Math.min(4, (t200 ? 1 : 0) + (t50 ? 1 : 0) + (tSl ? 1 : 0) + (vDown ? 1 : 0) + (e5 ? 1 : 0));
   var bar = '', i;
   for(i = 0; i < 4; i++) bar += '<i' + (i < onN ? ' class="on"' : '') + '></i>';
-  var lv = (onN ? '주의 ' + onN + '단계' : '주의 0단계');
+  /* 2026-12-18 v2: 주의 배지가 아닐 때 '주의 N단계'라고 쓰면 배지와 말이 어긋난다(적기 + 주의 1단계) */
+  var isBlade = (m.cls === 'blade') || (m.cls === 'weak' && (m.blade || 0) >= 1);
+  var lv = onN ? (isBlade ? ('주의 ' + onN + '단계') : ('주의 조건 ' + onN + '개')) : '주의 0단계';
   return '<div class="ant4box">'
     + '<div class="ant4h"><b>주의 체크 4가지</b><span class="lv' + (onN ? ' on' : '') + '">' + lv + '</span></div>'
     + '<div class="ant4bar" role="img" aria-label="' + esc(lv) + ' — 4가지 중 ' + onN + '가지 해당">' + bar + '</div>'
@@ -10667,7 +10709,7 @@ function ant4ChkHtml(m, row){
         }).join('')
     + '</div>'
     + (why.length ? '<div class="ant4why"><b>이유</b> ' + esc(why.join(' · ')) + '</div>' : '')
-    + '<div class="ant4crit"><b>기준</b> 추세 하락 = 200일선 아래 · 돌파 = 막 넘어선 0~3%<br>급락 = 타점40↓·RSI(2)5↓(이틀 급락) · 거래량 2배↑ = 5일 평균 2배 · 실적 D-5 = 발표 임박</div>'
+    + '<div class="ant4crit"><b>기준</b> 추세 하락 = 200일선 아래 · 돌파 = 막 넘어선 0~3% · 추세 붕괴 = 200일선·50일선 아래, 기울기 하락 중 2개<br>주의 = 추세 붕괴 2표, 또는 하락일 거래량 2배(5일 평균 ÷ 직전 20일) · 실적 D-5</div>'
     + '</div>';
 }
 function antBadgeText(m){
@@ -10692,7 +10734,9 @@ function antBasisShort(m){
     var bTail = bm0 ? ('원본 ' + m.fundBase + ' ' + bm0.label + (bm0.cls !== 'blade' && bm0.blade >= 1 ? ' 주의' : '')) : '';
     return m.fundBase + '의 ' + mt + '배 상품' + (bTail ? ' (' + bTail + ')' : '');
   }
-  return antCmpTxt(m);
+  var s = antCmpTxt(m);
+  if(m.rsi2 != null && Number(m.rsi2) <= 5) s += ' · 과매도';
+  return s;
 }
 function antBasisDetail(m, row){
   /* 상세 시트 판정 근거 한 줄 */
@@ -10718,21 +10762,27 @@ function antBasisDetail(m, row){
     return '판정 근거 · 레버리지 · ' + (m.fundBase ? (m.fundBase + '의 ' + mtb + '배 상품') : '기초자산 체력 참고') + bs + ' → 레버리지';
   }
   var gd = antGateDisp(m, row);
+  /* 2026-12-18 v2: 목록은 '자료 N%', 상세는 70% 미만일 때만 '자료 부족'과 빠진 항목을 적는다 */
+  var dataTxt = '';
+  if(m.cov != null && m.cov < 100){
+    dataTxt = (m.cov < 70)
+      ? (' · 자료 부족(' + m.cov + '% — ' + ((m.missN && m.missN.length) ? m.missN.join('·') + ' 없음' : '일부 지표 없음') + ')')
+      : (' · 자료 ' + m.cov + '%');
+  }
   if(m.cls === 'blade'){
     var parts = gd.slice();
-    if(m.entry != null && m.entry < 40) parts.push('타점 ' + m.entry + '(40 미만)');
-    return '판정 근거 · ' + parts.join(' · ') + ' → 주의';
+    if(!parts.length) parts.push('추세 붕괴');
+    return '판정 근거 · ' + parts.join(' · ') + ' → 주의' + dataTxt;
   }
   if(m.cls === 'weak'){
     var w = '판정 근거 · ' + cmp + ' → 체력 부족';
     if(m.blade >= 1) w += ' · 주의 (' + gd.join(' · ') + ')';
-    return w;
+    return w + dataTxt;
   }
   if(m.cls === 'good') return '판정 근거 · ' + cmp + ' → 적기';
   var w2 = '판정 근거 · ' + cmp + ' → 지켜보기';
   if(gd.length) w2 += ' (주의 · ' + gd.join(' · ') + ')';
-  if((m.missing || 0) >= 2) w2 += ' (결측 ' + m.missing + ')';
-  return w2;
+  return w2 + dataTxt;
 }
 function antFundReal(sym){ return (S.fundamentals && S.fundamentals[sym]) || {}; }
 /* 펀더멘털이 실제로 채워졌는지 — 레버리지 ETF 는 전부 null 로 온다 */
@@ -10786,53 +10836,93 @@ function antLev(sym){
     return !!(lv && Math.abs(lv.mult || 1) >= 2);
   } catch(e){ return false; }
 }
-/* 1차 — 기업 체력·성장성 0~100. 결측은 중립 50점 + missing 카운트 */
+/* 1차 — 기업 체력 0~100 (v2).
+   2026-12-18: 빠진 항목을 중립 50점으로 채우던 방식을 없앴다. 채점된 항목의 비중 합을 100으로
+   다시 환산하고, 자료 충족률(cov = 채점된 비중 합)을 함께 돌려준다. 적자·이익 역성장처럼
+   PEG 를 낼 수 없는 종목은 빼지 않고 30점 고정 — '돈을 못 버는 사실'을 점수에서 지우지 않는다. */
 function antHealth(f){
-  var miss = 0, items = [];
-  function put(w, v){ if(v == null){ miss++; items.push([w, 50]); } else items.push([w, Math.max(0, Math.min(100, v))]); }
+  var items = [], missN = [], peg = null;
+  function put(w, v, nm){ if(v == null){ if(nm) missN.push(nm); return; } items.push([w, Math.max(0, Math.min(100, v))]); }
   var rev = antNum(f.revGrowth), earn = antNum(f.earnGrowth), op = antNum(f.opMargin),
-      pe = antNum(f.fwdPE), rec = f.recKey || '', hl = f.health;
-  put(20, rev == null ? null : (rev >= 20 ? 100 : rev >= 10 ? 80 : rev >= 0 ? 55 : 20));
-  put(20, earn == null ? null : (earn >= 20 ? 100 : earn >= 0 ? 70 : 25));
-  put(15, op == null ? null : (op >= 25 ? 100 : op >= 10 ? 75 : op >= 0 ? 50 : 20));
-  var peg = null;
-  if(pe != null && pe > 0){
+      pe = antNum(f.fwdPE), rec = f.recKey || '', roe = antNum(f.returnOnEquity),
+      dq = antNum(f.debtToEquity), cr = antNum(f.currentRatio);
+  put(20, rev == null ? null : (rev >= 20 ? 100 : rev >= 10 ? 80 : rev >= 0 ? 55 : 20), '매출 성장률');
+  put(15, earn == null ? null : (earn >= 20 ? 100 : earn >= 0 ? 70 : 25), '이익 성장률');
+  put(15, op == null ? null : (op >= 25 ? 100 : op >= 10 ? 75 : op >= 0 ? 50 : 20), '영업이익률');
+  if(pe == null){
+    missN.push('밸류(PEG)');
+  } else if(pe <= 0){
+    items.push([20, 30]);
+  } else {
     var g = (earn != null && earn > 0) ? earn : (rev != null && rev > 0 ? rev : null);
     if(g > 0) peg = pe / g;
+    items.push([20, peg == null ? 30 : (peg <= 1.0 ? 100 : peg <= 1.5 ? 85 : peg <= 2.0 ? 70 : peg <= 3.0 ? 50 : 30)]);
   }
-  put(20, pe == null ? null : (pe <= 0 ? 30 : (peg == null ? 50 : (peg <= 1.5 ? 100 : peg <= 3 ? 65 : 35))));
+  put(10, roe == null ? null : (roe >= 20 ? 100 : roe >= 10 ? 80 : roe >= 5 ? 60 : roe >= 0 ? 40 : 20), '자본효율(ROE)');
+  /* 재무 건전성 — 부채비율·유동비율 4단계. 둘 다 있어야 채점하고, 없으면 그 15%를 나머지로 넘긴다 */
+  var fin = null;
+  if(dq == null) missN.push('부채비율');
+  if(cr == null) missN.push('유동비율');
+  if(dq != null && cr != null) fin = (dq <= 50 && cr >= 1.5) ? 100 : (dq <= 100 && cr >= 1.0) ? 70 : (dq <= 200 && cr >= 0.8) ? 40 : 20;
+  put(15, fin, null);
   var recS = { strong_buy:100, buy:80, hold:50, sell:20, underperform:20, strong_sell:10 }[rec];
-  if(recS == null && f.analysts == null){ put(15, null); }
-  else {
-    var rs = (recS == null) ? 50 : recS;
-    if(f.analysts != null && f.analysts < 3) rs = Math.max(0, rs - 10);
-    put(15, rs);
-  }
-  put(10, hl == null ? null : (hl === 'strong' ? 100 : 40));
+  var an = null;
+  if(recS == null && f.analysts == null){ missN.push('애널 의견'); }
+  else { an = (recS == null) ? 50 : recS; if(f.analysts != null && f.analysts < 3) an = Math.max(0, an - 10); }
+  put(5, an, null);
   var ws = 0, sm = 0;
   items.forEach(function(it){ ws += it[0]; sm += it[0] * it[1]; });
-  return { score: ws ? Math.round(sm / ws) : 50, missing: miss, peg: peg };
+  return { score: ws ? Math.round(sm / ws) : 50, missing: missN.length, missN: missN, cov: Math.round(ws), peg: peg };
 }
-/* 2차 — 매수 타점 0~100 + 칼날 하드게이트 */
-function antEntry(row){
-  var rsi = antNum(row.rsi), rsi2 = antNum(row.rsi2), pb = antNum(row.pb),
-      dd = antNum(row.dd52Pct), vr = antNum(row.volRatio);
-  var below = (row.aboveMa200 === false) ? true : (row.aboveMa200 === true ? false : null);
-  var earnD = antEarnD(row.sym);
+/* 2차 — 매수 타점 0~100 (v2) + 추세 붕괴 표.
+   2026-12-18: RSI(14) 40%·RSI(2) 20%로 60%를 쓰던 가중치를 25/10으로 낮추고, 200일선 이격을
+   새 20% 축으로 넣었다. 200일선 아래 −15점 절벽 감점은 없앴다(추세는 이제 '위치 점수'와
+   '추세 붕괴 2표'로만 판단 — 같은 사실로 두 번 깎지 않는다). 빠진 지표는 비중에서 빼고 환산. */
+function antEntry(ctx){
+  ctx = ctx || {};
+  var rsi = antNum(ctx.rsi), rsi2 = antNum(ctx.rsi2), pb = antNum(ctx.pb),
+      dd = antNum(ctx.dd52Pct), vr = antNum(ctx.volRatio), pct = antNum(ctx.pct),
+      ma200 = antNum(ctx.ma200Pct), ma50 = antNum(ctx.ma50Pct), sl = antNum(ctx.slope20);
+  var below = (ma200 != null) ? (ma200 < 0)
+      : ((ctx.aboveMa200 === false) ? true : (ctx.aboveMa200 === true ? false : null));
+  var earnD = antEarnD(ctx.sym);
+  /* 추세 붕괴 3표 — 200일선 아래 · 50일선 아래 · 200일선 기울기(20거래일) 하락 */
+  var t200 = (below === true), t50 = (ma50 != null && ma50 < 0), tSl = (sl != null && sl < 0);
+  var trendN = (t200 ? 1 : 0) + (t50 ? 1 : 0) + (tSl ? 1 : 0);
+  /* 진입은 즉시, 해제는 2일 연속 — 전일 종가 기준(tb2)도 붕괴였으면 오늘 회복해도 주의를 유지한다 */
+  var trendBreak = (trendN >= 2) || (ctx.tb2 === true);
+  var volDown = (vr != null && vr >= 2 && pct != null && pct < 0);
+  var earn5 = (earnD != null && earnD <= 5);
+  var items = [];
+  function put(w, v){ if(v != null) items.push([w, Math.max(0, Math.min(1, v))]); }
+  put(25, rsi == null ? null : (rsi <= 40 ? 1 : (rsi <= 50 ? 0.7 : (rsi <= 60 ? 0.4 : 0.1))));
+  put(10, rsi2 == null ? null : (rsi2 <= 5 ? 1 : (rsi2 <= 15 ? 0.7 : (rsi2 <= 30 ? 0.4 : 0.1))));
+  put(15, pb == null ? null : (pb < 0 ? 1 : (pb < 0.2 ? 0.7 : (pb < 0.5 ? 0.3 : 0))));
+  /* 52주 고점대비 — −25~−45% 가 가장 좋고, −60% 이하는 '떨어지는 칼날'이라 오히려 낮춘다 */
+  put(20, dd == null ? null : (dd <= -60 ? 0.5 : (dd <= -45 ? 0.75 : (dd <= -25 ? 1 : (dd <= -15 ? 0.5 : 0.2)))));
+  /* 거래량 — 반등일 1.5~2.5배가 만점, 하락일에 2배 이상 터지면 감점 */
+  put(10, vr == null ? null : ((pct != null && pct < 0 && vr >= 2) ? 0.4
+        : ((vr >= 1.5 && vr <= 2.5) ? 1 : (vr > 3 ? 0.2 : (vr >= 1 ? 0.6 : 0.4)))));
+  /* 추세 위치 — 200일선 이격. 선 위 0~+10% 눌림이 가장 좋고, +20%↑ 과열·−10%↓ 이탈은 낮다 */
+  put(20, ma200 == null ? null : (ma200 >= 0 ? (ma200 <= 10 ? 1 : (ma200 <= 20 ? 0.7 : 0.4))
+        : (ma200 >= -5 ? 0.5 : (ma200 >= -10 ? 0.3 : 0.2))));
+  var ws = 0, sm = 0;
+  items.forEach(function(it){ ws += it[0]; sm += it[0] * it[1]; });
   var gate = [];
-  if(below === true) gate.push('200일선 아래');
-  if(rsi2 != null && rsi2 <= 5) gate.push('RSI(2) ' + nf1.format(rsi2));
-  if(vr != null && vr >= 2) gate.push('거래량 ' + nf1.format(vr) + '배');
-  if(earnD != null && earnD <= 5) gate.push('실적 D-' + earnD);
-  if(rsi == null) return { score:null, below:below, gate:gate, blade:gate.length, rsi2:rsi2, pb:pb, dd:dd, vr:vr, earnD:earnD };
-  var s = 40 * (rsi <= 40 ? 1 : (rsi <= 50 ? 0.7 : (rsi <= 60 ? 0.4 : 0.1)));
-  s += 20 * (rsi2 == null ? 0.5 : (rsi2 <= 5 ? 1 : (rsi2 <= 15 ? 0.7 : (rsi2 <= 30 ? 0.4 : 0.1))));
-  s += 15 * (pb == null ? 0.5 : (pb < 0 ? 1 : (pb < 0.2 ? 0.7 : (pb < 0.5 ? 0.3 : 0))));
-  s += 15 * (dd == null ? 0.5 : (dd <= -40 ? 1 : (dd <= -25 ? 0.75 : (dd <= -15 ? 0.5 : 0.2))));
-  s += 10 * (vr == null ? 0.5 : ((vr >= 1.5 && vr <= 2.5) ? 1 : (vr > 3 ? 0.2 : (vr >= 1 ? 0.6 : 0.4))));
-  if(below === true) s -= 15;
-  return { score: Math.max(0, Math.min(100, Math.round(s))), below:below, gate:gate, blade:gate.length,
-           rsi2:rsi2, pb:pb, dd:dd, vr:vr, earnD:earnD };
+  if(trendBreak){
+    var tp = [];
+    if(t200) tp.push('200일선 ' + nf1.format(Math.abs(ma200)) + '% 아래');
+    if(t50) tp.push('50일선 ' + nf1.format(Math.abs(ma50)) + '% 아래');
+    if(tSl) tp.push('기울기 ' + nf1.format(sl) + '%');
+    if(!tp.length) tp.push('전일 종가 기준 추세 붕괴');
+    gate.push('추세 붕괴 ' + Math.max(2, trendN) + '표(' + tp.join(' · ') + ')');
+  }
+  if(volDown) gate.push('하락 거래량 ' + nf2.format(vr) + '배');
+  if(earn5) gate.push('실적 D-' + earnD);
+  return { score: ws ? Math.max(0, Math.min(100, Math.round(sm / ws * 100))) : null,
+           below:below, gate:gate, blade:(gate.length ? 1 : 0),
+           trendN:trendN, trendBreak:trendBreak, volDown:volDown, earn5:earn5,
+           rsi2:rsi2, pb:pb, dd:dd, vr:vr, earnD:earnD, ma200:ma200, ma50:ma50, slope:sl };
 }
 /* 라벨 4단계 (레버리지는 별도 배지) */
 function antModel(sym, row){
@@ -10846,7 +10936,9 @@ function antModel(sym, row){
   else if(S._antFundKeep[sym]) f = S._antFundKeep[sym];
   var eCache = (S.earn || {})[sym] || (fundBase ? (S.earn || {})[fundBase] : null);
   var key = sym + '|' + [row.rsi, row.rsi2, row.pb, row.dd52Pct, row.volRatio, row.aboveMa200, row.ma200Pct,
-                          f.revGrowth, f.earnGrowth, f.opMargin, f.fwdPE, f.recKey, f.health, f.analysts].join(',')
+                          row.ma50Pct, row.slope20, row.pct, row.tb2,
+                          f.revGrowth, f.earnGrowth, f.opMargin, f.fwdPE, f.recKey, f.health, f.analysts,
+                          f.returnOnEquity, f.debtToEquity, f.currentRatio].join(',')
           + '|b:' + (fundBase || '') + '|e:' + ((eCache && eCache.date) || '');
   S._ant = S._ant || {};
   var hit = S._ant[sym];
@@ -10854,13 +10946,15 @@ function antModel(sym, row){
   var lev = antLev(sym);
   var h = antHealth(f);
   var e = antEntry({ sym:sym, rsi:row.rsi, rsi2:row.rsi2, pb:row.pb, dd52Pct:row.dd52Pct,
-                     volRatio:row.volRatio, aboveMa200:row.aboveMa200 });
+                     volRatio:row.volRatio, aboveMa200:row.aboveMa200, ma200Pct:row.ma200Pct,
+                     ma50Pct:row.ma50Pct, slope20:row.slope20, pct:row.pct, tb2:row.tb2 });
   var cls = 'watch';
   if(lev) cls = 'lev';
   else if(h.score < 40) cls = 'weak';
-  else if(e.blade >= 2 || (e.below === true && e.score != null && e.score < 40)) cls = 'blade';
-  else if(h.score >= 70 && e.score != null && e.score >= 70) cls = 'good';
-  if(h.missing >= 2 && cls === 'good') cls = 'watch';
+  else if(e.blade >= 1) cls = 'blade';
+  /* 적기 게이트 — 체력·타점 70↑ + 200일선 위 + 실적 D-5 밖 + 자료 70%↑ (2026-12-18 v2) */
+  else if(h.score >= 70 && e.score != null && e.score >= 70 && e.below === false
+          && !e.earn5 && h.cov >= 70) cls = 'good';
   var why = [];
   if(lev){
     why.push(fundBase
@@ -10873,11 +10967,13 @@ function antModel(sym, row){
     if(e.below === true) why.push('200일선 아래'); else if(e.below === false) why.push('200일선 위');
     if(e.rsi2 != null) why.push('RSI(2) ' + nf1.format(e.rsi2));
   }
-  if(h.missing >= 2 && !fundBase) why.push('판정 불가(결측 ' + h.missing + ')');
+  if(h.cov < 50 && !fundBase) why.push('자료 부족(자료 ' + h.cov + '%)');
   var m = { sym:sym, health:h.score, missing:h.missing, entry:e.score, cls:cls,
             label:ANT_LAB[cls].label, short:ANT_LAB[cls].short, icon:ANT_LAB[cls].icon,
             why:why.join(' · '), gate:e.gate, blade:e.blade, lev:lev, peg:h.peg,
-            rsi2:e.rsi2, pb:e.pb, dd:e.dd, vr:e.vr, earnD:e.earnD, fund:f, fundBase:fundBase, ma200Pct:antNum(row.ma200Pct) };
+            rsi2:e.rsi2, pb:e.pb, dd:e.dd, vr:e.vr, earnD:e.earnD, fund:f, fundBase:fundBase, ma200Pct:antNum(row.ma200Pct),
+            cov:h.cov, missN:h.missN, trendN:e.trendN, trendBreak:e.trendBreak, volDown:e.volDown,
+            earn5:e.earn5, below:e.below, ma50Pct:antNum(row.ma50Pct), slope20:antNum(row.slope20) };
   S._ant[sym] = { k:key, m:m };
   return m;
 }
@@ -10908,7 +11004,8 @@ function v3RadarRows(d){
     var key = String(t.sym).toUpperCase();
     if(map[key]){ if(isMine) map[key].mine = true; return; }
     var row = { sym:t.sym, label:t.label || t.sym, rsi:Number(t.rsi), price:t.price, dd52:t.dd52Pct,
-                ma200:t.ma200Pct, ma200Pct:t.ma200Pct, dd52Pct:t.dd52Pct, rsi2:t.rsi2, pb:t.pb, volRatio:t.volRatio,
+                ma200:t.ma200Pct, ma200Pct:t.ma200Pct, ma50Pct:t.ma50Pct, slope20:t.slope20, tb2:t.tb2,
+                pct:(t.pct != null ? t.pct : null), dd52Pct:t.dd52Pct, rsi2:t.rsi2, pb:t.pb, volRatio:t.volRatio,
                 aboveMa200:t.aboveMa200, streakDir:t.streakDir, streakDays:t.streakDays,
                 avgUp:t.avgUpDays, avgDown:t.avgDownDays, mine:!!isMine, cap:false };
     map[key] = row; list.push(row);
@@ -10938,7 +11035,7 @@ function v3RadarRow(row){
     + '<div class="ar3top">'
       + '<div class="tile3" '+dd+' role="button" tabindex="0" aria-label="'+esc(sym)+' 상세 카드 열기">'+esc(String(sym).replace(/[^A-Za-z0-9]/g,'').slice(0,4))+'</div>'
       + '<div class="ar3nm" '+dd+' role="button" tabindex="0" aria-label="'+esc(row.label)+' 상세 카드 열기"><b>'+esc(row.label)+(row.mine?' <span style="font-size:8.5px;color:var(--amber);font-weight:800">보유</span>':'')+'</b>'
-        + '<span title="체력 '+m.health+' · 타점 '+(m.entry==null?'—':m.entry)+' · RSI '+rv.toFixed(1)+'">'+esc(sym)+' · <i class="lb3 '+m.cls+'" title="'+esc(m.label)+'">'+m.short+'</i> · '+((m.missing||0)>=3?'—':m.health)+'/'+(((m.missing||0)>=3||m.entry==null)?'—':m.entry)+'</span></div>'
+        + '<span title="체력 '+m.health+' · 타점 '+(m.entry==null?'—':m.entry)+' · RSI '+rv.toFixed(1)+'">'+esc(sym)+' · <i class="lb3 '+m.cls+'" title="'+esc(m.label)+'">'+m.short+'</i> · '+ ((m.cov||0)<50?'—':m.health)+'/'+(((m.cov||0)<50||m.entry==null)?'—':m.entry)+'</span></div>'
       + '<span class="rsi3 '+rcls+'">RSI '+rv.toFixed(1)+'</span>'
       + '<div class="ar3px"><b'+(showPx!=null?' class="'+tickCls(sym).trim()+'"':'')+'>'+(showPx != null ? '$'+nf2.format(showPx) : '—')+'</b>'
         + '<span class="'+cls(pctV)+'">'+(pctV != null ? pct(pctV) : '—')+'</span></div>'
@@ -11301,10 +11398,11 @@ function r4Index(){
     return r;
   }
   function merge(r, t){
-    ['rsi','rsi2','pb','volRatio','dd52Pct','ma200Pct','price','pct'].forEach(function(f){
+    ['rsi','rsi2','pb','volRatio','dd52Pct','ma200Pct','ma50Pct','slope20','price','pct'].forEach(function(f){
       if(r[f] == null && t[f] != null && !isNaN(Number(t[f]))) r[f] = Number(t[f]);
     });
     if(r.aboveMa200 == null && t.aboveMa200 != null) r.aboveMa200 = t.aboveMa200;
+    if(r.tb2 == null && t.tb2 != null) r.tb2 = t.tb2;
     if(r.streakDir == null && t.streakDir) r.streakDir = t.streakDir;
     if(r.streakDays == null && t.streakDays != null) r.streakDays = t.streakDays;
     if((!r.label || r.label === r.sym) && t.label && t.label !== t.sym) r.label = t.label;
@@ -11445,7 +11543,7 @@ function r4Line2(row, tab, m){
   var meta = '';
   if(row.rsi != null && m){
     /* 결측이 많아 판정이 안 되는 줄은 빈칸이 아니라 '—' 로 보여 준다(2026-12-17) */
-    var ok2 = (m.missing || 0) < 3;
+    var ok2 = (m.cov != null ? m.cov : 0) >= 50;
     if(ok2 && m.health != null && m.entry != null){
       /* 2026-12-18 A안 — 기준 비교까지 한 줄로: 체력 58(70↓) · 타점 22(40 미만) / 레버리지는 원본 근거 */
       meta = antBasisShort(m);
@@ -11716,7 +11814,7 @@ function r4Chrome(){
     + '<button type="button" class="r4ic" id="r4MetricBtn" data-rmetric="1">지표</button>'
     + '</div>';
   /* 2026-12-18: 죽은 정의에만 있던 규칙 요약 줄을 실제 화면에 표시 */
-  h += '<div class="r4rule" id="r4Rule">적기 = 체력 70↑ · 타점 70↑ / 주의 = 200일선·RSI(2)·거래량·실적 중 2개 이상 또는 200일선 아래+타점 40 미만 · 순서 레버리지 &gt; 체력 부족 &gt; 주의 &gt; 적기</div>';
+  h += '<div class="r4rule" id="r4Rule">적기 = 체력 70↑ · 타점 70↑ · 200일선 위 · 실적 D-5 밖 · 자료 70%↑ / 주의 = 추세 붕괴 2표(200일선·50일선 아래, 기울기 하락 중 2개) 또는 하락 거래량 2배·실적 D-5 · 순서 레버리지 &gt; 체력 부족 &gt; 주의 &gt; 적기</div>';
   var mh = '<div class="r4mrow" id="r4MetricRow" hidden>';
   R4_SORTS.forEach(function(s){ mh += '<button type="button" class="r4chip" data-rsort="' + s[0] + '">' + esc(s[1]) + '</button>'; });
   mh += '<span class="r4sep"></span>';
@@ -11994,25 +12092,30 @@ function openRadarHelp(){
     + '<div class="fund-mhead"><b style="font-size:15px">레이더 보는 법</b>'
     + '<button type="button" class="fund-mclose" id="r4HelpClose">닫기</button></div>'
     + '<h4>한 줄에 뭐가 보이나요</h4>'
-    + '<p><b>체력</b> = 회사가 튼튼한지(성장성·이익·재무) 점수.<br><b>타점</b> = 지금 가격이 싼 편인지(RSI·볼린저밴드·낙폭) 점수. 둘 다 0~100이고 높을수록 좋아요.</p>'
+    + '<p><b>체력</b> = 회사가 튼튼한지(성장성·이익·재무) 점수.<br><b>타점</b> = 지금 가격이 싼 편인지(RSI·볼린저밴드·낙폭·추세 위치) 점수. 둘 다 0~100이고 높을수록 좋아요.</p>'
+    + '<p><b>체력</b>은 매출 성장 20 · 이익 성장 15 · 영업이익률 15 · 밸류(PEG) 20 · 자본효율(ROE) 10 · 재무 건전성 15 · 애널 의견 5 로 계산해요. 자료가 없는 항목은 0점이 아니라 <b>빼고 남은 비중으로 다시 100점</b>을 매기고, 옆에 <b>자료 65%</b>처럼 얼마나 채워졌는지 적어요. 적자라 PEG 를 낼 수 없으면 빼지 않고 30점으로 남겨요(돈을 못 버는 사실은 지우지 않아요).<br>'
+    + '<b>타점</b>은 RSI(14) 25 · RSI(2) 10 · 볼린저 %B 15 · 52주 고점대비 20 · 거래량 10 · <b>200일선 이격 20</b> 으로 계산해요. 52주 고점대비는 −25~−45%가 가장 좋고 −60% 아래로 떨어지면 오히려 낮게 봐요(떨어지는 칼날). 200일선 이격은 선 위 0~+10% 눌림이 100점, +10~20%는 70점, +20% 위 과열은 40점, −5~0%는 50점, −10% 아래는 20점이에요.</p>'
     + '<h4>배지</h4>'
-    + '<p><b>적기</b> 체력 70 이상 + 타점 70 이상 (결측 2개 미만)<br>'
-    + '<b>주의</b> 아래 주의 조건 4가지 중 2개 이상, 또는 200일선 아래이면서 타점 40 미만<br>'
+    + '<p><b>적기</b> 체력 70 이상 + 타점 70 이상 + 200일선 위 + 실적 D-5 밖 + 자료 70% 이상 (5개 모두)<br>'
+    + '<b>주의</b> 추세 붕괴 2표(200일선 아래 · 50일선 아래 · 200일선 기울기 하락 중 2개), 또는 하락일에 거래량 2배, 또는 실적 D-5<br>'
     + '<b>체력 부족</b> 회사 체력 점수가 40 미만 — 주의 조건이 겹치면 <b>체력 부족 · 주의</b>로 함께 표시<br>'
     + '<b>레버리지</b> 2배짜리 상품 — 기초자산 체력을 참고하고, 원본 판정도 함께 표시<br>'
     + '아무 배지도 없으면 <b>지켜보기</b>예요.</p>'
     + '<h4>판정 순서 · 동시 충족</h4>'
-    + '<p><b>레버리지 &gt; 체력 부족 &gt; 주의 &gt; 적기 &gt; 지켜보기</b> 순으로 배지 하나만 표시해요. 적기 조건과 주의 조건이 동시에 맞으면 <b>주의</b>가 먼저예요.</p>'
+    + '<p><b>레버리지 &gt; 체력 부족 &gt; 주의 &gt; 적기 &gt; 지켜보기</b> 순으로 배지 하나만 표시해요. 적기는 200일선 위에서만 나오므로 적기 종목에 주의가 함께 뜨지 않아요.</p>'
     + '<h4>주의 조건 4가지</h4>'
     + '<p>상세 카드의 <b>주의 체크 4가지</b> 칸과 같은 기준이에요. 걸린 조건 개수만큼 칸이 왼쪽부터 차고,<br>'
-    + '<b>200일선 아래</b> 현재가가 200일선보다 아래<br>'
-    + '<b>RSI(2) 5 이하</b> 아주 짧은 기간의 과매도<br>'
-    + '<b>거래량 2배</b> 최근 5일 평균 거래량 ÷ 직전 20일 평균 거래량이 2 이상<br>'
-    + '<b>실적 임박</b> 실적 발표일까지 달력일 D-5 이내</p>'
+    + '<b>200일선 아래</b> 현재가가 200일선보다 아래 (추세 붕괴 1표)<br>'
+    + '<b>50일선 아래 · 기울기 하락</b> 50일선 아래이거나 200일선 기울기(20거래일)가 내려가는 중 (각 1표) — 앞의 200일선과 합쳐 <b>2표 이상이면 추세 붕괴(주의)</b><br>'
+    + '<b>거래량 2배</b> 하락한 날 최근 5일 평균 거래량 ÷ 직전 20일 평균이 2 이상 (오르면서 늘어난 거래량은 주의 아님)<br>'
+    + '<b>실적 임박</b> 실적 발표일까지 달력일 D-5 이내<br>'
+    + '추세 붕괴는 <b>걸리는 즉시</b> 주의가 되고, 풀릴 때는 <b>이틀 연속</b> 조건에서 벗어나야 배지가 내려가요(하루 반등으로 깜빡이지 않게).</p>'
+    + '<h4>과매도 태그</h4>'
+    + '<p>RSI(2)가 5 이하로 떨어지면 판정과 별개로 목록·상세에 <b>과매도</b>라고만 적어요. 이제 주의 조건으로 세지 않아요.</p>'
     + '<h4>RSI 숫자</h4>'
-    + '<p>최근 14일 오른 힘과 내린 힘을 0~100으로 나타낸 온도계예요. <b>30 이하면 과매도(세일)</b>, <b>70 이상이면 과열</b>로 봅니다.</p>'
+    + '<p>최근 14일 오른 힘과 내린 힘을 0~100으로 나타낸 온도계예요. <b>30 이하면 과매도(세일)</b>, <b>70 이상이면 과열</b>로 봅니다. RSI(2)는 이틀짜리로, 5 이하면 아주 짧은 급락이에요.</p>'
     + '<h4>지표 · 필터</h4>'
-    + '<p><b>200일선 이격</b> 1년 평균 가격보다 얼마나 높은지/낮은지, <b>볼린저밴드 %B</b>는 20일 평균 ±2σ 밴드 안에서 지금 가격이 어디인지예요. 0 아래면 밴드 맨 아래를 벗어난 상태, 1 위면 위쪽을 돌파한 상태입니다.<br>'
+    + '<p><b>200일선 이격</b> 1년 평균 가격보다 얼마나 높은지/낮은지, <b>200일선 기울기</b>는 20거래일 전의 200일선보다 지금이 얼마나 높은지(마이너스면 하락 추세)예요. <b>볼린저밴드 %B</b>는 20일 평균 ±2σ 밴드 안에서 지금 가격이 어디인지예요. 0 아래면 밴드 맨 아래를 벗어난 상태, 1 위면 위쪽을 돌파한 상태입니다.<br>'
     + '<b>과열 RSI≥70 · 밴드 상단</b> 필터로 과열 종목만 골라 볼 수 있어요.<br>'
     + '<b>5일선 · 10일선</b>은 상세 카드에서 일봉 종가 기준으로 보여드려요.</p>'
     + '<h4>탭</h4>'
