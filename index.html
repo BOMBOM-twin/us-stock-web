@@ -2288,6 +2288,13 @@ a.nl3{text-decoration:none}
 .r4help p b{color:var(--ink);font-weight:800}
 .r4help h4{margin:12px 0 5px;font-size:11.5px;font-weight:800;color:var(--acc)}
 .r4help h4:first-child{margin-top:0}
+.r4help details.r4hdet{margin:0 0 7px}
+.r4help details.r4hdet summary{font-size:12px;font-weight:800;color:var(--acc);cursor:pointer;padding:2px 0;line-height:1.5;list-style:none}
+.r4help details.r4hdet summary::-webkit-details-marker{display:none}
+.r4help details.r4hdet summary::before{content:'\25B8';display:inline-block;width:12px}
+.r4help details.r4hdet[open] summary::before{content:'\25BE';display:inline-block;width:12px}
+.r4help details.r4hdet p{margin:5px 0 7px}
+.ant4buf{font-size:9.5px;font-weight:700;color:var(--amber);margin:4px 1px 0;line-height:1.45;word-break:keep-all}
 .r4rule{font-size:9.5px;font-weight:600;color:var(--ink3);line-height:1.45;margin:-2px 2px 7px;word-break:keep-all}
 
 /* 2026-12-17 P0 — 애프터마켓(06:00~10:00) 보조 줄 분리 표기 */
@@ -5792,6 +5799,9 @@ function simSnapBuild(sym, label, price, rsi, dd52, opts){
       ma50Pct: ma50v, slope20: slpv, pct: pctv
     },
     gate4: gate4,
+    /* 2026-12-18 P0-1: 스냅샷에서도 '회복 확인 중' 상태를 복원할 수 있게 옵셔널로 함께 기록(구 스냅샷엔 없음) */
+    tb2: (md.tb2 === true),
+    trendN: (md.trendN != null ? md.trendN : null),
     market: {
       rsi: rowRsi,
       fg: fgScore,
@@ -10894,9 +10904,11 @@ function ant4ChkHtml(m, row){
   for(i = 0; i < 4; i++) bar += '<i' + (i < onN ? ' class="on"' : '') + '></i>';
   /* 2026-12-18 v2: 주의 배지가 아닐 때 '주의 N단계'라고 쓰면 배지와 말이 어긋난다(적기 + 주의 1단계) */
   var isBlade = (m.cls === 'blade') || (m.cls === 'weak' && (m.blade || 0) >= 1);
-  var lv = onN ? (isBlade ? ('주의 ' + onN + '단계') : ('주의 조건 ' + onN + '개')) : '주의 0단계';
+  /* 2026-12-18 P0-1: 전일 추세붕괴(tb2)로 주의가 유지되는 날 — 4칸에 안 잡히는 전일 표를 헤더·안내문으로 설명 */
+  var isBuf = !!(isBlade && m.trendBreak === true && m.trendN != null && Number(m.trendN) < 2);
+  var lv = isBuf ? '주의 (회복 확인 중)' : (onN ? (isBlade ? ('주의 ' + onN + '단계') : ('주의 조건 ' + onN + '개')) : '주의 0단계');
   return '<div class="ant4box">'
-    + '<div class="ant4h"><b>주의 체크 4가지</b><span class="lv' + (onN ? ' on' : '') + '">' + lv + '</span></div>'
+    + '<div class="ant4h"><b>주의 체크 4가지</b><span class="lv' + ((onN || isBuf) ? ' on' : '') + '">' + lv + '</span></div>'
     + '<div class="ant4bar" role="img" aria-label="' + esc(lv) + ' — 4가지 중 ' + onN + '가지 해당">' + bar + '</div>'
     + '<div class="ant4it">'
       + tiles.map(function(t){
@@ -10906,6 +10918,7 @@ function ant4ChkHtml(m, row){
           + '</span>';
         }).join('')
     + '</div>'
+    + (isBuf ? '<div class="ant4buf">잠깐 반등에 속지 않으려고 하루 더 확인한 뒤 해제해요</div>' : '')
     + (why.length ? '<div class="ant4why"><b>이유</b> ' + esc(why.join(' · ')) + '</div>' : '')
     + '<div class="ant4crit"><b>기준</b> 추세 하락 = 200일선 아래 · 돌파 = 막 넘어선 0~3% · 추세 붕괴 = 200일선·50일선 아래, 기울기 하락 중 2개<br>주의 = 추세 붕괴 2표, 또는 하락일 거래량 2배(5일 평균 ÷ 직전 20일) · 실적 D-5</div>'
     + '</div>';
@@ -10967,20 +10980,21 @@ function antBasisDetail(m, row){
       ? (' · 자료 부족(' + m.cov + '% — ' + ((m.missN && m.missN.length) ? m.missN.join('·') + ' 없음' : '일부 지표 없음') + ')')
       : (' · 자료 ' + m.cov + '%');
   }
+  var finTxt = m.fin ? ' · 금융: 재무평가 제외' : '';
   if(m.cls === 'blade'){
     var parts = gd.slice();
     if(!parts.length) parts.push('추세 붕괴');
-    return '판정 근거 · ' + parts.join(' · ') + ' → 주의' + dataTxt;
+    return '판정 근거 · ' + parts.join(' · ') + ' → 주의' + dataTxt + finTxt;
   }
   if(m.cls === 'weak'){
     var w = '판정 근거 · ' + cmp + ' → 체력 부족';
     if(m.blade >= 1) w += ' · 주의 (' + gd.join(' · ') + ')';
-    return w + dataTxt;
+    return w + dataTxt + finTxt;
   }
-  if(m.cls === 'good') return '판정 근거 · ' + cmp + ' → 적기';
+  if(m.cls === 'good') return '판정 근거 · ' + cmp + ' → 적기' + finTxt;
   var w2 = '판정 근거 · ' + cmp + ' → 지켜보기';
   if(gd.length) w2 += ' (주의 · ' + gd.join(' · ') + ')';
-  return w2 + dataTxt;
+  return w2 + dataTxt + finTxt;
 }
 function antFundReal(sym){ return (S.fundamentals && S.fundamentals[sym]) || {}; }
 /* 펀더멘털이 실제로 채워졌는지 — 레버리지 ETF 는 전부 null 로 온다 */
@@ -11040,6 +11054,9 @@ function antLev(sym){
    PEG 를 낼 수 없는 종목은 빼지 않고 30점 고정 — '돈을 못 버는 사실'을 점수에서 지우지 않는다. */
 function antHealth(f){
   var items = [], missN = [], peg = null;
+  /* 2026-12-18 P0-2: 금융업(Financial Services)은 부채·유동비율이 업종 특성상 비교 불가 →
+     재무 건전성 15%를 빼고 나머지 85% 만점으로 100점 환산, 자료 %도 85 기준으로 센다 */
+  var isFin = String(f.sector || '').trim().toLowerCase() === 'financial services';
   function put(w, v, nm){ if(v == null){ if(nm) missN.push(nm); return; } items.push([w, Math.max(0, Math.min(100, v))]); }
   var rev = antNum(f.revGrowth), earn = antNum(f.earnGrowth), op = antNum(f.opMargin),
       pe = antNum(f.fwdPE), rec = f.recKey || '', roe = antNum(f.returnOnEquity),
@@ -11057,12 +11074,15 @@ function antHealth(f){
     items.push([20, peg == null ? 30 : (peg <= 1.0 ? 100 : peg <= 1.5 ? 85 : peg <= 2.0 ? 70 : peg <= 3.0 ? 50 : 30)]);
   }
   put(10, roe == null ? null : (roe >= 20 ? 100 : roe >= 10 ? 80 : roe >= 5 ? 60 : roe >= 0 ? 40 : 20), '자본효율(ROE)');
-  /* 재무 건전성 — 부채비율·유동비율 4단계. 둘 다 있어야 채점하고, 없으면 그 15%를 나머지로 넘긴다 */
-  var fin = null;
-  if(dq == null) missN.push('부채비율');
-  if(cr == null) missN.push('유동비율');
-  if(dq != null && cr != null) fin = (dq <= 50 && cr >= 1.5) ? 100 : (dq <= 100 && cr >= 1.0) ? 70 : (dq <= 200 && cr >= 0.8) ? 40 : 20;
-  put(15, fin, null);
+  /* 재무 건전성 — 부채비율·유동비율 4단계. 둘 다 있어야 채점하고, 없으면 그 15%를 나머지로 넘긴다.
+     금융업(isFin)은 이 항목을 아예 넣지 않는다 */
+  if(!isFin){
+    var fin = null;
+    if(dq == null) missN.push('부채비율');
+    if(cr == null) missN.push('유동비율');
+    if(dq != null && cr != null) fin = (dq <= 50 && cr >= 1.5) ? 100 : (dq <= 100 && cr >= 1.0) ? 70 : (dq <= 200 && cr >= 0.8) ? 40 : 20;
+    put(15, fin, null);
+  }
   var recS = { strong_buy:100, buy:80, hold:50, sell:20, underperform:20, strong_sell:10 }[rec];
   var an = null;
   if(recS == null && f.analysts == null){ missN.push('애널 의견'); }
@@ -11070,7 +11090,8 @@ function antHealth(f){
   put(5, an, null);
   var ws = 0, sm = 0;
   items.forEach(function(it){ ws += it[0]; sm += it[0] * it[1]; });
-  return { score: ws ? Math.round(sm / ws) : 50, missing: missN.length, missN: missN, cov: Math.round(ws), peg: peg };
+  return { score: ws ? Math.round(sm / ws) : 50, missing: missN.length, missN: missN,
+           cov: Math.round(ws / (isFin ? 85 : 100) * 100), peg: peg, fin: isFin };
 }
 /* 2차 — 매수 타점 0~100 (v2) + 추세 붕괴 표.
    2026-12-18: RSI(14) 40%·RSI(2) 20%로 60%를 쓰던 가중치를 25/10으로 낮추고, 200일선 이격을
@@ -11119,7 +11140,7 @@ function antEntry(ctx){
   if(earn5) gate.push('실적 D-' + earnD);
   return { score: ws ? Math.max(0, Math.min(100, Math.round(sm / ws * 100))) : null,
            below:below, gate:gate, blade:(gate.length ? 1 : 0),
-           trendN:trendN, trendBreak:trendBreak, volDown:volDown, earn5:earn5,
+           trendN:trendN, trendBreak:trendBreak, tb2:(ctx.tb2 === true), volDown:volDown, earn5:earn5,
            rsi2:rsi2, pb:pb, dd:dd, vr:vr, earnD:earnD, ma200:ma200, ma50:ma50, slope:sl };
 }
 /* 라벨 4단계 (레버리지는 별도 배지) */
@@ -11136,7 +11157,7 @@ function antModel(sym, row){
   var key = sym + '|' + [row.rsi, row.rsi2, row.pb, row.dd52Pct, row.volRatio, row.aboveMa200, row.ma200Pct,
                           row.ma50Pct, row.slope20, row.pct, row.tb2,
                           f.revGrowth, f.earnGrowth, f.opMargin, f.fwdPE, f.recKey, f.health, f.analysts,
-                          f.returnOnEquity, f.debtToEquity, f.currentRatio].join(',')
+                          f.returnOnEquity, f.debtToEquity, f.currentRatio, f.sector].join(',')
           + '|b:' + (fundBase || '') + '|e:' + ((eCache && eCache.date) || '');
   S._ant = S._ant || {};
   var hit = S._ant[sym];
@@ -11170,7 +11191,7 @@ function antModel(sym, row){
             label:ANT_LAB[cls].label, short:ANT_LAB[cls].short, icon:ANT_LAB[cls].icon,
             why:why.join(' · '), gate:e.gate, blade:e.blade, lev:lev, peg:h.peg,
             rsi2:e.rsi2, pb:e.pb, dd:e.dd, vr:e.vr, earnD:e.earnD, fund:f, fundBase:fundBase, ma200Pct:antNum(row.ma200Pct),
-            cov:h.cov, missN:h.missN, trendN:e.trendN, trendBreak:e.trendBreak, volDown:e.volDown,
+            cov:h.cov, missN:h.missN, trendN:e.trendN, trendBreak:e.trendBreak, tb2:e.tb2, fin:h.fin, volDown:e.volDown,
             earn5:e.earn5, below:e.below, ma50Pct:antNum(row.ma50Pct), slope20:antNum(row.slope20) };
   S._ant[sym] = { k:key, m:m };
   return m;
@@ -12304,9 +12325,14 @@ function openRadarHelp(){
     + '<div class="fund-mhead"><b style="font-size:15px">레이더 보는 법</b>'
     + '<button type="button" class="fund-mclose" id="r4HelpClose">닫기</button></div>'
     + '<h4>한 줄에 뭐가 보이나요</h4>'
-    + '<p><b>체력</b> = 회사가 튼튼한지(성장성·이익·재무) 점수.<br><b>타점</b> = 지금 가격이 싼 편인지(RSI·볼린저밴드·낙폭·추세 위치) 점수. 둘 다 0~100이고 높을수록 좋아요.</p>'
+    + '<p><b>체력</b> = 회사 튼튼함(성장·이익·재무) 점수, <b>70 이상이면 우수</b><br>'
+    + '<b>타점</b> = 지금 가격이 싼 자리인지 점수, <b>60 이상이면 매수 자리</b><br>'
+    + '<b>적기</b> = 체력 70↑ · 타점 60↑ · 200일선 위 · 실적 D-5 밖 · 자료 70%↑<br>'
+    + '<b>종합심리</b> = CNN 35 · 200일선 25 · 최고점 낙폭 20 · 하이일드 20</p>'
+    + '<details class="r4hdet"><summary>세부 가중치 보기</summary>'
     + '<p><b>체력</b>은 매출 성장 20 · 이익 성장 15 · 영업이익률 15 · 밸류(PEG) 20 · 자본효율(ROE) 10 · 재무 건전성 15 · 애널 의견 5 로 계산해요. 자료가 없는 항목은 0점이 아니라 <b>빼고 남은 비중으로 다시 100점</b>을 매기고, 옆에 <b>자료 65%</b>처럼 얼마나 채워졌는지 적어요. 적자라 PEG 를 낼 수 없으면 빼지 않고 30점으로 남겨요(돈을 못 버는 사실은 지우지 않아요).<br>'
-    + '<b>타점</b>은 RSI(14) 25 · RSI(2) 10 · 볼린저 %B 15 · 52주 고점대비 20 · 거래량 10 · <b>200일선 이격 20</b> 으로 계산해요. 52주 고점대비는 −25~−45%가 가장 좋고 −60% 아래로 떨어지면 오히려 낮게 봐요(떨어지는 칼날). 200일선 이격은 선 위 0~+10% 눌림이 100점, +10~20%는 70점, +20% 위 과열은 40점, −5~0%는 50점, −10% 아래는 20점이에요.</p>'
+    + '<b>타점</b>은 RSI(14) 25 · RSI(2) 10 · 볼린저 %B 15 · 52주 고점대비 20 · 거래량 10 · <b>200일선 이격 20</b> 으로 계산해요. 52주 고점대비는 −25~−45%가 가장 좋고 −60% 아래로 떨어지면 오히려 낮게 봐요(떨어지는 칼날). 200일선 이격은 선 위 0~+10% 눌림이 100점, +10~20%는 70점, +20% 위 과열은 40점, −5~0%는 50점, −10% 아래는 20점이에요.<br>'
+    + '단, <b>금융업(Financial Services)</b>은 부채·유동비율이 업종 특성상 비교 불가해 재무 건전성 15%를 제외하고 나머지 85% 기준으로 100점 환산하며, 자료 %도 그 기준으로 셉니다.</p></details>'
     + '<h4>배지</h4>'
     + '<p><b>적기</b> 체력 70 이상 + 타점 60 이상 + 200일선 위 + 실적 D-5 밖 + 자료 70% 이상 (5개 모두)<br>'
     + '<b>주의</b> 추세 붕괴 2표(200일선 아래 · 50일선 아래 · 200일선 기울기 하락 중 2개), 또는 하락일에 거래량 2배, 또는 실적 D-5<br>'
@@ -12315,23 +12341,23 @@ function openRadarHelp(){
     + '아무 배지도 없으면 <b>지켜보기</b>예요.</p>'
     + '<h4>판정 순서 · 동시 충족</h4>'
     + '<p><b>레버리지 &gt; 체력 부족 &gt; 주의 &gt; 적기 &gt; 지켜보기</b> 순으로 배지 하나만 표시해요. 적기는 200일선 위에서만 나오므로 적기 종목에 주의가 함께 뜨지 않아요.</p>'
-    + '<h4>주의 조건 4가지</h4>'
+    + '<details class="r4hdet"><summary>주의 조건 4가지</summary>'
     + '<p>상세 카드의 <b>주의 체크 4가지</b> 칸과 같은 기준이에요. 걸린 조건 개수만큼 칸이 왼쪽부터 차고,<br>'
     + '<b>200일선 아래</b> 현재가가 200일선보다 아래 (추세 붕괴 1표)<br>'
     + '<b>50일선 아래 · 기울기 하락</b> 50일선 아래이거나 200일선 기울기(20거래일)가 내려가는 중 (각 1표) — 앞의 200일선과 합쳐 <b>2표 이상이면 추세 붕괴(주의)</b><br>'
     + '<b>거래량 2배</b> 하락한 날 최근 5일 평균 거래량 ÷ 직전 20일 평균이 2 이상 (오르면서 늘어난 거래량은 주의 아님)<br>'
     + '<b>실적 임박</b> 실적 발표일까지 달력일 D-5 이내<br>'
-    + '추세 붕괴는 <b>걸리는 즉시</b> 주의가 되고, 풀릴 때는 <b>이틀 연속</b> 조건에서 벗어나야 배지가 내려가요(하루 반등으로 깜빡이지 않게).</p>'
+    + '추세 붕괴는 <b>걸리는 즉시</b> 주의가 되고, 전일 종가가 붕괴 상태였으면 오늘 회복해도 주의가 유지돼요(회복 확인 중). 잠깐 반등에 속지 않으려고 회복한 종가를 확인한 <b>다음 거래일</b>에 배지가 내려가요.</p></details>'
     + '<h4>과매도 태그</h4>'
     + '<p>RSI(2)가 5 이하로 떨어지면 판정과 별개로 목록·상세에 <b>과매도</b>라고만 적어요. 이제 주의 조건으로 세지 않아요.</p>'
     + '<h4>RSI 숫자</h4>'
     + '<p>최근 14일 오른 힘과 내린 힘을 0~100으로 나타낸 온도계예요. <b>30 이하면 과매도(세일)</b>, <b>70 이상이면 과열</b>로 봅니다. RSI(2)는 이틀짜리로, 5 이하면 아주 짧은 급락이에요.</p>'
-    + '<h4>지표 · 필터</h4>'
+    + '<details class="r4hdet"><summary>지표 · 필터</summary>'
     + '<p><b>200일선 이격</b> 1년 평균 가격보다 얼마나 높은지/낮은지, <b>200일선 기울기</b>는 20거래일 전의 200일선보다 지금이 얼마나 높은지(마이너스면 하락 추세)예요. <b>볼린저밴드 %B</b>는 20일 평균 ±2σ 밴드 안에서 지금 가격이 어디인지예요. 0 아래면 밴드 맨 아래를 벗어난 상태, 1 위면 위쪽을 돌파한 상태입니다.<br>'
     + '<b>과열 RSI≥70 · 밴드 상단</b> 필터로 과열 종목만 골라 볼 수 있어요.<br>'
-    + '<b>5일선 · 10일선</b>은 상세 카드에서 일봉 종가 기준으로 보여드려요.</p>'
-    + '<h4>탭</h4>'
-    + '<p>내 종목 / 시총 100 / 나스닥 100 / 러셀 2000(작은 회사 상위 100) / 과매도(RSI) / 거래량 급등. <b>과매도(RSI)</b> 탭은 S&amp;P 500 503 + 나스닥 100 + 러셀 2000 상위 100 을 합친 약 650종목 전체를 RSI 낮은 순으로 보여줘요. <b>적기</b> 숫자도 이 전체 종목에서 센 값이에요. 거래량 급등은 <b>직전에 끝난 거래일</b> 거래량을 그 전 거래일과 비교한 배수예요.</p>'
+    + '<b>5일선 · 10일선</b>은 상세 카드에서 일봉 종가 기준으로 보여드려요.</p></details>'
+    + '<details class="r4hdet"><summary>탭</summary>'
+    + '<p>내 종목 / 시총 100 / 나스닥 100 / 러셀 2000(작은 회사 상위 100) / 과매도(RSI) / 거래량 급등. <b>과매도(RSI)</b> 탭은 S&amp;P 500 503 + 나스닥 100 + 러셀 2000 상위 100 을 합친 약 650종목 전체를 RSI 낮은 순으로 보여줘요. <b>적기</b> 숫자도 이 전체 종목에서 센 값이에요. 거래량 급등은 <b>직전에 끝난 거래일</b> 거래량을 그 전 거래일과 비교한 배수예요.</p></details>'
     + '<h4>갱신 주기</h4>'
     + '<p>레이더 숫자와 배지는 <b>10분 캐시</b> 기준이에요. 10분 동안은 값과 배지가 그대로일 수 있어요.</p>'
     + '<p style="margin-top:10px;font-size:11px;color:var(--ink3)">일봉 지표 참고용 · 매수 추천 아님</p>'

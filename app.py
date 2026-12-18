@@ -5222,7 +5222,7 @@ def _ko_tx(text):
 
 def yahoo_fundamentals(sym, force=False):
     safe_sym = re.sub(r"[^A-Za-z0-9._-]", "_", sym)
-    cp = cache_path("fund3", safe_sym)
+    cp = cache_path("fund4", safe_sym)   # 2026-12-18 P0-2: sector 포함 캐시로 승격(fund3 는 자연 폐기)
     now = time.time()
     if not force:
         cached = read_json(cp)
@@ -5236,7 +5236,7 @@ def yahoo_fundamentals(sym, force=False):
         url = "https://query1.finance.yahoo.com/v10/finance/quoteSummary/" + requests.utils.quote(sym)
         return requests.get(
             url,
-            params={"modules": "financialData,defaultKeyStatistics,summaryDetail", "crumb": c.get("crumb") or ""},
+            params={"modules": "financialData,defaultKeyStatistics,summaryDetail,assetProfile", "crumb": c.get("crumb") or ""},
             headers=h,
             timeout=6,
         )
@@ -5259,6 +5259,9 @@ def yahoo_fundamentals(sym, force=False):
     fin = item.get("financialData") or {}
     ks = item.get("defaultKeyStatistics") or {}
     sd = item.get("summaryDetail") or {}
+    # 2026-12-18 P0-2: 금융업(Financial Services) 판별용 sector — 같은 요청에 모듈만 추가(호출 횟수 불변)
+    ap = item.get("assetProfile") or {}
+    sector = (ap.get("sector") or "").strip()
 
     def rawv(obj, k):
         v = obj.get(k)
@@ -5330,6 +5333,7 @@ def yahoo_fundamentals(sym, force=False):
 
     out = {
         "sym": sym,
+        "sector": sector,
         "revGrowth": rev_pct,
         "earnGrowth": earn_pct,
         "opMargin": op_pct,
