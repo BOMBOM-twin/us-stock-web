@@ -10614,7 +10614,8 @@ function antGateDisp(m, row){
    분수(1/4) 표기는 쓰지 않는다. */
 function ant4ChkHtml(m, row){
   if(!m) return '';
-  var maV = (m.ma200Pct != null) ? Number(m.ma200Pct) : ((row && row.ma200Pct != null) ? Number(row.ma200Pct) : null);
+  /* 행(목록·요약 줄)과 같은 200일선 이격을 쓴다 — 모델 캐시가 오래된 값을 물고 와도 화면이 어긋나지 않게 */
+  var maV = (row && row.ma200Pct != null) ? Number(row.ma200Pct) : ((m.ma200Pct != null) ? Number(m.ma200Pct) : null);
   var entry = (m.entry != null) ? Number(m.entry) : null;
   var rsi2 = (m.rsi2 != null) ? Number(m.rsi2) : null;
   var vr = (m.vr != null) ? Number(m.vr) : ((row && row.volRatio != null) ? Number(row.volRatio) : null);
@@ -10844,7 +10845,7 @@ function antModel(sym, row){
   if(antFundHas(f)) S._antFundKeep[sym] = f;
   else if(S._antFundKeep[sym]) f = S._antFundKeep[sym];
   var eCache = (S.earn || {})[sym] || (fundBase ? (S.earn || {})[fundBase] : null);
-  var key = sym + '|' + [row.rsi, row.rsi2, row.pb, row.dd52Pct, row.volRatio, row.aboveMa200,
+  var key = sym + '|' + [row.rsi, row.rsi2, row.pb, row.dd52Pct, row.volRatio, row.aboveMa200, row.ma200Pct,
                           f.revGrowth, f.earnGrowth, f.opMargin, f.fwdPE, f.recKey, f.health, f.analysts].join(',')
           + '|b:' + (fundBase || '') + '|e:' + ((eCache && eCache.date) || '');
   S._ant = S._ant || {};
