@@ -2074,14 +2074,20 @@ a.nl3{text-decoration:none}
 .ss-btn{flex:1;padding:10px 8px;border-radius:10px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid var(--line);background:var(--card2);color:var(--ink);white-space:nowrap}
 .ss-btn.pri{flex:1;border:none;background:var(--acc);color:var(--accfg)}
 
-.r4tabs{position:sticky;top:0;z-index:60;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;
-  -webkit-overflow-scrolling:touch;padding:6px 0;margin:0 0 6px;background:var(--bg)}
-.r4tabs::-webkit-scrollbar{display:none}
-.r4tab{flex:0 0 auto;height:36px;padding:0 13px;border-radius:12px;border:1px solid transparent;
-  background:var(--card2);color:var(--ink2);font-size:13px;font-weight:700;letter-spacing:-.02em;white-space:nowrap;
-  display:inline-flex;align-items:center}
-.r4tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.r4tabs{position:sticky;top:0;z-index:60;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;
+  padding:6px 0;margin:0 0 6px;background:var(--bg)}
+.r4tab{grid-column:span 3;min-width:0;width:100%;height:36px;padding:0 5px;border-radius:10px;border:1px solid transparent;
+  background:var(--card2);color:var(--ink2);font-size:12px;font-weight:750;letter-spacing:-.03em;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;overflow:hidden;text-overflow:clip}
+.r4tab:nth-child(n+5){grid-column:span 4}
+.r4tab.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:800;box-shadow:0 2px 7px rgba(15,23,42,.20)}
 :root[data-theme="light"] .r4tab.on{background:#101720;color:#fff}
+.r4tab[data-rtab="mine"]{background:var(--ambersoft);color:var(--amber);box-shadow:inset 0 0 0 1px var(--amberline)}
+.r4tab[data-rtab="mine"]::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--amber);flex:0 0 auto}
+.r4tab[data-rtab="mine"].on{background:var(--ink);color:var(--bg);box-shadow:0 2px 7px rgba(15,23,42,.20)}
+.r4tab[data-rtab="mine"].on::before{background:var(--up)}
+.r4tab[data-rtab="rsi"]::before,.r4tab[data-rtab="vol"]::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--ink3);opacity:.7;flex:0 0 auto}
+.r4tab[data-rtab="rsi"].on::before,.r4tab[data-rtab="vol"].on::before{background:var(--bg);opacity:.95}
 .r4head{display:flex;align-items:center;gap:5px;margin:0 0 8px;min-width:0}
 .r4adv{flex:1 1 auto;min-width:0;font-size:11px;font-weight:650;color:var(--ink3);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2371,14 +2377,16 @@ a.nl3{text-decoration:none}
 #panel-fear .subtabs button,#panel-fear .fear-chips button{border:0;background:var(--card2);
   color:var(--ink3);font-weight:700;border-radius:999px}
 #panel-fear .subtabs button.on,#panel-fear .fear-chips button.on{background:var(--ink);color:var(--bg)}
-#panel-fear .r4tab,#panel-fear .chips button{border:0;background:var(--card2);border-radius:999px}
-#panel-fear .r4tab.on{background:var(--ink);color:var(--bg)}
+#panel-fear .r4tab,#panel-fear .chips button{border:0;background:var(--card2);border-radius:10px}
+#panel-fear .r4tab[data-rtab="mine"]{background:var(--ambersoft);color:var(--amber);box-shadow:inset 0 0 0 1px var(--amberline)}
+#panel-fear .r4tab.on{background:var(--ink);color:var(--bg);box-shadow:0 2px 7px rgba(15,23,42,.20)}
+#panel-fear .r4tab[data-rtab="mine"].on{background:var(--ink);color:var(--bg);box-shadow:0 2px 7px rgba(15,23,42,.20)}
 #panel-fear .arow3{background:var(--card);border-radius:12px;box-shadow:none;border-bottom:1px solid var(--line2)!important}
 #panel-fear .r3card{background:var(--card);border-radius:14px;box-shadow:none}
 #panel-fear .radar-tip{background:var(--card2);border-left:0}
 #panel-fear .card-meta-bar{background:none}
 #panel-fear .r4list{border:0!important;box-shadow:var(--shadow)}
-#panel-fear .r4tab{border:0;border-radius:999px}
+#panel-fear .r4tab{border:0;border-radius:10px}
 #panel-fear .r4ic{border:0;background:var(--card2)}
 #panel-fear .r4ic.on{background:var(--ink);color:var(--bg)}
 #panel-fear .r4chip{border:0}
@@ -11261,12 +11269,12 @@ allSyms = function(){
 };
 
 
-var R4_TABS = [['mine','내 종목'],['cap','시총 100'],['ndx','나스닥 100'],
-               ['russ','러셀 2000'],['rsi','과매도(RSI)'],['vol','거래량 급등']];
+var R4_TABS = [['mine','내 종목'],['sp500','S&P 500'],['ndx','나스닥 100'],['russ','러셀 2000'],
+               ['cap','시총 100'],['rsi','과매도(RSI)'],['vol','거래량 급등']];
 var R4_SORTS = [['rsi','RSI 순'],['pb','%B 순'],['ma200','200일선 이격 순']];
 var R4_FILTS = [['rsi30','RSI≤30'],['band','밴드 하단'],['ma200','200일선 아래'],['both','겹침'],['hot','과열 RSI≥70'],['btop','밴드 상단']];
 var R4_PAGE = 12, R4_STEP = 24;
-var R4_RANKTAB = { cap:1, ndx:1, russ:1, vol:1 };
+var R4_RANKTAB = { sp500:1, cap:1, ndx:1, russ:1, vol:1 };
 
 function r4get(k, def){ var v = LS.get('radar4.' + k); return (v == null || v === '') ? def : v; }
 function r4set(k, v){ LS.set('radar4.' + k, String(v)); }
@@ -11333,6 +11341,7 @@ function r4Index(){
   } else if(d.sp500 && d.sp500.length){
     (d.sp500 || []).forEach(function(t, i){ if(t && t.sym){ var rc = idx[String(t.sym).toUpperCase()]; if(rc) rc.tags.cap = i + 1; } });
   }
+  (LO.sp500 || []).forEach(function(s, i){ var r = idx[String(s).toUpperCase()]; if(r) r.tags.sp500 = i + 1; });
   (LO.nasdaq100 || []).forEach(function(s, i){ var r = idx[String(s).toUpperCase()]; if(r) r.tags.ndx = i + 1; });
   (LO.russell2000 || []).forEach(function(s, i){ var r = idx[String(s).toUpperCase()]; if(r) r.tags.russ = i + 1; });
   (d.volumeSurge || []).forEach(function(v, i){
@@ -11355,7 +11364,7 @@ function r4Rows(tab, skipGood){
       if(r0 && r0.mine && out.indexOf(r0) < 0) out.push(r0);
     });
     for(k in idx){ if(idx[k].mine && out.indexOf(idx[k]) < 0) out.push(idx[k]); }
-  } else if(tab === 'cap' || tab === 'ndx' || tab === 'russ'){
+  } else if(tab === 'sp500' || tab === 'cap' || tab === 'ndx' || tab === 'russ'){
     for(k in idx){ if(idx[k].tags[tab]) out.push(idx[k]); }
     out.sort(function(a, b){ return a.tags[tab] - b.tags[tab]; });
   } else if(tab === 'vol'){
@@ -11416,6 +11425,7 @@ function r4MineOutCount(){
 function r4ExpectedTotal(tab){
   var d = S.fearGauge || {}, lo = d.listOrder || {};
   if(tab === 'rsi'){ var tt = d.totalRows || 0; return tt ? (tt + r4MineOutCount()) : 0; }
+  if(tab === 'sp500') return (lo.sp500 || []).length;
   if(tab === 'cap') return (lo.cap || []).length;
   if(tab === 'ndx') return (lo.nasdaq100 || []).length;
   if(tab === 'russ') return (lo.russell2000 || []).length;
@@ -11712,7 +11722,7 @@ function r4ScrollTabOnce(){
 function r4Chrome(){
   var h = '<div class="r4tabs" id="r4Tabs">';
   R4_TABS.forEach(function(t){
-    h += '<button type="button" role="tab" class="r4tab" data-rtab="' + t[0] + '">' + esc(t[1]) + '</button>';
+    h += '<button type="button" role="tab" aria-selected="false" class="r4tab" data-rtab="' + t[0] + '">' + esc(t[1]) + '</button>';
   });
   h += '</div>';
   h += '<div class="r4head">'
@@ -11753,6 +11763,7 @@ function r4Head(){
   r4ScrollTabOnce();
   [].forEach.call(tabs.querySelectorAll('[data-rtab]'), function(b){
     var on = b.getAttribute('data-rtab') === S.r4tab;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
     if(on === b.classList.contains('on')) return;
     b.classList.toggle('on', on);
   });
@@ -11811,6 +11822,7 @@ function r4Paint(){
   var lm = (d.listsMeta || {});
   var head = '';
   if(tab === 'mine') head = '내 종목 · 체력·타점 점검';
+  else if(tab === 'sp500') head = 'S&P 500 503종목' + (lm.sp500 && lm.sp500.asOf ? ' · ' + lm.sp500.asOf : '');
   else if(tab === 'cap') head = '미국주식 시총 TOP 100' + (S.r4sort === 'rsi' ? ' · RSI 낮은 순' : '');
   else if(tab === 'ndx') head = '나스닥 100' + (lm.nasdaq100 && lm.nasdaq100.asOf ? ' · ' + lm.nasdaq100.asOf : '');
   else if(tab === 'russ') head = '러셀 2000 상위 100(IWM)' + (lm.russell2000 && lm.russell2000.asOf ? ' · ' + lm.russell2000.asOf : '');
@@ -12027,7 +12039,7 @@ function openRadarHelp(){
     + '<b>과열 RSI≥70 · 밴드 상단</b> 필터로 과열 종목만 골라 볼 수 있어요.<br>'
     + '<b>5일선 · 10일선</b>은 상세 카드에서 일봉 종가 기준으로 보여드려요.</p></details>'
     + '<details class="r4hdet"><summary>탭</summary>'
-    + '<p>내 종목 / 시총 100 / 나스닥 100 / 러셀 2000(작은 회사 상위 100) / 과매도(RSI) / 거래량 급등. <b>과매도(RSI)</b> 탭은 S&amp;P 500 503 + 나스닥 100 + 러셀 2000 상위 100 을 합친 약 650종목 전체를 RSI 낮은 순으로 보여줘요. <b>적기</b> 숫자도 이 전체 종목에서 센 값이에요. 거래량 급등은 <b>직전에 끝난 거래일</b> 거래량을 그 전 거래일과 비교한 배수예요.</p></details>'
+    + '<p>내 종목 / S&P 500 / 나스닥 100 / 러셀 2000(작은 회사 상위 100) / 시총 100 / 과매도(RSI) / 거래량 급등. <b>S&amp;P 500</b> 탭은 S&amp;P 500 편입 503종목만 모아 보여줘요. <b>과매도(RSI)</b> 탭은 S&amp;P 500 503 + 나스닥 100 + 러셀 2000 상위 100 을 합친 약 650종목 전체를 RSI 낮은 순으로 보여줘요. <b>적기</b> 숫자도 이 전체 종목에서 센 값이에요. 거래량 급등은 <b>직전에 끝난 거래일</b> 거래량을 그 전 거래일과 비교한 배수예요.</p></details>'
     + '<h4>갱신 주기</h4>'
     + '<p>레이더 숫자와 배지는 <b>10분 캐시</b> 기준이에요. 10분 동안은 값과 배지가 그대로일 수 있어요.</p>'
     + '<p style="margin-top:10px;font-size:11px;color:var(--ink3)">일봉 지표 참고용 · 매수 추천 아님</p>'
