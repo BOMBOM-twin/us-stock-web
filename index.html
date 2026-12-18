@@ -2538,6 +2538,94 @@ a.nl3{text-decoration:none}
 :root[data-theme="light"] .nchips button.mine.on,
 :root[data-theme="light"] .r4tab.on{color:#fff}
 
+
+/* ===== 2026-12-19 P0: 헤더·조언 줄바꿈 / 터치 40px / 로딩 스켈레톤 / 면책 약관 ===== */
+/* P0-2 360px 헤더: 세션 안내가 잘리지 않고 필요하면 다음 줄로 흐르게 */
+.hstrip{flex-wrap:wrap;white-space:normal;overflow:visible;row-gap:1px}
+.sess{flex-wrap:wrap;overflow:visible}
+.snext{overflow:visible;text-overflow:clip;white-space:normal}
+/* P0-2 레이더 조언: 말줄임 대신 자연 줄바꿈 (조언은 한 줄 전체 폭, 버튼은 아래 줄) */
+.r4head{align-items:flex-start;flex-wrap:wrap;justify-content:flex-end;row-gap:3px}
+.r4adv{flex:1 1 100%;order:-1;white-space:normal;overflow:visible;text-overflow:clip;line-height:1.4;word-break:keep-all}
+/* P0-3 터치 영역 40px+ : 실제 크기 확대(레이아웃 늘어남 최소) */
+.hic{width:40px;height:40px;border:6.5px solid transparent;background:var(--card2);background-clip:padding-box;border-radius:50%;box-sizing:border-box;margin:-6px 0}
+.hdot{height:40px;min-height:40px;margin:-8px 0;padding:0 6px 0 4px}
+.qbar{padding:0 4px;min-height:40px}
+.qbar .qnav{flex:0 0 40px;height:40px;margin:0 -4px}
+.qbar .qmain{min-height:40px}
+#panel-idx .calbar{height:40px}
+#panel-idx .ixmore{height:40px}
+.ixrow,#panel-idx #fxGrid .ixrow{height:40px}
+.subtabs button,.fanseg button{min-height:40px}
+.r4tab{height:40px}
+.tabs button{min-height:44px;justify-content:center}
+#openPrincipleBtn,#backupExportBtn,#backupImportBtn{min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+#ltToolsBox>summary{min-height:40px;padding:8px 0;display:flex;align-items:center}
+.hq{height:40px;margin:-8px 0;display:inline-flex;align-items:center;padding:0 2px}
+.tool3,.fchk-sum{min-height:36px}
+.goal-tog,.add-tog,.open-link,.antman-wbtn,.aw .antman-wbtn{min-height:32px;display:inline-flex;align-items:center}
+.sechead .open-link,.sechead .add-tog{min-height:32px}
+.r4ic{height:32px}
+.r4ic.q{width:32px;min-width:32px}
+.fund-mclose{min-height:36px;padding:8px 12px;display:inline-flex;align-items:center}
+.simacct .sa-ticket button{min-width:44px;height:32px;padding:0 9px}
+.sim-del{min-height:32px;display:inline-flex;align-items:center}
+/* P0-3 터치 영역: 히트박스(투명 여백) 확장 — 시각 크기는 유지 */
+.r4ic,.tool3,.fchk-sum,.simacct .sa-ticket button,.sim-del,.nl3{position:relative}
+.r4ic::before,.tool3::before,.fchk-sum::before,.simacct .sa-ticket button::before,.sim-del::before,.nl3::before{content:"";position:absolute}
+.hic::before,.hdot::before,.qbar .qnav::before,.qbar .qmain::before,.calbar::before,.ixmore::before,.subtabs button::before,.fanseg button::before{top:0;bottom:0;left:0;right:0}
+#openPrincipleBtn::before,#backupExportBtn::before,#backupImportBtn::before{top:0;bottom:0;left:0;right:0}
+.tool3::before{top:-4px;bottom:-4px;left:-4px;right:-4px}
+.fchk-sum::before{top:-4px;bottom:-4px;left:-4px;right:-4px}
+.goal-tog::before,.open-link::before{top:-5px;bottom:-5px;left:-4px;right:-4px}
+.add-tog::before,.antman-wbtn::before{top:-6px;bottom:-6px;left:-4px;right:-4px}
+.r4ic::before{top:-6px;bottom:-6px;left:-6px;right:-6px}
+.r4ic.q::before{left:-6px;right:-6px}
+.fund-mclose::before{top:-3px;bottom:-3px;left:-4px;right:-4px}
+.simacct .sa-ticket button::before{top:-5px;bottom:-5px;left:-2px;right:-2px}
+.sim-del::before{top:-5px;bottom:-5px;left:-3px;right:-3px}
+.xp-f .more::before{top:-13px;bottom:-13px;left:-5px;right:-5px}
+.xp-f .cp::before{top:-11px;bottom:-11px}
+.njump a::before{top:-7px;bottom:-7px}
+.nchips button.nrefresh::before{left:-7px;right:-7px}
+.nl3::before{top:-13px;bottom:-13px;left:-6px;right:-6px}
+.fempty .go{min-height:44px;display:inline-flex;align-items:center}
+.rain3>summary{min-height:40px;align-items:center}
+/* P0-4 첫 로딩: 스피너·스켈레톤 */
+@keyframes ldpulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes ldspin{to{transform:rotate(360deg)}}
+.ldwrap{display:flex;flex-direction:column;gap:8px;padding:4px 0 2px}
+.ldline{display:flex;align-items:center;gap:7px;font-size:11.5px;font-weight:700;color:var(--ink2);line-height:1.4}
+.ldspin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--acc);animation:ldspin .8s linear infinite;flex:0 0 auto;box-sizing:border-box}
+.ldspin.sm{width:11px;height:11px;border-width:1.6px;margin-right:4px}
+.ldsk{border-radius:14px;background:var(--card);padding:12px 13px;display:flex;flex-direction:column;gap:7px}
+.ldsk i{display:block;height:8px;border-radius:5px;background:var(--line2);animation:ldpulse 1.2s ease-in-out infinite}
+.ldsk i.b{height:12px;width:78%}
+.ldsk i.s{width:42%}
+.ldsk i:nth-child(3){width:92%}
+#holdList .hsub2.hload{align-items:center}
+.pl-load{display:inline-flex;align-items:center;gap:2px}
+.skel{animation:ldpulse 1.4s ease-in-out infinite}
+/* P0-5 면책·이용약관·개인정보·데이터 출처 */
+.legal-foot{margin:18px 0 6px;padding:14px 2px 4px;border-top:1px solid var(--line2);text-align:center}
+.lf-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.lf-btn{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink2);font-size:11.5px;font-weight:700;font-family:inherit}
+.lf-btn:active{opacity:.65}
+.lf-note{margin:8px 4px 0;font-size:10.5px;line-height:1.5;color:var(--ink3);word-break:keep-all}
+.legal-modal{width:100%;max-width:480px;max-height:86vh;overflow-y:auto;overflow-x:hidden;background:var(--card);border-radius:18px 18px 0 0;padding:16px 16px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.28)}
+.lm-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.lm-head b{font-size:15px;font-weight:800}
+.lm-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px}
+.lm-tab{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);font-size:11.5px;font-weight:700;font-family:inherit}
+.lm-tab.on{background:var(--acc);border-color:var(--acc);color:var(--accfg)}
+.lm-body{font-size:12px;line-height:1.65;color:var(--ink2);word-break:keep-all}
+.lm-body h4{margin:12px 0 5px;font-size:12.5px;font-weight:800;color:var(--ink)}
+.lm-body h4:first-child{margin-top:0}
+.lm-body p{margin:0 0 8px}
+.lm-body ul{margin:0 0 8px;padding-left:16px}
+.lm-body li{margin:0 0 4px}
+.lm-body .lm-note{margin-top:10px;font-size:10.5px;color:var(--ink3)}
+.lm-close{min-height:40px;padding:0 12px;border-radius:9px;background:var(--card2);color:var(--ink2);font-size:12px;font-weight:700;font-family:inherit}
 </style>
 </head>
 <body>
@@ -2654,7 +2742,7 @@ a.nl3{text-decoration:none}
 
       <!-- 2026-12-17: 시장 심리를 맨 위로 — 명언바·미국 일정바 바로 아래, 주요 지수 위 -->
       <div class="sechead3"><h2>시장 심리</h2><div class="rule"></div><span class="badge3">CNN 공포·탐욕</span></div>
-      <div id="fgCard"><div id="fgBody"><div class="empty" style="padding:12px 4px">불러오는 중…</div></div></div>
+      <div id="fgCard"><div id="fgBody"><div class="ldline" style="padding:12px 4px"><span class="ldspin"></span>시장 심리 불러오는 중…</div></div></div>
 
       <div class="sechead3"><h2>주요 지수</h2><div class="rule"></div><span class="badge3">전일 종가 기준</span></div>
       <div class="grid6" id="ixGrid"></div>
@@ -2824,7 +2912,7 @@ a.nl3{text-decoration:none}
         <a href="https://news.einfomax.co.kr/" data-c="newsJumpEinfomax">연합인포맥스 ↗</a>
       </div>
       <div class="nchips" id="newsChips"></div>
-      <div class="nlist" id="newsList"><div class="empty">불러오는 중…</div></div>
+      <div class="nlist" id="newsList"><div class="ldwrap"><div class="ldline"><span class="ldspin"></span>미장 뉴스 불러오는 중…</div><div class="ldsk"><i class="s"></i><i class="b"></i><i></i></div><div class="ldsk"><i class="s"></i><i class="b"></i><i></i></div><div class="ldsk"><i class="s"></i><i class="b"></i><i></i></div></div></div>
       <div class="fan-note">
         <p data-c="newsNote">국내 언론이 한국어로 전하는 미국 증시 기사입니다. 카드는 제목·요약만 보여주고, 기사 전문은 위 바로가기(네이버 해외증시·매일경제 마켓)에서 볼 수 있어요.</p>
       </div>
@@ -2843,14 +2931,24 @@ a.nl3{text-decoration:none}
       </div>
 
       <div id="antSub-radar" hidden>
-        <div id="radarBody"><div class="empty" style="padding:24px 12px">Ant-enna Radar를 불러오고 있어요…</div></div>
+        <div id="radarBody"><div class="ldline" style="padding:24px 12px"><span class="ldspin"></span>Ant-enna Radar를 불러오고 있어요…</div></div>
         <div class="card-meta-bar" id="radarMetaBar">
           <span>출처 <b class="src">CNN · CBOE · stockanalysis · iShares · 1년 일봉(전일 종가)</b></span>
           <span><b class="st">전일 종가 기준 · 10분 캐시</b> <span id="radarMetaAt">--:--:--</span></span>
         </div>
       </div>
     </section>
-  </main>
+  
+  <footer class="legal-foot" id="legalFoot" aria-label="면책·약관·데이터 출처">
+    <div class="lf-links">
+      <button type="button" class="lf-btn" data-legal="disclaimer">면책 고지</button>
+      <button type="button" class="lf-btn" data-legal="terms">이용약관</button>
+      <button type="button" class="lf-btn" data-legal="privacy">개인정보 처리</button>
+      <button type="button" class="lf-btn" data-legal="sources">데이터 출처</button>
+    </div>
+    <p class="lf-note">Ant-enna는 투자 참고용 지표를 보여 주는 정보 앱입니다. 매수·매도 추천이 아니며, 투자 판단과 책임은 이용자 본인에게 있습니다.</p>
+  </footer>
+</main>
 </div>
 
 <div class="chmodal" id="chartModal" role="dialog" aria-modal="true" aria-label="종목 차트 크게 보기" hidden>
@@ -3716,7 +3814,7 @@ function renderFearGreed(){
   var host = document.getElementById('fgBody');
   var d = S.fg;
   if(!host) return;
-  if(!d){ host.innerHTML = '<div class="empty" style="padding:18px 12px">불러오는 중…</div>'; return; }
+  if(!d){ host.innerHTML = '<div class="ldline" style="padding:18px 12px"><span class="ldspin"></span>시장 심리 불러오는 중…</div>'; return; }
   if(d.score==null){
     host.innerHTML = '<div class="empty" style="padding:16px 12px">공포·탐욕 지수를 가져오지 못했어요. 잠시 뒤 새로고침 해 주세요.</div>';
     return;
@@ -5123,7 +5221,7 @@ function openStockDetail(sym, label, rsi){
       var outlookHtml = '<div class="fund-grid3">'
         + cbox(fundBase ? '기초자산 목표가' : '애널 목표가', tMean != null ? '$' + nf2.format(tMean) : '—')
         + cbox(fundBase ? '기초자산 여력' : '목표가 여력', upPct != null ? ((upPct >= 0 ? '+' : '') + nf1.format(upPct) + '%') : '—', upStyle, '', 'fundConUpside')
-        + cbox('목표가 의견', f.analysts != null ? '의견 ' + f.analysts + '명' : '—')
+        + cbox('목표가 의견', f.analysts != null ? f.analysts + '명' : '—')
         + cbox('목표가 범위 폭', rangeWord)
         + cbox('실적 발표', detailEarnTxtOf(model), detailEarnClsOf(model), '', 'fundConEarn')
         + '</div>'
@@ -6626,7 +6724,7 @@ function renderPositions(soft){
 
   var pl = '';
   if(t.held > 0 && !t.complete){
-    pl = '<div><span>'+esc(T('plToday'))+'</span><b style="color:var(--ledger-sub)">'+esc(T('priceLoading'))+'</b></div>'
+    pl = '<div><span>'+esc(T('plToday'))+'</span><b class="pl-load" style="color:var(--ledger-sub)"><span class="ldspin sm"></span>'+esc(T('priceLoading'))+'</b></div>'
        + '<div><span>'+esc(T('plTotal'))+'</span><b style="color:var(--ledger-sub)">—</b></div>';
   } else if(t.dayKrw || t.plKrw){
     var afterPl = '';
@@ -6654,7 +6752,7 @@ function renderPositions(soft){
     progEl.style.left = '0%';
     progEl.style.transform = 'none';
     document.getElementById('goalTxt').textContent = wonKrw(S.target);
-    document.getElementById('gapTxt').textContent = T('priceLoading');
+    document.getElementById('gapTxt').innerHTML = '<span class="ldspin sm"></span>'+esc(T('priceLoading'));
     var ftEl0 = document.getElementById('flagTrack');
     if(ftEl0){
       ftEl0.innerHTML = '<div class="ftrack"><i style="width:0%"></i></div>'
@@ -6681,7 +6779,7 @@ function renderPositions(soft){
 
   if(t.held > 0 && !t.complete){
     var cr = document.getElementById('calcRows');
-    if(cr) cr.innerHTML = '<div class="empty" style="padding:10px 4px">'+esc(T('priceLoading'))+'</div>';
+    if(cr) cr.innerHTML = '<div class="ldline" style="padding:10px 4px"><span class="ldspin"></span>'+esc(T('priceLoading'))+'</div>';
     renderHoldings(t, soft);
     return;
   }
@@ -7046,7 +7144,7 @@ function sessionMarketLabel(){
   if(st === 'pre') return '프리마켓';
   if(st === 'post') return '애프터마켓';
   if(st === 'day' || st === 'weekend') return '데이마켓';
-  return '애프터·프리';
+  return '정규장';
 }
 function liveTagOf(sym, lq){
   if(!lq || !lq.extSess || lq.post) return '';
@@ -7111,7 +7209,7 @@ function hrightHTML(p){
   }
   var pxHTML = p.live!=null
     ? '<div class="hpx'+tickCls(p.sym)+'"'+(baseTip? ' title="'+esc(baseTip)+'"' : '')+'>$'+px(p.live)+(extTag? '<small>'+extTag+'</small>' : '')+'</div>'
-    : '<div class="hpx" style="color:var(--ink3)">—</div>';
+    : (p.q ? '<div class="hpx skel">$000.00</div>' : '<div class="hpx" style="color:var(--ink3)">—</div>');
   var chgHTML = '';
   if(p.liveChg!=null && p.prev){
     var sg = p.liveChg>0 ? '+' : (p.liveChg<0 ? '-' : '');
@@ -7132,7 +7230,8 @@ function hrightHTML(p){
   if(p.q && p.price!=null && S.fx) subParts.push('<b>'+krw(p.valKrw)+'</b>');
   var subHTML = subParts.length
     ? '<div class="hsub2">'+subParts.join('<span class="dotsep">·</span>')+'</div>'
-    : '<div class="hsub2">'+esc(p.q ? T('priceLoading') : T('valNoQty'))+'</div>';
+    : (p.q ? '<div class="hsub2 hload"><span class="ldspin sm"></span>'+esc(T('priceLoading'))+'</div>'
+           : '<div class="hsub2">'+esc(T('valNoQty'))+'</div>');
   return pxHTML + chgHTML + extHTML + subHTML;
 }
 function renderHoldings(t, soft){
@@ -9051,10 +9150,15 @@ function setNewsCat(cat){
   try { sessionStorage.setItem('usv1.newscat', cat); } catch(e){}
   renderNews();
 }
+function newsLoadingHTML(){
+  var card = '<div class="ldsk"><i class="s"></i><i class="b"></i><i></i></div>';
+  return '<div class="ldwrap"><div class="ldline"><span class="ldspin"></span>미장 뉴스 불러오는 중…</div>'
+    + card + card + card + '</div>';
+}
 function fetchNews(force){
   var host = document.getElementById('newsList');
   if(S.news && !force) return;
-  if(!S.news) host.innerHTML = '<div class="empty">불러오는 중…</div>';
+  if(!S.news) host.innerHTML = newsLoadingHTML();
   fetch('api/news' + (force?'?force=1':''))
     .then(function(r){ return r.json(); })
     .then(function(d){
@@ -9091,7 +9195,7 @@ function renderNewsChips(){
 }
 function renderNews(){
   var d = S.news, host = document.getElementById('newsList');
-  if(!d){ host.innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
+  if(!d){ host.innerHTML = newsLoadingHTML(); return; }
   var asOf = document.getElementById('newsAsOf');
   if(asOf) asOf.textContent = d.asOf ? d.asOf+' 기준' : '';
   var cur = newsCat();
@@ -11423,7 +11527,7 @@ function renderNewsChips(){
 function renderNews(){
   var d = S.news, host = document.getElementById('newsList');
   if(!host) return;
-  if(!d){ host.innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
+  if(!d){ host.innerHTML = newsLoadingHTML(); return; }
   var asOf = document.getElementById('newsAsOf');
   if(asOf) asOf.textContent = d.asOf ? d.asOf+' 기준' : '';
   var cur = newsCat();
@@ -12572,6 +12676,91 @@ try{
   if(restoreFgSnap() && S.tab === 'fear') setAntSub(S.antSub || 'mind');
 }catch(e){}
 
+})();
+</script>
+<script>
+(function(){
+  var TABS = [['disclaimer','면책 고지'],['terms','이용약관'],['privacy','개인정보 처리'],['sources','데이터 출처']];
+  var DOC = {
+    disclaimer: '<h4>투자 참고용 정보</h4><p>Ant-enna가 제공하는 모든 데이터와 점수(체력·타점·종합심리·배지 등)는 <b>투자 참고용 지표</b>이며, 특정 주식의 매수·매도 추천이나 수익을 보장하지 않습니다.</p>'
+      + '<h4>정보의 한계</h4><p>시세·재무 정보는 제공처 사정에 따라 지연되거나 정확하지 않을 수 있습니다. 지표·점수는 공개된 과거 데이터와 공개된 계산식에 따른 결과로 미래 수익을 약속하지 않습니다.</p>'
+      + '<h4>책임의 한계</h4><p>모든 투자의 최종 판단과 책임은 투자자 본인에게 있습니다. 레버리지·ETF 등은 구조와 위험이 달라 별도의 주의가 필요합니다.</p>'
+      + '<h4>서비스 성격</h4><p>Ant-enna는 불특정 다수를 대상으로 한 일방향 정보 제공 앱으로, 자본시장법상 개별 투자자문·1:1 상담·주문 중개를 제공하지 않습니다.</p>'
+      + '<p class="lm-note">일봉 지표 참고용 · 매수 추천 아님</p>',
+    terms: '<h4>제1조 (목적)</h4><p>이 약관은 Ant-enna(이하 "서비스")가 제공하는 미국주식 시장 정보 및 참고 지표 서비스의 이용 조건을 정합니다.</p>'
+      + '<h4>제2조 (서비스 내용)</h4><p>서비스는 지수·환율·시세 요약, 종목 체력·타점 등 참고 지표, 뉴스·커뮤니티 링크, 모의 계좌 기록 기능을 무료로 제공합니다.</p>'
+      + '<h4>제3조 (이용자의 의무)</h4><p>이용자는 서비스의 정보를 투자 권유로 오해하거나, 서비스를 상업적으로 재배포·자동 수집·복제하지 않습니다.</p>'
+      + '<h4>제4조 (서비스의 변경·중단)</h4><p>데이터 제공처의 사정, 시스템 점검 등으로 서비스 내용이 사전 고지 없이 변경되거나 중단될 수 있습니다.</p>'
+      + '<h4>제5조 (지식재산권)</h4><p>앱의 화면과 지표 계산 방식은 서비스 제공자에게, 시세·뉴스 등 원문 데이터의 권리는 각 제공처에 있습니다.</p>'
+      + '<h4>제6조 (책임의 제한)</h4><p>서비스는 "있는 그대로" 제공되며, 정보의 지연·오류 또는 이용으로 인한 투자 손실 등에 대해 법령이 허용하는 범위에서 책임을 지지 않습니다.</p>'
+      + '<h4>제7조 (준거법)</h4><p>이 약관은 대한민국 법률에 따라 해석됩니다.</p>',
+    privacy: '<h4>기기에만 저장합니다</h4><p>보유 종목·평단·수량, 매수 메모, 모의 계좌 기록, 관심 종목, 가중치·테마 설정은 <b>이용자 기기(브라우저 저장소) 안에만</b> 저장되며 서버로 전송되지 않습니다.</p>'
+      + '<h4>수집하지 않는 정보</h4><p>이름·전화번호·계좌번호·비밀번호 등 개인을 식별하는 정보는 수집하지 않으며, 로그인·회원가입 절차가 없습니다.</p>'
+      + '<h4>외부 데이터 조회</h4><p>시세·뉴스 등을 불러올 때 접속 기록(IP 등)이 해당 데이터 제공처(Yahoo Finance, CNN, FRED 등)에 전달될 수 있습니다.</p>'
+      + '<h4>삭제 방법</h4><p>브라우저 또는 앱의 저장 데이터를 지우면 저장된 값이 모두 삭제됩니다. 필요하면 내 종목 탭의 장기투자 도구함에서 내보내기(JSON)로 백업할 수 있습니다.</p>'
+      + '<h4>광고·쿠키</h4><p>현재 광고를 게재하지 않으며, 광고를 도입하면 이 화면에서 별도로 안내합니다.</p>',
+    sources: '<h4>데이터 출처</h4><ul>'
+      + '<li><b>시세·차트·재무·목표가</b> — Yahoo Finance</li>'
+      + '<li><b>시장 심리</b> — CNN Business Fear &amp; Greed Index</li>'
+      + '<li><b>금리·신용 스프레드</b> — FRED (St. Louis Fed)</li>'
+      + '<li><b>종목 목록</b> — stockanalysis.com, iShares (IWM)</li>'
+      + '<li><b>뉴스</b> — 국내 언론사 제목·요약·원문 링크 (Google News RSS 등)</li>'
+      + '<li><b>커뮤니티</b> — Stocktwits, ApeWisdom (Reddit 인기 종목)</li>'
+      + '<li><b>구독 영상</b> — YouTube 공개 RSS</li>'
+      + '<li><b>경제 일정</b> — TradingView, 미 연준(FOMC), BLS</li>'
+      + '<li><b>기업 로고</b> — financialmodelingprep, parqet</li>'
+      + '<li><b>지표 계산</b> — 체력·타점·종합심리는 위 공개 데이터를 바탕으로 Ant-enna가 자체 계산한 값</li>'
+      + '</ul><p>각 데이터의 권리는 해당 제공처에 있으며, Ant-enna는 출처를 표시하고 참고용으로만 보여 드립니다.</p>'
+      + '<p class="lm-note">일봉 지표 참고용 · 매수 추천 아님</p>'
+  };
+  function labelOf(k){ for(var i=0;i<TABS.length;i++){ if(TABS[i][0]===k) return TABS[i][1]; } return '면책 고지'; }
+  function paint(kind){
+    if(typeof kind !== 'string' || !DOC[kind]) kind = 'disclaimer';
+    var bg = document.getElementById('legalModalBg');
+    if(!bg) return;
+    var title = document.getElementById('legalTitle');
+    if(title) title.textContent = labelOf(kind);
+    var body = document.getElementById('legalBody');
+    if(body) body.innerHTML = DOC[kind];
+    var bs = bg.querySelectorAll('[data-legaltab]');
+    for(var i=0;i<bs.length;i++){
+      var on = bs[i].getAttribute('data-legaltab') === kind;
+      bs[i].classList.toggle('on', on);
+      bs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+    var sc = bg.querySelector('.legal-modal');
+    if(sc) sc.scrollTop = 0;
+  }
+  function openLegal(kind){
+    if(typeof kind !== 'string' || !DOC[kind]) kind = 'disclaimer';
+    var bg = document.getElementById('legalModalBg');
+    if(!bg){
+      bg = document.createElement('div');
+      bg.id = 'legalModalBg';
+      bg.className = 'fund-modal-bg';
+      document.body.appendChild(bg);
+      bg.addEventListener('click', function(e){
+        if(e.target === bg || (e.target && e.target.id === 'legalModalClose')){ closeLegal(); return; }
+        var tb = e.target && e.target.closest ? e.target.closest('[data-legaltab]') : null;
+        if(tb){ paint(tb.getAttribute('data-legaltab')); }
+      });
+    }
+    bg.innerHTML = '<div class="legal-modal" role="dialog" aria-modal="true" aria-label="면책·이용약관·개인정보·데이터 출처">'
+      + '<div class="lm-head"><b id="legalTitle">'+labelOf(kind)+'</b>'
+      + '<button type="button" class="lm-close" id="legalModalClose">닫기</button></div>'
+      + '<div class="lm-tabs" role="tablist" aria-label="고지 항목">'
+      + TABS.map(function(t){ return '<button type="button" role="tab" class="lm-tab'+(t[0]===kind?' on':'')+'" data-legaltab="'+t[0]+'" aria-selected="'+(t[0]===kind?'true':'false')+'">'+t[1]+'</button>'; }).join('')
+      + '</div><div class="lm-body" id="legalBody">'+DOC[kind]+'</div></div>';
+  }
+  function closeLegal(){ var bg = document.getElementById('legalModalBg'); if(bg && bg.parentNode) bg.parentNode.removeChild(bg); }
+  document.addEventListener('click', function(e){
+    var t = e.target;
+    if(!t || !t.closest) return;
+    var b = t.closest('[data-legal]');
+    if(b){ e.preventDefault(); openLegal(b.getAttribute('data-legal')); }
+  });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape') closeLegal(); });
+  window.openLegal = openLegal;
 })();
 </script>
 </body>
