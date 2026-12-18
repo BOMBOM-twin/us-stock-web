@@ -87,8 +87,8 @@ def _pick_data_dir():
         os.makedirs(os.path.join(tmp, "cache"), exist_ok=True)
     except OSError:
         pass
-    for name in ("fear_gauge_main_v7.json", "list_ndx.json", "list_russell2000.json",
-                 "vol_surge_main.json", "screener_cands.json"):
+    for name in ("fear_gauge_main_v8.json", "list_ndx.json", "list_russell2000.json",
+                 "list_sp500.json", "vol_surge_main.json", "screener_cands.json"):
         src = os.path.join(seed_dir, name)
         dst = os.path.join(tmp, "cache", name)
         if os.path.isfile(src) and not os.path.isfile(dst):
@@ -3774,7 +3774,7 @@ def _parse_ndx_html(html):
         m = re.search(r'<a href="/stocks/[^"]*/">([A-Z][A-Z0-9.\-]*)</a>', tr)
         if not m:
             continue
-        sym = m.group(1)
+        sym = m.group(1).replace(".", "-")   # BRK.B → BRK-B (Yahoo 표기)
         if sym in seen:
             continue
         n = re.search(r'<td class="slw[^"]*">([^<]*)</td>', tr)
@@ -3818,20 +3818,23 @@ def _parse_iwm_csv(text):
 
 
 def _radar_list(kind, fallback):
-    """구성종목 목록 — 24시간 파일 캐시, 소스 실패 시 하드코딩 폴백(빈 탭 방지)."""
+    """구성종목 목록 — 24시간 파일 캐시, 소스 실패 시 하드코딩 폴백(빈 탭 방지).
+    2026-12-18: sp500(S&P 500 503행, stockanalysis.com) 추가 — 650종목 무료 풀."""
     cp = cache_path("list", kind)
     now = time.time()
+    min_n = 400 if kind == "sp500" else 90
     cached = read_json(cp)
-    if cached and now - cached.get("at", 0) < LIST_TTL and len(cached.get("rows") or []) >= 90:
+    if cached and now - cached.get("at", 0) < LIST_TTL and len(cached.get("rows") or []) >= min_n:
         return [(r[0], r[1]) for r in cached["rows"] if r and r[0]], (cached.get("meta") or {})
     url = {
+        "sp500": "https://stockanalysis.com/list/sp-500-stocks/",
         "ndx": "https://stockanalysis.com/list/nasdaq-100-stocks/",
         "russell2000": "https://www.ishares.com/us/products/239710/ishares-russell-2000-etf/latest-holdings.csv",
     }[kind]
     rows, meta = [], {}
     try:
         text = net_get(url, timeout=8).decode("utf-8", "replace")
-        if kind == "ndx":
+        if kind in ("sp500", "ndx"):
             rows = _parse_ndx_html(text)
             meta = {"source": "stockanalysis.com", "asOf": ""}
         else:
@@ -3840,8 +3843,8 @@ def _radar_list(kind, fallback):
             meta = {"source": "iShares IWM", "asOf": (m.group(1) if m else "")}
     except Exception:  # noqa: BLE001
         rows = []
-    if len(rows) < 90:
-        if cached and len(cached.get("rows") or []) >= 90:
+    if len(rows) < min_n:
+        if cached and len(cached.get("rows") or []) >= min_n:
             return [(r[0], r[1]) for r in cached["rows"] if r and r[0]], (cached.get("meta") or {})
         return list(fallback), {"source": "fallback", "asOf": ""}
     write_json(cp, {"at": now, "rows": [[s, n] for s, n in rows], "meta": meta})
@@ -4842,32 +4845,63 @@ def _gauge_map(d):
     return m
 
 
-def _gauge_sets(d):
-    """지금까지 받은 종목으로 6탭 목록을 엮는다. 아직 못 받은 종목은 빠진 채 나간다."""
+# 2026-12-18: 650종목 무료 풀 — S&P 500 503 + 나스닥100 + 러셀2000 상위100(IWM) + 시총100.
+# 목록(24시간 캐시, 0원)을 합쳐 중복 제거한 약 620종목이 우주다.
+FG_SLICE_SIZE = 120          # 응답 조각 한 개의 최대 행 수 (약 55KB — 192KB 한도 안전)
+GAUGE_ADVANCE_BUDGET = 3.5   # 한 요청에서 조각을 이어 받는 시간 예산(초) — 10초 제한 보호(콜드 빌드 8s → 7s 아래)
+
+
+def _gauge_universe():
+    """우주(약 620종목)와 탭별 순번 목록 → ([(sym, label)], listOrder, meta)."""
+    sp_rows, sp_meta = _radar_list("sp500", SP500_BLUECHIPS)
     ndx_rows, ndx_meta = _radar_list("ndx", NDX_FALLBACK)
     rus_rows, rus_meta = _radar_list("russell2000", RUSSELL2000_FALLBACK)
-    uni = {s for s, _ in ndx_rows} | {s for s, _ in rus_rows}
+
+    def _norm(sym):
+        return str(sym or "").strip().upper().replace(".", "-")
+
+    lists = {
+        "cap": [_norm(s) for s, _ in SP500_BLUECHIPS if _norm(s)],
+        "sp500": [_norm(s) for s, _ in sp_rows if _norm(s)],
+        "nasdaq100": [_norm(s) for s, _ in ndx_rows if _norm(s)],
+        "russell2000": [_norm(s) for s, _ in rus_rows if _norm(s)],
+    }
+    out, seen = [], set()
+    for sym, nm in list(SP500_BLUECHIPS) + list(sp_rows) + list(ndx_rows) + list(rus_rows):
+        s = _norm(sym)
+        if not s or s in seen or not SYM_RE.match(s):
+            continue
+        seen.add(s)
+        out.append((s, nm or s))
+    meta = {"sp500": dict(sp_meta or {}, total=len(sp_rows)),
+            "nasdaq100": dict(ndx_meta or {}, total=len(ndx_rows)),
+            "russell2000": dict(rus_meta or {}, total=len(rus_rows))}
+    return out, lists, meta
+
+
+def _gauge_sets(d):
+    """지금까지 받은 종목으로 6탭 목록을 엮는다. 아직 못 받은 종목은 빠진 채 나간다."""
+    uni, lo, meta = _gauge_universe()
     m = _gauge_map(d)
-    d["extra"] = [t for t in (d.get("_pool") or [])
-                  if t and t.get("sym") in uni and not t.get("error")]
-    d["listOrder"] = {
-        "nasdaq100": [s for s, _ in ndx_rows],
-        "russell2000": [s for s, _ in rus_rows],
-    }
+    have = [s for s, _n in uni if s in m and not m[s].get("error")]
+    have_set = set(have)
+    for k in ("sp500", "nasdaq100", "russell2000"):
+        meta[k]["count"] = len([s for s in lo[k] if s in have_set])
+    d["listOrder"] = lo
     d["listsMeta"] = {
-        "nasdaq100": dict(ndx_meta or {}, count=len([1 for s, _ in ndx_rows if s in m and not m[s].get("error")]),
-                          total=len(ndx_rows)),
-        "russell2000": dict(rus_meta or {}, count=len([1 for s, _ in rus_rows if s in m and not m[s].get("error")]),
-                            total=len(rus_rows)),
-        "universe": len([1 for t in m.values() if not t.get("error")]),
+        "sp500": meta["sp500"], "nasdaq100": meta["nasdaq100"], "russell2000": meta["russell2000"],
+        "universe": len(have), "universeTotal": len(uni),
     }
+    d["poolHave"] = len(have)
+    d["poolTotal"] = len(uni)
+    d["poolComplete"] = len(have) >= len(uni)
+    d["listKey"] = "%d-%d-%d-%d" % (len(lo["cap"]), len(lo["sp500"]), len(lo["nasdaq100"]), len(lo["russell2000"]))
     return d
 
 
-def _gauge_advance(d, force=False):
-    """재검증 큐 → 확장 우주 → 스크리너 후보 → 거래량 급등 목록. 한 번에 한 조각만."""
-    ndx_rows, _ = _radar_list("ndx", NDX_FALLBACK)
-    rus_rows, _ = _radar_list("russell2000", RUSSELL2000_FALLBACK)
+def _gauge_advance_step(d, force=False):
+    """한 조각(재검증 40 / 우주 40 / 스크리너 60 / 마무리) 진행. 할 일이 있었으면 True."""
+    uni, _lo, _meta = _gauge_universe()
     pool = list(d.get("_pool") or [])
     by_sym = {t["sym"]: t for t in pool if t and t.get("sym")}
     tried = set(by_sym.keys())
@@ -4886,10 +4920,8 @@ def _gauge_advance(d, force=False):
         d["todo"] = len(d["_rv"]) + 1
         return True
 
-    want = []
-    for s, n in list(ndx_rows) + list(rus_rows):
-        if s not in tried and s not in [w[0] for w in want]:
-            want.append((s, n))
+    # (1) 확장 우주 — S&P 500 503 + 나스닥100 + 러셀100 (40종목씩)
+    want = [(s, n) for s, n in uni if s not in tried]
     if want:
         got = _fetch_tech_batch(want[:GAUGE_SLICE], force)
         _merge_tech(by_sym, got)
@@ -4898,6 +4930,7 @@ def _gauge_advance(d, force=False):
         d["todo"] = max(0, len(want) - len(got))
         return True
 
+    # (2) 스크리너 후보 → (3) 거래량 급등
     if d.get("phase") != "done":
         cands = _screener_candidates()
         want2 = [(s, n) for s, n in cands if s not in tried]
@@ -4916,6 +4949,20 @@ def _gauge_advance(d, force=False):
         d["todo"] = 0
         return True
     return False
+
+
+def _gauge_advance(d, force=False):
+    """재검증 큐 → 확장 우주(S&P 500 503·나스닥100·러셀100) → 스크리너 후보 → 거래량 급등.
+    40종목씩 조각으로 받되, 한 요청에서 시간 예산(GAUGE_ADVANCE_BUDGET) 안에서 이어 받는다."""
+    t0 = time.time()
+    progressed = False
+    while True:
+        if not _gauge_advance_step(d, force):
+            break
+        progressed = True
+        if time.time() - t0 >= GAUGE_ADVANCE_BUDGET:
+            break
+    return progressed
 
 
 def _gauge_core(force=False, prev=None):
@@ -5010,7 +5057,7 @@ def _gauge_core(force=False, prev=None):
 
     return {
         "ok": True,
-        "v": 7,
+        "v": 8,
         "at": int(time.time()),
         "zone": zone,
         "guide": guide,
@@ -5037,24 +5084,24 @@ def _gauge_core(force=False, prev=None):
     }
 
 
-def _build_fear_gauge(force=False, holdings_syms=None):
-    p = cache_path("fear_gauge", "main_v7")
+def _build_fear_gauge(force=False, holdings_syms=None, slice_idx=None, slice_size=None):
+    p = cache_path("fear_gauge", "main_v8")
     cached = read_json(p)
     now = time.time()
     base_data = None
     at = now
     _cd = (cached or {}).get("data") or {}
     if (not force and cached and now - cached.get("at", 0) < GAUGE_TTL
-            and _cd.get("v") == 7
+            and _cd.get("v") == 8
             and len(_cd.get("sp500") or []) == len(SP500_BLUECHIPS)
             and all((t.get("upDays60") is not None) for t in (_cd.get("techs") or []) if not t.get("error"))):
         base_data = _cd
         at = cached.get("at", now)
     if base_data is None:
-        # 2026-12-18 v2: 응답 형식(v)이 바뀌면 직전 캐시의 확장 목록을 물려받지 않는다 —
+        # 2026-12-18: 응답 형식(v)이 바뀌면 직전 캐시의 확장 목록을 물려받지 않는다 —
         # 형식이 다른 행(예: slope20 이 없는 행)이 섞여 배지가 잠깐 어긋나는 것을 막는다.
         _prev = (cached or {}).get("data") or {}
-        if _prev.get("v") != 7:
+        if _prev.get("v") != 8:
             _prev = {}
         base_data = _gauge_core(force, _prev)
         at = now
@@ -5092,10 +5139,43 @@ def _build_fear_gauge(force=False, holdings_syms=None):
 
     base_data["partial"] = base_data.get("phase") != "done"
 
+    # ---- 2026-12-18: 조각(slice) 응답 — 650종목 풀을 size행씩 나눠 192KB 한도 안에 보낸다 ----
+    uni, _lo, _meta = _gauge_universe()
+    total = len(uni)
+    try:
+        size = int(slice_size) if slice_size else FG_SLICE_SIZE
+    except (TypeError, ValueError):
+        size = FG_SLICE_SIZE
+    size = max(30, min(200, size))
+    slice_count = max(1, (total + size - 1) // size)
+    k = 0 if slice_idx is None else max(0, min(slice_count - 1, int(slice_idx)))
+    m = _gauge_map(base_data)
+    rows = [m[s] for s, _n in uni[k * size:(k + 1) * size] if s in m and not m[s].get("error")]
+
     out = dict(base_data)
     out.pop("_pool", None)
     out.pop("_rv", None)
+    out.pop("sp500", None)
+    out.pop("extra", None)
+    out["v"] = 8
     out["holdings"] = holdings
+    out["rows"] = rows
+    out["slice"] = k
+    out["sliceSize"] = size
+    out["sliceCount"] = slice_count
+    out["hasMore"] = k < slice_count - 1
+    out["totalRows"] = total
+    if k != 0:
+        # 조각 0 에만 싣는 무거운 고정 필드(공포지수·종합심리·지수·거래량 급등·탭 순번·보유)는
+        # 뒤 조각에서 뺀다 → 조각당 약 50KB (120행 × 약 410B). 조각 0 이 이 값들을 싣는다.
+        for _k in ("fg", "antmanIndex", "techs", "checks", "sentiment", "zone", "guide", "vix",
+                   "volumeSurge", "volumeMeta", "listOrder", "listsMeta", "holdings"):
+            out.pop(_k, None)
+    if slice_idx is None:
+        # 구버전(조각 파라미터 없는 호출) 호환 — 예전 필드 이름(sp500=시총100, extra=나머지)으로도 싣는다
+        cap_set = set((out.get("listOrder") or {}).get("cap") or [])
+        out["sp500"] = [t for t in rows if t.get("sym") in cap_set]
+        out["extra"] = [t for t in rows if t.get("sym") not in cap_set]
     return out
 
 
@@ -5104,7 +5184,18 @@ def fear_gauge_route():
     force = request.args.get("force") == "1"
     raw_syms = request.args.get("syms", "")
     syms = [s.strip() for s in raw_syms.split(",") if s.strip()] if raw_syms else []
-    return jsonify(_build_fear_gauge(force=force, holdings_syms=syms))
+    slice_raw = request.args.get("slice")
+    slice_idx = None
+    if slice_raw is not None and slice_raw != "":
+        try:
+            slice_idx = int(slice_raw)
+        except ValueError:
+            slice_idx = 0
+    try:
+        slice_size = int(request.args.get("size") or FG_SLICE_SIZE)
+    except ValueError:
+        slice_size = FG_SLICE_SIZE
+    return jsonify(_build_fear_gauge(force=force, holdings_syms=syms, slice_idx=slice_idx, slice_size=slice_size))
 
 
 FUND_TTL = 6 * 3600

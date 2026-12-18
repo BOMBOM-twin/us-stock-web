@@ -3704,9 +3704,9 @@ function earnBadge(sym){
   // 야후 날짜는 회사가 확정하기 전 '예상'인 경우가 많아 ~ 로 구분한다
   return '<span class="tag earn"'+(viaBase? ' title="기초자산 '+esc(viaBase)+' 실적 발표일"' : '')+'>실적 '+(d===0? 'D-DAY' : 'D-'+d)+' ('+(e.est? '~':'')+md+')</span>';
 }
-function fetchEarnings(force){
+function fetchEarnings(force, cb){
   var syms = withLevBases(S.order.filter(function(s){ return !!S.pos[s]; }));
-  /* 2026-12-18 v2: 적기 게이트가 '실적 D-5 밖'을 보므로 적기 후보(체력·타점 70↑ · 200일선 위)의
+  /* 2026-12-18 v2: 적기 게이트가 '실적 D-5 밖'을 보므로 적기 후보(체력 70↑ · 타점 60↑ · 200일선 위)의
      실적일도 미리 받아 둔다 — 실적일을 모른 채 적기가 떴다가 상세를 열면 주의로 바뀌던 어긋남 방지 */
   try{
     var idxE = r4Index(), kE;
@@ -3716,17 +3716,17 @@ function fetchEarnings(force){
       if(!rE || !rE.sym || syms.indexOf(rE.sym) >= 0) continue;
       if(rE.rsi == null || rE.ma200Pct == null || rE.ma200Pct < 0) continue;
       var mE = antModel(rE.sym, rE);
-      if(mE && !mE.lev && mE.health >= 70 && mE.entry != null && mE.entry >= 70) syms.push(rE.sym);
+      if(mE && !mE.lev && mE.health >= 70 && mE.entry != null && mE.entry >= 60) syms.push(rE.sym);
     }
   }catch(e){}
   /* 칼날 게이트의 '실적 D-5' 판정을 위해 레이더 RSI 상위 후보도 함께 본다 (최대 16종목) */
   var fg0 = S.fearGauge || {};
-  var cand = (fg0.sp500 || []).filter(function(t){ return t && t.sym && t.rsi != null && syms.indexOf(t.sym) < 0; });
+  var cand = (fg0.rows || fg0.sp500 || []).filter(function(t){ return t && t.sym && t.rsi != null && syms.indexOf(t.sym) < 0; });
   cand.sort(function(a, b){ return a.rsi - b.rsi; });
   cand.slice(0, Math.max(0, 16 - syms.length)).forEach(function(t){ syms.push(t.sym); });
-  if(!syms.length) return;
+  if(!syms.length){ if(cb) cb(); return; }
   var key = syms.join(',');
-  if(!force && key===S.earnKey && (Date.now()-(S.earnAt||0))<600000) return;
+  if(!force && key===S.earnKey && (Date.now()-(S.earnAt||0))<600000){ if(cb) cb(); return; }
   fetch('api/earnings?syms=' + encodeURIComponent(key))
     .then(function(r){ return r.json(); })
     .then(function(d){
@@ -3737,8 +3737,9 @@ function fetchEarnings(force){
       fundLivePoke();
       /* 실적일이 채워지면 목록 배지(적기 ↔ 주의)도 같은 규칙으로 다시 그린다 */
       try{ if(S.tab === 'fear' && S.antSub === 'radar'){ r4Head(); r4Paint(); } }catch(e){}
+      if(cb) cb();
     })
-    .catch(function(){});
+    .catch(function(){ if(cb) cb(); });
 }
 
 /* ---------------------------------------------------------------- 변동성(VIX) + 나스닥100 선물(NQ=F) */
@@ -4197,9 +4198,11 @@ function searchRadarStock(quiet){
 function fetchFundamentals(d){
   if(!d) return;
   if(!S.fundamentals) S.fundamentals = {};
+  /* 2026-12-18: 650종목 전량을 요청하지 않는다 — 여기서는 보유 종목만 바로 받고,
+     화면에 보이는 줄은 r4Paint→r4EnsureFund, 전체 풀의 '200일선 위 & 타점 60↑' 후보는
+     fgRunCandidates 가 25종목씩 순차로 받는다. */
   var syms = [];
   (d.holdings || []).forEach(function(t){ if(t.sym && !S.fundamentals[t.sym] && syms.indexOf(t.sym) < 0) syms.push(t.sym); });
-  (d.sp500 || []).forEach(function(t){ if(t.sym && !S.fundamentals[t.sym] && syms.indexOf(t.sym) < 0) syms.push(t.sym); });
   /* 레버리지 ETF 만 들고 있어도 체력이 나오도록 기초자산 펀더멘털을 같이 받는다 */
   syms = withLevBases(syms).filter(function(s){ return !S.fundamentals[s]; });
   if(!syms.length) return;
@@ -4207,7 +4210,10 @@ function fetchFundamentals(d){
   for(var i = 0; i < syms.length; i += 25){
     chunks.push(syms.slice(i, i + 25));
   }
+  S._fPend = S._fPend || {};
   chunks.forEach(function(ch){
+    var now = Date.now();
+    ch.forEach(function(s){ S._fPend[s] = now; });
     fetch('api/fundamentals?syms=' + encodeURIComponent(ch.join(',')))
       .then(function(r){ return r.json(); })
       .then(function(res){
@@ -5240,7 +5246,7 @@ function fetchLiveRadarQuotes(d){
   (S.order || []).forEach(function(s){ if(s && syms.indexOf(s) < 0) syms.push(s); });
   getSimOps().forEach(function(x){ if(x.sym && syms.indexOf(x.sym) < 0) syms.push(x.sym); });
   (d.holdings || []).forEach(function(t){ if(t.sym && syms.indexOf(t.sym) < 0) syms.push(t.sym); });
-  (d.sp500 || []).forEach(function(t){ if(t.sym && syms.indexOf(t.sym) < 0) syms.push(t.sym); });
+  /* 2026-12-18: 650종목 풀 전체 시세를 한꺼번에 부르지 않는다 — 화면에 보이는 줄은 r4Paint→r4EnsureQuotes 가 받는다 */
   syms = withLevBases(syms);
   if(!syms.length) return;
   var chunks = [];
@@ -5300,15 +5306,113 @@ function restoreFgSnap(){
   return true;
 }
 
+/* ---------- 2026-12-18: 650종목 풀 조각(slice) 로딩 ----------
+   목록 응답이 192KB 를 넘지 않게 서버가 120행씩 조각(sliceCount 개)으로 나눠 보낸다.
+   조각 0(고정 필드 + 첫 120행)을 받은 뒤 나머지 조각을 차례로 이어 붙인다.
+   조각이 다 모이기 전까지는 '적기 집계 중…', 모인 뒤 한 번에 '적기 N (N개 분석)'. */
+var FG_SLICE_SIZE = 120;
+var FG_CAND_CHUNK = 25;   /* 후보 펀더멘털 청크 크기 (20~25종목) */
+var FG_CAND_GAP = 400;    /* 청크 사이 간격(ms) — 차단·지연 방지 */
+
+function fgFixedCopy(dst, d){
+  ['ok','v','at','zone','guide','sentiment','antmanIndex','fg','vix','techs','checks',
+   'listsMeta','volumeMeta','phase','partial','todo','totalRows','poolHave','poolTotal',
+   'poolComplete','sliceCount','sliceSize','listKey'].forEach(function(k){
+    if(d[k] !== undefined) dst[k] = d[k];
+  });
+  if(d.listOrder && Object.keys(d.listOrder).length) dst.listOrder = d.listOrder;
+  if(d.volumeSurge && d.volumeSurge.length) dst.volumeSurge = d.volumeSurge;
+  if(d.holdings) dst.holdings = d.holdings;
+}
+
+function fgInvalidate(){ S._r4idx = null; S._r4idxSrc = null; S._r4idxOrd = null; }
+
+/* 적기 버튼이 '집계 중…' 인가 — 조각이 덜 모였거나, 서버 풀이 아직 덜 찼거나, 후보 펀더멘털을 받는 중 */
+function fgCollecting(){
+  var d = S.fearGauge;
+  if(!d) return true;
+  if(S._fgCandBusy) return true;
+  if((d._slices || 0) < (d.sliceCount || 1)) return true;
+  if(d.poolHave != null && d.poolTotal != null && d.poolHave < d.poolTotal) return true;
+  return false;
+}
+
+function fgEntryScoreOf(row){
+  try{
+    var e = antEntry({ sym:row.sym, rsi:row.rsi, rsi2:row.rsi2, pb:row.pb, dd52Pct:row.dd52Pct,
+                       volRatio:row.volRatio, aboveMa200:row.aboveMa200, ma200Pct:row.ma200Pct,
+                       ma50Pct:row.ma50Pct, slope20:row.slope20, pct:row.pct, tb2:row.tb2 });
+    return (e && e.score != null) ? e.score : null;
+  }catch(err){ return null; }
+}
+
+/* 적기 후보 게이트 — 650종목 전량이 아니라 '200일선 위 & 타점 60↑' 후보만 펀더멘털을 받는다 */
+function fgCandidates(d){
+  var rows = (d && d.rows) || [];
+  var out = [], now = Date.now();
+  for(var i = 0; i < rows.length; i++){
+    var r = rows[i];
+    if(!r || !r.sym || r.rsi == null) continue;
+    if(r.ma200Pct == null || Number(r.ma200Pct) < 0) continue;   /* 200일선 위 */
+    if(antLev(r.sym)) continue;                                  /* 레버리지는 적기 아님 */
+    var sc = fgEntryScoreOf(r);
+    if(sc == null || sc < 60) continue;                          /* 타점 60↑ */
+    if(S.fundamentals && S.fundamentals[r.sym]) continue;
+    if(S._fPend && S._fPend[r.sym] && (now - S._fPend[r.sym]) < 600000) continue;
+    if(out.indexOf(r.sym) < 0) out.push(r.sym);
+  }
+  return out;
+}
+
+/* 후보 펀더멘털을 25종목씩 순차로(간격을 두고) 받는다. 다 받으면 cb() */
+function fgRunCandidates(d, cb){
+  S._fgCand = S._fgCand || { seq: 0 };
+  S.fundamentals = S.fundamentals || {};
+  var list = fgCandidates(d);
+  var seq = ++S._fgCand.seq;
+  if(!list.length){ S._fgCandBusy = false; if(cb) cb(); return false; }
+  S._fgCandBusy = true;
+  var i = 0;
+  function step(){
+    if(seq !== S._fgCand.seq) return;
+    if(i >= list.length){ S._fgCandBusy = false; if(cb) cb(); return; }
+    var ch = list.slice(i, i + FG_CAND_CHUNK);
+    i += FG_CAND_CHUNK;
+    S._fPend = S._fPend || {};
+    var now = Date.now();
+    ch.forEach(function(s){ S._fPend[s] = now; });
+    fetch('api/fundamentals?syms=' + encodeURIComponent(ch.join(',')))
+      .then(function(r){ return r.json(); })
+      .then(function(res){
+        if(res && res.fundamentals){
+          Object.keys(res.fundamentals).forEach(function(k){ S.fundamentals[k] = res.fundamentals[k]; });
+        }
+        if(seq !== S._fgCand.seq) return;
+        try{ renderOversoldRadar(); }catch(e){}
+        fundLivePoke();
+        setTimeout(step, FG_CAND_GAP);
+      })
+      .catch(function(){
+        if(seq !== S._fgCand.seq) return;
+        setTimeout(step, FG_CAND_GAP);
+      });
+  }
+  step();
+  return true;
+}
+
 function fetchFearGauge(force){
   var allSyms = [];
   (S.order || []).concat(getRadarWatch()).forEach(function(s){
     if(s && allSyms.indexOf(s) < 0) allSyms.push(s);
   });
   var symsKey = allSyms.join(',');
-  if(S.fearGauge && !force && S.fearGaugeSyms === symsKey && (Date.now() - (S.fearGaugeAt||0)) < 600000){
-    fetchLiveRadarQuotes(S.fearGauge);
-    fetchFundamentals(S.fearGauge);
+  var cur = S.fearGauge;
+  var curFull = cur && (cur._slices || 0) >= (cur.sliceCount || 1);
+  if(cur && !force && S.fearGaugeSyms === symsKey && (Date.now() - (S.fearGaugeAt||0)) < 600000
+     && curFull && !cur.partial && !fgCollecting()){
+    fetchLiveRadarQuotes(cur);
+    fetchFundamentals(cur);
     return;
   }
   var quiet = !!S._fgQuiet;   /* 진행률 확인용 재요청 — 시세·펀더멘털을 다시 부르지 않는다 */
@@ -5322,46 +5426,140 @@ function fetchFearGauge(force){
   }
   S.fearGaugeLoading = true;
   S.fearGaugeError = false;
-  var qs = [];
-  if(force) qs.push('force=1');
-  if(symsKey) qs.push('syms=' + encodeURIComponent(symsKey));
-  var fgDone = function(){
+  var seq = (S._fgSeq = (S._fgSeq || 0) + 1);
+  var base = 'api/fear_gauge?size=' + FG_SLICE_SIZE
+    + (force ? '&force=1' : '') + (symsKey ? '&syms=' + encodeURIComponent(symsKey) : '');
+
+  function fgDone(){
+    if(seq !== S._fgSeq) return;
     S.fearGaugeLoading = false;
     if(S._fgPend){
       var pd = S._fgPend; S._fgPend = null;
       try{ fetchFearGauge(pd.force); }catch(e){}
     }
-  };
-  fetch('api/fear_gauge' + (qs.length ? '?' + qs.join('&') : ''))
-    .then(function(r){ return r.json(); })
-    .then(function(d){
-      if(d && d.ok){
-        S.fearGauge = d;
-        S.fearGaugeError = false;
-        S.fearGaugeAt = Date.now();
-        S.fearGaugeSyms = symsKey;
-        saveFgSnap(d);
-        renderFearGauge();
-        renderOversoldRadar();
-        if(!quiet){
-          renderSimOps();
-          fetchLiveRadarQuotes(d);
-          fetchFundamentals(d);
-          fetchEarnings(false);
-        }
-      } else {
-        S.fearGaugeError = true;
-        renderFearGauge();
-        renderOversoldRadar();
-      }
-      fgDone();
-    })
-    .catch(function(){
-      S.fearGaugeError = true;
+  }
+  function fgFail(){
+    if(seq !== S._fgSeq) return;
+    S.fearGaugeError = true;
+    renderFearGauge();
+    renderOversoldRadar();
+    fgDone();
+  }
+  function getSlice(k){
+    return fetch(base + '&slice=' + k).then(function(r){ return r.json(); });
+  }
+
+  /* 모든 조각을 다 받은 뒤 */
+  function fgComplete(A, quietMode){
+    if(seq !== S._fgSeq) return;
+    A._slices = A.sliceCount || 1;
+    S.fearGauge = A;
+    S.fearGaugeAt = Date.now();
+    S.fearGaugeSyms = symsKey;
+    fgInvalidate();
+    var poolDone = (A.poolHave == null || A.poolTotal == null || A.poolHave >= A.poolTotal);
+    if(!quietMode){
+      renderSimOps();
+      fetchLiveRadarQuotes(A);
+      fetchFundamentals(A);
+    }
+    if(!poolDone){
+      /* 서버 우주를 아직 채우는 중 — '적기 집계 중…' 유지, r4ScheduleFill 이 이어서 확인 */
+      S._fgCandBusy = false;
+      saveFgSnap(A);
       renderFearGauge();
       renderOversoldRadar();
       fgDone();
+      return;
+    }
+    /* 전체 취합 완료 → 후보 펀더멘털(25종목씩 순차) → 실적일 → 그제서야 적기 숫자를 확정 */
+    S._fgCandBusy = true;
+    renderFearGauge();
+    renderOversoldRadar();
+    var fin = function(){
+      if(seq !== S._fgSeq) return;
+      S._fgCandBusy = false;
+      saveFgSnap(A);
+      renderFearGauge();
+      renderOversoldRadar();
+      fgDone();
+    };
+    fgRunCandidates(A, function(){
+      if(quietMode){ fin(); return; }
+      try{ fetchEarnings(false, fin); }catch(e){ fin(); }
     });
+  }
+
+  function fgLoadAll(d0, quietMode){
+    var A = {};
+    fgFixedCopy(A, d0);
+    A.rows = (d0.rows || []).slice();
+    A.sliceCount = d0.sliceCount || 1;
+    A._slices = 1;
+    fgInvalidate();
+    S.fearGauge = A;
+    S.fearGaugeError = false;
+    S.fearGaugeAt = Date.now();
+    S.fearGaugeSyms = symsKey;
+    renderFearGauge();
+    renderOversoldRadar();
+    var k = 1, total = A.sliceCount;
+    function next(){
+      if(seq !== S._fgSeq) return;
+      if(k >= total){ fgComplete(A, quietMode); return; }
+      var kk = k++;
+      getSlice(kk).then(function(dk){
+        if(seq !== S._fgSeq) return;
+        if(!dk || !dk.ok){ fgFail(); return; }
+        fgFixedCopy(A, dk);
+        A.rows = A.rows.concat(dk.rows || []);
+        A._slices = (A._slices || 1) + 1;
+        fgInvalidate();
+        S.fearGaugeAt = Date.now();
+        renderOversoldRadar();
+        next();
+      }).catch(function(){ fgFail(); });
+    }
+    next();
+  }
+
+  /* 진행률 확인(quiet) — 조각 0만 받아 상태를 갱신한다. 구조가 바뀌면 전체 조각을 다시 받는다 */
+  function fgQuietPoll(d){
+    var A = S.fearGauge;
+    var same = A && A.v === d.v && A.listKey === d.listKey && (A.sliceCount || 1) === (d.sliceCount || 1)
+               && A.at === d.at && A.poolHave === d.poolHave;
+    var full = A && (A._slices || 0) >= (A.sliceCount || 1);
+    if(same && full && d.partial){
+      fgFixedCopy(A, d);
+      var old = A.rows || [], newR = d.rows || [];
+      var byS = {}, i, t, kk;
+      for(i = 0; i < newR.length; i++){ t = newR[i]; if(t && t.sym) byS[String(t.sym).toUpperCase()] = t; }
+      var out = [];
+      for(i = 0; i < old.length; i++){
+        var o = old[i]; kk = (o && o.sym) ? String(o.sym).toUpperCase() : '';
+        if(byS[kk]){ out.push(byS[kk]); delete byS[kk]; } else out.push(o);
+      }
+      for(i = 0; i < newR.length; i++){
+        t = newR[i];
+        if(t && t.sym && byS[String(t.sym).toUpperCase()]){ out.push(t); delete byS[String(t.sym).toUpperCase()]; }
+      }
+      A.rows = out;
+      fgInvalidate();
+      S.fearGaugeAt = Date.now();
+      renderFearGauge();
+      renderOversoldRadar();
+      fgDone();
+      return;
+    }
+    fgLoadAll(d, true);
+  }
+
+  getSlice(0).then(function(d){
+    if(seq !== S._fgSeq) return;
+    if(!d || !d.ok){ fgFail(); return; }
+    if(quiet && S.fearGauge && S.fearGauge.v === d.v) fgQuietPoll(d);
+    else fgLoadAll(d, quiet);
+  }).catch(function(){ fgFail(); });
 }
 
 /* ---------------------------------------------------------------- 내 종목 서브탭 (실제 계좌 / 모의 계좌) */
@@ -5788,7 +5986,7 @@ function simItemAmount(it){
 function simPriceMap(){
   var d = S.fearGauge || {};
   var map = {};
-  (d.holdings||[]).concat(d.sp500||[]).concat(d.techs||[]).forEach(function(t){
+  (d.holdings||[]).concat(d.rows||d.sp500||[]).concat(d.techs||[]).forEach(function(t){
     if(t && t.sym && t.price != null) map[t.sym] = t.price;
   });
   return map;
@@ -7409,7 +7607,7 @@ function chMaSeries(st){
 function chMaRef(st){
   if(st.meta && st.meta.ma200 != null) return Number(st.meta.ma200);
   var d = S.fearGauge || {};
-  var all = (d.holdings || []).concat(d.sp500 || []).concat(d.techs || []);
+  var all = (d.holdings || []).concat(d.rows || d.sp500 || []).concat(d.techs || []);
   var row = null;
   for(var i=0;i<all.length;i++){ if(all[i] && all[i].sym === st.sym){ row = all[i]; break; } }
   if(!row || row.ma200Pct == null) return null;
@@ -10553,11 +10751,11 @@ function renderFearGauge(){
   bands.forEach(function(b,i){ if(sc >= b[0]) cur = i; });
   var herePct = Math.max(0, Math.min(100, Number(sc) || 0));
   var desc = [
-    '지금은 <b>극단적 공포</b>예요. 모두가 겁먹은 자리라 분할 매수를 검토할 만하지만, 하락이 끝났다는 신호는 아니에요. 한 번에 사지 말고 3~5회로 나눠 담는 쪽이 안전해요.',
-    '지금은 <b>공포</b> 구간이에요. 위축된 흐름이지만 극단은 아니에요. 지수보다 실적·금리 일정을 먼저 보세요.',
-    '지금은 <b>중립</b>이에요. 방향성이 뚜렷하지 않아 지수보다 개별 종목 재료가 중요한 자리예요.',
-    '지금은 <b>탐욕</b> 구간이에요. 추격 매수보다 보유 비중을 점검하기 좋은 자리예요.',
-    '지금은 <b>극단적 탐욕</b>이에요. 과열 신호라 조정 가능성을 염두에 두고 리스크를 점검하세요.'
+    '<b>극단적 공포</b> · 투매가 나온 자리예요. 한 번에 담지 말고 3~5회 분할 매수를 검토해 보세요.',
+    '<b>공포</b> · 심리가 위축된 구간이에요. 지수보다 실적·금리 일정을 먼저 확인하세요.',
+    '<b>중립</b> · 방향성이 뚜렷하지 않아 개별 종목 재료가 더 중요한 구간이에요.',
+    '<b>탐욕</b> · 낙관론이 커진 구간이에요. 추격 매수보다 보유 비중을 점검하세요.',
+    '<b>극단적 탐욕</b> · 과열 신호예요. 조정 가능성을 염두에 두고 현금·리스크를 점검하세요.'
   ][cur];
   var ratingKo = (d.fg && d.fg.ratingKo) || (S.fg && S.fg.ratingKo) || ['극단적 공포','공포','중립','탐욕','극단적 탐욕'][cur];
 
@@ -10566,8 +10764,8 @@ function renderFearGauge(){
   var bandNote = '';
   if(antScoreN != null && Math.abs(antScoreN - sc) >= 1){
     bandNote = '<div class="bnote3" style="color:var(--ink3);word-break:keep-all">'
-      + '위 <b>종합심리 ' + nf1.format(antScoreN) + '</b>는 CNN ' + nf1.format(sc)
-      + '에 추세·가격·신용을 가중한 값 · 아래 5단계는 <b>CNN 공탐지수</b> 기준</div>';
+      + '<b>종합심리 ' + nf1.format(antScoreN) + '</b> (CNN ' + nf1.format(sc)
+      + ' + 추세·가격·신용) · 5단계는 CNN 기준</div>';
   }
   var html = '';
   /* 맨 위칸 — Ant-enna 종합심리 */
@@ -10587,7 +10785,7 @@ function renderFearGauge(){
     + '</table></div>';
 
   html += '<button type="button" class="tool3" data-goradar="1">'
-    + '<span>Ant-enna · TOP '+((d.sp500||[]).length||100)+' 종목 레이더</span><span class="tool3-x">열기 ▸</span></button>';
+    + '<span>Ant-enna · TOP '+(d.totalRows||(d.rows||[]).length||(d.sp500||[]).length||100)+' 종목 레이더</span><span class="tool3-x">열기 ▸</span></button>';
 
   var cks = d.checks || [];
   var metN = cks.filter(function(c){ return !!c.met; }).length;
@@ -10628,7 +10826,7 @@ function antCmpTxt(m){
   /* 자료 충족률은 체력 괄호 안에 붙인다 — 360px 한 줄에 들어가게(2026-12-18) */
   var cov = (m.cov != null && m.cov < 100) ? ('·자료 ' + m.cov + '%') : '';
   var hTxt = '체력 ' + h + '(' + (h >= 70 ? '70↑' : '70↓') + cov + ')';
-  var eTxt = (e == null) ? '타점 —' : ('타점 ' + e + '(' + (e >= 70 ? '70↑' : (e < 40 ? '40 미만' : '70↓')) + ')');
+  var eTxt = (e == null) ? '타점 —' : ('타점 ' + e + '(' + (e >= 60 ? '60↑' : (e < 40 ? '40 미만' : '60↓')) + ')');
   return ((m.fundBase ? ('기초 체력 ' + h + '(' + (h >= 70 ? '70↑' : '70↓') + ')') : hTxt) + ' · ' + eTxt);
 }
 function antGateDisp(m, row){
@@ -10952,8 +11150,8 @@ function antModel(sym, row){
   if(lev) cls = 'lev';
   else if(h.score < 40) cls = 'weak';
   else if(e.blade >= 1) cls = 'blade';
-  /* 적기 게이트 — 체력·타점 70↑ + 200일선 위 + 실적 D-5 밖 + 자료 70%↑ (2026-12-18 v2) */
-  else if(h.score >= 70 && e.score != null && e.score >= 70 && e.below === false
+  /* 적기 게이트 — 체력 70↑ · 타점 60↑ + 200일선 위 + 실적 D-5 밖 + 자료 70%↑ (2026-12-18: 타점 70→60) */
+  else if(h.score >= 70 && e.score != null && e.score >= 60 && e.below === false
           && !e.earn5 && h.cov >= 70) cls = 'good';
   var why = [];
   if(lev){
@@ -10985,7 +11183,7 @@ function antRowOf(sym, rsi){
     if(idx && idx[k]) return idx[k];
   }catch(e){}
   var d = S.fearGauge || {};
-  var all = (d.holdings || []).concat(d.sp500 || []).concat(d.techs || []);
+  var all = (d.holdings || []).concat(d.rows || d.sp500 || []).concat(d.techs || []);
   for(var i = 0; i < all.length; i++){
     if(all[i] && String(all[i].sym).toUpperCase() === k) return all[i];
   }
@@ -11011,7 +11209,7 @@ function v3RadarRows(d){
     map[key] = row; list.push(row);
   }
   (d.holdings || []).forEach(function(t){ if(t && mine[String(t.sym).toUpperCase()]) add(t, true); });
-  (d.sp500 || []).forEach(function(t){ add(t, false); });
+  (d.rows || d.sp500 || []).forEach(function(t){ add(t, false); });
   list.forEach(function(r){ if(mine[String(r.sym).toUpperCase()]) r.mine = true; });
   list.sort(function(a,b){ return a.rsi - b.rsi; });
   return list;
@@ -11068,8 +11266,8 @@ function v3RadarExp(row){
     + ' · 실적 ' + (m.earnD != null ? 'D-' + m.earnD + (m.fundBase ? ' (기초 ' + m.fundBase + ')' : '') : '미확인(주의)');
   var txt = rv <= 30
     ? 'RSI가 과매도 구간이에요. 체력과 200일선을 함께 보고 분할 1차 자리인지 판단해 보세요.'
-    : (rv <= 45 ? '과매도까지 조금 남았어요. 타점이 70 위로 올라오는지 지켜보면 좋아요.'
-      : (rv >= 70 ? '과열 구간이에요. 추격 매수보다 비중 점검 자리로 보세요.' : '중립 구간이에요. 타점 70 위로 올라오는 날을 기다려 보세요.'));
+    : (rv <= 45 ? '과매도까지 조금 남았어요. 타점이 60 위로 올라오는지 지켜보면 좋아요.'
+      : (rv >= 70 ? '과열 구간이에요. 추격 매수보다 비중 점검 자리로 보세요.' : '중립 구간이에요. 타점 60 위로 올라오는 날을 기다려 보세요.'));
   return '<div class="ar3num">'
       + '<div><span>체력</span><b>'+m.health+'</b></div>'
       + '<div><span>타점</span><b>'+(m.entry==null?'—':m.entry)+'</b></div>'
@@ -11430,11 +11628,17 @@ function r4Index(){
     }
     r0.mine = true;
   });
-  (d.sp500 || []).forEach(function(t, i){ if(!t || !t.sym) return; var r = rowOf(t.sym, t.label); r.tags.cap = i + 1; merge(r, t); });
-  /* 응답 절약(192KB 제한): 나스닥100·러셀2000은 종목 객체를 따로 보내지 않고
-     합집합(extra) + 티커 순서(listOrder)만 온다 → 여기서 순번을 붙인다. */
+  /* 2026-12-18: 650종목 풀은 조각(slice)으로 나눠 오고, 합친 결과가 d.rows 다.
+     탭 순번은 listOrder(cap·nasdaq100·russell2000)로 붙인다. 예전 저장값(스냅샷)의 sp500·extra 도 그대로 읽는다. */
+  (d.rows || []).forEach(function(t){ if(!t || !t.sym) return; merge(rowOf(t.sym, t.label), t); });
+  (d.sp500 || []).forEach(function(t){ if(!t || !t.sym) return; merge(rowOf(t.sym, t.label), t); });
   (d.extra || []).forEach(function(t){ if(!t || !t.sym) return; merge(rowOf(t.sym, t.label), t); });
   var LO = d.listOrder || {};
+  if(LO.cap && LO.cap.length){
+    (LO.cap || []).forEach(function(s, i){ var r = idx[String(s).toUpperCase()]; if(r) r.tags.cap = i + 1; });
+  } else if(d.sp500 && d.sp500.length){
+    (d.sp500 || []).forEach(function(t, i){ if(t && t.sym){ var rc = idx[String(t.sym).toUpperCase()]; if(rc) rc.tags.cap = i + 1; } });
+  }
   (LO.nasdaq100 || []).forEach(function(s, i){ var r = idx[String(s).toUpperCase()]; if(r) r.tags.ndx = i + 1; });
   (LO.russell2000 || []).forEach(function(s, i){ var r = idx[String(s).toUpperCase()]; if(r) r.tags.russ = i + 1; });
   (d.volumeSurge || []).forEach(function(v, i){
@@ -11451,6 +11655,8 @@ function r4Index(){
 /* ---------- 탭별 목록 ---------- */
 function r4Rows(tab, skipGood){
   var idx = r4Index(), out = [], k, r;
+  /* 2026-12-18: 적기 필터는 탭과 무관하게 전체 풀(약 650종목)에서 찾는다 — 버튼의 '적기 N (N개 분석)' 숫자와 목록이 같아지게 */
+  if(S.r4good && !skipGood) tab = 'rsi';
   if(tab === 'mine'){
     /* 내 종목은 사용자가 담은 순서 그대로 — RSI 가 늦게 오거나 바뀌어도 줄이 튀지 않는다 */
     (S.order || []).forEach(function(s){
@@ -11701,8 +11907,8 @@ function r4Exp(row){
     ? '일봉 지표가 아직 없어요. 잠시 뒤 다시 열어 주세요.'
     : (rv <= 30
       ? 'RSI가 과매도 구간이에요. 체력과 200일선을 함께 보고 분할 1차 자리인지 판단해 보세요.'
-      : (rv <= 45 ? '과매도까지 조금 남았어요. 타점이 70 위로 올라오는지 지켜보면 좋아요.'
-        : (rv >= 70 ? '과열 구간이에요. 추격 매수보다 비중 점검 자리로 보세요.' : '중립 구간이에요. 타점 70 위로 올라오는 날을 기다려 보세요.')));
+      : (rv <= 45 ? '과매도까지 조금 남았어요. 타점이 60 위로 올라오는지 지켜보면 좋아요.'
+        : (rv >= 70 ? '과열 구간이에요. 추격 매수보다 비중 점검 자리로 보세요.' : '중립 구간이에요. 타점 60 위로 올라오는 날을 기다려 보세요.')));
   var h = '<div class="ar3num">'
       + '<div><span>체력</span><b>' + m.health + '</b></div>'
       + '<div><span>타점</span><b>' + (m.entry == null ? '—' : m.entry) + '</b></div>'
@@ -11780,6 +11986,8 @@ function r4EnsureFund(syms){
       if(res && res.fundamentals){
         Object.keys(res.fundamentals).forEach(function(k){ S.fundamentals[k] = res.fundamentals[k]; });
       }
+      /* 화면에 보이는 줄의 펀더멘털이 도착하면 배지와 적기 숫자(r4Head)를 함께 다시 그린다 */
+      try{ r4Head(); }catch(e){}
       r4Paint();
       fundLivePoke();
     }).catch(function(){});
@@ -11814,7 +12022,7 @@ function r4Chrome(){
     + '<button type="button" class="r4ic" id="r4MetricBtn" data-rmetric="1">지표</button>'
     + '</div>';
   /* 2026-12-18: 죽은 정의에만 있던 규칙 요약 줄을 실제 화면에 표시 */
-  h += '<div class="r4rule" id="r4Rule">적기 = 체력 70↑ · 타점 70↑ · 200일선 위 · 실적 D-5 밖 · 자료 70%↑ / 주의 = 추세 붕괴 2표(200일선·50일선 아래, 기울기 하락 중 2개) 또는 하락 거래량 2배·실적 D-5 · 순서 레버리지 &gt; 체력 부족 &gt; 주의 &gt; 적기</div>';
+  h += '<div class="r4rule" id="r4Rule">적기 = 체력 70↑ · 타점 60↑ · 200일선 위 · 실적 D-5 밖 · 자료 70%↑ / 주의 = 추세 붕괴 2표(200일선·50일선 아래, 기울기 하락 중 2개) 또는 하락 거래량 2배·실적 D-5 · 순서 레버리지 &gt; 체력 부족 &gt; 주의 &gt; 적기</div>';
   var mh = '<div class="r4mrow" id="r4MetricRow" hidden>';
   R4_SORTS.forEach(function(s){ mh += '<button type="button" class="r4chip" data-rsort="' + s[0] + '">' + esc(s[1]) + '</button>'; });
   mh += '<span class="r4sep"></span>';
@@ -11852,14 +12060,18 @@ function r4Head(){
   if(adv) adv.textContent = r4Advice();
   var gb = document.getElementById('r4GoodBtn');
   if(gb){
-    /* 2026-12-17: 예전에는 캐시 키(at + 펀더멘털 개수)가 그대로면 다시 세지 않아 숫자가 낡았고,
-       탭과 무관하게 전체 종목을 세서 목록과 어긋났다 → 지금 탭 목록(적기 필터 전)으로 매번 센다. */
-    var rowsAll = r4Rows(S.r4tab, true), n0 = 0;
-    for(var i0 = 0; i0 < rowsAll.length; i0++){
-      var r0 = rowsAll[i0];
-      if(r0.rsi != null && antModel(r0.sym, r0).cls === 'good') n0++;
+    /* 2026-12-18: 적기 숫자는 탭과 무관하게 전체 풀(약 650종목) 기준으로 센다.
+       조각·후보 펀더멘털이 다 모이기 전에는 '적기 집계 중…' — 숫자가 출렁이지 않게. */
+    if(fgCollecting()){
+      gb.textContent = '적기 집계 중…';
+    } else {
+      var rowsAll = r4Rows('rsi', true), n0 = 0;
+      for(var i0 = 0; i0 < rowsAll.length; i0++){
+        var r0 = rowsAll[i0];
+        if(r0.rsi != null && antModel(r0.sym, r0).cls === 'good') n0++;
+      }
+      gb.textContent = '적기 ' + n0 + ' (' + rowsAll.length + '개 분석)';
     }
-    gb.textContent = '적기 ' + n0;
     gb.classList.toggle('on', !!S.r4good);
   }
   var mb = document.getElementById('r4MetricBtn');
@@ -11907,9 +12119,9 @@ function r4Paint(){
   else if(tab === 'ndx') head = '나스닥 100' + (lm.nasdaq100 && lm.nasdaq100.asOf ? ' · ' + lm.nasdaq100.asOf : '');
   else if(tab === 'russ') head = '러셀 2000 상위 100(IWM)' + (lm.russell2000 && lm.russell2000.asOf ? ' · ' + lm.russell2000.asOf : '');
   else if(tab === 'vol') head = '전일 대비 거래량 급등 TOP 100 · 직전 거래일 기준';
-  else head = 'RSI 낮은 순' + (S.r4hot ? ' (과열 우선)' : '');
+  else head = 'RSI 낮은 순' + (S.r4hot ? ' (과열 우선)' : '') + (d.totalRows ? ' · 전체 ' + d.totalRows + '종목' : '');
   if(S.r4filt && R4_FILT_LAB[S.r4filt]) head += ' · ' + R4_FILT_LAB[S.r4filt];
-  if(S.r4good) head += ' · 적기만';
+  if(S.r4good) head = '적기만 · 전체 풀 기준' + (S.r4filt && R4_FILT_LAB[S.r4filt] ? ' · ' + R4_FILT_LAB[S.r4filt] : '');
   if(lh) lh.textContent = head;
   /* 2026-12-17: 캐시·스냅샷으로 목록이 이미 차 있으면 '준비 중' 을 붙이지 않는다.
      부분 응답(partial)마다 개수가 흔들리고 '261개 · 준비 중' 이 계속 남던 원인이라,
@@ -12096,7 +12308,7 @@ function openRadarHelp(){
     + '<p><b>체력</b>은 매출 성장 20 · 이익 성장 15 · 영업이익률 15 · 밸류(PEG) 20 · 자본효율(ROE) 10 · 재무 건전성 15 · 애널 의견 5 로 계산해요. 자료가 없는 항목은 0점이 아니라 <b>빼고 남은 비중으로 다시 100점</b>을 매기고, 옆에 <b>자료 65%</b>처럼 얼마나 채워졌는지 적어요. 적자라 PEG 를 낼 수 없으면 빼지 않고 30점으로 남겨요(돈을 못 버는 사실은 지우지 않아요).<br>'
     + '<b>타점</b>은 RSI(14) 25 · RSI(2) 10 · 볼린저 %B 15 · 52주 고점대비 20 · 거래량 10 · <b>200일선 이격 20</b> 으로 계산해요. 52주 고점대비는 −25~−45%가 가장 좋고 −60% 아래로 떨어지면 오히려 낮게 봐요(떨어지는 칼날). 200일선 이격은 선 위 0~+10% 눌림이 100점, +10~20%는 70점, +20% 위 과열은 40점, −5~0%는 50점, −10% 아래는 20점이에요.</p>'
     + '<h4>배지</h4>'
-    + '<p><b>적기</b> 체력 70 이상 + 타점 70 이상 + 200일선 위 + 실적 D-5 밖 + 자료 70% 이상 (5개 모두)<br>'
+    + '<p><b>적기</b> 체력 70 이상 + 타점 60 이상 + 200일선 위 + 실적 D-5 밖 + 자료 70% 이상 (5개 모두)<br>'
     + '<b>주의</b> 추세 붕괴 2표(200일선 아래 · 50일선 아래 · 200일선 기울기 하락 중 2개), 또는 하락일에 거래량 2배, 또는 실적 D-5<br>'
     + '<b>체력 부족</b> 회사 체력 점수가 40 미만 — 주의 조건이 겹치면 <b>체력 부족 · 주의</b>로 함께 표시<br>'
     + '<b>레버리지</b> 2배짜리 상품 — 기초자산 체력을 참고하고, 원본 판정도 함께 표시<br>'
@@ -12119,7 +12331,7 @@ function openRadarHelp(){
     + '<b>과열 RSI≥70 · 밴드 상단</b> 필터로 과열 종목만 골라 볼 수 있어요.<br>'
     + '<b>5일선 · 10일선</b>은 상세 카드에서 일봉 종가 기준으로 보여드려요.</p>'
     + '<h4>탭</h4>'
-    + '<p>내 종목 / 시총 100 / 나스닥 100 / 러셀 2000(작은 회사 상위 100) / 과매도(RSI) / 거래량 급등. 거래량 급등은 <b>직전에 끝난 거래일</b> 거래량을 그 전 거래일과 비교한 배수예요.</p>'
+    + '<p>내 종목 / 시총 100 / 나스닥 100 / 러셀 2000(작은 회사 상위 100) / 과매도(RSI) / 거래량 급등. <b>과매도(RSI)</b> 탭은 S&amp;P 500 503 + 나스닥 100 + 러셀 2000 상위 100 을 합친 약 650종목 전체를 RSI 낮은 순으로 보여줘요. <b>적기</b> 숫자도 이 전체 종목에서 센 값이에요. 거래량 급등은 <b>직전에 끝난 거래일</b> 거래량을 그 전 거래일과 비교한 배수예요.</p>'
     + '<h4>갱신 주기</h4>'
     + '<p>레이더 숫자와 배지는 <b>10분 캐시</b> 기준이에요. 10분 동안은 값과 배지가 그대로일 수 있어요.</p>'
     + '<p style="margin-top:10px;font-size:11px;color:var(--ink3)">일봉 지표 참고용 · 매수 추천 아님</p>'
@@ -12241,7 +12453,8 @@ function fgArcSVG(sc, px){
     + '<circle cx="50" cy="50" r="3.2" fill="var(--ink)"/></svg>';
 }
 /* 2026-12-18: 지수 탭 최상단·종합심리 탭 공용 CNN 공포·탐욕 카드 — 같은 크기·내용·게이지 */
-function fgBandCardHtml(){
+function fgBandCardHtml(opt){
+  opt = opt || {};
   var fgD = (S.fearGauge && S.fearGauge.fg && S.fearGauge.fg.score != null) ? S.fearGauge.fg
           : ((S.fg && S.fg.score != null) ? S.fg : null);
   if(!fgD) return '<div class="empty" style="padding:12px 4px">'
@@ -12253,11 +12466,11 @@ function fgBandCardHtml(){
   bands.forEach(function(b,i){ if(sc >= b[0]) cur = i; });
   var herePct = Math.max(0, Math.min(100, sc));
   var desc = [
-    '지금은 <b>극단적 공포</b>예요. 모두가 겁먹은 자리라 분할 매수를 검토할 만하지만, 하락이 끝났다는 신호는 아니에요. 한 번에 사지 말고 3~5회로 나눠 담는 쪽이 안전해요.',
-    '지금은 <b>공포</b> 구간이에요. 위축된 흐름이지만 극단은 아니에요. 지수보다 실적·금리 일정을 먼저 보세요.',
-    '지금은 <b>중립</b>이에요. 방향성이 뚜렷하지 않아 지수보다 개별 종목 재료가 중요한 자리예요.',
-    '지금은 <b>탐욕</b> 구간이에요. 추격 매수보다 보유 비중을 점검하기 좋은 자리예요.',
-    '지금은 <b>극단적 탐욕</b>이에요. 과열 신호라 조정 가능성을 염두에 두고 리스크를 점검하세요.'
+    '<b>극단적 공포</b> · 투매가 나온 자리예요. 한 번에 담지 말고 3~5회 분할 매수를 검토해 보세요.',
+    '<b>공포</b> · 심리가 위축된 구간이에요. 지수보다 실적·금리 일정을 먼저 확인하세요.',
+    '<b>중립</b> · 방향성이 뚜렷하지 않아 개별 종목 재료가 더 중요한 구간이에요.',
+    '<b>탐욕</b> · 낙관론이 커진 구간이에요. 추격 매수보다 보유 비중을 점검하세요.',
+    '<b>극단적 탐욕</b> · 과열 신호예요. 조정 가능성을 염두에 두고 현금·리스크를 점검하세요.'
   ][cur];
   var ratingKo = fgD.ratingKo || (S.fg && S.fg.ratingKo) || ['극단적 공포','공포','중립','탐욕','극단적 탐욕'][cur];
   /* 2026-12-18: 설명란 줄바꿈을 자연스럽게 — 항목(전일 22.6 등)이 중간에서 갈라지지 않게 nowrap 조각으로 */
@@ -12266,10 +12479,11 @@ function fgBandCardHtml(){
   var histTxt = histPcs.map(function(t){ return '<span>' + esc(t) + '</span>'; }).join('');
   var antScoreN = (S.fearGauge && S.fearGauge.antmanIndex && S.fearGauge.antmanIndex.score != null) ? Number(S.fearGauge.antmanIndex.score) : null;
   var bandNote = '';
-  if(antScoreN != null && Math.abs(antScoreN - sc) >= 1){
+  /* 2026-12-18: 1줄로 단축. 지수 탭(#panel-idx)은 opt.noNote 로 이 줄을 아예 넣지 않는다 */
+  if(!opt.noNote && antScoreN != null && Math.abs(antScoreN - sc) >= 1){
     bandNote = '<div class="bnote3" style="color:var(--ink3);word-break:keep-all">'
-      + '<b>종합심리 ' + nf1.format(antScoreN) + '</b>는 CNN ' + nf1.format(sc)
-      + '에 추세·가격·신용을 가중한 값 · 5단계는 <b>CNN 공탐지수</b> 기준</div>';
+      + '<b>종합심리 ' + nf1.format(antScoreN) + '</b> (CNN ' + nf1.format(sc)
+      + ' + 추세·가격·신용) · 5단계는 CNN 기준</div>';
   }
   return '<div class="band3 fgband">'
     + '<div class="fgb-h">'
@@ -12294,8 +12508,9 @@ function fgBandCardHtml(){
     + '</div>';
 }
 v3FearInner = function(){
-  /* 2026-12-18: 종합심리 탭과 같은 CNN 공포·탐욕 카드를 그대로 쓴다 */
-  return fgBandCardHtml();
+  /* 2026-12-18: 종합심리 탭과 같은 CNN 공포·탐욕 카드를 그대로 쓴다.
+     지수 탭(#panel-idx)은 종합심리 설명 줄(bnote3) 없이 1줄 설명(bdesc3)만 남긴다 — 820px 1화면 유지 */
+  return fgBandCardHtml({ noNote: true });
 };
 
 /* ---------- 지수 탭 — 3열 주요 지수 + 3행 리스트 ---------- */
