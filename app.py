@@ -1875,7 +1875,9 @@ def chart_bars(sym, tf):
     # 전일 종가: 분봉은 quote_of 와 같은 규칙(yahoo_prev_pct)으로 뽑는다 — meta.previousClose 를
     # 그대로 쓰면 지수·VIX 에서 등락률 부호가 뒤집혔다. 일·주·월봉은 직전 봉 종가.
     prev = None
-    if tf in ("1m", "3m", "5m", "15m", "60m", "120m", "240m"):
+    if tf in ("d", "1m", "3m", "5m", "15m", "60m", "120m", "240m"):
+        # 2026-12-19: 일봉(tf=d)도 카드(quote_of → yahoo_prev_pct)와 같은 전일 종가 규칙을 쓴다.
+        # 선물(BZ=F·CL=F·NQ=F 등)은 Yahoo 일봉 직전 봉 종가와 previousClose 가 달라 등락률 부호가 뒤집혔다.
         prev, _pct0, _basis0 = yahoo_prev_pct(meta, price)
         # 지수는 일봉 종가(closes[-2]) 기준 — quote_of 와 같은 규칙
         dp0 = index_prev(sym, price)

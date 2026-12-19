@@ -2671,6 +2671,25 @@ a.nl3{text-decoration:none}
 .sw-note{font-size:10px;line-height:1.45;color:var(--ink3);margin:8px 0 0;word-break:keep-all}
 .sw-tip{font-size:10.5px;font-weight:700;color:var(--amber);line-height:1.4;margin:-2px 0 8px;word-break:keep-all}
 .ant3box .ant3cell .capnote{font-size:9px;line-height:1.25;font-weight:700;color:var(--ink3);margin-top:1px;word-break:keep-all}
+/* ===== 2026-12-19 버그수정: 작은 터치 영역 40px+ ===== */
+.r4chip{height:36px;padding:0 12px;position:relative}
+.r4chip::before{content:"";position:absolute;top:-2px;bottom:-2px;left:0;right:0}
+.r4ic{height:40px;min-width:40px;padding:0 11px;font-size:11px}
+.r4ic.q{width:40px;min-width:40px}
+.r4ic::before{top:-2px;bottom:-2px;left:-2px;right:-2px}
+.pg-chip{height:40px;padding:0 12px}
+.fund-mchart .fmma button,.fund-mchart .fmc-tog button{position:relative}
+.fund-mchart .fmma button::before{content:"";position:absolute;top:-10px;bottom:-10px;left:-1px;right:-1px}
+.fund-mchart .fmc-tog button{min-width:40px;height:24px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.fund-mchart .fmc-tog button::before{content:"";position:absolute;top:-8px;bottom:-8px;left:0;right:0}
+.pinbar{min-height:40px;box-sizing:border-box}
+#thBuyDate,#thTargetPx,#thPeriod,#thReason,#thExitRule{min-height:40px;height:40px;box-sizing:border-box;font-size:12px!important}
+#thSaveBtn{min-height:40px;padding:0 14px!important}
+.seedbar3 .acts button{min-height:40px;padding:0 11px;display:inline-flex;align-items:center;font-size:10px}
+.nl3{min-height:40px;padding:8px 0;box-sizing:border-box}
+.fund-news-it a{min-height:40px;display:flex;flex-direction:column;justify-content:center}
+.njump a{min-height:40px;display:inline-flex;align-items:center}
+#simMonthly,#simRate,#simYears{min-height:40px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -3429,7 +3448,8 @@ function applyMarket(d){
   var fxAt = document.getElementById('fxMetaAt');
   if(fxAt) fxAt.textContent = metaClock;
   var realState = document.getElementById('realMetaState');
-  if(realState) realState.textContent = metaSess + ' (실시간)';
+  var sessOff = !!(S.session && (S.session.state === 'closed' || S.session.holiday));
+  if(realState) realState.textContent = metaSess + (sessOff ? '' : ' (실시간)');
   var realAt = document.getElementById('realMetaAt');
   if(realAt) realAt.textContent = metaClock;
   var simAt = document.getElementById('simMetaAt');
@@ -5356,7 +5376,7 @@ function openStockDetail(sym, label, rsi){
         + '</div>'
         + '<div style="display:flex;gap:6px">'
           + '<input id="thReason" type="text" value="'+esc(th.reason||'')+'" placeholder="매수 당시 핵심 이유 (예: 양자컴퓨팅 1위 장기 투자)" style="flex:1;min-width:0;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font-size:11.5px">'
-          + '<button type="button" id="thSaveBtn" style="border:none;background:var(--acc);color:#fff;border-radius:7px;padding:6px 11px;font-size:11.5px;font-weight:700;cursor:pointer">저장</button>'
+          + '<button type="button" id="thSaveBtn" style="border:none;background:var(--acc);color:var(--accfg);border-radius:7px;padding:6px 11px;font-size:11.5px;font-weight:700;cursor:pointer">저장</button>'
         + '</div>'
         + '<div style="margin-top:6px">'
           + '<input id="thExitRule" type="text" value="'+esc(th.exitRule||'')+'" placeholder="손절·청산 조건 (예: -15% 또는 200일선 회복 시)" style="width:100%;box-sizing:border-box;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font-size:11.5px">'
@@ -7190,10 +7210,12 @@ function avHTML(sym, dup, base){
     + '</span>';
 }
 function sessionMarketLabel(){
-  var st = S.session && S.session.state;
+  var s = S.session, st = s && s.state;
   if(st === 'pre') return '프리마켓';
   if(st === 'post') return '애프터마켓';
   if(st === 'day' || st === 'weekend') return '데이마켓';
+  if(st === 'closed') return (s.label === '주말 휴장') ? '주말 휴장' : '휴장';
+  if(st === 'regular' && s.holiday) return '휴장일';
   return '정규장';
 }
 function liveTagOf(sym, lq){
@@ -7618,6 +7640,20 @@ function chartGeometry(st, w, h){
     if(b[2] > hi) hi = b[2];
   }
   if(!isFinite(lo) || !isFinite(hi)){ lo = 0; hi = 1; }
+  /* 2026-12-19: 화면에 켜진 이동평균선(MA20·60·200) 값도 가격 범위에 넣어 선이 가격 영역 밖으로 나가지 않게 */
+  if(!isMinTf(st.tf) && st.bars && st.bars.length){
+    try{
+      var mo = chMaOn(st), ms = chMaSeries(st);
+      [20,60,200].forEach(function(p){
+        if(!mo['m'+p]) return;
+        var arr = ms[p];
+        for(var j=s;j<s+c;j++){
+          var mv = arr[j];
+          if(mv != null){ if(mv < lo) lo = mv; if(mv > hi) hi = mv; }
+        }
+      });
+    }catch(e){}
+  }
   if(hi <= lo){ hi = lo + Math.max(0.01, Math.abs(lo) * 0.01); }
   var pad = (hi - lo) * 0.06;
   lo -= pad; hi += pad;
@@ -7635,11 +7671,6 @@ function chartY(g, v){
   var span = (g.hi - g.lo) || 1;
   var ih = (g.iy || g.ih);
   return g.padT + ih * (1 - (v - g.lo) / span);
-}
-function chartX(g, i){ return g.padL + g.bw * (i - g.start) + g.bw / 2; }
-function chartY(g, v){
-  var span = (g.hi - g.lo) || 1;
-  return g.padT + g.ih * (1 - (v - g.lo) / span);
 }
 function chIndexAtX(st, x){
   var v = CH_VIEW[st.slot] || CH_VIEW.card;
@@ -7659,6 +7690,11 @@ function chHeadHTML(st){
   var prev = i > 0 ? st.bars[i-1][4] : b[1];
   var d = b[4] - prev;
   var dp = prev ? d / prev * 100 : 0;
+  /* 2026-12-19: 일봉의 최신 봉은 카드와 같은 당일 등락률(meta.pct)을 쓴다 — 선물 등은 봉 직전 종가와 previousClose 가 달라 부호가 뒤집혔다 */
+  if(st.tf === 'd' && i === st.bars.length - 1 && st.meta && st.meta.pct != null && st.meta.price != null && st.meta.prev != null && Math.abs(st.meta.price - b[4]) < 1e-6){
+    d = st.meta.price - st.meta.prev;
+    dp = st.meta.pct;
+  }
   var rngPct = b[3] > 0 ? ((b[2] - b[3]) / b[3] * 100) : 0;
   var rngLbl = st.tf==='d' ? '일일변동' : (st.tf==='w' ? '주간변동' : (st.tf==='mo' ? '월간변동' : ''));
   return '<div class="ch-head-main">'
@@ -11789,7 +11825,7 @@ function r4Index(){
   return idx;
 }
 
-function r4Rows(tab, skipGood){
+function r4Rows(tab, skipGood, skipFilt){
   var idx = r4Index(), out = [], k, r;
   if(S.r4good && !skipGood) tab = 'rsi';
   if(tab === 'mine'){
@@ -11817,7 +11853,7 @@ function r4Rows(tab, skipGood){
       if(y == null) return -1;
       return x - y;
     });
-  } else if(S.r4sort === 'rsi' && tab !== 'rsi' && tab !== 'vol'){
+  } else if(S.r4sort === 'rsi' && tab !== 'rsi'){
     out.sort(function(a, b){
       if(a.rsi == null && b.rsi == null) return 0;
       if(a.rsi == null) return 1;
@@ -11825,7 +11861,7 @@ function r4Rows(tab, skipGood){
       return a.rsi - b.rsi;
     });
   }
-  var f2 = S.r4filt;
+  var f2 = skipFilt ? '' : S.r4filt;
   if(f2){
     out = out.filter(function(x){
       if(f2 === 'rsi30') return x.rsi != null && x.rsi <= 30;
@@ -12208,7 +12244,7 @@ function r4Head(){
     if(fgCollecting()){
       gb.textContent = '관심 집계 중…';
     } else {
-      var rowsAll = r4Rows('rsi', true), n0 = 0;
+      var rowsAll = r4Rows('rsi', true, true), n0 = 0;
       for(var i0 = 0; i0 < rowsAll.length; i0++){
         var r0 = rowsAll[i0];
         if(r0.rsi != null && antModel(r0.sym, r0).cls === 'good') n0++;
@@ -12224,7 +12260,7 @@ function r4Head(){
   if(S.r4metric){
     [].forEach.call(row.querySelectorAll('[data-rsort]'), function(b){
       var v = b.getAttribute('data-rsort');
-      var on = (v === 'rsi') ? (S.r4sort === '' || S.r4sort === 'rsi') : (S.r4sort === v);
+      var on = (S.r4sort === v) || (v === 'rsi' && S.r4sort === '' && S.r4tab === 'rsi');
       b.classList.toggle('on', on);
     });
     [].forEach.call(row.querySelectorAll('[data-rfilt4]'), function(b){
@@ -12514,8 +12550,7 @@ document.addEventListener('click', function(e){
   var so = t.closest('[data-rsort]');
   if(so){
     var v = so.getAttribute('data-rsort');
-    var cur = (S.r4sort === '') ? 'rsi' : S.r4sort;
-    S.r4sort = (cur === v) ? '' : v;
+    S.r4sort = (S.r4sort === v) ? '' : v;
     r4set('sort', S.r4sort); r4Head(); r4Paint(); return;
   }
   var fi = t.closest('[data-rfilt4]');
