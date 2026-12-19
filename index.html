@@ -1098,6 +1098,10 @@ font-size:10.5px;font-weight:700;color:var(--ink3);border-radius:10px}
 .sim-snap-tag{font-size:10.5px;font-weight:700;padding:1px 5px;border-radius:999px;background:var(--card);color:var(--ink3)}
 .sim-snap b{color:var(--ink);font-family:var(--mono)}
 .sim-del{font-size:11px;font-weight:700;color:var(--ink3);padding:3px 8px;border-radius:8px;background:var(--card2)}
+.sim-clear-row{display:flex;justify-content:flex-end;margin-top:7px}
+.sim-clear{position:relative;font-family:inherit;font-size:10.5px;font-weight:700;color:var(--ink3);padding:4px 9px;border:0;border-radius:8px;background:var(--card2);line-height:1.25}
+.sim-clear::before{content:"";position:absolute;top:-9px;bottom:-9px;left:-6px;right:-6px}
+.sim-clear.arm{background:#EF4444;color:#fff;font-weight:800}
 .fund-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .fund-b{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--card2);color:var(--ink2);white-space:nowrap}
 .fund-b.ok{background:var(--accsoft);color:var(--acc)}
@@ -4248,13 +4252,66 @@ var s = syms[i];
 if(have[s] || held[s] || add.indexOf(s) >= 0) continue;
 add.push(s);
 }
-if(!add.length){
-showSimToast('관심 ' + n + '개가 이미 모두 담겨 있어요');
+var simList = getSimOps(), simHave = {};
+simList.forEach(function(x){ if(x && x.sym) simHave[String(x.sym).toUpperCase()] = 1; });
+var idx = r4Index(), now = new Date(), entryAt = now.getTime();
+var atStr = (now.getMonth()+1)+'/' + now.getDate() + ' ' + ('0'+now.getHours()).slice(-2)+':'+('0'+now.getMinutes()).slice(-2);
+var d = S.fearGauge || {};
+var fgScore = (d.fg && d.fg.score != null) ? Math.round(d.fg.score * 10) / 10 : null;
+var vixPrice = (d.vix && d.vix.price != null) ? Math.round(d.vix.price * 100) / 100 : null;
+var tkAmt = getSimTicket();
+var simAdd = [], seenSim = {};
+for(var j = 0; j < syms.length; j++){
+var sy = syms[j];
+if(simHave[sy] || seenSim[sy]) continue;
+seenSim[sy] = 1;
+var rowM = antRowOf(sy, null) || {};
+var lab0 = (idx && idx[sy] && idx[sy].label) ? idx[sy].label : ((rowM.label && rowM.label !== sy) ? rowM.label : sy);
+var rsi0 = (rowM.rsi != null && isFinite(Number(rowM.rsi))) ? Number(rowM.rsi) : null;
+var dd0 = (rowM.dd52Pct != null) ? rowM.dd52Pct : null;
+var px0 = (rowM.price != null && isFinite(Number(rowM.price))) ? Number(rowM.price) : null;
+var lq0 = liveQuote23(sy, px0);
+var livePx = lq0.live != null ? Math.round(lq0.live * 100) / 100 : px0;
+var md0 = antModel(sy, rowM);
+var qtyVal = livePx > 0 ? Math.round((tkAmt / livePx) * 10000) / 10000 : null;
+var cardSnap = simSnapBuild(sy, lab0, livePx, rsi0, dd0, {
+ts: entryAt, qty: qtyVal, amtUsd: tkAmt,
+principles: null, memo: '관심 일괄 담기'
+});
+simAdd.push({
+id: sy + '_' + entryAt,
+sym: sy,
+label: lab0 || sy,
+entryAt: entryAt,
+atStr: atStr,
+entryPrice: livePx,
+amount: tkAmt,
+qty: qtyVal,
+rsi: (rsi0 != null && isFinite(Number(rsi0))) ? Number(rsi0) : cardSnap.market.rsi,
+fgScore: fgScore,
+vixPrice: vixPrice,
+dd52Pct: (rowM.dd52Pct != null ? rowM.dd52Pct : dd0),
+health: md0.health, entry: md0.entry, label3: md0.label, lblCls: md0.cls,
+rsi2: md0.rsi2, pb: md0.pb, ma200Pct: (rowM.ma200Pct != null ? rowM.ma200Pct : null), earnD: md0.earnD,
+principles: cardSnap.principles,
+memo: cardSnap.memo,
+cardSnap: cardSnap
+});
+}
+if(!add.length && !simAdd.length){
+showSimToast('관심 ' + n + '개가 담은 종목·모의 계좌에 모두 담겨 있어요');
 return;
 }
+if(add.length){
 saveRadarWatch(add.concat(watch));
-showSimToast('관심 ' + n + '개 중 ' + add.length + '개 새로 담았어요!');
 try{ fetchFearGauge(false); }catch(e){}
+}
+if(simAdd.length){
+saveSimOps(simAdd.concat(simList));
+renderSimOps();
+fetchSimQuotes();
+}
+showSimToast('관심 ' + n + '개 → 담은 종목 +' + add.length + ' · 모의 계좌 +' + simAdd.length + '개 담았어요!');
 renderOversoldRadar();
 var op = document.querySelector('#r4List .rrow.open');
 if(op){ var ob = op.querySelector('.aexp3'); if(ob && ob.innerHTML){ ob.innerHTML = ''; r4Fill(op); } }
@@ -6201,6 +6258,27 @@ saveSimOps(list);
 renderSimOps();
 renderOversoldRadar();
 }
+function simClearAll(){
+var list = getSimOps(), n = list.length;
+if(!n) return;
+S._simClearArm = 0;
+saveSimOps([]);
+renderSimOps();
+renderOversoldRadar();
+showSimToast('모의 계좌 ' + n + '건을 비웠어요. 내 종목은 그대로예요.');
+}
+function simClearTap(){
+var list = getSimOps();
+if(!list.length) return;
+if(S._simClearArm && (Date.now() - S._simClearArm) < 6000){ simClearAll(); return; }
+S._simClearArm = Date.now();
+renderSimOps();
+clearTimeout(window._simClearTmo);
+window._simClearTmo = setTimeout(function(){
+S._simClearArm = 0;
+try{ renderSimOps(); }catch(e){}
+}, 6000);
+}
 function fetchSimQuotes(){
 var list = getSimOps();
 if(!list.length) return;
@@ -6209,7 +6287,7 @@ list.forEach(function(item){
 if(item.sym && need.indexOf(item.sym) < 0) need.push(item.sym);
 });
 if(!need.length) return;
-fetch('api/market?syms=' + encodeURIComponent(withLevBases(need).join(',')))
+fetch('api/market?idx=0&syms=' + encodeURIComponent(withLevBases(need).join(',')))
 .then(function(r){ return r.json(); })
 .then(function(d){
 if(d && d.quotes){
@@ -6487,6 +6565,8 @@ var snapHtml = '<details class="snapbox">'
 + cardsHtml
 + '</div></details>';
 
+var clearArm = !!(S._simClearArm && (Date.now() - S._simClearArm) < 6000);
+var clearRow = '<div class="sim-clear-row"><button type="button" class="sim-clear' + (clearArm ? ' arm' : '') + '" data-simclear="1">' + (clearArm ? ('정말 비우기 · ' + list.length + '건 삭제') : '모의 계좌 비우기') + '</button></div>';
 var html = '<div class="simacct">'
 + '<div class="sa-lb">모의 계좌 총 평가금액</div>'
 + '<div class="sa-big">' + bigTxt + '</div>'
@@ -6501,6 +6581,7 @@ var html = '<div class="simacct">'
 + '<div><div class="k">총 수익률</div><div class="v" style="color:' + plCol + '">' + (acc.plPct != null ? ((acc.plPct >= 0 ? '+' : '') + nf2.format(acc.plPct) + '%') : '—') + '</div></div>'
 + '</div>'
 + tkRow
++ clearRow
 + '</div>'
 + '<div class="simlist">' + rowsHtml + '</div>'
 + snapHtml;
@@ -9435,6 +9516,8 @@ var rt = t.closest && t.closest('[data-rtip]');
 if(rt){ toggleRadarTip(rt.getAttribute('data-rtip')); return; }
 var sd = t.closest && t.closest('[data-simdel]');
 if(sd){ delSimEntry(sd.getAttribute('data-simdel')); return; }
+var scl = t.closest && t.closest('[data-simclear]');
+if(scl){ simClearTap(); return; }
 var ssymEl = t.closest && t.closest('[data-simsym]');
 if(ssymEl){ openSimSnapshotModal({ sym: ssymEl.getAttribute('data-simsym') }); return; }
 var sidEl = t.closest && t.closest('[data-simid]');
@@ -12435,14 +12518,19 @@ else {
 var gs0 = r4GoodSyms();
 if(!gs0.length){ ab.hidden = true; ab.classList.remove('done'); }
 else {
-var hw0 = {}, hd0 = {};
+var hw0 = {}, hd0 = {}, hs0 = {};
 getRadarWatch().forEach(function(x){ hw0[String(x).toUpperCase()] = 1; });
 (S.order || []).forEach(function(x){ hd0[String(x).toUpperCase()] = 1; });
-var miss0 = 0;
-for(var ai = 0; ai < gs0.length; ai++){ if(!hw0[gs0[ai]] && !hd0[gs0[ai]]) miss0++; }
+getSimOps().forEach(function(x){ if(x && x.sym) hs0[String(x.sym).toUpperCase()] = 1; });
+var miss0 = 0, missS0 = 0;
+for(var ai = 0; ai < gs0.length; ai++){
+if(!hw0[gs0[ai]] && !hd0[gs0[ai]]) miss0++;
+if(!hs0[gs0[ai]]) missS0++;
+}
+var all0 = (!miss0 && !missS0);
 ab.hidden = false;
-ab.textContent = '관심 ' + gs0.length + '개 ' + (miss0 ? '모두 담기' : '모두 담김');
-ab.classList.toggle('done', !miss0);
+ab.textContent = '관심 ' + gs0.length + '개 ' + (all0 ? '모두 담김' : '모두 담기');
+ab.classList.toggle('done', all0);
 }
 }
 }
@@ -12738,7 +12826,7 @@ bg.innerHTML = '<div class="fund-modal r4help" role="dialog" aria-modal="true" a
 + '<details class="r4hdet"><summary>탭</summary>'
 + '<p>내 종목 / S&P 500 / 나스닥 100 / 러셀 2000(작은 회사 상위 100) / 시총 100 / 과매도(RSI) / 거래량 급등. <b>S&amp;P 500</b> 탭은 S&amp;P 500 편입 503종목만 모아 보여줘요. <b>과매도(RSI)</b> 탭은 S&amp;P 500 503 + 나스닥 100 + 러셀 2000 상위 100 을 합친 약 ' + esc(radarPoolTxt()) + '종목 전체를 RSI 낮은 순으로 보여줘요. <b>관심</b> 숫자도 이 전체 종목에서 센 값이에요. 거래량 급등은 <b>직전에 끝난 거래일</b> 거래량을 그 전 거래일과 비교한 배수예요.</p></details>'
 + '<h4>관심 한 번에 담기</h4>'
-+ '<p>레이더 위 <b>관심</b>을 켜면 목록 머리글에 <b>관심 N개 모두 담기</b> 버튼이 나와요. 누르면 지금 관심 목록을 <b>담은 종목</b>에 한 번에 담고, 이미 다 담겼으면 <b>관심 N개 모두 담김</b>으로 바뀌어요. 뺄 때는 담은 종목 목록에서 종목 오른쪽의 <b>빼기</b>를 누르면 돼요.</p>'
++ '<p>레이더 위 <b>관심</b>을 켜면 목록 머리글에 <b>관심 N개 모두 담기</b> 버튼이 나와요. 누르면 지금 관심 목록을 <b>담은 종목</b>과 <b>모의 계좌</b>에 한 번에 담고, 두 곳 모두 다 담겼으면 <b>관심 N개 모두 담김</b>으로 바뀌어요. 모의 계좌에 담긴 건 <b>내 종목 › 모의 계좌</b>에서 볼 수 있고, 시험 기록은 그 화면의 <b>모의 계좌 비우기</b>로 한 번에 정리해요. 뺄 때는 담은 종목 목록에서 종목 오른쪽의 <b>빼기</b>를 누르면 돼요.</p>'
 + '<h4>갱신 주기</h4>'
 + '<p>레이더 숫자와 배지는 <b>10분 캐시</b> 기준이에요. 10분 동안은 값과 배지가 그대로일 수 있어요.</p>'
 + '<p style="margin-top:10px;font-size:11px;color:var(--ink3)">일봉 지표 참고용 · 매수 추천 아님</p>'
