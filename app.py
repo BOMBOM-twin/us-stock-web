@@ -4120,7 +4120,7 @@ def _fear_tech(sym, label, force=False):
         cached = read_json(cp)
         if cached and now - cached.get("at", 0) < 840:
             d = cached.get("data")
-            if d and not d.get("error") and d.get("upDays60") is not None and d.get("v") == 4:
+            if d and not d.get("error") and d.get("upDays60") is not None and d.get("v") == 5:
                 out = dict(d)
                 if label:
                     out["label"] = label
@@ -4200,6 +4200,9 @@ def _fear_tech(sym, label, force=False):
         s_old = sum(closes[-220:-20]) / 200.0
         if s_old:
             slope20 = rnd((s_now - s_old) / s_old * 100.0, 2)
+    # 2026-12-19 2단계: 주의 축소 — 회복 확인(히스테리시스) 재정의.
+    # 전일 200일선 아래이면서 (50일선 아래 또는 200일선 기울기 하락)인 주의 조건 →
+    # 당일 200일선 위로 회복했을 때만 하루 더 주의 유지 (기존: 3개 중 2개 = 200일선 위 눌림까지 포함).
     tb2 = None
     if len(closes) >= 221 and sma50 and sma200:
         cy = closes[:-1]
@@ -4211,8 +4214,9 @@ def _fear_tech(sym, label, force=False):
             s_old_y = sum(cy[-220:-20]) / 200.0
             if s_old_y:
                 s_y = (c200_y - s_old_y) / s_old_y * 100.0
-        _v_y = int(c_y < c200_y) + int(c_y < c50_y) + int(s_y is not None and s_y < 0)
-        tb2 = _v_y >= 2
+        _y200 = c_y < c200_y
+        _y_new = _y200 and (c_y < c50_y or (s_y is not None and s_y < 0))
+        tb2 = bool(_y_new and above_ma200 is True)
     out = {
         "sym": sym,
         "label": label or meta.get("shortName") or sym,
@@ -4239,7 +4243,7 @@ def _fear_tech(sym, label, force=False):
         "volPrev": vs[1] if vs else None,
         "volMul": vs[2] if vs else None,
         "volTs": vs[3] if vs else None,
-        "v": 4,
+        "v": 5,
     }
     write_json(cp, {"at": now, "data": out})
     return out
