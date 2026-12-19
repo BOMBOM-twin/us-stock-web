@@ -2207,6 +2207,12 @@ background:var(--card2);color:var(--ink3);font-size:10.5px;font-weight:750;white
 font-size:10px;font-weight:700;color:var(--ink3);margin:0 2px 5px;min-width:0}
 .r4lhead span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .r4lhead span:last-child{flex:0 0 auto}
+.r4addall{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin:0 0 7px;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:12.5px;font-weight:800;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.r4addall[hidden]{display:none}
+.r4addall:active{transform:scale(.995)}
+.r4addall.done{background:var(--card);border-color:var(--line);color:var(--ink3);font-weight:750}
+.r4wdel{flex:0 0 auto;height:28px;padding:0 9px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);font-size:10.5px;font-weight:800;white-space:nowrap;position:relative}
+.r4wdel::before{content:"";position:absolute;top:-6px;bottom:-6px;left:-6px;right:-6px}
 .r4list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .rrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 11px;cursor:pointer;min-width:0;position:relative}
 .rrow+.rrow{border-top:1px solid rgba(148,163,184,.12)}
@@ -2491,6 +2497,8 @@ color:var(--ink3);font-weight:700;border-radius:999px}
 #panel-fear .r4ic.on{background:var(--ink);color:var(--bg)}
 #panel-fear .r4chip{border:0}
 #panel-fear .r4more{border:0}
+#panel-fear .r4addall{border:0}
+#panel-fear .r4wdel{border:0}
 #panel-fear .rlogo .hav{border:0}
 #panel-fear .rrsi{background:none;padding:0;color:var(--ink3);font-weight:700}
 #panel-fear .rrsi.sale{background:none;color:var(--down)}
@@ -4215,8 +4223,41 @@ renderOversoldRadar();
 function delRadarWatch(sym){
 var list = getRadarWatch().filter(function(x){ return x !== sym; });
 saveRadarWatch(list);
+showSimToast(sym + '을(를) 담은 종목에서 뺐어요');
 renderOversoldRadar();
 renderFearGauge();
+}
+function r4GoodSyms(){
+if(!S.r4good) return [];
+var rows = r4Rows(S.r4tab), out = [], seen = {};
+for(var i = 0; i < rows.length; i++){
+var s = String((rows[i] && rows[i].sym) || '').toUpperCase();
+if(s && !seen[s]){ seen[s] = 1; out.push(s); }
+}
+return out;
+}
+function r4AddAllGood(){
+var syms = r4GoodSyms(), n = syms.length;
+if(!n) return;
+var watch = getRadarWatch(), have = {}, held = {};
+watch.forEach(function(x){ have[String(x).toUpperCase()] = 1; });
+(S.order || []).forEach(function(x){ held[String(x).toUpperCase()] = 1; });
+var add = [];
+for(var i = 0; i < syms.length; i++){
+var s = syms[i];
+if(have[s] || held[s] || add.indexOf(s) >= 0) continue;
+add.push(s);
+}
+if(!add.length){
+showSimToast('관심 ' + n + '개가 이미 모두 담겨 있어요');
+return;
+}
+saveRadarWatch(add.concat(watch));
+showSimToast('관심 ' + n + '개 중 ' + add.length + '개 새로 담았어요!');
+try{ fetchFearGauge(false); }catch(e){}
+renderOversoldRadar();
+var op = document.querySelector('#r4List .rrow.open');
+if(op){ var ob = op.querySelector('.aexp3'); if(ob && ob.innerHTML){ ob.innerHTML = ''; r4Fill(op); } }
 }
 var _rSearchTimer = 0, _rSearchSeq = 0;
 function searchRadarStock(quiet){
@@ -12145,7 +12186,7 @@ var h = '<div class="rrow' + (open ? ' open' : '') + '" data-rad3="' + esc(sym) 
 + (S.r4metric ? '<div class="rline3">' + r4Line3(row) + '</div>' : '')
 + '</div>'
 + '<div class="rright">' + (sigOnly ? '' : r4RightHtml(sym, row)) + '</div>'
-+ '<span class="rchev">⌄</span>'
++ (tab === 'watch' ? '<button type="button" class="r4wdel" data-rdel="' + esc(sym) + '" aria-label="' + esc(row.label) + ' 담은 종목 빼기">빼기</button>' : '<span class="rchev">⌄</span>')
 + '<div class="aexp3"></div>'
 + '</div>';
 return h;
@@ -12344,6 +12385,7 @@ R4_FILTS.forEach(function(f){ mh += '<button type="button" class="r4chip" data-r
 mh += '</div>';
 h += mh;
 h += '<div class="r4lhead"><span id="r4LHead"></span><span id="r4LCount"></span></div>';
+h += '<button type="button" class="r4addall" id="r4AddAllBtn" data-raddall="1" hidden>관심 모두 담기</button>';
 h += '<div class="r4list" id="r4List"></div>';
 h += '<button type="button" class="r4more" id="r4More" data-rmore="1" hidden></button>';
 h += '<div class="r4end" id="r4End" hidden>모든 종목을 불러왔습니다</div>';
@@ -12385,6 +12427,24 @@ if(wb) wb.textContent = '지켜보기 ' + st0.watch;
 }
 gb.classList.toggle('on', !!S.r4good);
 if(wb) wb.classList.toggle('on', !!S.r4watch);
+}
+var ab = document.getElementById('r4AddAllBtn');
+if(ab){
+if(!S.r4good){ ab.hidden = true; ab.classList.remove('done'); }
+else {
+var gs0 = r4GoodSyms();
+if(!gs0.length){ ab.hidden = true; ab.classList.remove('done'); }
+else {
+var hw0 = {}, hd0 = {};
+getRadarWatch().forEach(function(x){ hw0[String(x).toUpperCase()] = 1; });
+(S.order || []).forEach(function(x){ hd0[String(x).toUpperCase()] = 1; });
+var miss0 = 0;
+for(var ai = 0; ai < gs0.length; ai++){ if(!hw0[gs0[ai]] && !hd0[gs0[ai]]) miss0++; }
+ab.hidden = false;
+ab.textContent = '관심 ' + gs0.length + '개 ' + (miss0 ? '모두 담기' : '모두 담김');
+ab.classList.toggle('done', !miss0);
+}
+}
 }
 var mxb = document.getElementById('r4MixBtn');
 if(mxb){
@@ -12677,6 +12737,8 @@ bg.innerHTML = '<div class="fund-modal r4help" role="dialog" aria-modal="true" a
 + '<b>5일선 · 10일선</b>은 상세 카드에서 전일 정규장 종가 기준으로 보여드려요.</p></details>'
 + '<details class="r4hdet"><summary>탭</summary>'
 + '<p>내 종목 / S&P 500 / 나스닥 100 / 러셀 2000(작은 회사 상위 100) / 시총 100 / 과매도(RSI) / 거래량 급등. <b>S&amp;P 500</b> 탭은 S&amp;P 500 편입 503종목만 모아 보여줘요. <b>과매도(RSI)</b> 탭은 S&amp;P 500 503 + 나스닥 100 + 러셀 2000 상위 100 을 합친 약 ' + esc(radarPoolTxt()) + '종목 전체를 RSI 낮은 순으로 보여줘요. <b>관심</b> 숫자도 이 전체 종목에서 센 값이에요. 거래량 급등은 <b>직전에 끝난 거래일</b> 거래량을 그 전 거래일과 비교한 배수예요.</p></details>'
++ '<h4>관심 한 번에 담기</h4>'
++ '<p>레이더 위 <b>관심</b>을 켜면 목록 머리글에 <b>관심 N개 모두 담기</b> 버튼이 나와요. 누르면 지금 관심 목록을 <b>담은 종목</b>에 한 번에 담고, 이미 다 담겼으면 <b>관심 N개 모두 담김</b>으로 바뀌어요. 뺄 때는 담은 종목 목록에서 종목 오른쪽의 <b>빼기</b>를 누르면 돼요.</p>'
 + '<h4>갱신 주기</h4>'
 + '<p>레이더 숫자와 배지는 <b>10분 캐시</b> 기준이에요. 10분 동안은 값과 배지가 그대로일 수 있어요.</p>'
 + '<p style="margin-top:10px;font-size:11px;color:var(--ink3)">일봉 지표 참고용 · 매수 추천 아님</p>'
@@ -12714,6 +12776,8 @@ var gb = t.closest('[data-rgood]');
 if(gb){ S.r4good = !S.r4good; if(S.r4good) S.r4watch = false; r4set('good', S.r4good ? '1' : '0'); r4set('watch', S.r4watch ? '1' : '0'); r4Head(); r4Paint(); return; }
 var wb4 = t.closest('[data-rwatch4]');
 if(wb4){ S.r4watch = !S.r4watch; if(S.r4watch) S.r4good = false; r4set('watch', S.r4watch ? '1' : '0'); r4set('good', S.r4good ? '1' : '0'); r4Head(); r4Paint(); return; }
+var aab = t.closest('[data-raddall]');
+if(aab){ r4AddAllGood(); return; }
 var mxb4 = t.closest('[data-rmix]');
 if(mxb4){ mixOpenSheet(); return; }
 var rh = t.closest('[data-rhot]');
