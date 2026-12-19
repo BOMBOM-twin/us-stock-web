@@ -1888,6 +1888,60 @@ def chart_bars(sym, tf):
     pct = None
     if price is not None and prev:
         pct = (price - prev) / prev * 100.0
+    # 2026-12-19 Muse 정정1: 선물(BZ=F·CL=F·NQ=F)은 Yahoo 마지막 일봉이 실제 시세와 다르다
+    # (BZ=F 카드 87.80(+0.10%) vs 일봉 90.02(+0.40%)). 카드 quote_of 와 같은 시세(meta)로 마지막 봉을 맞춰
+    # 차트 모달의 최신 봉 가격·등락률·최저/최고 통계가 카드와 한 값을 쓰게 한다.
+    itype = (meta.get("instrumentType") or "").upper()
+    if itype == "FUTURE" and bars and price is not None and tf in ("d", "d2y", "w", "mo"):
+        off_f = int(meta.get("gmtoffset") or -18000)
+        dh = num(meta.get("regularMarketDayHigh"))
+        dl = num(meta.get("regularMarketDayLow"))
+        dv = num(meta.get("regularMarketVolume"))
+        mkt = num(meta.get("regularMarketTime"))
+        try:
+            bar_day = datetime.fromtimestamp(int(bars[-1][0]) + off_f, timezone.utc).date()
+        except Exception:  # noqa: BLE001
+            bar_day = None
+        mkt_day = None
+        if mkt:
+            try:
+                mkt_day = datetime.fromtimestamp(int(mkt) + off_f, timezone.utc).date()
+            except Exception:  # noqa: BLE001
+                mkt_day = None
+        if tf in ("d", "d2y"):
+            if mkt_day and bar_day and mkt_day > bar_day:
+                # 시세가 마지막 봉보다 새로운 날 → 시세로 새 봉을 붙인다
+                nb_ts = int(mkt) - ((int(mkt) + off_f) % 86400) + off_f
+                bars.append([
+                    nb_ts,
+                    rnd(prev if prev is not None else price, 4),
+                    rnd(dh if dh is not None else price, 4),
+                    rnd(dl if dl is not None else price, 4),
+                    rnd(price, 4),
+                    int(dv or 0),
+                ])
+            else:
+                b = bars[-1]
+                hi = dh if dh is not None else max(b[2], price)
+                lo = dl if dl is not None else min(b[3], price)
+                bars[-1] = [
+                    b[0],
+                    rnd(prev if prev is not None else b[1], 4),
+                    rnd(max(hi, price), 4),
+                    rnd(min(lo, price), 4),
+                    rnd(price, 4),
+                    int(dv or b[5] or 0),
+                ]
+        else:  # 주봉·월봉: 마지막 봉 범위에 현재가를 넣고 종가를 시세로
+            b = bars[-1]
+            bars[-1] = [
+                b[0],
+                b[1],
+                rnd(max(b[2], price, dh if dh is not None else price), 4),
+                rnd(min(b[3], price, dl if dl is not None else price), 4),
+                rnd(price, 4),
+                b[5],
+            ]
     return {
         "sym": sym,
         "tf": tf,
