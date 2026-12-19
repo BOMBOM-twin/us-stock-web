@@ -4065,11 +4065,7 @@ function antmanColor(sc){
 }
 function antmanLabelKo(sc){
   if(sc == null) return '—';
-  if(sc <= 20) return '극단 공포';
-  if(sc <= 40) return '공포';
-  if(sc <= 60) return '중립';
-  if(sc <= 80) return '탐욕';
-  return '극단 탐욕';
+  return classifyAntmanScore(sc).label;   /* 5단계 배지와 같은 경계(25/45/55/75) */
 }
 function antmanJosa(word){   /* 받침 유무로 은/는 — '신용는' 같은 문장이 나오지 않게 */
   var s = String(word || '');
@@ -11014,13 +11010,6 @@ function renderFearGauge(){
   ][cur];
   var ratingKo = (d.fg && d.fg.ratingKo) || (S.fg && S.fg.ratingKo) || ['극단적 공포','공포','중립','탐욕','극단적 탐욕'][cur];
 
-  var antScoreN = (d.antmanIndex && d.antmanIndex.score != null) ? Number(d.antmanIndex.score) : null;
-  var bandNote = '';
-  if(antScoreN != null && Math.abs(antScoreN - sc) >= 1){
-    bandNote = '<div class="bnote3" style="color:var(--ink3);word-break:keep-all">'
-      + '<b>종합심리 ' + nf1.format(antScoreN) + '</b> (CNN ' + nf1.format(sc)
-      + ' + 추세·가격·신용) · 5단계는 CNN 기준</div>';
-  }
   var html = '';
   html += '<div class="sechead3"><h2>Ant-enna 종합심리</h2><div class="rule"></div><span class="badge3">가중 합산</span></div>';
   html += v3AntmanCard(d.antmanIndex);
@@ -11036,7 +11025,7 @@ function renderFearGauge(){
     + '</table></div>';
 
   html += '<button type="button" class="tool3" data-goradar="1">'
-    + '<span>Ant-enna · TOP '+(d.totalRows||(d.rows||[]).length||(d.sp500||[]).length||100)+' 종목 레이더</span><span class="tool3-x">열기 ▸</span></button>';
+    + '<span>Ant-enna · TOP '+(r4ExpectedTotal('rsi')||(d.rows||[]).length||(d.sp500||[]).length||100)+' 종목 레이더</span><span class="tool3-x">열기 ▸</span></button>';
 
   var cks = d.checks || [];
   var metN = cks.filter(function(c){ return !!c.met; }).length;
@@ -11309,15 +11298,18 @@ function antHealth(f, wm){
   }
   var ws = 0, sm = 0;
   items.forEach(function(it){ ws += it[0]; sm += it[0] * it[1]; });
-  var hscore = ws ? Math.round(sm / ws) : 50;
-  var hcapRaw = 0;
+  var hraw = ws ? Math.round(sm / ws) : 50;
+  var hcapRaw = 0, hscore = hraw;
   if(op != null && op < 0 && hscore > 50){ hcapRaw = hscore; hscore = 50; }
-  var parts = items.map(function(it){ return [it[2], ws ? Math.round(it[0] * it[1] / ws) : 0]; });
+  var parts = items.map(function(it){ return [it[2], ws ? Math.round(it[0] * it[1] / ws) : 0, ws ? Math.round(it[0] * 100 / ws) : 0]; });
   var pSum = 0; parts.forEach(function(x){ pSum += x[1]; });
-  if(parts.length && hscore !== pSum){
-    var bi = 0;
-    for(var pi = 1; pi < parts.length; pi++){ if(parts[pi][1] > parts[bi][1]) bi = pi; }
-    parts[bi][1] += hscore - pSum;
+  if(parts.length && hraw !== pSum){
+    var bi = 0, bmi = 0;
+    for(var pi = 1; pi < parts.length; pi++){
+      if(parts[pi][1] > parts[bi][1]) bi = pi;
+      if(parts[pi][2] - parts[pi][1] > parts[bmi][2] - parts[bmi][1]) bmi = pi;
+    }
+    parts[(hraw > pSum && parts[bmi][2] > parts[bmi][1]) ? bmi : bi][1] += hraw - pSum;   /* 적자 상한 전 원점수 기준으로 합을 맞춘다 */
   }
   var tot = 0;
   ['rev','earn','op','peg','roe','an'].forEach(function(k){ tot += Math.max(0, Number(wm[k]) || 0); });
@@ -11353,7 +11345,7 @@ function antEntry(ctx, wm){
   var ws = 0, sm = 0;
   items.forEach(function(it){ ws += it[0]; sm += it[0] * it[1]; });
   var escore = ws ? Math.max(0, Math.min(100, Math.round(sm / ws * 100))) : null;
-  var parts = items.map(function(it){ return [it[2], ws ? Math.round(it[0] * it[1] / ws * 100) : 0]; });
+  var parts = items.map(function(it){ return [it[2], ws ? Math.round(it[0] * it[1] / ws * 100) : 0, ws ? Math.round(it[0] * 100 / ws) : 0]; });
   var pSum = 0; parts.forEach(function(x){ pSum += x[1]; });
   if(parts.length && escore != null && escore !== pSum){
     var bi = 0;
@@ -12559,10 +12551,7 @@ function r4SetTab(k){
   }
 }
 function radarPoolTxt(){
-  try{ var n = r4Rows('rsi', true, true).length; if(n > 0) return String(n); }catch(e){}
-  var d = S.fearGauge || {};
-  var n0 = (Number(d.totalRows) || 0) + (typeof r4MineOutCount === 'function' ? r4MineOutCount() : 0);
-  return String(n0 || 620);
+  return String(r4ExpectedTotal('rsi') || 620);   /* 로딩 중에도 부분 행 수 대신 전체 기대 수(620 + 내 종목) */
 }
 function openRadarHelp(){
   var old = document.getElementById('r4HelpBg');
@@ -12745,11 +12734,14 @@ function fgBandCardHtml(opt){
   var histPcs = ['0 공포 → 100 탐욕'].concat([['전일', fgD.prevClose], ['1주', fgD.prevWeek], ['1개월', fgD.prevMonth], ['1년', fgD.prevYear]]
     .map(function(r){ return r[0] + ' ' + (r[1] == null ? '—' : nf1.format(r[1])); }));
   var histTxt = histPcs.map(function(t){ return '<span>' + esc(t) + '</span>'; }).join('');
-  var antScoreN = (S.fearGauge && S.fearGauge.antmanIndex && S.fearGauge.antmanIndex.score != null) ? Number(S.fearGauge.antmanIndex.score) : null;
+  var antScoreN = null, bandCfg = getAntmanCfg(), antAi = S.fearGauge && S.fearGauge.antmanIndex;
+  if(antAi && antAi.ready){
+    try{ var antNow = antmanMetrics(antAi, bandCfg); if(antNow && antNow.score != null) antScoreN = Number(antNow.score); }catch(e){}
+  }
   var bandNote = '';
   if(!opt.noNote && antScoreN != null && Math.abs(antScoreN - sc) >= 1){
     bandNote = '<div class="bnote3" style="color:var(--ink3);word-break:keep-all">'
-      + '<b>종합심리 ' + nf1.format(antScoreN) + '</b> (CNN ' + nf1.format(sc)
+      + '<b>종합심리 ' + nf1.format(antScoreN) + '</b> (' + esc(antmanPresetName(bandCfg)) + ' · CNN ' + nf1.format(sc)
       + ' + 추세·가격·신용) · 5단계는 CNN 기준</div>';
   }
   return '<div class="band3 fgband">'
@@ -12961,11 +12953,11 @@ function saveStockWeights(w){
 }
 function swAccBody(model){
   var partLine = function(arr){
-    return (arr || []).slice().sort(function(a, b){ return b[1] - a[1]; }).map(function(x){ return esc(x[0]) + ' ' + x[1]; }).join(' · ');
+    return (arr || []).slice().sort(function(a, b){ return b[1] - a[1]; }).map(function(x){ return esc(x[0]) + ' ' + x[1] + '/' + x[2]; }).join(' · ');   /* 득점/배점 */
   };
   return '<div class="fnote">체력 ' + model.dh + (model.hCapRaw ? ' (적자 상한 · 원점수 ' + model.hCapRaw + ')' : '') + ' = ' + partLine(model.hParts) + '</div>'
     + '<div class="fnote" style="margin-top:2px">가격위치 ' + (model.de == null ? '—' : model.de) + ' = ' + partLine(model.eParts) + '</div>'
-    + (model.hCapRaw ? '<div class="fnote" style="margin-top:3px">영업적자 상한 50점 적용 — 영업적자 기업은 체력 50점이 상한이에요.</div>' : '')
+    + (model.hCapRaw ? '<div class="fnote" style="margin-top:3px">영업적자 상한 적용: ' + (50 - model.hCapRaw) + ' (최고 50점)</div>' : '')
     + ((model.fin || (model.cov != null && model.cov < 100)) ? '<div class="fnote" style="margin-top:3px">' + (model.fin ? '금융업은 재무 건전성 빼고 나머지 기준으로 환산' : '자료 ' + model.cov + '% — 남은 비중으로 100점 환산') + '</div>' : '');
 }
 function swActInner(model){
@@ -12973,7 +12965,7 @@ function swActInner(model){
   return '<div class="sw-act"><span class="sw-chip">' + esc(model.wname || '직접 설정') + ' 적용 중</span><span class="sw-rule">판정은 기본 가중치 기준</span></div>';
 }
 function swScoreAccHtml(model){
-  return '<div class="sw-accrow"><details class="fund-acc" id="fundScoreAcc" style="border-top:0"><summary><span class="sat">체력·가격위치 점수 구성<span class="sub">항목별 배점·득점</span></span><span class="cv">▾</span></summary>'
+  return '<div class="sw-accrow"><details class="fund-acc" id="fundScoreAcc" style="border-top:0"><summary><span class="sat">체력·가격위치 점수 구성<span class="sub">항목별 득점/배점</span></span><span class="cv">▾</span></summary>'
     + '<div class="acc-b" id="fundScoreBody">' + swAccBody(model) + '</div></details>'
     + '<button type="button" class="sw-openbtn' + (model.wact ? ' on' : '') + '" id="swOpenBtn" data-sw-open="1" aria-label="가중치 설정">⚙ 가중치 설정</button></div>';
 }
