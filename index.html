@@ -2635,7 +2635,7 @@ a.nl3{text-decoration:none}
 .sw-openbtn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .sw-act{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 6px}
 .sw-chip{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--ambersoft);color:var(--amber);white-space:nowrap}
-.sw-rule{font-size:10px;font-weight:700;color:var(--ink3)}
+.sw-rule{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
 .sw-dim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:10050;animation:pgFade .16s ease}
 .sw-sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;overflow-x:hidden;z-index:10051;background:var(--card);border-radius:22px 22px 0 0;border-top:1px solid var(--line2);box-shadow:0 -10px 40px rgba(0,0,0,.5);padding:8px 16px calc(14px + env(safe-area-inset-bottom));animation:pgUp .22s cubic-bezier(.22,.8,.3,1)}
 .sw-grab{width:38px;height:4px;border-radius:999px;background:var(--line2);margin:2px auto 8px}
@@ -4361,10 +4361,11 @@ function fmtMdHm(tsSec){
   if(isNaN(d.getTime())) return '';
   return ('0' + (d.getMonth()+1)).slice(-2) + '/' + ('0' + d.getDate()).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
 }
-function antGaugeHtml(score, col){
+function antGaugeHtml(score, col, tick){
   if(score == null) return '';
   var w = Math.max(0, Math.min(100, Number(score)));
-  return '<div class="fgg" title="막대의 눈금이 70 자리예요"><i style="width:' + w + '%;background:' + col + '"></i><u></u></div>';
+  var tk = tick == null ? 70 : tick;
+  return '<div class="fgg" title="막대의 눈금이 ' + tk + ' 자리예요"><i style="width:' + w + '%;background:' + col + '"></i><u style="left:' + tk + '%"></u></div>';
 }
 function detailScoreCol(score){
   if(score == null) return '#94A3B8';
@@ -4372,7 +4373,7 @@ function detailScoreCol(score){
 }
 function detailEntryCol(score){
   if(score == null) return '#94A3B8';
-  return score >= 70 ? 'var(--up)' : (score >= 30 ? 'var(--amber)' : 'var(--down)');
+  return score >= 60 ? 'var(--up)' : (score >= 30 ? 'var(--amber)' : 'var(--down)');
 }
 function detailQuoteOf(sym, row){
   row = row || {};
@@ -4460,7 +4461,7 @@ function refreshStockDetailLive(){
   var health = model.dh, entry = model.de;
   var hWord = health >= 70 ? '우수' : (health >= 40 ? '보통' : '약함');
   var hCol = detailScoreCol(health);
-  var eWord = entry == null ? '' : (entry >= 70 ? '좋음' : (entry >= 30 ? '아쉬움' : '뜨거움'));
+  var eWord = entry == null ? '' : (entry >= 60 ? '좋음' : (entry >= 30 ? '아쉬움' : '뜨거움'));
   var eCol = detailEntryCol(entry);
   var hv = document.getElementById('fundHealthVal');
   if(hv) hv.innerHTML = health + ' <em class="fgr">' + hWord + '</em>';
@@ -4471,7 +4472,7 @@ function refreshStockDetailLive(){
   var ev = document.getElementById('fundEntryVal');
   if(ev) ev.innerHTML = entry == null ? '—' : (entry + ' <em class="fgr">' + eWord + '</em>');
   var eb = document.getElementById('fundEntryBar');
-  if(eb) eb.innerHTML = entry == null ? '' : antGaugeHtml(entry, eCol);
+  if(eb) eb.innerHTML = entry == null ? '' : antGaugeHtml(entry, eCol, 60);
   var vd = document.getElementById('fundVerdict');
   if(vd) vd.className = 'ant3cell lab ' + model.cls;
   var vv = document.getElementById('fundVerdictVal');
@@ -4996,12 +4997,12 @@ function openStockDetail(sym, label, rsi){
       var hWord = health >= 70 ? '우수' : (health >= 40 ? '보통' : '약함');
       var hCol = detailScoreCol(health);
       var entry = model.entry;
-      var eWord = entry == null ? '' : (entry >= 70 ? '좋음' : (entry >= 30 ? '아쉬움' : '뜨거움'));
+      var eWord = entry == null ? '' : (entry >= 60 ? '좋음' : (entry >= 30 ? '아쉬움' : '뜨거움'));
       var eCol = detailEntryCol(entry);
       var dHealth = model.dh, dEntry = model.de;
       var dhWord = dHealth >= 70 ? '우수' : (dHealth >= 40 ? '보통' : '약함');
       var dhCol = detailScoreCol(dHealth);
-      var deWord = dEntry == null ? '' : (dEntry >= 70 ? '좋음' : (dEntry >= 30 ? '아쉬움' : '뜨거움'));
+      var deWord = dEntry == null ? '' : (dEntry >= 60 ? '좋음' : (dEntry >= 30 ? '아쉬움' : '뜨거움'));
       var deCol = detailEntryCol(dEntry);
       var gauge = antGaugeHtml;
 
@@ -5393,7 +5394,7 @@ function openStockDetail(sym, label, rsi){
         + '<div class="ant3cell"><span>체력</span><b id="fundHealthVal">' + dHealth + ' <em class="fgr">' + dhWord + '</em></b>'
         + '<div class="capnote" id="fundHealthCap"' + (model.hCapRaw ? '' : ' hidden') + '>' + (model.hCapRaw ? '적자 상한 · 원점수 ' + model.hCapRaw : '') + '</div>'
         + '<div id="fundHealthBar">' + gauge(dHealth, dhCol) + '</div></div>'
-        + '<div class="ant3cell"><span>가격위치</span><b id="fundEntryVal">' + (dEntry == null ? '—' : dEntry + ' <em class="fgr">' + deWord + '</em>') + '</b><div id="fundEntryBar">' + (dEntry == null ? '' : gauge(dEntry, deCol)) + '</div></div>'
+        + '<div class="ant3cell"><span>가격위치</span><b id="fundEntryVal">' + (dEntry == null ? '—' : dEntry + ' <em class="fgr">' + deWord + '</em>') + '</b><div id="fundEntryBar">' + (dEntry == null ? '' : gauge(dEntry, deCol, 60)) + '</div></div>'
         + '<div class="ant3cell lab ' + model.cls + '" id="fundVerdict"><span>판정</span><b id="fundVerdictVal">' + esc(antVerdictText(model)) + '</b></div>'
       + '</div>';
       h += scoreAcc;
@@ -12440,7 +12441,7 @@ function openRadarHelp(){
     + '<button type="button" class="fund-mclose" id="r4HelpClose">닫기</button></div>'
     + '<h4>한 줄에 뭐가 보이나요</h4>'
     + '<p><b>체력</b> = 회사 튼튼함(성장·이익·재무) 점수, <b>70 이상이면 우수</b><br>'
-    + '<b>가격위치</b> = 지금 가격이 싼 자리인지 점수, <b>60 이상이면 매수 자리</b><br>'
+    + '<b>가격위치</b> = 지금 가격이 싼 자리인지 점수, <b>60 이상이면 눌림 자리</b><br>'
     + '<b>관심</b> = 체력 70↑ · 가격위치 60↑ · 200일선 위 · 실적 D-5 밖 · 자료 70%↑<br>'
     + '<b>종합심리</b> = CNN 35 · 200일선 25 · 최고점 낙폭 20 · 하이일드 20</p>'
     + '<details class="r4hdet"><summary>세부 가중치 보기</summary>'
