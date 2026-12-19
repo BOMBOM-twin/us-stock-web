@@ -307,7 +307,7 @@ a{color:inherit;text-decoration:none}
 .hold.dragging .hslide{background:var(--card)}
 .ghint{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--ink3);margin:0 2px 7px;line-height:1.45;opacity:.9}
 .ghint b{font-weight:700;color:var(--ink3)}
-.toast{position:fixed;left:50%;transform:translateX(-50%);z-index:40;
+.toast{position:fixed;left:50%;transform:translateX(-50%);z-index:10100;
   bottom:calc(78px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 28px);
   display:flex;align-items:center;gap:10px;padding:9px 8px 9px 15px;border-radius:var(--rpill);
   background:var(--toast-bg);color:var(--toast-ink);font-size:12.5px;font-weight:700;letter-spacing:-.01em;
@@ -2627,10 +2627,10 @@ a.nl3{text-decoration:none}
 .lm-body .lm-note{margin-top:10px;font-size:10.5px;color:var(--ink3)}
 .lm-close{min-height:40px;padding:0 12px;border-radius:9px;background:var(--card2);color:var(--ink2);font-size:12px;font-weight:700;font-family:inherit}
 
-/* ===== 2026-12-19 종목 체력·타점 내 가중치 ===== */
+/* ===== 2026-12-19 종목 체력·가격위치 내 가중치 ===== */
 .sw-accrow{position:relative;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .sw-accrow>details{width:100%;min-width:0;border:0!important}
-.sw-accrow>details>summary{padding-right:102px}
+.sw-accrow>details>summary{padding-right:112px}
 .sw-openbtn{position:absolute;right:0;top:2px;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--card2);color:var(--ink);font-size:11px;font-weight:800;white-space:nowrap;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center}
 .sw-openbtn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .sw-act{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:0 0 6px}
@@ -2669,6 +2669,8 @@ a.nl3{text-decoration:none}
 .sw-bt{flex:1 1 0;min-height:44px;border-radius:11px;border:1px solid var(--line);background:var(--card2);color:var(--ink2);font-size:13px;font-weight:800;font-family:inherit}
 .sw-bt.p{flex:1.7 1 0;background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .sw-note{font-size:10px;line-height:1.45;color:var(--ink3);margin:8px 0 0;word-break:keep-all}
+.sw-tip{font-size:10.5px;font-weight:700;color:var(--amber);line-height:1.4;margin:-2px 0 8px;word-break:keep-all}
+.ant3box .ant3cell .capnote{font-size:9px;line-height:1.25;font-weight:700;color:var(--ink3);margin-top:1px;word-break:keep-all}
 </style>
 </head>
 <body>
@@ -4462,6 +4464,8 @@ function refreshStockDetailLive(){
   var eCol = detailEntryCol(entry);
   var hv = document.getElementById('fundHealthVal');
   if(hv) hv.innerHTML = health + ' <em class="fgr">' + hWord + '</em>';
+  var hcEl = document.getElementById('fundHealthCap');
+  if(hcEl){ if(model.hCapRaw){ hcEl.textContent = '적자 상한 · 원점수 ' + model.hCapRaw; hcEl.hidden = false; } else { hcEl.textContent = ''; hcEl.hidden = true; } }
   var hb = document.getElementById('fundHealthBar');
   if(hb) hb.innerHTML = antGaugeHtml(health, hCol);
   var ev = document.getElementById('fundEntryVal');
@@ -5386,8 +5390,10 @@ function openStockDetail(sym, label, rsi){
       h += maShortHtml;
       h += '<div id="fundWAct">' + swActInner(model) + '</div>';
       h += '<div class="ant3box">'
-        + '<div class="ant3cell"><span>체력</span><b id="fundHealthVal">' + dHealth + ' <em class="fgr">' + dhWord + '</em></b><div id="fundHealthBar">' + gauge(dHealth, dhCol) + '</div></div>'
-        + '<div class="ant3cell"><span>타점</span><b id="fundEntryVal">' + (dEntry == null ? '—' : dEntry + ' <em class="fgr">' + deWord + '</em>') + '</b><div id="fundEntryBar">' + (dEntry == null ? '' : gauge(dEntry, deCol)) + '</div></div>'
+        + '<div class="ant3cell"><span>체력</span><b id="fundHealthVal">' + dHealth + ' <em class="fgr">' + dhWord + '</em></b>'
+        + '<div class="capnote" id="fundHealthCap"' + (model.hCapRaw ? '' : ' hidden') + '>' + (model.hCapRaw ? '적자 상한 · 원점수 ' + model.hCapRaw : '') + '</div>'
+        + '<div id="fundHealthBar">' + gauge(dHealth, dhCol) + '</div></div>'
+        + '<div class="ant3cell"><span>가격위치</span><b id="fundEntryVal">' + (dEntry == null ? '—' : dEntry + ' <em class="fgr">' + deWord + '</em>') + '</b><div id="fundEntryBar">' + (dEntry == null ? '' : gauge(dEntry, deCol)) + '</div></div>'
         + '<div class="ant3cell lab ' + model.cls + '" id="fundVerdict"><span>판정</span><b id="fundVerdictVal">' + esc(antVerdictText(model)) + '</b></div>'
       + '</div>';
       h += scoreAcc;
@@ -5578,9 +5584,9 @@ function fgCandidates(d){
     var r = rows[i];
     if(!r || !r.sym || r.rsi == null) continue;
     if(r.ma200Pct == null || Number(r.ma200Pct) < 0) continue;   /* 200일선 위 */
-    if(antLev(r.sym)) continue;                                  /* 레버리지는 적기 아님 */
+    if(antLev(r.sym)) continue;                                  /* 레버리지는 관심 아님 */
     var sc = fgEntryScoreOf(r);
-    if(sc == null || sc < 60) continue;                          /* 타점 60↑ */
+    if(sc == null || sc < 60) continue;                          /* 가격위치 60↑ */
     if(S.fundamentals && S.fundamentals[r.sym]) continue;
     if(S._fPend && S._fPend[r.sym] && (now - S._fPend[r.sym]) < 600000) continue;
     if(out.indexOf(r.sym) < 0) out.push(r.sym);
@@ -6475,7 +6481,7 @@ function simSnapHtml(ss, ctx){
   var verdictTxt = ss.verdict ? ss.verdict : null;
   h += '<div class="ant3box">'
     + '<div class="ant3cell"><span>체력</span>' + (ss.health != null ? '<b>' + esc(String(ss.health)) + '</b>' : '<b class="ss-na-v">' + na + '</b>') + '</div>'
-    + '<div class="ant3cell"><span>타점</span>' + (ss.entry != null ? '<b>' + esc(String(ss.entry)) + '</b>' : '<b class="ss-na-v">' + na + '</b>') + '</div>'
+    + '<div class="ant3cell"><span>가격위치</span>' + (ss.entry != null ? '<b>' + esc(String(ss.entry)) + '</b>' : '<b class="ss-na-v">' + na + '</b>') + '</div>'
     + '<div class="ant3cell lab ' + esc(ss.cls || '') + '"><span>판정</span>' + (verdictTxt ? '<b>' + esc(verdictTxt) + '</b>' : '<b class="ss-na-v">' + na + '</b>') + '</div>'
     + '</div>';
   h += '<div class="ant3why">' + (ss.why ? esc(ss.why) : '<span class="ss-na">판정 이유 · ' + na + '</span>') + '</div>';
@@ -6536,9 +6542,9 @@ function simSnapHtml(ss, ctx){
       + ' · 52주 ' + (ti.dd52Pct != null ? nf1.format(ti.dd52Pct) + '%' : '—')
       + ' · 거래량 ' + (ti.volRatio != null ? nf2.format(ti.volRatio) + '배' : '—')
       + ' · 실적 ' + (ti.earnD != null ? 'D-' + ti.earnD : '미확인');
-    h += '<details class="ant3det"><summary>성장성 · 타점 자세히</summary><div>성장성: ' + esc(growTxt) + '<br>타점: ' + esc(timingTxt) + '</div></details>';
+    h += '<details class="ant3det"><summary>성장성 · 가격위치 자세히</summary><div>성장성: ' + esc(growTxt) + '<br>가격위치: ' + esc(timingTxt) + '</div></details>';
   } else {
-    h += '<div class="ss-na" style="margin:2px 0 6px">성장성 · 타점 상세 수치 · ' + na + '</div>';
+    h += '<div class="ss-na" style="margin:2px 0 6px">성장성 · 가격위치 상세 수치 · ' + na + '</div>';
   }
 
   h += '<div class="ss-sec"><span>내가 체크한 매수 원칙</span></div>';
@@ -10953,7 +10959,7 @@ function renderFearGauge(){
 
 
 var ANT_LAB = {
-  good:  { label:'적기', short:'적기', icon:'', badge:'적기' },
+  good:  { label:'관심', short:'관심', icon:'', badge:'관심' },
   watch: { label:'지켜보기',       short:'관찰', icon:'', badge:'' },
   blade: { label:'주의', short:'주의', icon:'', badge:'주의' },
   weak:  { label:'체력 부족', short:'미달', icon:'', badge:'체력 부족' },
@@ -10964,7 +10970,7 @@ function antCmpTxt(m){
   var h = m.health, e = m.entry;
   var cov = (m.cov != null && m.cov < 100) ? ('·자료 ' + m.cov + '%') : '';
   var hTxt = '체력 ' + h + '(' + (h >= 70 ? '70↑' : '70↓') + cov + ')';
-  var eTxt = (e == null) ? '타점 —' : ('타점 ' + e + '(' + (e >= 60 ? '60↑' : (e < 40 ? '60 미달' : '60↓')) + ')');
+  var eTxt = (e == null) ? '가격위치 —' : ('가격위치 ' + e + '(' + (e >= 60 ? '60↑' : (e < 40 ? '60 미달' : '60↓')) + ')');
   return ((m.fundBase ? ('기초 체력 ' + h + '(' + (h >= 70 ? '70↑' : '70↓') + ')') : hTxt) + ' · ' + eTxt);
 }
 function antGateDisp(m, row){
@@ -11019,7 +11025,7 @@ function ant4ChkHtml(m, row){
   var redLv = isBlade;
   var bar = '', i;
   for(i = 0; i < 4; i++) bar += '<i' + (i < onN ? (redLv ? ' class="on"' : ' class="amb"') : '') + '></i>';
-  var lv = isBuf ? '주의 (회복 확인 중)' : (redLv ? ('주의 ' + onN + '단계') : (onN ? ((m.cls === 'good') ? ('적기 유지 · 참고 ' + onN + '개') : ('참고 조건 ' + onN + '개')) : '주의 0단계'));
+  var lv = isBuf ? '주의 (회복 확인 중)' : (redLv ? ('주의 ' + onN + '단계') : (onN ? ((m.cls === 'good') ? ('관심 유지 · 참고 ' + onN + '개') : ('참고 조건 ' + onN + '개')) : '주의 0단계'));
   return '<div class="ant4box">'
     + '<div class="ant4h"><b>주의 체크 4가지</b><span class="lv' + ((redLv || isBuf) ? ' on' : (onN ? ' amb' : '')) + '">' + lv + '</span></div>'
     + '<div class="ant4bar" role="img" aria-label="' + esc(lv) + ' — 4가지 중 ' + onN + '가지 해당">' + bar + '</div>'
@@ -11077,7 +11083,7 @@ function antBasisDetail(m, row){
           var gb = antGateDisp(bm, antRowOf(m.fundBase, null));
           var whyB = [];
           if(gb.length) whyB.push(gb.join(' · '));
-          if(bm.entry != null && bm.entry < 40) whyB.push('타점 ' + bm.entry + '(60 미달)');
+          if(bm.entry != null && bm.entry < 40) whyB.push('가격위치 ' + bm.entry + '(60 미달)');
           if(whyB.length) bs += ' (' + whyB.join(' · ') + ')';
         }
       }
@@ -11102,7 +11108,7 @@ function antBasisDetail(m, row){
     if(m.blade >= 1) w += ' · 주의 (' + gd.join(' · ') + ')';
     return w + dataTxt + finTxt;
   }
-  if(m.cls === 'good') return '판정 근거 · ' + cmp + ' → 적기' + finTxt;
+  if(m.cls === 'good') return '판정 근거 · ' + cmp + ' → 관심' + finTxt;
   var w2 = '판정 근거 · ' + cmp + ' → 지켜보기';
   if(gd.length) w2 += ' (주의 · ' + gd.join(' · ') + ')';
   return w2 + dataTxt + finTxt;
@@ -11382,7 +11388,7 @@ function v3RadarRow(row){
     + '<div class="ar3top">'
       + '<div class="tile3" '+dd+' role="button" tabindex="0" aria-label="'+esc(sym)+' 상세 카드 열기">'+esc(String(sym).replace(/[^A-Za-z0-9]/g,'').slice(0,4))+'</div>'
       + '<div class="ar3nm" '+dd+' role="button" tabindex="0" aria-label="'+esc(row.label)+' 상세 카드 열기"><b>'+esc(row.label)+(row.mine?' <span style="font-size:8.5px;color:var(--amber);font-weight:800">보유</span>':'')+'</b>'
-        + '<span title="체력 '+m.health+' · 타점 '+(m.entry==null?'—':m.entry)+' · RSI '+rv.toFixed(1)+'">'+esc(sym)+' · <i class="lb3 '+m.cls+'" title="'+esc(m.label)+'">'+m.short+'</i> · '+ ((m.cov||0)<50?'—':m.health)+'/'+(((m.cov||0)<50||m.entry==null)?'—':m.entry)+'</span></div>'
+        + '<span title="체력 '+m.health+' · 가격위치 '+(m.entry==null?'—':m.entry)+' · RSI '+rv.toFixed(1)+'">'+esc(sym)+' · <i class="lb3 '+m.cls+'" title="'+esc(m.label)+'">'+m.short+'</i> · '+ ((m.cov||0)<50?'—':m.health)+'/'+(((m.cov||0)<50||m.entry==null)?'—':m.entry)+'</span></div>'
       + '<span class="rsi3 '+rcls+'">RSI '+rv.toFixed(1)+'</span>'
       + '<div class="ar3px"><b'+(showPx!=null?' class="'+tickCls(sym).trim()+'"':'')+'>'+(showPx != null ? '$'+nf2.format(showPx) : '—')+'</b>'
         + '<span class="'+cls(pctV)+'">'+(pctV != null ? pct(pctV) : '—')+'</span></div>'
@@ -11415,16 +11421,16 @@ function v3RadarExp(row){
     + ' · 실적 ' + (m.earnD != null ? 'D-' + m.earnD + (m.fundBase ? ' (기초 ' + m.fundBase + ')' : '') : '미확인(주의)');
   var txt = rv <= 30
     ? 'RSI가 과매도 구간이에요. 체력과 200일선을 함께 보고 분할 1차 자리인지 판단해 보세요.'
-    : (rv <= 45 ? '과매도까지 조금 남았어요. 타점이 60 위로 올라오는지 지켜보면 좋아요.'
-      : (rv >= 70 ? '과열 구간이에요. 추격 매수보다 비중 점검 자리로 보세요.' : '중립 구간이에요. 타점 60 위로 올라오는 날을 기다려 보세요.'));
+    : (rv <= 45 ? '과매도까지 조금 남았어요. 가격위치가 60 위로 올라오는지 지켜보면 좋아요.'
+      : (rv >= 70 ? '과열 구간이에요. 추격 매수보다 비중 점검 자리로 보세요.' : '중립 구간이에요. 가격위치 60 위로 올라오는 날을 기다려 보세요.'));
   return '<div class="ar3num">'
       + '<div><span>체력</span><b>'+m.health+'</b></div>'
-      + '<div><span>타점</span><b>'+(m.entry==null?'—':m.entry)+'</b></div>'
+      + '<div><span>가격위치</span><b>'+(m.entry==null?'—':m.entry)+'</b></div>'
       + '<div class="lab '+m.cls+'"><span>판정</span><b>'+esc(antVerdictText(m))+'</b></div>'
     + '</div>'
     + '<div class="ar3why">'+esc(m.why)+'</div>'
     + '<details class="ar3det"><summary>성장성 자세히</summary><div>'+esc(grow)+'</div></details>'
-    + '<details class="ar3det"><summary>타점 자세히</summary><div>'+esc(entryTxt)+'</div></details>'
+    + '<details class="ar3det"><summary>가격위치 자세히</summary><div>'+esc(entryTxt)+'</div></details>'
     + '<div class="rbar3"><i style="left:'+Math.max(0,Math.min(100,rv)).toFixed(1)+'%"></i></div>'
     + '<div class="rlab3"><span>0 과매도</span><span>30</span><span>50</span><span>70</span><span>100 과열</span></div>'
     + '<div class="range3" style="margin-top:9px"><div class="rt3"><i style="left:'+(pct52==null?50:Math.min(97.5,Math.max(2.5,pct52))).toFixed(1)
@@ -11902,7 +11908,7 @@ function r4Line2(row, tab, m){
       tailOversold = (m.rsi2 != null && Number(m.rsi2) <= 5);
     } else {
       meta = (m.fundBase ? '기초 체력 ' : '체력 ') + (ok2 && m.health != null ? m.health : '—')
-        + ' · 타점 ' + (ok2 && m.entry != null ? m.entry : '—');
+        + ' · 가격위치 ' + (ok2 && m.entry != null ? m.entry : '—');
     }
   } else if(tab === 'vol' && row.vol){
     meta = '전일 ' + r4VolTxt(row.vol) + '주';
@@ -12049,17 +12055,17 @@ function r4Exp(row){
     ? '일봉 지표가 아직 없어요. 잠시 뒤 다시 열어 주세요.'
     : (rv <= 30
       ? 'RSI가 과매도 구간이에요. 체력과 200일선을 함께 보고 분할 1차 자리인지 판단해 보세요.'
-      : (rv <= 45 ? '과매도까지 조금 남았어요. 타점이 60 위로 올라오는지 지켜보면 좋아요.'
-        : (rv >= 70 ? '과열 구간이에요. 추격 매수보다 비중 점검 자리로 보세요.' : '중립 구간이에요. 타점 60 위로 올라오는 날을 기다려 보세요.')));
+      : (rv <= 45 ? '과매도까지 조금 남았어요. 가격위치가 60 위로 올라오는지 지켜보면 좋아요.'
+        : (rv >= 70 ? '과열 구간이에요. 추격 매수보다 비중 점검 자리로 보세요.' : '중립 구간이에요. 가격위치 60 위로 올라오는 날을 기다려 보세요.')));
   var h = '<div class="ar3num">'
       + '<div><span>체력</span><b>' + m.health + '</b></div>'
-      + '<div><span>타점</span><b>' + (m.entry == null ? '—' : m.entry) + '</b></div>'
+      + '<div><span>가격위치</span><b>' + (m.entry == null ? '—' : m.entry) + '</b></div>'
       + '<div class="lab ' + m.cls + '"><span>판정</span><b>' + esc(antVerdictText(m)) + '</b></div>'
     + '</div>'
     + '<div class="ar3why"><b>판정 근거</b> ' + esc(antBasisDetail(m, row)) + '</div>'
     + '<div class="ar3why">' + esc(m.why) + '</div>'
     + '<details class="ar3det"><summary>성장성 자세히</summary><div>' + esc(grow) + '</div></details>'
-    + '<details class="ar3det"><summary>타점 자세히</summary><div>' + esc(entryTxt) + '</div></details>';
+    + '<details class="ar3det"><summary>가격위치 자세히</summary><div>' + esc(entryTxt) + '</div></details>';
   if(rv != null){
     h += '<div class="rbar3"><i style="left:' + Math.max(0, Math.min(100, rv)).toFixed(1) + '%"></i></div>'
       + '<div class="rlab3"><span>0 과매도</span><span>30</span><span>50</span><span>70</span><span>100 과열</span></div>';
@@ -12156,10 +12162,10 @@ function r4Chrome(){
     + '<div class="r4adv" id="r4Adv"></div>'
     + '<button type="button" class="r4ic" id="r4HotBtn" data-rhot="1" hidden>과매도 ↓</button>'
     + '<button type="button" class="r4ic q" data-rhelp="1" aria-label="용어 도움말">?</button>'
-    + '<button type="button" class="r4ic" id="r4GoodBtn" data-rgood="1">적기</button>'
+    + '<button type="button" class="r4ic" id="r4GoodBtn" data-rgood="1">관심</button>'
     + '<button type="button" class="r4ic" id="r4MetricBtn" data-rmetric="1">지표</button>'
     + '</div>';
-  h += '<div class="r4rule" id="r4Rule">적기 = 체력 70↑ · 타점 60↑ · 200일선 위 · 실적 D-5 밖 · 자료 70%↑ / 주의 = 추세 붕괴 2표(200일선·50일선 아래, 기울기 하락 중 2개) 또는 하락 거래량 2배·실적 D-5 · 순서 레버리지 &gt; 체력 부족 &gt; 주의 &gt; 적기</div>';
+  h += '<div class="r4rule" id="r4Rule">관심 = 체력 70↑ · 가격위치 60↑ · 200일선 위 · 실적 D-5 밖 · 자료 70%↑ / 주의 = 추세 붕괴 2표(200일선·50일선 아래, 기울기 하락 중 2개) 또는 하락 거래량 2배·실적 D-5 · 순서 레버리지 &gt; 체력 부족 &gt; 주의 &gt; 관심</div>';
   var mh = '<div class="r4mrow" id="r4MetricRow" hidden>';
   R4_SORTS.forEach(function(s){ mh += '<button type="button" class="r4chip" data-rsort="' + s[0] + '">' + esc(s[1]) + '</button>'; });
   mh += '<span class="r4sep"></span>';
@@ -12199,14 +12205,14 @@ function r4Head(){
   var gb = document.getElementById('r4GoodBtn');
   if(gb){
     if(fgCollecting()){
-      gb.textContent = '적기 집계 중…';
+      gb.textContent = '관심 집계 중…';
     } else {
       var rowsAll = r4Rows('rsi', true), n0 = 0;
       for(var i0 = 0; i0 < rowsAll.length; i0++){
         var r0 = rowsAll[i0];
         if(r0.rsi != null && antModel(r0.sym, r0).cls === 'good') n0++;
       }
-      gb.textContent = '적기 ' + n0 + ' (' + rowsAll.length + '개 분석)';
+      gb.textContent = '관심 ' + n0 + ' (' + rowsAll.length + '개 분석)';
     }
     gb.classList.toggle('on', !!S.r4good);
   }
@@ -12248,7 +12254,7 @@ function r4Paint(){
   var lh = document.getElementById('r4LHead'), lc = document.getElementById('r4LCount');
   var lm = (d.listsMeta || {});
   var head = '';
-  if(tab === 'mine') head = '내 종목 · 체력·타점 점검';
+  if(tab === 'mine') head = '내 종목 · 체력·가격위치 점검';
   else if(tab === 'sp500') head = 'S&P 500 503종목' + (lm.sp500 && lm.sp500.asOf ? ' · ' + lm.sp500.asOf : '');
   else if(tab === 'cap') head = '미국주식 시총 TOP 100' + (S.r4sort === 'rsi' ? ' · RSI 낮은 순' : '');
   else if(tab === 'ndx') head = '나스닥 100' + (lm.nasdaq100 && lm.nasdaq100.asOf ? ' · ' + lm.nasdaq100.asOf : '');
@@ -12259,7 +12265,7 @@ function r4Paint(){
     head = 'RSI 낮은 순' + (S.r4hot ? ' (과열 우선)' : '') + (d.totalRows ? ' · 전체 ' + d.totalRows + '종목' + (mineOut > 0 ? ' + 내 종목 ' + mineOut : '') : '');
   }
   if(S.r4filt && R4_FILT_LAB[S.r4filt]) head += ' · ' + R4_FILT_LAB[S.r4filt];
-  if(S.r4good) head = '적기만 · 전체 풀 기준' + (S.r4filt && R4_FILT_LAB[S.r4filt] ? ' · ' + R4_FILT_LAB[S.r4filt] : '');
+  if(S.r4good) head = '관심만 · 전체 풀 기준' + (S.r4filt && R4_FILT_LAB[S.r4filt] ? ' · ' + R4_FILT_LAB[S.r4filt] : '');
   if(lh) lh.textContent = head;
   if(lc){
     if(fgCollecting()){
@@ -12282,7 +12288,7 @@ function r4Paint(){
     list._r4sig = '';
     list.innerHTML = '<div class="empty" style="padding:18px 12px">'
       + (filtered ? '지금 조건에 맞는 종목이 없어요. 필터를 풀어 보세요.'
-        : (tab === 'mine' ? '「내 종목」에 담으면 여기에서 체력·타점을 점검해 드려요.'
+        : (tab === 'mine' ? '「내 종목」에 담으면 여기에서 체력·가격위치를 점검해 드려요.'
           : (tab === 'vol' && d.partial ? '거래량 급등 목록을 준비하고 있어요… 자동으로 채워집니다.'
             : '목록을 불러오는 중이에요…'))) + '</div>';
   } else {
@@ -12434,28 +12440,28 @@ function openRadarHelp(){
     + '<button type="button" class="fund-mclose" id="r4HelpClose">닫기</button></div>'
     + '<h4>한 줄에 뭐가 보이나요</h4>'
     + '<p><b>체력</b> = 회사 튼튼함(성장·이익·재무) 점수, <b>70 이상이면 우수</b><br>'
-    + '<b>타점</b> = 지금 가격이 싼 자리인지 점수, <b>60 이상이면 매수 자리</b><br>'
-    + '<b>적기</b> = 체력 70↑ · 타점 60↑ · 200일선 위 · 실적 D-5 밖 · 자료 70%↑<br>'
+    + '<b>가격위치</b> = 지금 가격이 싼 자리인지 점수, <b>60 이상이면 매수 자리</b><br>'
+    + '<b>관심</b> = 체력 70↑ · 가격위치 60↑ · 200일선 위 · 실적 D-5 밖 · 자료 70%↑<br>'
     + '<b>종합심리</b> = CNN 35 · 200일선 25 · 최고점 낙폭 20 · 하이일드 20</p>'
     + '<details class="r4hdet"><summary>세부 가중치 보기</summary>'
-    + '<p><b>체력</b>은 매출 성장 20 · 이익 성장 15 · 영업이익률 15 · 밸류(PEG) 20 · 자본효율(ROE) 10 · 재무 건전성 15 · 애널 의견 5 로 계산해요. 자료가 없는 항목은 0점이 아니라 <b>빼고 남은 비중으로 다시 100점</b>을 매기고, 옆에 <b>자료 65%</b>처럼 얼마나 채워졌는지 적어요. PEG는 Yahoo 5년 예상 성장 기준이고, 적자이거나 값이 없으면 빼지 않고 30점으로 남겨요(돈을 못 버는 사실은 지우지 않아요).<br>'
-    + '<b>타점</b>은 RSI(14) 25 · RSI(2) 10 · 볼린저 %B 15 · 52주 고점대비 20 · 거래량 10 · <b>200일선 이격 20</b> 으로 계산해요. 52주 고점대비는 −25~−45%가 가장 좋고 −60% 아래로 떨어지면 오히려 낮게 봐요(떨어지는 칼날). 200일선 이격은 선 위 0~+10% 눌림이 100점, +10~20%는 70점, +20% 위 과열은 40점, −5~0%는 50점, −10% 아래는 20점이에요.<br>'
-    + '단, <b>금융업(Financial Services)</b>은 부채·유동비율이 업종 특성상 비교 불가해 재무 건전성 15%를 제외하고 나머지 85% 기준으로 100점 환산하며, 자료 %도 그 기준으로 셉니다.</p></details>'
+    + '<p><b>체력</b>은 매출 성장 20 · 이익 성장 15 · 영업이익률 15 · 밸류(PEG) 15 · 자본효율(ROE) 10 · 재무 건전성 20 · 애널 의견 5 로 계산해요. 자료가 없는 항목은 0점이 아니라 <b>빼고 남은 비중으로 다시 100점</b>을 매기고, 옆에 <b>자료 65%</b>처럼 얼마나 채워졌는지 적어요. PEG는 Yahoo 5년 예상 성장 기준이고, 적자이거나 값이 없으면 빼지 않고 30점으로 남겨요(돈을 못 버는 사실은 지우지 않아요).<br>'
+    + '<b>가격위치</b>는 RSI(14) 25 · 볼린저 %B 10 · 52주 고점대비 30 · 거래량 10 · <b>200일선 이격 25</b> 로 계산해요. RSI(2)는 점수에서 빼고, 이틀 기준 급락(5 이하)은 <b>과매도</b> 꼬리표로만 알려 드려요. 52주 고점대비는 −25~−45%가 가장 좋고 −60% 아래로 떨어지면 오히려 낮게 봐요(떨어지는 칼날). 200일선 이격은 선 위 0~+10% 눌림이 100점, +10~20%는 70점, +20% 위 과열은 40점, −5~0%는 50점, −10% 아래는 20점이에요.<br>'
+    + '단, <b>금융업(Financial Services)</b>은 부채·유동비율이 업종 특성상 비교 불가해 재무 건전성 20%를 제외하고 나머지 80% 기준으로 100점 환산하며, 자료 %도 그 기준으로 셉니다.</p></details>'
     + '<h4>배지</h4>'
-    + '<p><b>적기</b> 체력 70 이상 + 타점 60 이상 + 200일선 위 + 실적 D-5 밖 + 자료 70% 이상 (5개 모두)<br>'
+    + '<p><b>관심</b> 체력 70 이상 + 가격위치 60 이상 + 200일선 위 + 실적 D-5 밖 + 자료 70% 이상 (5개 모두)<br>'
     + '<b>주의</b> 추세 붕괴 2표(200일선 아래 · 50일선 아래 · 200일선 기울기 하락 중 2개), 또는 하락일에 거래량 2배, 또는 실적 D-5<br>'
     + '<b>체력 부족</b> 회사 체력 점수가 40 미만 — 주의 조건이 겹치면 <b>체력 부족 · 주의</b>로 함께 표시<br>'
     + '<b>레버리지</b> 2배짜리 상품 — 기초자산 체력을 참고하고, 원본 판정도 함께 표시<br>'
     + '아무 배지도 없으면 <b>지켜보기</b>예요.</p>'
     + '<h4>판정 순서 · 동시 충족</h4>'
-    + '<p><b>레버리지 &gt; 체력 부족 &gt; 주의 &gt; 적기 &gt; 지켜보기</b> 순으로 배지 하나만 표시해요. 적기는 200일선 위에서만 나오므로 적기 종목에 주의가 함께 뜨지 않아요.</p>'
+    + '<p><b>레버리지 &gt; 체력 부족 &gt; 주의 &gt; 관심 &gt; 지켜보기</b> 순으로 배지 하나만 표시해요. 관심은 200일선 위에서만 나오므로 관심으로 뽑힌 종목에는 주의가 함께 뜨지 않아요.</p>'
     + '<details class="r4hdet"><summary>주의 조건 4가지</summary>'
     + '<p>상세 카드의 <b>주의 체크 4가지</b> 칸과 같은 기준이에요. 걸린 조건 개수만큼 칸이 왼쪽부터 차고,<br>'
     + '<b>200일선 아래</b> 현재가가 200일선보다 아래 (추세 붕괴 1표)<br>'
     + '<b>50일선 아래 · 기울기 하락</b> 50일선 아래이거나 200일선 기울기(20거래일)가 내려가는 중 (각 1표) — 앞의 200일선과 합쳐 <b>2표 이상이면 추세 붕괴(주의)</b><br>'
     + '<b>거래량 2배</b> 하락한 날 최근 5일 평균 거래량 ÷ 직전 20일 평균이 2 이상 (오르면서 늘어난 거래량은 주의 아님)<br>'
     + '<b>실적 임박</b> 실적 발표일까지 달력일 D-5 이내<br>'
-    + '<b>실적 미확인</b> 실적 일정 미확인 — 판정에서는 건너뜀 (발표일을 아직 모르면 이 조건은 건너뛰고 적기 판정을 막지 않아요)<br>'
+    + '<b>실적 미확인</b> 실적 일정 미확인 — 판정에서는 건너뜀 (발표일을 아직 모르면 이 조건은 건너뛰고 관심 판정을 막지 않아요)<br>'
     + '추세 붕괴는 <b>걸리는 즉시</b> 주의가 되고, 전일 종가가 붕괴 상태였으면 오늘 회복해도 주의가 유지돼요(회복 확인 중). 잠깐 반등에 속지 않으려고 회복한 종가를 확인한 <b>다음 거래일</b>에 배지가 내려가요.</p></details>'
     + '<h4>과매도 태그</h4>'
     + '<p>같은 과매도라도 두 가지예요.<br><b>알약 「과매도 N」</b> = RSI(14) 30 이하 — 14일 기준<br><b>꼬리표 「· 과매도」</b> = RSI(2) 5 이하 — 이틀 기준 급락<br>RSI(2)가 5 이하로 떨어지면 판정과 별개로 목록·상세에 <b>과매도</b>라고만 적어요. 이제 주의 조건으로 세지 않아요.</p>'
@@ -12466,7 +12472,7 @@ function openRadarHelp(){
     + '<b>과열 RSI≥70 · 밴드 상단</b> 필터로 과열 종목만 골라 볼 수 있어요.<br>'
     + '<b>5일선 · 10일선</b>은 상세 카드에서 전일 정규장 종가 기준으로 보여드려요.</p></details>'
     + '<details class="r4hdet"><summary>탭</summary>'
-    + '<p>내 종목 / S&P 500 / 나스닥 100 / 러셀 2000(작은 회사 상위 100) / 시총 100 / 과매도(RSI) / 거래량 급등. <b>S&amp;P 500</b> 탭은 S&amp;P 500 편입 503종목만 모아 보여줘요. <b>과매도(RSI)</b> 탭은 S&amp;P 500 503 + 나스닥 100 + 러셀 2000 상위 100 을 합친 약 650종목 전체를 RSI 낮은 순으로 보여줘요. <b>적기</b> 숫자도 이 전체 종목에서 센 값이에요. 거래량 급등은 <b>직전에 끝난 거래일</b> 거래량을 그 전 거래일과 비교한 배수예요.</p></details>'
+    + '<p>내 종목 / S&P 500 / 나스닥 100 / 러셀 2000(작은 회사 상위 100) / 시총 100 / 과매도(RSI) / 거래량 급등. <b>S&amp;P 500</b> 탭은 S&amp;P 500 편입 503종목만 모아 보여줘요. <b>과매도(RSI)</b> 탭은 S&amp;P 500 503 + 나스닥 100 + 러셀 2000 상위 100 을 합친 약 650종목 전체를 RSI 낮은 순으로 보여줘요. <b>관심</b> 숫자도 이 전체 종목에서 센 값이에요. 거래량 급등은 <b>직전에 끝난 거래일</b> 거래량을 그 전 거래일과 비교한 배수예요.</p></details>'
     + '<h4>갱신 주기</h4>'
     + '<p>레이더 숫자와 배지는 <b>10분 캐시</b> 기준이에요. 10분 동안은 값과 배지가 그대로일 수 있어요.</p>'
     + '<p style="margin-top:10px;font-size:11px;color:var(--ink3)">일봉 지표 참고용 · 매수 추천 아님</p>'
@@ -12754,13 +12760,13 @@ try{
   if(restoreFgSnap() && S.tab === 'fear') setAntSub(S.antSub || 'mind');
 }catch(e){}
 
-/* ===== 2026-12-19 종목 체력·타점 내 가중치 ===== */
+/* ===== 2026-12-19 종목 체력·가격위치 내 가중치 ===== */
 var SW_POOL = {
   health: [['rev','매출 성장률'],['earn','이익 성장률'],['op','영업이익률'],['peg','밸류(PEG)'],['roe','자본효율(ROE)'],['fin','재무 건전성'],['an','애널 의견']],
   entry: [['rsi','RSI(14)'],['rsi2','RSI(2)'],['pb','볼린저 %B'],['dd','52주 고점 대비'],['vol','거래량'],['ma200','200일선 이격']]
 };
 var SW_PRESETS = [
-  { k:'balance', nm:'균형(기본)', h:{rev:20,earn:15,op:15,peg:20,roe:10,fin:15,an:5}, e:{rsi:25,rsi2:10,pb:15,dd:20,vol:10,ma200:20} },
+  { k:'balance', nm:'균형(기본)', h:{rev:20,earn:15,op:15,peg:15,roe:10,fin:20,an:5}, e:{rsi:25,rsi2:0,pb:10,dd:30,vol:10,ma200:25} },
   { k:'value', nm:'가치투자', h:{peg:30,op:20,roe:15,fin:15,rev:10,earn:5,an:5}, e:{dd:25,ma200:25,rsi:20,pb:20,rsi2:5,vol:5} },
   { k:'growth', nm:'성장투자', h:{rev:30,earn:25,op:15,roe:15,peg:10,fin:5,an:0}, e:{rsi:25,rsi2:15,pb:15,ma200:20,dd:15,vol:10} },
   { k:'defense', nm:'방어형', h:{fin:30,op:20,roe:20,earn:10,peg:10,rev:5,an:5}, e:{ma200:30,rsi:20,pb:20,dd:10,vol:10,rsi2:10} }
@@ -12822,19 +12828,19 @@ function swAccBody(model){
   var partLine = function(arr){
     return (arr || []).slice().sort(function(a, b){ return b[1] - a[1]; }).map(function(x){ return esc(x[0]) + ' ' + x[1]; }).join(' · ');
   };
-  return '<div class="fnote">체력 ' + model.dh + (model.hCapRaw ? ' (상한 전 ' + model.hCapRaw + ')' : '') + ' = ' + partLine(model.hParts) + '</div>'
-    + '<div class="fnote" style="margin-top:2px">타점 ' + (model.de == null ? '—' : model.de) + ' = ' + partLine(model.eParts) + '</div>'
+  return '<div class="fnote">체력 ' + model.dh + (model.hCapRaw ? ' (적자 상한 · 원점수 ' + model.hCapRaw + ')' : '') + ' = ' + partLine(model.hParts) + '</div>'
+    + '<div class="fnote" style="margin-top:2px">가격위치 ' + (model.de == null ? '—' : model.de) + ' = ' + partLine(model.eParts) + '</div>'
     + (model.hCapRaw ? '<div class="fnote" style="margin-top:3px">영업적자 상한 50점 적용 — 영업적자 기업은 체력 50점이 상한이에요.</div>' : '')
-    + ((model.fin || (model.cov != null && model.cov < 100)) ? '<div class="fnote" style="margin-top:3px">' + (model.fin ? '금융업은 재무 15% 빼고 85% 기준으로 환산' : '자료 ' + model.cov + '% — 남은 비중으로 100점 환산') + '</div>' : '');
+    + ((model.fin || (model.cov != null && model.cov < 100)) ? '<div class="fnote" style="margin-top:3px">' + (model.fin ? '금융업은 재무 건전성 빼고 나머지 기준으로 환산' : '자료 ' + model.cov + '% — 남은 비중으로 100점 환산') + '</div>' : '');
 }
 function swActInner(model){
   if(!model || !model.wact) return '';
-  return '<div class="sw-act"><span class="sw-chip">내 가중치 · ' + esc(model.wname || '직접 설정') + '</span><span class="sw-rule">판정은 기본 가중치 기준</span></div>';
+  return '<div class="sw-act"><span class="sw-chip">' + esc(model.wname || '직접 설정') + ' 적용 중</span><span class="sw-rule">판정은 기본 가중치 기준</span></div>';
 }
 function swScoreAccHtml(model){
-  return '<div class="sw-accrow"><details class="fund-acc" id="fundScoreAcc" style="border-top:0"><summary><span class="sat">체력·타점 점수 구성<span class="sub">항목별 배점·득점</span></span><span class="cv">▾</span></summary>'
+  return '<div class="sw-accrow"><details class="fund-acc" id="fundScoreAcc" style="border-top:0"><summary><span class="sat">체력·가격위치 점수 구성<span class="sub">항목별 배점·득점</span></span><span class="cv">▾</span></summary>'
     + '<div class="acc-b" id="fundScoreBody">' + swAccBody(model) + '</div></details>'
-    + '<button type="button" class="sw-openbtn' + (model.wact ? ' on' : '') + '" id="swOpenBtn" data-sw-open="1" aria-label="내 가중치 설정">⚙ 내 가중치</button></div>';
+    + '<button type="button" class="sw-openbtn' + (model.wact ? ' on' : '') + '" id="swOpenBtn" data-sw-open="1" aria-label="가중치 설정">⚙ 가중치 설정</button></div>';
 }
 function swSyncDetail(model){
   var wa = document.getElementById('fundWAct');
@@ -12863,7 +12869,12 @@ function swPrevTxt(){
   var dm = antModel(fo.sym, antRowOf(fo.sym, fo.rsi), S.swDraft);
   var b = S.swBase || { dh:dm.dh, de:dm.de };
   var f = function(v){ return v == null ? '—' : String(v); };
-  return '미리보기: 체력 ' + f(b.dh) + ' → ' + f(dm.dh) + ' · 타점 ' + f(b.de) + ' → ' + f(dm.de);
+  var t = '미리보기: 체력 ' + f(b.dh) + ' → ' + f(dm.dh) + ' · 가격위치 ' + f(b.de) + ' → ' + f(dm.de);
+  if(b.cap || dm.hCapRaw){
+    var braw = b.cap || b.dh, draw = dm.hCapRaw || dm.dh;
+    t += ' (적자 상한 · 원점수 ' + f(braw) + ' → ' + f(draw) + ')';
+  }
+  return t;
 }
 function swRowHtml(grp, k, nm){
   var w = Number(S.swDraft[grp][k]) || 0, on = w > 0, sh = swShares(S.swDraft, grp)[k];
@@ -12898,9 +12909,11 @@ function swPatchUI(){
   var wn = document.getElementById('swWarn');
   if(wn){ var wt = swWarnTxt(d); wn.hidden = !wt; wn.textContent = wt; }
   var sm = document.getElementById('swSum');
-  if(sm) sm.textContent = '반영: 체력 100% · 타점 100%';
+  if(sm) sm.textContent = '반영: 체력 100% · 가격위치 100%';
   var pv = document.getElementById('swPrev');
   if(pv) pv.textContent = swPrevTxt();
+  var tp = document.getElementById('swTip');
+  if(tp) tp.hidden = !(swShares(d, 'health').peg >= 29.5);
 }
 function swRenderSheet(){
   var sh = document.getElementById('swSheet'); if(!sh || !S.swDraft) return;
@@ -12909,18 +12922,19 @@ function swRenderSheet(){
   var chips = SW_PRESETS.map(function(p){ return '<button type="button" class="aw-preset' + (eff === p.k ? ' on' : '') + '" data-swp="' + p.k + '">' + esc(p.nm) + '</button>'; }).join('');
   var rows = '';
   ['health','entry'].forEach(function(grp){
-    rows += '<div class="sw-sec"><b>' + (grp === 'health' ? '체력' : '타점') + '</b><span>' + SW_POOL[grp].length + '항목 · 최소 3개 켜기 · 한 항목 최대 50%</span></div>';
+    rows += '<div class="sw-sec"><b>' + (grp === 'health' ? '체력' : '가격위치') + '</b><span>' + SW_POOL[grp].length + '항목 · 최소 3개 켜기 · 한 항목 최대 50%</span></div>';
     SW_POOL[grp].forEach(function(x){ rows += swRowHtml(grp, x[0], x[1]); });
   });
   sh.innerHTML = '<div class="sw-grab"></div>'
     + '<div class="sw-head"><b>내 가중치</b><button type="button" class="sw-x" data-sw-close="1" aria-label="닫기">✕</button></div>'
     + '<div class="sw-prev" id="swPrev"></div>'
     + '<div class="sw-chips">' + chips + '</div>'
+    + '<div class="sw-tip" id="swTip" hidden>저성장 가치주는 PEG가 불리하게 나올 수 있어요</div>'
     + '<button type="button" class="sw-editbtn" data-sw-edit="1" aria-expanded="' + (S.swEditOpen ? 'true' : 'false') + '">직접 조절<span>▾</span></button>'
     + '<div class="sw-edit" id="swEdit"' + (S.swEditOpen ? '' : ' hidden') + '>' + rows + '</div>'
     + '<div class="sw-warn" id="swWarn" hidden></div>'
     + '<div class="sw-msg" id="swMsg" hidden></div>'
-    + '<div class="sw-sum" id="swSum">반영: 체력 100% · 타점 100%</div>'
+    + '<div class="sw-sum" id="swSum">반영: 체력 100% · 가격위치 100%</div>'
     + '<div class="sw-btns"><button type="button" class="sw-bt" data-sw-reset="1">기본값</button><button type="button" class="sw-bt p" data-sw-apply="1">저장하고 적용</button></div>'
     + '<div class="sw-note">가중치를 바꿔도 회사에 대한 사실(매출·적자·부채)은 변하지 않아요.</div>';
   sh.scrollTop = sc;
@@ -12939,7 +12953,7 @@ function swOpenSheet(){
   swCloseSheet();
   S.swOpen = true;
   var cur = antModel(S.fundOpen.sym, antRowOf(S.fundOpen.sym, S.fundOpen.rsi));
-  S.swBase = { dh:cur.dh, de:cur.de };
+  S.swBase = { dh:cur.dh, de:cur.de, cap:cur.hCapRaw || 0 };
   var d = document.createElement('div'); d.id = 'swDim'; d.className = 'sw-dim';
   var sh = document.createElement('div'); sh.id = 'swSheet'; sh.className = 'sw-sheet';
   sh.setAttribute('role', 'dialog'); sh.setAttribute('aria-modal', 'true'); sh.setAttribute('aria-label', '내 가중치');
@@ -12958,7 +12972,7 @@ function swToggle(key){
   if(w > 0){
     var onN = 0;
     SW_POOL[grp].forEach(function(x){ if((Number(d[grp][x[0]]) || 0) > 0) onN++; });
-    if(onN <= 3){ swSay((grp === 'health' ? '체력' : '타점') + '은 최소 3개 항목을 켜 둬야 해요'); return; }
+    if(onN <= 3){ swSay((grp === 'health' ? '체력은' : '가격위치는') + ' 최소 3개 항목을 켜 둬야 해요'); return; }
     d[grp][k] = 0;
   } else {
     d[grp][k] = 15;
@@ -12980,7 +12994,7 @@ function swApply(){
   var d = swClone(S.swDraft);
   swCloseSheet();
   swAfterSave();
-  showSimToast('내 가중치를 저장했어요 · ' + swName(d));
+  var wn = swName(d); showSimToast((wn && wn !== '직접 설정' ? wn : '내 설정') + ' 가중치를 적용했어요');
 }
 function swAfterSave(){
   S._ant = {};
@@ -12988,7 +13002,7 @@ function swAfterSave(){
     var fo = S.fundOpen;
     if(fo){
       var mm = antModel(fo.sym, antRowOf(fo.sym, fo.rsi));
-      S.swBase = { dh:mm.dh, de:mm.de };
+      S.swBase = { dh:mm.dh, de:mm.de, cap:mm.hCapRaw || 0 };
     }
   }catch(e){}
   try{ refreshStockDetailLive(); }catch(e){}
@@ -13019,7 +13033,7 @@ document.addEventListener('input', function(e){
     SW_POOL[grp].forEach(function(x){ if(x[0] !== k && (Number(d[grp][x[0]]) || 0) > 0) onN++; });
     if(onN < 3){
       t.value = d[grp][k] || 0;
-      swSay((grp === 'health' ? '체력' : '타점') + '은 최소 3개 항목을 켜 둬야 해요');
+      swSay((grp === 'health' ? '체력은' : '가격위치는') + ' 최소 3개 항목을 켜 둬야 해요');
       return;
     }
     d[grp][k] = 0;
@@ -13038,13 +13052,13 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && S.swO
 (function(){
   var TABS = [['disclaimer','면책 고지'],['terms','이용약관'],['privacy','개인정보 처리'],['sources','데이터 출처']];
   var DOC = {
-    disclaimer: '<h4>투자 참고용 정보</h4><p>Ant-enna가 제공하는 모든 데이터와 점수(체력·타점·종합심리·배지 등)는 <b>투자 참고용 지표</b>이며, 특정 주식의 매수·매도 추천이나 수익을 보장하지 않습니다.</p>'
+    disclaimer: '<h4>투자 참고용 정보</h4><p>Ant-enna가 제공하는 모든 데이터와 점수(체력·가격위치·종합심리·배지 등)는 <b>투자 참고용 지표</b>이며, 특정 주식의 매수·매도 추천이나 수익을 보장하지 않습니다.</p>'
       + '<h4>정보의 한계</h4><p>시세·재무 정보는 제공처 사정에 따라 지연되거나 정확하지 않을 수 있습니다. 지표·점수는 공개된 과거 데이터와 공개된 계산식에 따른 결과로 미래 수익을 약속하지 않습니다.</p>'
       + '<h4>책임의 한계</h4><p>모든 투자의 최종 판단과 책임은 투자자 본인에게 있습니다. 레버리지·ETF 등은 구조와 위험이 달라 별도의 주의가 필요합니다.</p>'
       + '<h4>서비스 성격</h4><p>Ant-enna는 불특정 다수를 대상으로 한 일방향 정보 제공 앱으로, 자본시장법상 개별 투자자문·1:1 상담·주문 중개를 제공하지 않습니다.</p>'
       + '<p class="lm-note">일봉 지표 참고용 · 매수 추천 아님</p>',
     terms: '<h4>제1조 (목적)</h4><p>이 약관은 Ant-enna(이하 "서비스")가 제공하는 미국주식 시장 정보 및 참고 지표 서비스의 이용 조건을 정합니다.</p>'
-      + '<h4>제2조 (서비스 내용)</h4><p>서비스는 지수·환율·시세 요약, 종목 체력·타점 등 참고 지표, 뉴스·커뮤니티 링크, 모의 계좌 기록 기능을 무료로 제공합니다.</p>'
+      + '<h4>제2조 (서비스 내용)</h4><p>서비스는 지수·환율·시세 요약, 종목 체력·가격위치 등 참고 지표, 뉴스·커뮤니티 링크, 모의 계좌 기록 기능을 무료로 제공합니다.</p>'
       + '<h4>제3조 (이용자의 의무)</h4><p>이용자는 서비스의 정보를 투자 권유로 오해하거나, 서비스를 상업적으로 재배포·자동 수집·복제하지 않습니다.</p>'
       + '<h4>제4조 (서비스의 변경·중단)</h4><p>데이터 제공처의 사정, 시스템 점검 등으로 서비스 내용이 사전 고지 없이 변경되거나 중단될 수 있습니다.</p>'
       + '<h4>제5조 (지식재산권)</h4><p>앱의 화면과 지표 계산 방식은 서비스 제공자에게, 시세·뉴스 등 원문 데이터의 권리는 각 제공처에 있습니다.</p>'
@@ -13065,7 +13079,7 @@ document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && S.swO
       + '<li><b>구독 영상</b> — YouTube 공개 RSS</li>'
       + '<li><b>경제 일정</b> — TradingView, 미 연준(FOMC), BLS</li>'
       + '<li><b>기업 로고</b> — financialmodelingprep, parqet</li>'
-      + '<li><b>지표 계산</b> — 체력·타점·종합심리는 위 공개 데이터를 바탕으로 Ant-enna가 자체 계산한 값</li>'
+      + '<li><b>지표 계산</b> — 체력·가격위치·종합심리는 위 공개 데이터를 바탕으로 Ant-enna가 자체 계산한 값</li>'
       + '</ul><p>각 데이터의 권리는 해당 제공처에 있으며, Ant-enna는 출처를 표시하고 참고용으로만 보여 드립니다.</p>'
       + '<p class="lm-note">일봉 지표 참고용 · 매수 추천 아님</p>'
   };
