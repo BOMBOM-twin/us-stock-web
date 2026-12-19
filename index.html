@@ -12430,7 +12430,7 @@ if(wb) wb.classList.toggle('on', !!S.r4watch);
 }
 var ab = document.getElementById('r4AddAllBtn');
 if(ab){
-if(!S.r4good){ ab.hidden = true; ab.classList.remove('done'); }
+if(!S.r4good || fgCollecting()){ ab.hidden = true; ab.classList.remove('done'); }
 else {
 var gs0 = r4GoodSyms();
 if(!gs0.length){ ab.hidden = true; ab.classList.remove('done'); }
