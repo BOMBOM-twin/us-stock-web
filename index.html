@@ -1102,6 +1102,17 @@ font-size:10.5px;font-weight:700;color:var(--ink3);border-radius:10px}
 .sim-clear{position:relative;font-family:inherit;font-size:10.5px;font-weight:700;color:var(--ink3);padding:4px 9px;border:0;border-radius:8px;background:var(--card2);line-height:1.25}
 .sim-clear::before{content:"";position:absolute;top:-9px;bottom:-9px;left:-6px;right:-6px}
 .sim-clear.arm{background:#EF4444;color:#fff;font-weight:800}
+.sim-rowclear{flex:0 0 auto;position:relative;font-family:inherit;font-size:10px;font-weight:800;color:var(--ink2);height:28px;padding:0 8px;border:1px solid var(--line);border-radius:999px;background:var(--card2);white-space:nowrap;line-height:1.1;cursor:pointer}
+.sim-rowclear::before{content:"";position:absolute;top:-6px;bottom:-6px;left:-4px;right:-4px}
+.sim-rowclear.arm{background:#EF4444;border-color:#EF4444;color:#fff}
+.sim-dby{margin-top:7px;padding:8px 9px;background:var(--card2);border-radius:10px}
+.sim-dby-h{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:10.5px;color:var(--ink2);font-weight:800;margin-bottom:7px;white-space:nowrap}
+.sim-dby-h b{white-space:nowrap}
+.sim-dby-h span{font-size:9.5px;font-weight:700;color:var(--ink3);white-space:nowrap}
+.sim-dby-chips{display:flex;flex-wrap:wrap;gap:9px 6px}
+.sim-dchip{position:relative;font-family:inherit;font-size:10.5px;font-weight:800;color:var(--ink2);height:29px;padding:0 9px;border:1px solid var(--line);border-radius:999px;background:var(--card);white-space:nowrap;line-height:1.1;cursor:pointer}
+.sim-dchip::before{content:"";position:absolute;top:-6px;bottom:-6px;left:-3px;right:-3px}
+.sim-dchip.arm{background:#EF4444;border-color:#EF4444;color:#fff}
 .fund-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .fund-b{font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:999px;background:var(--card2);color:var(--ink2);white-space:nowrap}
 .fund-b.ok{background:var(--accsoft);color:var(--acc)}
@@ -6279,6 +6290,70 @@ S._simClearArm = 0;
 try{ renderSimOps(); }catch(e){}
 }, 6000);
 }
+function simDayOf(it){
+var ts = simSnapEntryTs(it);
+if(ts){ var d = new Date(ts); if(isFinite(d.getTime())){ var m = d.getMonth() + 1, dd = d.getDate(); return { key: d.getFullYear() + '-' + simSnapPad2(m) + '-' + simSnapPad2(dd), label: m + '/' + dd }; } }
+var mm = String((it && it.atStr) || '').match(/^(\d{1,2})\/(\d{1,2})/);
+if(mm) return { key: 'at:' + mm[1] + '-' + mm[2], label: Number(mm[1]) + '/' + Number(mm[2]) };
+return { key: 'unknown', label: '날짜 미상' };
+}
+function simClearSymTap(sym){
+sym = String(sym || '').toUpperCase();
+if(!sym) return;
+var list = getSimOps(), n = 0;
+list.forEach(function(x){ if(String(x.sym || '').toUpperCase() === sym) n++; });
+if(!n) return;
+var arm = S._simSymArm;
+if(arm && String(arm.sym) === sym && (Date.now() - arm.ts) < 6000){ simClearSym(sym); return; }
+S._simSymArm = { sym: sym, ts: Date.now() };
+renderSimOps();
+clearTimeout(window._simSymTmo);
+window._simSymTmo = setTimeout(function(){
+S._simSymArm = 0;
+try{ renderSimOps(); }catch(e){}
+}, 6000);
+}
+function simClearSym(sym){
+var list = getSimOps(), keep = [], n = 0;
+list.forEach(function(x){
+if(String(x.sym || '').toUpperCase() === sym){ n++; } else { keep.push(x); }
+});
+S._simSymArm = 0;
+if(!n) return;
+saveSimOps(keep);
+renderSimOps();
+renderOversoldRadar();
+showSimToast(sym + ' 기록 ' + n + '건을 비웠어요.');
+}
+function simClearDateTap(key){
+key = String(key || '');
+if(!key) return;
+var list = getSimOps(), n = 0;
+list.forEach(function(x){ if(simDayOf(x).key === key) n++; });
+if(!n) return;
+var arm = S._simDateArm;
+if(arm && arm.key === key && (Date.now() - arm.ts) < 6000){ simClearDate(key); return; }
+S._simDateArm = { key: key, ts: Date.now() };
+renderSimOps();
+clearTimeout(window._simDateTmo);
+window._simDateTmo = setTimeout(function(){
+S._simDateArm = 0;
+try{ renderSimOps(); }catch(e){}
+}, 6000);
+}
+function simClearDate(key){
+var list = getSimOps(), keep = [], n = 0, lab = '';
+list.forEach(function(x){
+var dy = simDayOf(x);
+if(dy.key === key){ n++; lab = dy.label; } else { keep.push(x); }
+});
+S._simDateArm = 0;
+if(!n) return;
+saveSimOps(keep);
+renderSimOps();
+renderOversoldRadar();
+showSimToast(lab + ' 기록 ' + n + '건을 비웠어요. 다른 날짜는 그대로예요.');
+}
 function fetchSimQuotes(){
 var list = getSimOps();
 if(!list.length) return;
@@ -6405,6 +6480,8 @@ dayUsd: dayUsd, dayPct: (val - dayUsd) > 0 ? dayUsd / (val - dayUsd) * 100 : nul
 function renderSimOps(){
 var host = document.getElementById('simBody');
 if(!host) return;
+var snapOpen = false;
+try { snapOpen = !!host.querySelector('details.snapbox[open]'); } catch(e){}
 updateSimBadge();
 var list = getSimOps();
 var d = S.fearGauge || {};
@@ -6533,7 +6610,9 @@ var subTxt = '$' + nf2.format(acc.val) + (fx > 0 ? ' · 환율 ₩' + px(fx) : '
 var plTxt = (acc.plUsd > 0 ? '+' : '') + (fx > 0 ? wonKrw(acc.plUsd * fx) : '$' + nf2.format(acc.plUsd));
 var dayTxt = (acc.dayUsd > 0 ? '+' : '') + (fx > 0 ? wonKrw(acc.dayUsd * fx) : '$' + nf2.format(acc.dayUsd));
 
+var symArmNow = (S._simSymArm && (Date.now() - S._simSymArm.ts) < 6000) ? String(S._simSymArm.sym) : '';
 var rowsHtml = acc.rows.map(function(r){
+var symArmed = symArmNow !== '' && symArmNow === String(r.sym).toUpperCase();
 var retCol = r.plPct == null ? 'var(--ink2)' : (r.plPct > 0 ? 'var(--up)' : (r.plPct < 0 ? 'var(--down)' : 'var(--flat)'));
 var retTxt = r.plPct != null ? ((r.plPct >= 0 ? '+' : '') + nf2.format(r.plPct) + '%') : '—';
 var dCol = r.dayPct == null ? 'var(--ink3)' : (r.dayPct > 0 ? 'var(--up)' : (r.dayPct < 0 ? 'var(--down)' : 'var(--flat)'));
@@ -6546,7 +6625,9 @@ return '<div class="simrow simrow-tap" data-simsym="' + esc(r.sym) + '" role="bu
 + (r.n > 1 ? '<span class="simrow-n">' + r.n + '회</span>' : '')
 + '<span class="simrow-px">' + (r.cur != null ? '$' + nf2.format(r.cur) : '조회 중') + '</span>'
 + '<span class="simrow-ret" style="color:' + retCol + '">' + retTxt + '</span>'
-+ '<span class="simrow-go">›</span>'
++ (symArmed
+? '<button type="button" class="sim-rowclear arm" data-simwsym="' + esc(r.sym) + '" aria-label="' + esc(r.sym) + ' 모의 계좌 기록 모두 비우기">정말 비우기</button>'
+: '<button type="button" class="sim-rowclear" data-simwsym="' + esc(r.sym) + '" aria-label="' + esc(r.sym) + ' 모의 계좌 기록 모두 비우기">비우기</button>')
 + '</div>'
 + '<div class="simrow-meta">'
 + '<span>평단 <b>$' + (r.avg != null ? nf2.format(r.avg) : '—') + '</b> · ' + qtyTxt + '주 · 매수 <b>$' + nf2.format(r.amount) + '</b></span>'
@@ -6555,9 +6636,28 @@ return '<div class="simrow simrow-tap" data-simsym="' + esc(r.sym) + '" role="bu
 + '</div>';
 }).join('');
 
-var snapHtml = '<details class="snapbox">'
-+ '<summary><span>진입 기록 · 스냅샷 복기 (' + list.length + '건)</span><em>열기 ▾</em></summary>'
+var dayMap = {}, dayKeys = [];
+list.forEach(function(it){
+var dy = simDayOf(it);
+if(!dayMap[dy.key]){ dayMap[dy.key] = { key: dy.key, label: dy.label, n: 0, ts: 0 }; dayKeys.push(dy.key); }
+dayMap[dy.key].n++;
+var dts0 = simSnapEntryTs(it) || 0;
+if(dts0 > dayMap[dy.key].ts) dayMap[dy.key].ts = dts0;
+});
+dayKeys.sort(function(a, b){ return dayMap[b].ts - dayMap[a].ts; });
+var dateArmKey = (S._simDateArm && (Date.now() - S._simDateArm.ts) < 6000) ? String(S._simDateArm.key) : '';
+var dateHtml = '<div class="sim-dby">'
++ '<div class="sim-dby-h"><b>스냅샷 날짜별 비우기</b><span>두 번 누르면 그날만 삭제</span></div>'
++ '<div class="sim-dby-chips">'
++ dayKeys.map(function(k){
+var g = dayMap[k], armed = (dateArmKey === k);
+return '<button type="button" class="sim-dchip' + (armed ? ' arm' : '') + '" data-simdate="' + esc(k) + '" aria-label="' + esc(g.label) + ' 스냅샷 ' + g.n + '건 비우기">' + (armed ? ('정말 비우기 · ' + g.n + '건') : (esc(g.label) + ' (' + g.n + '건)')) + '</button>';
+}).join('')
++ '</div></div>';
+var snapHtml = '<details class="snapbox"' + (snapOpen ? ' open' : '') + '>'
++ '<summary><span>진입 기록 · 스냅샷 복기 (' + list.length + '건)</span><em>' + (snapOpen ? '닫기 ▴' : '열기 ▾') + '</em></summary>'
 + '<div class="snapbox-body">'
++ dateHtml
 + '<div class="sim-feedback" style="margin-top:7px">' + fbMsg + '</div>'
 + guideHtml
 + levWarnHtml
@@ -6586,6 +6686,8 @@ var html = '<div class="simacct">'
 + '<div class="simlist">' + rowsHtml + '</div>'
 + snapHtml;
 host.innerHTML = html;
+var sbx = host.querySelector('details.snapbox');
+if(sbx) sbx.addEventListener('toggle', function(){ var em = sbx.querySelector('summary em'); if(em) em.textContent = sbx.open ? '닫기 ▴' : '열기 ▾'; });
 }
 function simSnapPad2(n){ return ('0' + n).slice(-2); }
 function simSnapDT(ts){
@@ -9518,6 +9620,10 @@ var sd = t.closest && t.closest('[data-simdel]');
 if(sd){ delSimEntry(sd.getAttribute('data-simdel')); return; }
 var scl = t.closest && t.closest('[data-simclear]');
 if(scl){ simClearTap(); return; }
+var sws = t.closest && t.closest('[data-simwsym]');
+if(sws){ simClearSymTap(sws.getAttribute('data-simwsym')); return; }
+var sdt = t.closest && t.closest('[data-simdate]');
+if(sdt){ simClearDateTap(sdt.getAttribute('data-simdate')); return; }
 var ssymEl = t.closest && t.closest('[data-simsym]');
 if(ssymEl){ openSimSnapshotModal({ sym: ssymEl.getAttribute('data-simsym') }); return; }
 var sidEl = t.closest && t.closest('[data-simid]');
