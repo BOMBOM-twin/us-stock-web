@@ -5311,14 +5311,16 @@ def _ko_tx(text):
     return text
 
 
+FUND_SCHEMA = 2   # 2026-12-20 0단계: freeCashflow(TTM)·totalDebt·totalCash·priceToBook·beta 필드 추가 표시
+
+
 def yahoo_fundamentals(sym, force=False):
     safe_sym = re.sub(r"[^A-Za-z0-9._-]", "_", sym)
     cp = cache_path("fund5", safe_sym)   # 2026-12-18 Muse7: pegRatio 포함 캐시로 승격(fund4 는 자연 폐기)
     now = time.time()
-    if not force:
-        cached = read_json(cp)
-        if cached and now - cached.get("at", 0) < FUND_TTL:
-            return cached.get("data")
+    cached = read_json(cp)
+    if not force and cached and cached.get("v") == FUND_SCHEMA and now - cached.get("at", 0) < FUND_TTL:
+        return cached.get("data")
 
     def once(c):
         h = dict(YAHOO_HEADERS)
@@ -5338,14 +5340,14 @@ def yahoo_fundamentals(sym, force=False):
         c = yahoo_crumb(force=True)
         r = once(c)
     if r.status_code != 200:
-        return None
+        return cached.get("data") if cached else None
     try:
         j = r.json()
     except ValueError:
-        return None
+        return cached.get("data") if cached else None
     res = ((j.get("quoteSummary") or {}).get("result") or [])
     if not res:
-        return None
+        return cached.get("data") if cached else None
     item = res[0] or {}
     fin = item.get("financialData") or {}
     ks = item.get("defaultKeyStatistics") or {}
@@ -5372,6 +5374,13 @@ def yahoo_fundamentals(sym, force=False):
     if mkt_cap is None:
         mkt_cap = rawv(ks, "marketCap")
     sh_out = rawv(ks, "sharesOutstanding")
+
+    # 2026-12-20 0단계: 잉여현금흐름(TTM)·총부채·현금·PBR·베타 — 같은 quoteSummary 응답에서 꺼낸다(추가 호출 0)
+    fcf_ttm = rawv(fin, "freeCashflow")
+    total_debt = rawv(fin, "totalDebt")
+    total_cash = rawv(fin, "totalCash")
+    price_to_book = rawv(ks, "priceToBook")
+    beta = rawv(sd, "beta")
 
     # 2026-12-18 v2 B안: 재무 건전성(부채비율·유동비율) — 같은 financialData 모듈에서 2줄 더 읽는다
     debt_eq = rawv(fin, "debtToEquity")
@@ -5452,8 +5461,13 @@ def yahoo_fundamentals(sym, force=False):
         "dividendYield": rnd(div_y * 100.0, 2) if div_y is not None else None,
         "marketCap": int(mkt_cap) if mkt_cap is not None else None,
         "sharesOutstanding": int(sh_out) if sh_out is not None else None,
+        "freeCashflow": int(fcf_ttm) if fcf_ttm is not None else None,
+        "totalDebt": int(total_debt) if total_debt is not None else None,
+        "totalCash": int(total_cash) if total_cash is not None else None,
+        "priceToBook": rnd(price_to_book, 2) if price_to_book is not None else None,
+        "beta": rnd(beta, 2) if beta is not None else None,
     }
-    write_json(cp, {"at": now, "data": out})
+    write_json(cp, {"at": now, "v": FUND_SCHEMA, "data": out})
     return out
 
 
@@ -5643,7 +5657,10 @@ def pai_route():
 STMT_QUARTER_TYPES = [
     "OperatingRevenue", "OperatingIncome", "NetIncome", "CurrentAssets", "CurrentLiabilities",
     "TotalNonCurrentLiabilitiesNetMinorityInterest", "OperatingCashFlow", "ChangesInCash",
+    # 2026-12-20 0단계: 같은 fundamentals-timeseries 요청에 잉여현금흐름·설비투자 타입 추가(추가 호출 0)
+    "FreeCashFlow", "CapitalExpenditure",
 ]
+STMT_SCHEMA = 2   # 2026-12-20 0단계: 캐시 버전 — 이전 fstmt1 캐시는 한 번 새로 받는다
 
 
 def yahoo_financial_statements(sym, force=False):
@@ -5651,10 +5668,9 @@ def yahoo_financial_statements(sym, force=False):
     safe_sym = re.sub(r"[^A-Za-z0-9._-]", "_", sym)
     cp = cache_path("fstmt1", safe_sym)
     now = time.time()
-    if not force:
-        cached = read_json(cp)
-        if cached and now - cached.get("at", 0) < FUND_TTL:
-            return cached.get("data")
+    cached = read_json(cp)
+    if not force and cached and cached.get("v") == STMT_SCHEMA and now - cached.get("at", 0) < FUND_TTL:
+        return cached.get("data")
     empty = {"hasData": False, "quarterly": {}, "annualRevenue": None}
     types = ["quarterly" + t for t in STMT_QUARTER_TYPES] + ["annualOperatingRevenue"]
     try:
@@ -5666,10 +5682,10 @@ def yahoo_financial_statements(sym, force=False):
             timeout=7,
         )
         if r.status_code != 200:
-            return empty
+            return cached.get("data") if cached and isinstance(cached.get("data"), dict) else empty
         j = r.json()
     except Exception:
-        return empty
+        return cached.get("data") if cached and isinstance(cached.get("data"), dict) else empty
     parsed = {}
     for item in (((j.get("timeseries") or {}).get("result") or [])):
         for t in ((item.get("meta") or {}).get("type") or []):
@@ -5696,7 +5712,7 @@ def yahoo_financial_statements(sym, force=False):
     annual_rev = annual[-1] if annual else None
     has_data = any(quarterly.values())
     out = {"hasData": has_data, "quarterly": quarterly if has_data else {}, "annualRevenue": annual_rev}
-    write_json(cp, {"at": now, "data": out})
+    write_json(cp, {"at": now, "v": STMT_SCHEMA, "data": out})
     return out
 
 
@@ -5870,7 +5886,7 @@ def stock_detail_route():
             pass
     return jsonify({"ok": True, "sym": sym, "fund": fund, "extra": extra, "stmt": stmt, "news": news, "pai": pai, "monthlyChart": monthly,
                     "ma5Pct": ma_s.get("ma5Pct"), "ma10Pct": ma_s.get("ma10Pct"),
-                    "fundAt": _cache_at_str("fund2", sym),
+                    "fundAt": _cache_at_str("fund5", sym),
                     "extraAt": _cache_at_str("fext5", sym),
                     "earnAsOf": _cache_at_str("earn", sym)})
 

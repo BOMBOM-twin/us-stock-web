@@ -148,6 +148,34 @@
 .hv-foot{margin-top:9px;text-align:center;font-size:10px;color:var(--ink3);line-height:1.4}
 .ledger-cap{font-size:10.5px;font-weight:600;color:var(--ink3);letter-spacing:-.01em;line-height:1.35;margin:-2px 2px 8px}
 .ledger-cap b{font-weight:700;color:var(--ink2)}
+.fcfbox{background:var(--card2);border:1px solid var(--line);border-radius:15px;padding:12px 14px;margin:0 0 18px}
+.ant3box.eq3+.fcfbox{margin-top:-10px}
+.fcftop{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fcft{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--ink)}
+.fcfchip{display:inline-flex;align-items:center;font-style:normal;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink3);white-space:nowrap}
+.fcfchip.ok{color:var(--fcg);background:var(--fcgsoft);border-color:var(--fcgline)}
+.fcfchip.warn{color:var(--amber);background:var(--ambersoft);border-color:var(--amberline)}
+.fcfchip.bad{color:var(--fcr);background:var(--fcrsoft);border-color:var(--fcrline)}
+.fcfat{font-family:var(--mono);font-size:9.5px;color:var(--ink3);white-space:nowrap}
+.fcfnum{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:7px;font-size:11.5px;color:var(--ink3)}
+.fcfnum span{white-space:nowrap}
+.fcfnum b{font-family:var(--mono);font-weight:700;color:var(--ink);letter-spacing:-.02em}
+.fcfnum b.neg{color:var(--fcr)}
+.fcffoot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px}
+.fcftrend{font-size:11px;color:var(--ink3)}
+.fcftrend b{font-weight:800;color:var(--ink2)}
+.fcftrend b.dn{color:var(--fcr)}
+.fcftrend b.up{color:var(--fcg)}
+.fcfbase{font-size:10.5px;color:var(--ink3);margin-left:6px}
+.fcfbars{display:inline-flex;align-items:flex-end;gap:3px;height:14px;flex:0 0 auto}
+.fcfbars i{width:7px;min-height:2px;border-radius:2px 2px 0 0;background:var(--fcg)}
+.fcfbars i.neg{background:var(--fcr)}
+.fcfwarn{margin-top:7px;padding:6px 9px;border-radius:9px;background:var(--ambersoft);border:1px solid var(--amberline);color:var(--amber);font-size:11px;font-weight:700;line-height:1.4;word-break:keep-all}
+.fcfwarn.bad{background:var(--fcrsoft);border-color:var(--fcrline);color:var(--fcrt)}
+.fcfna{margin-top:6px;font-size:11px;color:var(--ink3);line-height:1.45}
+:root{--fcg:#059669;--fcgsoft:rgba(16,185,129,.12);--fcgline:rgba(16,185,129,.32);--fcr:#DC2626;--fcrsoft:rgba(239,68,68,.10);--fcrline:rgba(239,68,68,.30);--fcrt:#B91C1C}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fcg:#5CC491;--fcgsoft:rgba(16,185,129,.16);--fcgline:rgba(16,185,129,.36);--fcr:#FF6B72;--fcrsoft:rgba(239,68,68,.16);--fcrline:rgba(239,68,68,.36);--fcrt:#FF8A90}}
+:root[data-theme="dark"]{--fcg:#5CC491;--fcgsoft:rgba(16,185,129,.16);--fcgline:rgba(16,185,129,.36);--fcr:#FF6B72;--fcrsoft:rgba(239,68,68,.16);--fcrline:rgba(239,68,68,.36);--fcrt:#FF8A90}
 </style>
 </head>
 <body>
@@ -2249,6 +2277,67 @@ if(!b) return ownPx;
 var dq = detailQuoteOf(b, antRowOf(b, null));
 return dq.live != null ? dq.live : ownPx;
 }
+function fcfFmt(v, sign){
+if(v==null||!isFinite(v)) return '—';
+var s=v<0?'-':(sign?'+':''), a=Math.abs(v);
+if(a>=1e12) return s+'$'+nf1.format(a/1e12)+'T';
+if(a>=1e9) return s+'$'+nf1.format(a/1e9)+'B';
+if(a>=1e6) return s+'$'+nf1.format(a/1e6)+'M';
+if(a>=1e3) return s+'$'+nf1.format(a/1e3)+'K';
+return s+'$'+nf2.format(a);
+}
+function fcfBlockHtml(st, f, fundBase, fundAt){
+var Q=(st&&st.quarterly)||{}, fs=Q.FreeCashFlow||[], rs=Q.OperatingRevenue||[];
+var vals=[], dts=[], i;
+for(i=0;i<fs.length;i++){ var rv=fs[i]&&Number(fs[i].raw); if(fs[i]&&isFinite(rv)){ vals.push(rv); dts.push(String(fs[i].date||'')); } }
+var ttm=null, last=null, prev=null, marg=null, trend=null, tail=[];
+if(vals.length){
+tail=vals.slice(-4);
+ttm=tail.reduce(function(a,b){ return a+b; }, 0);
+last=vals[vals.length-1];
+if(vals.length>=2) prev=vals[vals.length-2];
+var rBy={};
+for(i=0;i<rs.length;i++){ if(rs[i]&&rs[i].date&&isFinite(Number(rs[i].raw))) rBy[rs[i].date]=Number(rs[i].raw); }
+var rsum=0, rn=0, tk=dts.slice(-4);
+for(i=0;i<tk.length;i++){ if(rBy[tk[i]]!=null){ rsum+=rBy[tk[i]]; rn++; } }
+if(rn===tk.length && rsum>0) marg=ttm/rsum*100;
+} else if(f && f.freeCashflow!=null && isFinite(Number(f.freeCashflow))){
+ttm=Number(f.freeCashflow);
+}
+var src=fundAt?('<span class="fcfat" id="fundFcfAt">Yahoo Finance '+esc(fundAt)+'</span>'):'';
+if(ttm==null){
+return '<div class="fcfbox" id="fundFcf"><div class="fcftop"><span class="fcft">FCF 판정<em class="fcfchip na" id="fundFcfChip">확인 안 됨</em></span>'+src+'</div>'
++ '<div class="fcfna">'+(fundBase?('기초자산 '+esc(fundBase)+'의 현금흐름 데이터도 확인하지 못했어요.'):'이 종목은 기업 잉여현금흐름(FCF) 데이터가 제공되지 않아요(ETF 등).')+'</div></div>';
+}
+var verdict, vcls;
+if(last!=null && last<0){ verdict='적자'; vcls='bad'; }
+else if(ttm<0 || (marg!=null && marg<5)){ verdict='주의'; vcls='warn'; }
+else { verdict='양호'; vcls='ok'; }
+if(prev!=null && last!=null){
+var tol=Math.max(Math.abs(prev)*0.05, 1);
+trend = last>prev+tol ? '좋아지는 중' : (last<prev-tol ? '나빠지는 중' : '유지');
+}
+var bars='';
+if(tail.length){
+var mx=0;
+for(i=0;i<tail.length;i++) mx=Math.max(mx, Math.abs(tail[i]));
+bars='<span class="fcfbars" aria-hidden="true">';
+for(i=0;i<tail.length;i++){ var bh=mx?Math.max(2, Math.round(Math.abs(tail[i])/mx*14)):2; bars+='<i class="'+(tail[i]<0?'neg':'')+'" style="height:'+bh+'px"></i>'; }
+bars+='</span>';
+}
+var trendCls=trend==='나빠지는 중'?'dn':(trend==='좋아지는 중'?'up':'');
+var num='<div class="fcfnum"><span>최근 12개월 <b class="'+(ttm<0?'neg':'')+'" id="fundFcfTtm">'+fcfFmt(ttm,true)+'</b></span>'
++ (last!=null?('<span>최근 분기 <b class="'+(last<0?'neg':'')+'" id="fundFcfLast">'+fcfFmt(last,true)+'</b></span>'):'')
++ (marg!=null?('<span>FCF 마진 <b class="'+(marg<0?'neg':'')+'" id="fundFcfMarg">'+nf1.format(marg)+'%</b></span>'):'')
++ '</div>';
+var foot='<div class="fcffoot"><span class="fcftrend">4분기 추세 <b class="'+trendCls+'" id="fundFcfTrend">'+(trend||'—')+'</b>'
++ (fundBase?('<span class="fcfbase" id="fundFcfBase">기초자산 '+esc(fundBase)+' 기준</span>'):'')+'</span>'+bars+'</div>';
+var warn='';
+if(verdict==='적자' && trend==='나빠지는 중') warn='<div class="fcfwarn bad" id="fundFcfWarn">최근 분기 FCF '+fcfFmt(last,false)+' 적자 · 흐름 악화</div>';
+else if(verdict==='적자') warn='<div class="fcfwarn bad" id="fundFcfWarn">최근 분기 FCF '+fcfFmt(last,false)+' 적자예요</div>';
+else if(trend==='나빠지는 중') warn='<div class="fcfwarn" id="fundFcfWarn">4분기 FCF가 줄었어요 ('+fcfFmt(last,true)+')</div>';
+return '<div class="fcfbox" id="fundFcf"><div class="fcftop"><span class="fcft">FCF 판정<em class="fcfchip '+vcls+'" id="fundFcfChip">'+verdict+'</em></span>'+src+'</div>'+num+foot+warn+'</div>';
+}
 function openStockDetail(sym, label, rsi){
 closeStockDetail();
 var row0 = antRowOf(sym, rsi);
@@ -2855,6 +2944,7 @@ h += '<div class="ant3box eq3">'
 + '<div class="ant3cell"><span>가격위치</span><b id="fundEntryVal">' + (dEntry == null ? '—' : dEntry + ' <em class="fgr">' + deWord + '</em>') + '</b><div id="fundEntryBar">' + (dEntry == null ? '' : gauge(dEntry, deCol, 60)) + '</div></div>'
 + '<div class="ant3cell lab ' + model.cls + '" id="fundVerdict"><span>판정</span><b id="fundVerdictVal">' + esc(antVerdictText(model)) + '</b></div>'
 + '</div>';
+h += fcfBlockHtml(st, f, fundBase, fundAt);
 h += whyAcc;
 h += '<div id="fund4Chk">' + ant4ChkHtml(model, rowM) + '</div>';
 h += '<div id="fundBadgeHost" style="display:none"></div>';
