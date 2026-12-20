@@ -614,9 +614,19 @@ def session_info(period, offset, mkt_time, now=None):
                         detail=f"정규장 {info['regRange']}(한국)",
                         nextLabel="정규장 마감", nextIn=max(0, re_ts - now))
     elif re_min <= emin < day_min:
-        info.update(state="post", label="애프터마켓",
-                    detail=f"애프터마켓 {info['postRange']}(한국)",
-                    nextLabel="데이마켓", nextIn=max(0, pe_ts - now))
+        if et_wd(pe_ts) == 4:
+            # 금요일 애프터마켓(16:00-20:00 ET): 20:00 ET부터 주말 휴장, 다음 데이마켓은 일요일 20:00 ET
+            t_sun = pe_ts + 2 * 86400
+            info.update(state="post", label="애프터마켓",
+                        detail=f"애프터마켓 {info['postRange']}(한국) · 20:00 ET부터 주말 휴장 · 다음 데이마켓 일 20:00 ET",
+                        nextLabel="주말 휴장", nextIn=max(0, pe_ts - now))
+            info["nextMarketLabel"] = "데이마켓"
+            info["nextMarketAt"] = datetime.fromtimestamp(t_sun, KST).strftime("%m/%d %H:%M")
+            info["nextMarketIn"] = max(0, t_sun - now)
+        else:
+            info.update(state="post", label="애프터마켓",
+                        detail=f"애프터마켓 {info['postRange']}(한국)",
+                        nextLabel="데이마켓", nextIn=max(0, pe_ts - now))
     else:
         t = ps_ts
         if t <= now:
@@ -3383,8 +3393,9 @@ def chart_route():
     force = request.args.get("force") == "1"
     try:
         return jsonify(chart_cached(sym, tf, force=force))
-    except Exception as e:  # noqa: BLE001
-        return jsonify(sym=sym, tf=tf, bars=[], error=type(e).__name__, stale=True), 200
+    except Exception:  # noqa: BLE001
+        return jsonify(sym=sym, tf=tf, bars=[], error="no_data",
+                       message="이 종목의 차트 데이터를 찾지 못했어요.", stale=True), 200
 
 
 @app.get("/api/yt/suggest")
