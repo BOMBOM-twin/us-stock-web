@@ -1489,7 +1489,7 @@ var clsInfo = classifyAntmanScore(M.score);
 var t = host.querySelector('[data-a4total]');
 if(t){ t.textContent = nf1.format(M.score); t.style.color = clsInfo.color; }
 var bd = host.querySelector('[data-a4badge]');
-if(bd){ bd.className = 'fbadge3 b' + v3bandIdx(M.score); bd.textContent = clsInfo.label; }
+if(bd){ bd.className = 'fbadge3 b' + antBandIdx(M.score); bd.textContent = clsInfo.label; }
 ANTMAN_AXES.concat(['참여']).forEach(function(ax){
 var row = host.querySelector('[data-a4ax="' + ax + '"]');
 if(!row) return;
@@ -1512,14 +1512,19 @@ if(ft) ft.textContent = antmanAxisSummary(M.w);
 var pn = host.querySelector('[data-a4pname]');
 if(pn) pn.textContent = antmanPresetName(cfg);
 }
+var ANT_BANDS4 = [[0,25,'극단 공포'],[25,50,'공포'],[50,75,'탐욕'],[75,100.01,'극단 탐욕']];
+function antBandIdx(sc){
+var s = Math.max(0, Math.min(100, Number(sc) || 0));
+for(var k = 3; k >= 0; k--){ if(s >= ANT_BANDS4[k][0]) return k + 1; }
+return 1;
+}
 function classifyAntmanScore(sc){
 var s = (sc == null) ? null : Number(sc);
 if(s == null) return { label:'산출 대기', color:'var(--ink3)', guide:'지표를 불러오고 있어요' };
-if(s < 25) return { label:'극단적 공포', color:'var(--ink)', guide:'0~25 극단적 공포 · 대중 투매 구간 (장기 분할매수 적극 참고)' };
-if(s < 45) return { label:'공포', color:'var(--ink)', guide:'25~45 공포 · 투자 심리 위축 구간 (분할매수 유리)' };
-if(s < 55) return { label:'중립', color:'var(--ink3)', guide:'45~55 중립 · 과열도 공포도 아닌 균형 구간' };
-if(s < 75) return { label:'탐욕', color:(s >= 70 ? 'var(--up)' : 'var(--ink2)'), guide:'55~75 탐욕 · 낙관론 우세 (추격 매수 자제)' };
-return { label:'극단적 탐욕', color:'var(--up)', guide:'75~100 극단적 탐욕 · 과열 경계 (현금 비중 점검)' };
+if(s < 25) return { label:ANT_BANDS4[0][2], color:'var(--ink)', guide:'0~25 극단 공포 · 대중 투매 구간 (장기 분할매수 적극 참고)' };
+if(s < 50) return { label:ANT_BANDS4[1][2], color:'var(--ink)', guide:'25~50 공포 · 투자 심리 위축 구간 (분할매수 유리)' };
+if(s < 75) return { label:ANT_BANDS4[2][2], color:(s >= 70 ? 'var(--up)' : 'var(--ink2)'), guide:'50~75 탐욕 · 낙관론 우세 (추격 매수 자제)' };
+return { label:ANT_BANDS4[3][2], color:'var(--up)', guide:'75~100 극단 탐욕 · 과열 경계 (현금 비중 점검)' };
 }
 function getRadarWatch(){
 try {
@@ -8483,7 +8488,7 @@ var wPanel = S.antmanWOpen ? '<div class="antman-wpanel aw">'
 + '</div>' : '';
 return '<div class="antman3" id="antmanCard"><div class="a3h"><span class="a3t">Ant-enna 종합심리</span>'
 + '<button type="button" class="antman-wbtn" data-aw-toggle="1">가중치</button>'
-+ '<span class="fbadge3 b' + v3bandIdx(M.score) + '" data-a4badge>' + esc(clsInfo.label) + '</span></div>'
++ '<span class="fbadge3 b' + antBandIdx(M.score) + '" data-a4badge>' + esc(clsInfo.label) + '</span></div>'
 + '<div class="a3row"><b style="color:' + clsInfo.color + '" data-a4total>' + nf1.format(M.score) + '</b>'
 + '<span style="font-size:10px;color:var(--ink3)">점</span>'
 + (delta != null ? '<span class="a3d">전일 대비 ' + (delta >= 0 ? '▲+' : '▼') + nf1.format(delta) + 'p</span>' : '')
@@ -8508,28 +8513,12 @@ var dt = new Date(d.at * 1000);
 asOf.textContent = (dt.getMonth()+1)+'/'+dt.getDate()+' '+('0'+dt.getHours()).slice(-2)+':'+('0'+dt.getMinutes()).slice(-2);
 }
 if(!S.fg && d.fg) S.fg = d.fg;
-var sc = (d.fg && d.fg.score != null) ? d.fg.score
-: (d.antmanIndex && d.antmanIndex.score != null ? d.antmanIndex.score : 50);
-var bands = [[0,25,'var(--fear1)','극단 공포'], [25,45,'var(--fear2)','공포'], [45,55,'var(--fear3)','중립'],
-[55,75,'var(--fear4)','탐욕'], [75,100,'var(--fear4)','극단 탐욕']];  
-var cur = 0;
-bands.forEach(function(b,i){ if(sc >= b[0]) cur = i; });
-var herePct = Math.max(0, Math.min(100, Number(sc) || 0));
-var desc = [
-'<b>극단적 공포</b> · 투매가 나온 자리예요. 한 번에 담지 말고 3~5회 분할 매수를 검토해 보세요.',
-'<b>공포</b> · 심리가 위축된 구간이에요. 지수보다 실적·금리 일정을 먼저 확인하세요.',
-'<b>중립</b> · 방향성이 뚜렷하지 않아 개별 종목 재료가 더 중요한 구간이에요.',
-'<b>탐욕</b> · 낙관론이 커진 구간이에요. 추격 매수보다 보유 비중을 점검하세요.',
-'<b>극단적 탐욕</b> · 과열 신호예요. 조정 가능성을 염두에 두고 현금·리스크를 점검하세요.'
-][cur];
-var ratingKo = (d.fg && d.fg.ratingKo) || (S.fg && S.fg.ratingKo) || ['극단적 공포','공포','중립','탐욕','극단적 탐욕'][cur];
-
 var html = '';
 html += '<div class="sechead3"><h2>Ant-enna 종합심리</h2><div class="rule"></div><span class="badge3">가중 합산</span></div>';
 html += v3AntmanCard(d.antmanIndex);
 
-html += '<div class="sechead3"><h2>CNN 공포·탐욕 지수</h2><div class="rule"></div><span class="badge3 warm">지금 여기</span></div>';
-html += fgBandCardHtml();
+html += '<div class="sechead3"><h2>ANT-ENNA 종합심리 지수</h2><div class="rule"></div><span class="badge3 warm">4단계 · 지금 여기</span></div>';
+html += antGaugeCardHtml(d.antmanIndex);
 
 html += '<div class="sechead3"><h2>주요 지수 RSI · 사이클</h2><div class="rule"></div><span class="badge3">1년 일봉</span></div>';
 html += '<div class="fear-tech-box">'
@@ -10327,6 +10316,66 @@ return '<div class="'+(i===cur?'on':'')+'" style="flex:0 0 '+(b[1]-b[0])+'%">'
 + '</div>'
 + '<div class="bdesc3">'+desc+'</div>'
 + bandNote
++ '</div>';
+}
+
+function antArc4SVG(sc, px){
+var v = Math.max(0, Math.min(100, Number(sc) || 0));
+var w = px || 108, out = '';
+function pt(deg){ var rad = deg * Math.PI / 180; return (50 + 42 * Math.cos(rad)).toFixed(2) + ' ' + (50 - 42 * Math.sin(rad)).toFixed(2); }
+for(var i = 0; i < 4; i++){
+out += '<path d="M' + pt(180 - i * 45 - (i ? 2.6 : 0)) + ' A42 42 0 0 1 ' + pt(135 - i * 45 + (i == 3 ? 0 : 2.6)) + '" fill="none" stroke="var(--fear' + (i + 1) + ')" stroke-width="9" stroke-linecap="butt"/>';
+}
+return '<svg viewBox="0 0 100 56" width="' + w + '" height="' + Math.round(w * 0.56) + '" role="img" aria-label="ANT-ENNA 종합심리 '
++ nf1.format(v) + ' · 0 공포 100 탐욕 · 4단계">' + out
++ '<circle cx="8" cy="50" r="4.5" fill="var(--fear1)"/><circle cx="92" cy="50" r="4.5" fill="var(--fear4)"/>'
++ '<g transform="rotate(' + (-90 + v * 1.8).toFixed(1) + ' 50 50)"><path d="M50 50 L50 22" stroke="var(--ink)" stroke-width="2.6" stroke-linecap="round"/></g>'
++ '<circle cx="50" cy="50" r="3.2" fill="var(--ink)"/></svg>';
+}
+function antHistLine(hist){
+if(!hist || !hist.length) return '';
+var n = hist.length, parts = ['0 공포 → 100 탐욕'], m = /^(\d{2})-(\d{2})$/.exec(hist[n - 1].d || '');
+if(n > 1 && hist[n - 2].s != null) parts.push('전일 ' + nf1.format(hist[n - 2].s));
+if(m){
+var yr = new Date().getFullYear(), base = new Date(yr, m[1] - 1, +m[2]);
+function dtOf(dstr){ var mm = /^(\d{2})-(\d{2})$/.exec(dstr || ''); if(!mm) return null; var dt = new Date(yr, mm[1] - 1, +mm[2]); return dt > base ? new Date(yr - 1, mm[1] - 1, +mm[2]) : dt; }
+function le(t){ var best = null; for(var i = 0; i < n - 1; i++){ var d = dtOf(hist[i].d); if(d && d <= t) best = hist[i].s; } return best; }
+var tw = new Date(base.getTime()), tm = new Date(base.getTime());
+tw.setDate(tw.getDate() - 7); tm.setMonth(tm.getMonth() - 1);
+[['1주', tw], ['1개월', tm]].forEach(function(x){ var v = le(x[1]); if(v != null) parts.push(x[0] + ' ' + nf1.format(v)); });
+}
+return parts.map(function(t){ return '<span>' + esc(t) + '</span>'; }).join('');
+}
+function antGaugeCardHtml(ai){
+if(!ai || !ai.ready){
+var miss = (ai && ai.missing && ai.missing.length) ? ' (' + esc(ai.missing.join(', ')) + ')' : '';
+return '<div class="band3 fgband antg"><div class="empty" style="padding:12px 4px">종합심리 지표가 모이면 계산해요' + miss + '</div></div>';
+}
+var cfg = getAntmanCfg(), M = antmanMetrics(ai, cfg);
+if(M.score == null){
+return '<div class="band3 fgband antg"><div class="empty" style="padding:12px 4px">선택한 지표 값이 아직 없어요</div></div>';
+}
+var sc = Number(M.score), v = Math.max(0, Math.min(100, sc)), cur = antBandIdx(sc) - 1;
+var desc = [
+'<b>극단 공포</b> · 투매가 나온 자리예요. 한 번에 담지 말고 3~5회 분할 매수를 검토해 보세요.',
+'<b>공포</b> · 심리가 위축된 구간이에요. 분할매수하기 유리한 자리예요.',
+'<b>탐욕</b> · 낙관론이 우세한 구간이에요. 추격 매수보다 보유 비중을 점검하세요.',
+'<b>극단 탐욕</b> · 과열이 극단인 구간이에요. 조정 가능성을 염두에 두고 현금·리스크를 점검하세요.'
+][cur];
+return '<div class="band3 fgband antg"><div class="fgb-h"><div class="fgb-g">' + antArc4SVG(sc, 108) + '</div>'
++ '<div class="fgb-s"><div class="top"><b>' + nf1.format(sc) + '</b><span class="fbadge3 b' + (cur + 1) + '">' + ANT_BANDS4[cur][2] + '</span></div>'
++ '<em>' + antHistLine(antmanHistory(ai, M.w)) + '</em></div></div>'
++ '<div class="bstrip3 c' + cur + '" style="--here:' + v.toFixed(1) + '%">'
++ '<span class="bpin" aria-hidden="true"><i></i></span>'
++ '<span class="bhere3"><i></i><b>지금 <span>' + nf1.format(sc) + '</span></b></span>'
++ ANT_BANDS4.map(function(b,i){
+var hi = Math.min(b[1], 100);
+return '<div class="' + (i === cur ? 'on' : '') + '" style="flex:0 0 ' + (hi - b[0]) + '%">'
++ '<i style="background:var(--fear' + (i + 1) + ');color:var(--fear' + (i + 1) + ')"></i>'
++ '<em>' + b[2] + '<small>' + b[0] + '–' + hi + '</small></em></div>';
+}).join('')
++ '</div><div class="bdesc3">' + desc + '</div>'
++ '<div class="bnote3" style="color:var(--ink3);word-break:keep-all"><b>종합심리 = </b>CNN 35 · 200일선 25 · 낙폭 20 · 하이일드 20 (' + esc(antmanPresetName(cfg)) + ') · 4단계는 종합심리 기준</div>'
 + '</div>';
 }
 v3FearInner = function(){
