@@ -176,6 +176,18 @@
 :root{--fcg:#059669;--fcgsoft:rgba(16,185,129,.12);--fcgline:rgba(16,185,129,.32);--fcr:#DC2626;--fcrsoft:rgba(239,68,68,.10);--fcrline:rgba(239,68,68,.30);--fcrt:#B91C1C}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--fcg:#5CC491;--fcgsoft:rgba(16,185,129,.16);--fcgline:rgba(16,185,129,.36);--fcr:#FF6B72;--fcrsoft:rgba(239,68,68,.16);--fcrline:rgba(239,68,68,.36);--fcrt:#FF8A90}}
 :root[data-theme="dark"]{--fcg:#5CC491;--fcgsoft:rgba(16,185,129,.16);--fcgline:rgba(16,185,129,.36);--fcr:#FF6B72;--fcrsoft:rgba(239,68,68,.16);--fcrline:rgba(239,68,68,.36);--fcrt:#FF8A90}
+#fundSages .sat{display:block;white-space:normal;line-height:1.35}
+.sgs,.sg{font-size:12px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.sgs{color:var(--ink2);margin:0 0 8px}
+.sgsh,.sgh{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px}
+.sgdf{font-weight:800;color:var(--amber)}
+.sgrk{margin:6px 0 0;padding-left:16px}
+.sgbb{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.sgbb p,.sg p{margin:4px 0 0}
+.sg{border-top:1px solid var(--line);padding:8px 0}
+.sgl>.sg:first-child{border-top:0}
+.sgp{color:var(--ink3);font-size:11px}
+.sgf{font-family:var(--mono);font-weight:700}
 </style>
 </head>
 <body>
@@ -2338,6 +2350,91 @@ else if(verdict==='적자') warn='<div class="fcfwarn bad" id="fundFcfWarn">최�
 else if(trend==='나빠지는 중') warn='<div class="fcfwarn" id="fundFcfWarn">4분기 FCF가 줄었어요 ('+fcfFmt(last,true)+')</div>';
 return '<div class="fcfbox" id="fundFcf"><div class="fcftop"><span class="fcft">FCF 판정<em class="fcfchip '+vcls+'" id="fundFcfChip">'+verdict+'</em></span>'+src+'</div>'+num+foot+warn+'</div>';
 }
+function sg1(v){return nf1.format(v)+'%';}
+function sg0(v){return v+'%';}
+function sgS(v){return (v>=0?'+':'')+v+'%';}
+function sg2(v){return nf2.format(v);}
+function sg2b(v){return nf2.format(v)+'배';}
+function sgB(v){return nf1.format(v)+'배';}
+function sgF(v){return fcfFmt(v,1);}
+function sgA(v){return (v>=0?'위 +':'아래 ')+nf1.format(v)+'%';}
+var FD={roe:['ROE',sg1],op:['영업이익률',sg0],rev:['매출성장',sgS],earn:['이익성장',sgS],dq:['부채비율',sg1],cr:['유동비율',sg2],pe:['PER',sgB],pf:['선행 PER',sgB],peg:['PEG',sg2],pbr:['PBR',sg2b],tm:['12개월 FCF',sgF],fl:['최근 분기 FCF',sgF],dd:['고점 대비',sg1],ma:['200일선',sgA],entry:['가격위치',String],net:['순현금',sgF],qoq:['전분기 대비',sgS],g:['성장률',sgS]};
+var sgh='지표가 없어 판단 보류',sgh2='적자로 PER·PEG 없음 · 판단 보류',sghx='부정 관점 없음';
+function sgCtx(st,f,row,m,o){
+f=f||{};row=row||{};o=o||{};
+var n=antNum,op=n(f.opMargin),roe=n(f.returnOnEquity),rev=n(f.revGrowth),earn=n(f.earnGrowth),dq=n(f.debtToEquity),cr=n(f.currentRatio),pbr=n(f.priceToBook),ex=o.ex||{},
+tpe=n(f.trailingPE),fpe=n(f.fwdPE),peg=n(f.pegRatio),rsi=n(row.rsi),bb=n(row.pb),dd=n(row.dd52Pct),ma=n(row.ma200Pct),m50=n(row.ma50Pct),sl=n(row.slope20),debt=n(f.totalDebt),cash=n(f.totalCash),
+bad=(fpe!=null&&fpe<=0)||(ex.forwardEps!=null&&Number(ex.forwardEps)<=0)||(op!=null&&op<0);
+if(bad)tpe=fpe=peg=null;
+tpe=tpe>0?tpe:null;fpe=fpe>0?fpe:null;peg=peg>0?peg:null;pbr=pbr>0?pbr:null;
+var rec=String(f.recKey||'').toLowerCase(),pe=tpe!=null?tpe:fpe,pf=fpe!=null?fpe:tpe,g=earn!=null?earn:rev;
+var Q=(st&&st.quarterly)||{},fs=Q.FreeCashFlow||[],vv=(fs.map(function(x){return x?Number(x.raw):NaN;})).filter(isFinite),fc={};
+if(vv.length){fc.tm=vv.slice(-4).reduce(function(a,b){return a+b;},0);fc.l=vv[vv.length-1];}
+else if(f.freeCashflow!=null&&isFinite(Number(f.freeCashflow)))fc.tm=Number(f.freeCashflow);
+var qq=ex.qoqRevGrowth;
+return{op:op,roe:roe,rev:rev,earn:earn,dq:dq,cr:cr,pe:pe,pf:pf,peg:peg,pbr:pbr,tm:fc.tm,fl:fc.l,rsi:rsi,bb:bb,dd:dd,ma:ma,m50:m50,sl:sl,entry:m.entry,net:(debt!=null&&cash!=null)?cash-debt:null,good:rec?(rec==='buy'||rec==='strong_buy'):null,inv:/^(Tech|Comm|Health)/.test(String(f.sector||'')),qoq:(qq!=null&&isFinite(Number(qq)))?Number(qq):null,g:g,gr:(g!=null&&pf!=null&&pf>0)?g/pf:null,bad:bad,cov:n(m.cov),base:o.base||''};
+}
+var SG=[
+['워런 버핏','좋은 회사 적정가','roe>=15;dq<=100;op>=10;peg<=2',.8,.4,{h:'roe,op'}],
+['찰리 멍거','뒤집어 생각하기','dq<=100;earn>=-20;op>=0;tm>=0',.75,.4,{x:'dq>200;earn<-20;op<-50;cr<0.8'}],
+['벤저민 그레이엄','안전마진','pe<=20;pbr<=3;dq<=100;cr>=1.5;op>=0',.75,.5,{h:'pe,pbr',r:2}],
+['피터 린치','아는 것에 투자','peg<1;peg<=2;earn>=10;dq<=100',.75,.5,{h:'peg',x:'peg>2',hb:1,pf:function(c){return ((c.rev>=20)||(c.earn>=20)?'성장주':(c.op>=20?'우량주':'경기민감·기타'))+' · ';}}],
+['마이클 버리','모두가 싫어할 때','dd<=-25;entry<=60;dq<=100;cr>=1;pbr<=3',.9,.3,{h:'dd,entry',x:'rsi>=70;bb>1'}],
+['캐시 우드','파괴적 혁신','rev>=20;rev>=40;inv;qoq>=0',.75,.4,{h:'rev'}],
+['스탠리 드러켄밀러','비대칭 기회','ma>=0;m50>=0;sl>=0;earn>=0;good',.75,.5,{h:'ma|earn,good'}],
+['빌 애크먼','단순·지배적 사업','op>=20;roe>=15;tm>0;fl>0',.75,.4,{}],
+['필립 피셔','최고 회사를 오래','rev>=10;earn>=10;op>=15;roe>=15',.75,.4,{}],
+['나심 탈레브','취약성 회피','dq<=100;op>=15;cr>=1.2;net>=0;tm>0;op>=0',.75,.5,{}],
+['모니시 파브라이','하방 보호 먼저','cr>=1.5;dq<=50;net>=0;pe<=15;pbr<=3;tm>0;fl>0',.9,.4,{h:'cr,dq|pe,pbr'}],
+['아스워스 다모다란','스토리와 숫자','pf<=25;gr>=1;gr>=.5;g>0',.75,.4,{h:'pf|g',hb:1,n:'(요구 성장≈PER)'}],
+['라케시 준준왈라','맞으면 기다리기','earn>=20;roe>=20;pe<=20;dq<=100;tm>0',.75,.4,{h:'roe,earn'}]
+];
+function sagesAccHtml(st,f,row,m,o){
+var c=sgCtx(st,f,row,m,o),i,n={p:0,u:0,n:0,h:0},rk='',rc=0,cards='',LB={p:['긍정','ok'],u:['중립',''],n:['부정','bad'],h:['보류','']};
+var low=(c.cov!=null&&c.cov<40),lowT='자료 보유율 '+Math.round(c.cov)+'%로 판단 보류';
+for(i=0;i<SG.length;i++){
+var q=SG[i],oo=q[5]||{},parts=q[2].split(';'),ap=0,met=0,oks=[],ev='',seen={},hd=0,j,k;
+for(j=0;j<parts.length;j++){
+var mm=parts[j].match(/^([a-z0-9]+)(>=|<=|>|<)?(-?[0-9.]*)$/),fd=mm[1],v=c[fd],op=mm[2],t=mm[3]?+mm[3]:0,b;
+if(v==null)continue;
+b=op?(op==='>='?v>=t:op==='<='?v<=t:op==='>'?v>t:v<t):!!v;
+ap++;if(b)met++;oks.push(b);
+if(FD[fd]&&!seen[fd]){seen[fd]=1;ev+=(ev?' · ':'')+FD[fd][0]+' '+FD[fd][1](v);}
+}
+if(oo.h){var gs=oo.h.split('|');for(j=0;j<gs.length;j++){var fz=gs[j].split(','),ay=0;for(k=0;k<fz.length;k++)if(c[fz[k]]!=null)ay=1;if(!ay)hd=1;}}
+if(!ap)hd=1;
+var s='h',txt='';
+if(low){txt=lowT;}
+else if(hd){txt=(oo.hb&&c.bad)?sgh2:sgh;}
+else{
+s=(met/ap>=q[3])?'p':((met/ap<=q[4])?'n':'u');
+if(s==='p'&&oo.r){for(j=0;j<oo.r;j++)if(oks[j]===false)s='u';}
+if(oo.x){var xz=oo.x.split(';');for(j=0;j<xz.length;j++){var xm=xz[j].match(/^([a-z0-9]+)(>=|<=|>|<)(-?[0-9.]*)$/),xv=c[xm[1]];if(xv!=null&&(xm[2]==='>='?xv>=+xm[3]:xm[2]==='<='?xv<=+xm[3]:xm[2]==='>'?xv>+xm[3]:xv<+xm[3]))s='n';}}
+txt=(oo.pf?oo.pf(c):'')+ev+(oo.n?' '+oo.n:'')+' — '+(s==='p'?'기준 충족':(s==='n'?'기준 미달':'일부만 충족'));
+}
+n[s]++;
+cards+='<div class="sg"><div class="sgh"><b>'+q[0]+'의 기준으로 보면</b><em class="fcfchip '+LB[s][1]+'">'+LB[s][0]+'</em></div><div class="sgp">'+q[1]+(s==='h'?'':' · <span class="sgf">확신도 '+Math.round(met/ap*100)+'% ('+met+'/'+ap+')</span>')+'</div><p>'+txt+'</p></div>';
+if(s==='n'&&rc<3){rk+='<li><b>'+q[0]+'</b> — '+txt+'</li>';rc++;}
+}
+if(!rk)rk='<li>'+sghx+'</li>';
+var CN='긍정 '+n.p+' · 중립 '+n.u+' · 부정 '+n.n+' · 보류 '+n.h;
+var lean=n.p>n.n?1:(n.n>n.p?-1:0),diff='';
+if(lean&&m.cls!=='lev'&&(m.cls==='good')===(lean<0))diff='기존 판정과 다른 시각 — 13인은 '+(lean>0?'긍정':'부정')+' 우세';
+var bs='',ws='';
+if(c.rev>=20)bs='매출성장 '+sgS(c.rev);
+else if(c.earn>=20)bs='이익성장 '+sgS(c.earn);
+else if(c.op>=20)bs='영업이익률 '+sg0(c.op);
+else if(c.roe>=15)bs='ROE '+sg1(c.roe);
+else if(c.tm>0)bs='12개월 FCF '+sgF(c.tm);
+if(c.tm!=null&&(c.tm<0||c.fl<0))ws='FCF 적자('+sgF(c.tm<0?c.tm:c.fl)+')';
+else if(c.op<0)ws='영업적자('+sg0(c.op)+')';
+else if(c.ma<0)ws='200일선 아래('+sg1(c.ma)+')';
+else if(c.peg>2)ws='PEG '+sg2(c.peg)+'배';
+if(bs)bs+=' 유지';else bs='강세 조건 없음';
+if(ws)ws+=' 지속';else ws='경고 신호 없음';
+var bn=c.base?'<div class="fnote">재무·밸류 '+c.base+' 기준 · 가격은 '+m.sym+' 자체</div>':'';
+return '<details class="fund-acc" id="fundSages"><summary><span class="sat">13인의 관점 · '+CN+'</span><span class="cv">▾</span></summary><div class="acc-b"><div class="why-sum sgs"><div class="sgsh"><b>합의 요약</b><span>'+CN+'</span></div>'+(diff?'<div class="sgdf">'+diff+'</div>':'')+'<ul class="sgrk">'+rk+'</ul><div class="sgbb"><p><b>무엇이 맞아야 하는가</b> '+bs+'</p><p><b>무엇이 틀어지면 안 되는가</b> '+ws+'</p></div>'+bn+'<div class="fnote">확신도 = 충족 조건 ÷ 적용 조건 · 각 관점은 투자 철학을 단순화한 규칙의 결과이며, 실제 인물의 의견이나 투자 권유가 아닙니다.</div></div><div class="sgl">'+cards+'</div></div></details>';
+}
 function openStockDetail(sym, label, rsi){
 closeStockDetail();
 var row0 = antRowOf(sym, rsi);
@@ -2957,7 +3054,8 @@ h += '<div class="fund-cta">'
 + '</button>'
 + (heldNow ? '' : '<button type="button" id="fundMAddBtn" class="pick-btn" style="flex:0 0 auto;width:auto;min-width:0;padding:13px 15px;font-size:13px">＋ 내 종목</button>')
 + '</div>';
-h += '<div class="fund-accs">' + pentaCardHtml() + acc3 + acc4 + '</div>';
+var sagesAcc = sagesAccHtml(st, f, rowM, model, {base:fundBase, ex:ex, px:curPx, w52:(w52Hi!=null && w52Lo!=null && w52Hi>w52Lo && w52BasePx!=null)?posPct:null});
+h += '<div class="fund-accs">' + pentaCardHtml() + sagesAcc + acc3 + acc4 + '</div>';
 body.innerHTML = h;
 var pgCardEl = document.getElementById('pgCard');
 if(pgCardEl){
