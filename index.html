@@ -4620,7 +4620,6 @@ shown.forEach(function(g){ rows.push(levGroupHTML(g, t)); });
 if(groups.length > shown.length) rows.push(levMoreText(groups.length - shown.length));
 t.list.filter(function(p){ return p.q>0 && p.price!=null; })
 .sort(function(a,b){ return (b.valKrw||0)-(a.valKrw||0); })
-.slice(0,3)
 .forEach(function(p){ rows.push(soloRow(p, gap, fx)); });
 (function(){
 if(t.krw<=0){ rows.push(calcRow(T('rowAll'), T('rowTagAll'), T('needNone'), '—', '—', false)); return; }
