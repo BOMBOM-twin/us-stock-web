@@ -7795,6 +7795,40 @@ if(S.cal) renderCal();
 })();
 renderPositions();
 renderFearGreed();
+(function syncFromHash(){
+var h = '';
+try { h = String(location.hash || ''); } catch(e){ return; }
+if(h.indexOf('#sync=') !== 0) return;
+var data = null;
+try {
+var b64 = h.slice(6).replace(/-/g,'+').replace(/_/g,'/');
+while(b64.length % 4) b64 += '=';
+data = JSON.parse(decodeURIComponent(escape(atob(b64))));
+} catch(e){ data = null; }
+if(!data || typeof data !== 'object') return;
+var posIn = (data.pos && typeof data.pos === 'object' && !Array.isArray(data.pos)) ? data.pos : {};
+LS.set('seeded','1');
+try {
+var stale = [];
+for(var i=0;i<localStorage.length;i++){
+var k = localStorage.key(i)||'';
+if(k.indexOf('usv1.pos.')===0 && !Object.prototype.hasOwnProperty.call(posIn, k.slice(9))) stale.push(k.slice(9));
+}
+stale.forEach(function(sym){ LS.del('pos.'+sym); delete S.pos[sym]; });
+} catch(e){}
+if(Array.isArray(data.order)){
+S.order = data.order.filter(function(s){ return typeof s === 'string' && s; });
+saveOrder();
+}
+Object.keys(posIn).forEach(function(sym){
+var p = posIn[sym];
+if(!p || typeof p !== 'object') return;
+setPos(sym, Number(p.q)||0, Number(p.a)||0);
+});
+renderPositions();
+showSimToast('미니앱 보유종목을 웹앱에 연동했습니다!');
+try { history.replaceState(null, '', location.pathname + location.search); } catch(e){}
+})();
 (function initSplash(){
 var sp = document.getElementById('splashScreen');
 if(!sp) return;
