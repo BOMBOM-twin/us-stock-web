@@ -4296,15 +4296,15 @@ def _classify_market_sentiment(fg_score, vix_val, idx_min_rsi, idx_max_rsi):
 
 
 # ---------------------------------------------------------------- Ant-enna 종합심리
-# 2026-12-16 「안 B′」 확정: 기본값은 4축 균형 — 심리(CNN) 35 · 추세(200일선) 25 ·
-# 가격(사상최고 낙폭) 20 · 신용(하이일드) 20. 사용자가 지표를 켜고 끄며 가중치를 직접
+# 2026-12-22 듀얼 트랙 개정: 기본값은 4축 균형 — 심리(CNN) 35 · 추세(200일선) 30 ·
+# 가격(사상최고 낙폭) 25 · 신용(하이일드) 10. 사용자가 지표를 켜고 끄며 가중치를 직접
 # 조절할 수 있고, 총점은 프론트가 같은 components로 다시 계산한다(서버 score는 기본값 기준).
 # 축 점수는 0(극단 공포)~100(극단 탐욕) — 높을수록 시장이 편안하다는 뜻이다.
 ANTMAN_POOL = [
     {"key": "cnn", "axis": "심리", "label": "CNN 공포·탐욕", "short": "CNN", "weight": 35, "default": True},
-    {"key": "ma200", "axis": "추세", "label": "200일선 이격", "short": "200일선", "weight": 25, "default": True},
-    {"key": "dd", "axis": "가격", "label": "사상최고 낙폭", "short": "낙폭", "weight": 20, "default": True},
-    {"key": "credit", "axis": "신용", "label": "하이일드 스프레드", "short": "신용", "weight": 20, "default": True},
+    {"key": "ma200", "axis": "추세", "label": "200일선 이격", "short": "200일선", "weight": 30, "default": True},
+    {"key": "dd", "axis": "가격", "label": "사상최고 낙폭", "short": "낙폭", "weight": 25, "default": True},
+    {"key": "credit", "axis": "신용", "label": "하이일드 스프레드", "short": "신용", "weight": 10, "default": True},
     {"key": "vix", "axis": "심리", "label": "VIX 환산", "short": "VIX", "weight": 0, "default": False},
     {"key": "breadth", "axis": "참여", "label": "시장 폭 TOP100", "short": "시장 폭", "weight": 0, "default": False},
     {"key": "rsi", "axis": "추세", "label": "주요지수 RSI", "short": "RSI", "weight": 0, "default": False},
