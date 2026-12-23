@@ -200,6 +200,22 @@
 #r4MetricRow .r4sep{display:none}
 @media (max-width:374px){#radarBody .r4head .r4ic{padding:0 6px;font-size:11px}}
 .a4note{margin:5px 0 0;font-size:10px;line-height:1.4;color:var(--ink3);word-break:keep-all}
+#panel-fear .antTopRow{margin:1px 0 8px}
+#panel-fear .antman3{padding:8px 13px}
+#fearBody .antg{margin-top:8px}
+#panel-fear .band3{padding:7px 13px 6px}
+#fearBody .sechead3{margin:14px 0 6px}
+#fearBody .fear-tech-box{padding:9px 12px;margin-bottom:10px}
+#fearBody .fchk{margin-bottom:10px}
+#panel-fear .card-meta-bar{justify-content:flex-end}
+#radarBody .r4head{gap:4px;row-gap:6px}
+#radarBody .r4head .r4ic{padding:0 7px}
+@media (max-width:374px){#radarBody .r4head .r4ic{padding:0 6px}}
+.r4lhead{margin:0 4px 9px!important}
+.r4mrow{margin:0 0 10px!important}
+.r4addall{margin:0 0 10px}
+#r4List{gap:12px}
+#r4List .rrow{padding:22px 18px}
 </style>
 </head>
 <body>
@@ -501,7 +517,7 @@
           <button type="button" role="tab" id="antTab-mind" data-atab="mind" class="on">종합심리</button>
           <button type="button" role="tab" id="antTab-radar" data-atab="radar">Ant-enna</button>
         </div>
-        <button type="button" class="antHelpBtn" id="antHelpBtn" data-rhelp="1" aria-label="레이더 보는 법">레이더 보는 법</button>
+        <button type="button" class="antHelpBtn" id="antHelpBtn" data-rhelp="1" aria-label="레이더 보는 법" hidden>레이더 보는 법</button>
       </div>
 
       <div id="antSub-mind">
@@ -511,8 +527,7 @@
       <div id="antSub-radar" hidden>
         <div id="radarBody"><div class="ldline" style="padding:24px 12px"><span class="ldspin"></span>Ant-enna Radar를 불러오고 있어요…</div></div>
         <div class="card-meta-bar" id="radarMetaBar">
-          <span>출처 <b class="src">CNN · CBOE · stockanalysis · iShares · 1년 일봉(전일 종가)</b></span>
-          <span><b class="st">전일 종가 기준 · 10분 캐시</b> <span id="radarMetaAt">--:--:--</span></span>
+          <span><b class="st">전일 종가 기준</b> <span id="radarMetaAt">--:--:--</span></span>
         </div>
       </div>
     </section>
@@ -3918,6 +3933,8 @@ var b = document.getElementById('antTab-'+k);
 if(p) p.hidden = (k !== S.antSub);
 if(b) b.classList.toggle('on', k === S.antSub);
 });
+var hb = document.getElementById('antHelpBtn');
+if(hb) hb.hidden = (S.antSub !== 'radar');
 fetchFearGauge(false);
 if(S.antSub === 'radar') renderOversoldRadar();
 else renderFearGauge();
@@ -8559,7 +8576,7 @@ return '<div class="antman3" id="antmanCard"><div class="a3h"><span class="a3t">
 + '<span class="a3g" data-a4pname>' + esc(antmanPresetName(cfg)) + '</span></div>'
 + '<div class="a4bars">' + rows + '</div>'
 + (antmanDivergenceJs(M.axes) ? '<p class="a4div" data-a4div>' + esc(antmanDivergenceJs(M.axes)) + '</p>' : '')
-+ '<p class="a4note">낙폭·스프레드는 작을수록 점수가 높아요' + ((ai.basis && ai.basis.asOf) ? (' · S&P 500 기준일 ' + ai.basis.asOf.slice(5).replace('-', '/')) : '') + ((cp.credit && cp.credit.date) ? (' · 신용 기준일 ' + cp.credit.date.slice(5).replace('-', '/') + (cp.credit.stale ? '(지연)' : '')) : '') + '</p>'
++ (((ai.basis && ai.basis.asOf) || (cp.credit && cp.credit.date)) ? '<p class="a4note">기준일' + ((ai.basis && ai.basis.asOf) ? (' S&P 500 ' + ai.basis.asOf.slice(5).replace('-', '/')) : '') + ((cp.credit && cp.credit.date) ? (((ai.basis && ai.basis.asOf) ? ' ·' : '') + ' 신용 ' + cp.credit.date.slice(5).replace('-', '/') + (cp.credit.stale ? '(지연)' : '')) : '') + '</p>' : '')
 + wPanel + '</div>';
 }
 function renderFearGauge(){
@@ -8579,10 +8596,8 @@ asOf.textContent = (dt.getMonth()+1)+'/'+dt.getDate()+' '+('0'+dt.getHours()).sl
 }
 if(!S.fg && d.fg) S.fg = d.fg;
 var html = '';
-html += '<div class="sechead3"><h2>Ant-enna 종합심리</h2><div class="rule"></div><span class="badge3">가중 합산</span></div>';
 html += v3AntmanCard(d.antmanIndex);
 
-html += '<div class="sechead3"><h2>ANT-ENNA 종합심리 지수</h2><div class="rule"></div><span class="badge3 warm">4단계 · 지금 여기</span></div>';
 html += antGaugeCardHtml(d.antmanIndex);
 
 html += '<div class="sechead3"><h2>주요 지수 RSI · 사이클</h2><div class="rule"></div><span class="badge3">1년 일봉</span></div>';
@@ -8592,8 +8607,6 @@ html += '<div class="fear-tech-box">'
 + '<tbody>' + (d.techs || []).map(function(t){ return _fearRowHTML(t, false); }).join('') + '</tbody>'
 + '</table></div>';
 
-html += '<button type="button" class="tool3" data-goradar="1">'
-+ '<span>Ant-enna · TOP '+(r4ExpectedTotal('rsi')||(d.rows||[]).length||(d.sp500||[]).length||100)+' 종목 레이더</span><span class="tool3-x">열기 ▸</span></button>';
 
 var cks = d.checks || [];
 var metN = cks.filter(function(c){ return !!c.met; }).length;
@@ -8610,8 +8623,7 @@ return '<div class="fear-check-item"><div class="fear-check-l">'
 var at = '--:--';
 if(d.at){ var dt2 = new Date(d.at * 1000); at = ('0'+dt2.getHours()).slice(-2)+':'+('0'+dt2.getMinutes()).slice(-2); }
 var hasMissing = !(d.fg && d.fg.score != null) || !(d.vix && d.vix.price != null);
-html += '<div class="card-meta-bar"><span>출처 <b class="src">CNN · CBOE · Yahoo Finance · FRED</b></span>'
-+ '<span><b class="st'+(hasMissing?' delay':'')+'">'+(hasMissing?'일부 데이터 지연':'10분 캐시')+'</b> '+at+'</span></div>';
+html += '<div class="card-meta-bar"><span><b class="st'+(hasMissing?' delay':'')+'">'+(hasMissing?'일부 데이터 지연':'10분 캐시')+'</b> '+at+'</span></div>';
 
 host.innerHTML = html;
 }
@@ -9844,7 +9856,7 @@ h += '</div>';
 h += '<div class="r4head">'
 + '<div class="r4adv" id="r4Adv"></div>'
 + '<button type="button" class="r4ic" id="r4HotBtn" data-rhot="1" hidden>과매도 ↓</button>'
-+ '<button type="button" class="r4ic" id="r4GoodBtn" data-rgood="1">관심</button>'
++ '<button type="button" class="r4ic" id="r4GoodBtn" data-rgood="1">핵심·관심</button>'
 + '<button type="button" class="r4ic" id="r4WatchBtn" data-rwatch4="1">대기</button>'
 + '<button type="button" class="r4ic" id="r4MetricBtn" data-rmetric="1">지표·필터 ▸</button>'
 + '<button type="button" class="r4ic" id="r4MixBtn" data-rmix="1">비중</button>'
@@ -9905,11 +9917,11 @@ if(adv) adv.textContent = r4Advice();
 var gb = document.getElementById('r4GoodBtn'), wb = document.getElementById('r4WatchBtn');
 if(gb){
 if(fgCollecting()){
-gb.textContent = '관심…';
+gb.textContent = '핵심·관심…';
 if(wb) wb.textContent = '대기…';
 } else {
 var st0 = r4Stats();
-gb.textContent = '관심 ' + (st0.core + st0.good) + (st0.rec ? ' · 회복 ' + st0.rec : '');
+gb.textContent = '핵심·관심 ' + (st0.core + st0.good) + (st0.rec ? ' · 회복 ' + st0.rec : '');
 if(wb) wb.textContent = '대기 ' + st0.watch;
 }
 gb.classList.toggle('on', !!S.r4good);
@@ -9993,24 +10005,23 @@ var slice = rows.slice(0, show);
 var lh = document.getElementById('r4LHead'), lc = document.getElementById('r4LCount');
 var lm = (d.listsMeta || {});
 var head = '';
-if(tab === 'mine') head = '내 종목 · 체력·가격위치 점검';
-else if(tab === 'sp500') head = 'S&P 500 503종목' + (lm.sp500 && lm.sp500.asOf ? ' · ' + lm.sp500.asOf : '');
-else if(tab === 'cap') head = '미국주식 시총 TOP 100' + (S.r4sort === 'rsi' ? ' · RSI 낮은 순' : '');
+if(tab === 'mine') head = '내 종목';
+else if(tab === 'sp500') head = 'S&P 500 503' + (lm.sp500 && lm.sp500.asOf ? ' · ' + lm.sp500.asOf : '');
+else if(tab === 'cap') head = '시총 100' + (S.r4sort === 'rsi' ? ' · RSI순' : '');
 else if(tab === 'ndx') head = '나스닥 100' + (lm.nasdaq100 && lm.nasdaq100.asOf ? ' · ' + lm.nasdaq100.asOf : '');
-else if(tab === 'russ') head = '러셀 2000 상위 100(IWM)' + (lm.russell2000 && lm.russell2000.asOf ? ' · 구성종목 ' + r4AsOfKo(lm.russell2000.asOf) + ' 기준(지연)' : '');
-else if(tab === 'vol') head = '전일 대비 거래량 급등 TOP 100 · 직전 거래일 기준';
+else if(tab === 'russ') head = '러셀 2000 100' + (lm.russell2000 && lm.russell2000.asOf ? ' · 구성 ' + r4AsOfKo(lm.russell2000.asOf) : '');
+else if(tab === 'vol') head = '거래량 급등 100';
 else {
 var mineOut = r4MineOutCount();
-head = (S.r4hot ? '과열(RSI 70 이상) 높은 순' : 'RSI 낮은 순') + (d.totalRows ? ' · 전체 ' + d.totalRows + '종목' + (mineOut > 0 ? ' + 내 종목 ' + mineOut : '') : '');
+head = (S.r4hot ? '과열 RSI 70↑' : 'RSI 낮은 순') + (d.totalRows ? ' · ' + d.totalRows + '종목' + (mineOut > 0 ? ' +내 ' + mineOut : '') : '');
 }
 if(S.r4filt && R4_FILT_LAB[S.r4filt]) head += ' · ' + R4_FILT_LAB[S.r4filt];
 if(S.r4good){
 var mw1 = getStockMixW();
-head = '핵심·관심 · 회복 확인 중만 · 이 탭 기준' + (mw1 !== 50 ? (' · 내 비중 ' + mw1 + '/' + (100 - mw1) + ' · 기본 관심 ' + r4Stats().baseGood) : '') + (S.r4filt && R4_FILT_LAB[S.r4filt] ? ' · ' + R4_FILT_LAB[S.r4filt] : '');
+head = '핵심·관심' + (mw1 !== 50 ? ' · 내 비중 ' + mw1 + '/' + (100 - mw1) : '') + (S.r4filt && R4_FILT_LAB[S.r4filt] ? ' · ' + R4_FILT_LAB[S.r4filt] : '');
 }
 if(S.r4watch){
-var st2 = r4Stats();
-head = '대기만 · 비싸서 대기 ' + st2.w1 + ' · 경계 ' + st2.w2 + ' · 기반 약화 ' + st2.w3 + (S.r4filt && R4_FILT_LAB[S.r4filt] ? ' · ' + R4_FILT_LAB[S.r4filt] : '');
+head = '대기' + (S.r4filt && R4_FILT_LAB[S.r4filt] ? ' · ' + R4_FILT_LAB[S.r4filt] : '');
 }
 if(lh){ lh.textContent = head; lh.title = (tab === 'russ' ? 'iShares IWM 구성종목 공개 기준일 기준 · 발표 지연' : ''); }
 if(lc){
@@ -10213,7 +10224,7 @@ var g2 = '<p><b>핵심</b> 체력 70 이상 + 가격위치 60 이상 + 종합 70
 + '<b>레버리지</b> 2배짜리 상품 — 기초자산 체력을 참고하고, 원본 판정도 함께 표시<br>'
 + '<b>자료 없음</b> 체력·가격위치가 — 인 종목 — 판정하지 않고 대기에서도 빼요<br>'
 + '<b>대기</b> 그 밖의 종목 — 아래 한 줄로 <b>비싸서 대기</b>(체력 70↑·가격위치 60 미만·종합 70↓ 등) · <b>경계</b>(체력 60~69 또는 가격위치 55~59) · <b>기반 약화</b>(그 외).</p>';
-var g3 = '<p><b>레버리지 &gt; 자료 없음 &gt; 체력 부족 &gt; 주의 &gt; 핵심 &gt; 관심 &gt; 대기</b> 순으로 대표 배지를 <b>하나만</b> 정해요(상호배타). 레이더 위 <b>관심</b>은 <b>핵심+관심</b>, <b>회복 확인 중</b>은 <b>회복</b>으로 따로 세요(관심 필터·<b>모두 담기</b>는 회복 포함). 전일 200일선 아래 주의였다가 오늘 위로 회복하면 <b>회복 확인 중</b>(주의 색)으로 하루 더 확인 뒤 다음 거래일에 해제돼요.</p>';
+var g3 = '<p><b>레버리지 &gt; 자료 없음 &gt; 체력 부족 &gt; 주의 &gt; 핵심 &gt; 관심 &gt; 대기</b> 순으로 대표 배지를 <b>하나만</b> 정해요(상호배타). 레이더 위 <b>핵심·관심</b> 버튼은 <b>핵심+관심</b>을 세고, <b>회복 확인 중</b>은 <b>회복</b>으로 따로 세요(필터·<b>모두 담기</b>는 회복 포함). 전일 200일선 아래 주의였다가 오늘 위로 회복하면 <b>회복 확인 중</b>(주의 색)으로 하루 더 확인 뒤 다음 거래일에 해제돼요.</p>';
 var g4 = '<p>상세 카드의 <b>주의 체크 4가지</b> 칸과 같은 기준이에요. 오른쪽 위 <b>주의 N단계</b>의 N은 걸린 조건 개수예요 — 걸린 조건 칸이 켜지고,<br>'
 + '<b>200일선 아래</b> 현재가가 200일선보다 아래 — 주의의 첫 번째 조건 (이것만으로는 주의가 아니에요)<br>'
 + '<b>50일선 아래 · 기울기 하락</b> 50일선 아래이거나 200일선 기울기(20거래일)가 내려가는 중 — 200일선 아래와 함께 <b>1개 이상 더 있으면 주의</b><br>'
@@ -10225,10 +10236,10 @@ var g5 = '<p>레이더 위 <b>비중</b>으로 체력%·가격위치% 비중을 
 var g6 = '<p>같은 과매도라도 두 가지예요.<br><b>알약 「과매도 N」</b> = RSI(14) 30 이하 — 14일 기준<br><b>꼬리표 「· 과매도」</b> = RSI(2) 5 이하 — 이틀 기준 급락<br>RSI(2)가 5 이하로 떨어지면 판정과 별개로 레이더 목록에 <b>과매도</b> 꼬리표로만 적어요. 이제 주의 조건으로 세지 않아요.</p>'
 + '<p>최근 14일 오른 힘과 내린 힘을 0~100으로 나타낸 온도계로, <b>30 이하 과매도(세일)</b> · <b>70 이상 과열</b>이에요. RSI(2)는 이틀짜리로 5 이하면 아주 짧은 급락이에요.</p>';
 var g7 = '<p><b>200일선 이격</b> 1년 평균 가격보다 얼마나 높은지/낮은지, <b>200일선 기울기</b>는 20거래일 전의 200일선보다 지금이 얼마나 높은지(마이너스면 하락 추세)예요. <b>볼린저밴드 %B</b>는 20일 평균 ±2σ 밴드 안에서 지금 가격이 어디인지예요. 0 아래는 밴드 맨 아래 이탈, 1 위는 상단 돌파예요.<br>'
-+ '<b>과열 RSI≥70 · 밴드 상단</b> 필터로 과열 종목만 골라 볼 수 있어요.<br>탭을 바꾸면 필터(핵심·관심·대기·주의·체력 부족·지표)는 풀려요. 관심·대기·배지·지표 필터는 모두 지금 탭 안에서 보여줘요.<br>'
++ '<b>과열 RSI≥70 · 밴드 상단</b> 필터로 과열 종목만 골라 볼 수 있어요.<br>탭을 바꾸면 필터(핵심·관심·대기·주의·체력 부족·지표)는 풀려요. 핵심·관심·대기·배지·지표 필터는 모두 지금 탭 안에서 보여줘요.<br>'
 + '<b>5일선 · 10일선</b>은 상세 카드에서 전일 정규장 종가 기준으로 보여드려요.</p>'
 + '<p>내 종목 / S&P 500 / 나스닥 100 / 러셀 2000(작은 회사 상위 100) / 시총 100 / 과매도(RSI) / 거래량 급등. <b>S&amp;P 500</b> 탭은 편입 503종목만, <b>과매도(RSI)</b> 탭은 S&amp;P 500 503 + 나스닥 100 + 러셀 2000 상위 100을 합친 약 ' + esc(radarPoolTxt()) + '종목 전체를 RSI 낮은 순으로 보여줘요. <b>관심</b>·<b>대기</b>·배지 숫자는 지금 보는 탭 안에서 센 값이에요. 거래량 급등은 <b>직전에 끝난 거래일</b> 거래량을 그 전 거래일과 비교한 배수예요.</p>';
-var g8 = '<p><b>관심</b>을 켜면 목록 위에 <b>관심 N개 모두 담기</b> 버튼이 생겨요. 누르면 지금 목록을 <b>담은 종목</b>과 <b>모의 계좌</b>에 한 번에 담고, 다 담기면 <b>모두 담김</b>으로 바뀌어요. 모의 계좌 기록은 <b>내 종목 › 모의 계좌</b>에서 보고 <b>모의 계좌 비우기</b>로 정리하며, 담은 종목은 오른쪽 <b>빼기</b>로 빼요.</p>'
+var g8 = '<p><b>핵심·관심</b>을 켜면 목록 위에 <b>관심 N개 모두 담기</b> 버튼이 생겨요. 누르면 지금 목록을 <b>담은 종목</b>과 <b>모의 계좌</b>에 한 번에 담고, 다 담기면 <b>모두 담김</b>으로 바뀌어요. 모의 계좌 기록은 <b>내 종목 › 모의 계좌</b>에서 보고 <b>모의 계좌 비우기</b>로 정리하며, 담은 종목은 오른쪽 <b>빼기</b>로 빼요.</p>'
 + '<p>레이더 숫자·배지는 <b>10분 캐시</b> 기준이라 10분 동안 값이 그대로일 수 있어요.</p>';
 bg.innerHTML = '<div class="fund-modal r4help hv" role="dialog" aria-modal="true" aria-label="레이더 용어 도움말">'
 + '<div class="fund-mhead"><b style="font-size:15px">레이더 보는 법</b>'
